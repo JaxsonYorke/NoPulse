@@ -1,0 +1,119 @@
+# Design documents
+
+Status: DRAFT. The viewer and one template screen exist. The owner's tips are being folded in as they come.
+
+## Why
+The owner dislikes how Pulse looks (notifications, calendar, due dates, grades, and the UI overall) and
+wants to design the screens before building them. Designs are clickable HTML, so a screen can be looked at
+and tried in a browser before any React Native code exists.
+
+## What it is
+One self-contained file: `docs/design/index.html`. No other files, no install, no server, no network.
+Double-click it, or open it from any preview (previews that load a single file are the reason it is one
+file). It is a design viewer, not the app. A screen design is kept as reference once the real screen exists.
+
+## What the viewer does
+- **Sidebar and path** mirror `src/`: `screens/`, `components/`, `navigation/`. Every part of the path
+  (`Design > screens > NotificationsScreen`) is clickable.
+- **Design (all)** and each folder show every screen at once as small live phones, with no clicking
+  through. Planned screens show as dashed placeholders.
+- **Screen view** has the phone in the middle, notes below or beside it, and a vertical panel on the left:
+  - **State** (normal, loading, empty, error, signed out, offline) and **Variant** (A, B).
+  - **Data (fake)**: numbers, sliders and toggles that change the fake data, so crowded cases (hundreds of
+    items, mostly one kind, very long titles) can be looked at. "Reset data" restores the defaults.
+- **All states** shows every state of the screen side by side on one page, for the variant chosen in the
+  panel (switch variants with the panel buttons, so only one variant is shown at a time).
+- **Theme** (System, Light, Dark), the state, variant and data values are kept while moving between views and
+  across reloads (when the browser allows storing them). Back and forward work between views.
+- Tapping inside the phone works (filters, rows, buttons). Where a button would open another screen, it
+  opens that screen's design if it exists, or shows a message that it is not designed yet.
+
+## Comments
+Comments are written in the page, on the thing they are about.
+- In a screen view, press **Add comment** (left panel), then click anything in the phone (a button, a row, a
+  banner). Type the comment and Save. **Whole screen** comments on the screen as a whole. **Esc** leaves
+  comment mode. It also works in the All states view, on the state you click.
+- Each comment records where it was made: screen, view, state, variant, the changed data values, and the
+  element (its text and a path to it), so it can be reproduced. Comments can be marked **Done**, reopened,
+  deleted, or jumped to with **Go to** (it restores the state, variant and data and outlines the element).
+- **Comments** in the sidebar lists all of them, with open count, and has a box of text to copy.
+
+How Claude reads them (nothing to run or send):
+1. Claude finds the open design tab and runs `Design.comments.json()` in it, or `Design.comments.markdown()`.
+   This works for the in-app browser pane. It does not reach a separate browser such as the owner's Chrome.
+2. A page loaded as a single-file preview keeps comments in memory only, and the preview reloads whenever the
+   file is edited. So Claude reads the comments before editing the file, and writes any that must survive an
+   edit into the `<script id="design-comments">` block in the file (the same JSON), with a `reply` and a
+   `status` of `done` once handled. Comments embedded there show up in the viewer.
+3. In a normal browser the comments are also saved in that browser (localStorage), so they survive a reload.
+   Those cannot be read from outside, so use **Copy open as Markdown** on the Comments page and paste it into
+   the chat.
+
+The embedded block is normally empty. It is a hand-off, not a record: decisions go in `decisions/`.
+
+## Rules
+- Plain HTML, CSS and vanilla JavaScript in that one file. No framework, no CDN, no external fonts or
+  images, so it works offline and nothing is loaded from third parties.
+- Fake data only. The repo is public, so never put real course names, grades, names, or anything copied
+  from the owner's Brightspace into a design.
+- Mobile first. The phone is one Android size, 412 x 915 (to confirm against the owner's Samsung). It is
+  scaled down on small windows.
+- Light and dark theme from the start, since a screen that only works in one is not finished.
+- Design tokens (colors, type sizes, spacing, radius) are at the top of the file, so the real app's theme
+  can be copied from them later. The current values are placeholders, not decisions.
+- Screen names match the file names in `src/screens/` (`NotificationsScreen` is
+  `src/screens/NotificationsScreen.tsx`), so a design and its code are easy to match up.
+
+## How the file is organized
+1. **Tokens**: colors, spacing, type.
+2. **Viewer CSS**: page, sidebar, panels, phone frame, shared screen pieces.
+3. **Engine**: routing, theme, panel, boards. Normally not edited.
+4. **Screens**: one block per screen. Add a screen by copying the `NotificationsScreen` block and
+   changing its states, variants, controls, `render` function and notes.
+
+A screen is registered with `Design.screen({ name, folder, summary, states, variants, controls, ui,
+render, act, notes })`. `render(c)` returns the screen's HTML from `c.state`, `c.variant`, `c.data` (the
+data panel values) and `c.ui` (taps made inside the screen). If the file becomes too long to work in
+(roughly 2,000 lines), split section 4 into one file per screen under `docs/design/screens/` and add a
+small build step that joins them back into this one file. Not needed yet.
+
+## What each screen design contains
+1. **Purpose**: one or two sentences.
+2. **The screen**: interactive, with its states.
+3. **Data**: where each piece comes from, using the calls in `guides/brightspace-api-findings.md`, and what
+   is missing or must be merged (for example due dates come from calendar events, assignment folders and
+   quizzes).
+4. **Interactions**: what each tap, swipe or long press does.
+5. **Variants**: when there is a real choice, show A and B and mark the chosen one.
+6. **Data panel controls**: the numbers and toggles that matter for this screen.
+7. **Open questions** and a **decision link** (a short file in `decisions/` once chosen).
+
+## Process for each screen
+1. Agree the purpose and the data first.
+2. Draft the screen with all of its states and the controls that stress it.
+3. Owner reviews in the browser and says what to change.
+4. Repeat until accepted, then record any real decision.
+5. The real screen is built from the accepted design, in its own branch and pull request.
+
+## Where to start (proposed)
+Start with the things the owner dislikes most and Pulse does worst, since they are the reason the app
+exists: **Today** (everything due, merged across courses), **Grades**, the **calendar** view, and how
+**notifications** look. The calendar is not in `architecture/navigation.md` yet, so it needs to be placed
+in the screen map.
+
+## Other ways to share the design (instead of Claude artifacts)
+- **The file in the repo** (current): works offline, reviewed in pull requests, nothing to host.
+- **GitHub Pages** from the public repo: the same file, viewable on the phone through a link. Free, but
+  public, so fake data only (already a rule).
+- **Figma**: better for pixel work and component libraries, but it is not HTML and the clickable parts are
+  more limited. Could be added later for polish.
+- **Real React Native screens with fake data**: the most accurate, but it is the app itself, so it comes
+  after the HTML stage.
+
+## Owner's tips so far
+- HTML, viewable without extra steps; no Claude artifacts.
+- Screens organized like the real app. Settings such as theme kept between views.
+- Every screen visible together on one page, plus click-through.
+- A clickable path, including the folder level.
+- A vertical panel to change the data (counts, toggles) next to the app.
+- Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.
