@@ -43,8 +43,9 @@ option.
 - Read-only requests only, unless the owner explicitly approves a specific write.
 - Keep request rates low. Cache results.
 - Never commit session cookies, tokens, passwords, or `.env` files. Never print them in logs or chat.
-- This app is for the owner's own account only.
-- Do not enter the owner's credentials anywhere. The owner signs in themself.
+- Each person uses the app only with their own Dal account, on their own phone. Nothing is sent to a server
+  or to anyone else (decision 0009).
+- Do not enter anyone's credentials anywhere. Each person signs in themself.
 - What the API actually returns for Dal is recorded in `docs/guides/brightspace-api-findings.md`.
 
 ## Device testing
@@ -53,7 +54,8 @@ check that the app is the focused window and take a fresh screenshot. Tap once, 
 Never press anything that sends or posts something.
 
 ## Stack (see docs/decisions for the reasons)
-- React Native (Android only for now), TypeScript
+- React Native, TypeScript. Android first and the only tested target. iOS stays buildable but is not the
+  focus, so keep Android-only code out of shared screens and logic (decision 0009)
 - Expo modules and dev builds, but NOT Expo Router
 - React Navigation 7 (static API). Move to 8 once it is stable, see decision 0007
 - TanStack Query for fetched data, expo-sqlite for personal data (Drizzle is decided later, see decision 0006)
@@ -61,4 +63,12 @@ Never press anything that sends or posts something.
 - Commit `android/` to the repo so leaving Expo later stays easy
 
 ## Commands
-To be filled in once the project is scaffolded.
+- Install: `npm install`
+- Add an Expo-managed package: `npx expo install <package>` (ask first, see Working style)
+- Start the dev server: `npm start`
+- Type-check: `npm run typecheck`
+- Check the project: `npx expo-doctor`
+- Regenerate `android/` after changing `app.json`: `npx expo prebuild --platform android`
+- Build a debug APK: `cd android && ./gradlew assembleDebug`
+- Generate `ios/` (on a Mac, for an iPhone build, not the main focus): `npx expo prebuild --platform ios`, then open it in Xcode
+- Build and install on a device or emulator: `npm run android` (only when the owner asks)

@@ -161,3 +161,22 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Expo
+.expo/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+
+# Native build output and signing files (android/ itself is committed, see docs/decisions/0001)
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# ios/ is generated on the Mac that builds for iPhone, not committed (see docs/decisions/0009)
+/ios/
