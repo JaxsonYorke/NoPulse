@@ -150,7 +150,6 @@ button { cursor: pointer; }
 .centered { padding: 56px 32px; text-align: center; color: var(--muted); }
 .centered h2 { color: var(--text); font-size: var(--text-l); margin: 12px 0 4px; }
 .primary-btn { margin-top: 16px; background: var(--accent); color: var(--accent-text); border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 600; }
-.banner.top { text-align: center; font-weight: 600; background: var(--text); color: var(--bg); }
 .skeleton-title { height: 12px; width: 90px; margin: 22px 16px 6px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 .skeleton { height: 64px; margin: 12px 16px; border-radius: var(--radius-m); background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
@@ -342,6 +341,51 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .welcome p { color: var(--muted); margin: 0; max-width: 280px; line-height: 1.5; }
 .welcome .small { font-size: var(--text-s); margin-top: 16px; }
 
+/* ---- offline notice: A strip under the top bar, B floating pill, C snackbar at the bottom ---- */
+.phone-body { position: relative; }
+.phone-body > * { order: 3; }
+.phone-body > .bar { order: 1; }
+.phone-body > .offline.strip { order: 2; }
+.offline { font-size: var(--text-s); color: var(--text); }
+.offline .icon { width: 16px; height: 16px; color: var(--due); }
+.offline small { display: block; color: var(--muted); font-weight: 400; }
+.offline.ok .icon { color: var(--grade); }
+.offline .spin { display: inline-flex; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.offline .text-btn { padding: 2px 8px; font-size: var(--text-s); white-space: nowrap; }
+.offline.strip { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); flex: none; }
+.offline.strip .grow { flex: 1; min-width: 0; }
+.offline.pill { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .18); white-space: nowrap; font-weight: 600; }
+.offline.snack { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--text); color: var(--bg); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.phone-body:has(.tabs) .offline.snack { bottom: 72px; }
+.offline.snack .icon { color: var(--bg); }
+.offline.snack small { color: var(--bg); opacity: .75; }
+.offline.snack .text-btn { color: var(--bg); text-decoration: underline; }
+.ds-mini { position: relative; }
+.ds-mini .offline.pill, .ds-mini .offline.snack { position: static; transform: none; box-shadow: none; margin: 8px; }
+
+/* ---- skeletons that match the real layout ---- */
+.sk { background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.sk-circle { border-radius: 50%; flex: none; }
+.sk-line { height: 12px; border-radius: 6px; }
+.sk-pill { height: 24px; border-radius: 12px; }
+.sk-head { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 16px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.sk-compact { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.sk-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 52px; background: var(--surface); border-bottom: 1px solid var(--line); }
+
+/* ---- settings pages, confirm dialog ---- */
+.p-row .sel { color: var(--accent-ink); }
+.p-row.off { opacity: .5; }
+.p-row .p-sub { display: block; font-size: var(--text-s); color: var(--muted); margin-top: 2px; }
+.notice-card { margin: 12px 16px; padding: 12px 14px; border-radius: var(--radius-m); background: var(--surface); border: 1px solid var(--line); font-size: var(--text-m); line-height: 1.5; }
+.notice-card b { display: block; margin-bottom: 2px; }
+.notice-card .text-btn { padding: 6px 0; }
+.scrim { position: absolute; inset: 0; z-index: 4; background: rgba(0, 0, 0, .5); display: grid; place-items: center; padding: 24px; }
+.dialog { background: var(--surface); border-radius: 18px; padding: 20px; width: 100%; max-width: 320px; }
+.dialog h2 { margin: 0 0 8px; font-size: var(--text-l); }
+.dialog p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; font-size: var(--text-m); }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
 /* styles used only by NotificationsScreen */
 .group-title { padding: 16px 16px 6px; font-size: var(--text-s); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 16px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); }
@@ -366,7 +410,11 @@ body.comment-mode .phone-body { cursor: crosshair; }
      a reload here, as a JSON array of the same objects the viewer makes. -->
 <script type="application/json" id="design-comments">[
 {"screen":"DesignSystem","view":"interactive","state":"page","variant":"-","data":{},"status":"done","id":"c-ds1-dal-colours","at":"2026-11-30T19:00:00.000Z","target":{"label":"li \"The accent (a blue now): keep it, or pick a Dal-flavoured or\"","selector":"section:nth-child(4) > ul:nth-child(14) > li:nth-child(1)"},"text":"Yeah lets try to use dal colours a bit","reply":"Done. The accent is now Dal's Beak Gold #FFD400 with Wingtip Black #242424 for text, from Dal's brand page. Gold is used as a fill (buttons, selected chips, badges, the avatar). Where the accent is text or an icon on white, a darker gold is used (#7a5c00), since plain gold is too pale. Every contrast pair passes AA. See the new open decision about how much Dal to use."},
-{"screen":"DesignSystem","view":"interactive","state":"page","variant":"-","data":{},"status":"done","id":"c-ds2-softer","at":"2026-11-30T19:01:00.000Z","target":{"label":"h3 \"SURFACES\"","selector":"section:nth-child(4) > h3:nth-child(3)"},"text":"I think that I want it to be a bit softer than just straight black","reply":"Done. Dark mode is now charcoal: background #232323, cards #2d2d2d, raised parts #383838, and warm off-white text instead of near-white. Nothing is pure black. Light mode uses warm off-white too. Tell me if it should be lighter still."}
+{"screen":"DesignSystem","view":"interactive","state":"page","variant":"-","data":{},"status":"done","id":"c-ds2-softer","at":"2026-11-30T19:01:00.000Z","target":{"label":"h3 \"SURFACES\"","selector":"section:nth-child(4) > h3:nth-child(3)"},"text":"I think that I want it to be a bit softer than just straight black","reply":"Done. Dark mode is now charcoal: background #232323, cards #2d2d2d, raised parts #383838, and warm off-white text instead of near-white. Nothing is pure black. Light mode uses warm off-white too. Tell me if it should be lighter still."},
+{"id":"c-pr3","at":"2026-11-30T20:00:00.000Z","screen":"ProfileScreen","view":"interactive","state":"offline","variant":"A","data":{"hasPicture":false,"longName":false,"pronouns":true},"target":{"label":"div \"Offline. Showing what was saved on this phone.\"","selector":"div:nth-child(1)"},"text":"I dont like this, we need to find a different banner","status":"done","reply":"The black bar is gone. Offline is now a shared component with three options to compare: A a soft strip under the top bar (cloud icon, 'Offline \u00b7 showing saved data', when it was last updated, and Retry), B a floating pill, C a snackbar above the tab bar. Pick one on components/OfflineNotice and every screen follows. A is the default for now."},
+{"id":"c-pr4","at":"2026-11-30T20:01:00.000Z","screen":"ProfileScreen","view":"interactive","state":"loading","variant":"A","data":{"hasPicture":false,"longName":false,"pronouns":true},"target":{"label":"div.skeleton","selector":"div:nth-child(2) > div:nth-child(1)"},"text":"We should make a more accurate skeleton","status":"done","reply":"The Profile skeleton now has the same shapes as the real page: the avatar circle, name, username, the signed-in chip, three settings rows (icon, label, value) and the sign-out button. The compact header variant has its own skeleton too. The other screens still use simple blocks. Say if you want the same treatment for them."},
+{"id":"c-pr5","at":"2026-11-30T20:02:00.000Z","screen":"ProfileScreen","view":"interactive","state":"normal","variant":"A","data":{"hasPicture":false,"longName":false,"pronouns":true},"target":{"label":"div \"NOTIFICATIONS\"","selector":"div:nth-child(2) > div:nth-child(2)"},"text":"I think that we should make these catagories that you click into not putting these options here in this menu","status":"done","reply":"Done. Notifications, Appearance and About are now rows that open their own pages, and the switches moved to a new Notification settings page. I designed all three pages (NotificationSettingsScreen, AppearanceScreen, AboutScreen). The row values show the current setting, like '3 on' and 'System'."},
+{"id":"c-pr6","at":"2026-11-30T20:03:00.000Z","screen":"ProfileScreen","view":"interactive","state":"offline","variant":"B","data":{"hasPicture":false,"longName":false,"pronouns":true},"target":null,"text":"Yeah like, I want these settings tabs, but with the \"Settings on the apge\" profile header thing","status":"done","reply":"Done. Variant A is now exactly that: the big header (picture, name, username, signed-in line) above the settings rows that open their own pages. Variant B keeps the compact header with the same rows, in case you want to compare. The inline switches from the first design are gone."}
 ]</script>
 
 <script>
@@ -642,7 +690,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
   }
 
   // The element a click landed on, described for a human and as a path that can find it again.
-  var TARGETS = "button, a, h1, h2, input, .item, .chip, .banner, .group-title, .skeleton, .course-card, .course-row, .p-row, .tab, .bar, .avatar, .pill, .todo, .gcourse, .news-row, .next-card";
+  var TARGETS = "button, a, h1, h2, input, .item, .chip, .banner, .group-title, .skeleton, .course-card, .course-row, .p-row, .tab, .bar, .avatar, .pill, .todo, .gcourse, .news-row, .next-card, .offline, .notice-card, .dialog, .sk-head, .sk-compact, .sk-row";
   function describe(el) {
     var lab = el.closest(".ds") ? el.closest("[data-label]") : null;   // design system parts carry their own label
     var t = lab || el.closest(TARGETS) || el; var body = t.closest(".phone-body") || t.closest(".ds");
@@ -873,12 +921,28 @@ body.comment-mode .phone-body { cursor: crosshair; }
       return '<button class="tab" data-goto="' + t[2] + '"' + (on ? ' aria-current="page"' : "") + ">" + (lib ? iconIn(lib, t[0], { active: on }) : icon(t[0], { active: on })) + "<span>" + t[1] + "</span></button>";
     }).join("") + "</div>";
   }
-  function offlineBar() { return '<div class="banner top">Offline. Showing what was saved on this phone.</div>'; }
+  function ago(m) { m = Math.max(0, Math.round(m)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago"; }
+  // The "offline, showing saved data" notice. Variant A: strip under the top bar. B: floating pill. C: snackbar at the bottom.
+  function offlineNotice(variant, o) {
+    o = o || {}; var kind = o.kind || "offline", minutes = o.minutes === undefined ? 12 : o.minutes;
+    var ic = kind === "restored" ? icon("check") : kind === "reconnecting" ? '<span class="spin">' + icon("refresh") + "</span>" : icon("offline");
+    var title = kind === "restored" ? "Back online" : kind === "reconnecting" ? "Reconnecting…" : "Offline";
+    var retry = kind === "offline" && o.retry !== false ? '<button class="text-btn" data-set-state="normal">Retry</button>' : "";
+    var cls = "offline " + (variant === "B" ? "pill" : variant === "C" ? "snack" : "strip") + (kind === "restored" ? " ok" : "");
+    if (variant === "B") { return '<div class="' + cls + '">' + ic + "<span>" + title + (kind === "offline" ? " · saved " + ago(minutes) : "") + "</span></div>"; }
+    if (variant === "C") { return '<div class="' + cls + '">' + ic + '<span style="flex:1">' + (kind === "offline" ? "You're offline. Showing saved data." : title) + "</span>" + retry + "</div>"; }
+    return '<div class="' + cls + '">' + ic + '<span class="grow"><b>' + title + "</b>" + (kind === "offline" ? " · showing saved data<small>Updated " + ago(minutes) + "</small>" : "") + "</span>" + retry + "</div>";
+  }
+  // What the screens use when they are in their Offline state. The style comes from the OfflineNotice component page.
+  function offlineBar() {
+    var s = Design.sessionOf("OfflineNotice");
+    return offlineNotice(s ? s.variant : "A", { kind: "offline", minutes: s ? s.data.minutes : 12, retry: s ? s.data.retry : true });
+  }
   function switchHtml(on, act, arg, label) {
     return '<button class="switch" role="switch" aria-checked="' + (!!on) + '" aria-label="' + label + '" data-act="' + act + '" data-arg="' + arg + '"></button>';
   }
 
-  Design.ui = { icon: icon, iconIn: iconIn, libs: LIBS, libIds: LIB_IDS, iconData: ICON_DATA, avatar: avatar, topBar: topBar, tabBar: tabBar, offlineBar: offlineBar, switchHtml: switchHtml, bellBadge: bellBadge };
+  Design.ui = { icon: icon, iconIn: iconIn, libs: LIBS, libIds: LIB_IDS, iconData: ICON_DATA, avatar: avatar, topBar: topBar, tabBar: tabBar, offlineBar: offlineBar, offlineNotice: offlineNotice, switchHtml: switchHtml, bellBadge: bellBadge };
 })();
 
 /* ---- components/MainTopBar  (mirrors src/components/MainTopBar.tsx) ---- */
@@ -909,72 +973,195 @@ Design.screen({
     '<h2>Open questions</h2><ul><li>Dot or count?</li><li>Does the picture load with the session, the way the data calls do? Needs a device test. Until then, initials.</li><li>Should the bar also carry a search or filter action on some screens?</li></ul>'
 });
 
-/* ---- screens/ProfileScreen  (mirrors src/screens/ProfileScreen.tsx) ---- */
+/* ---- components/OfflineNotice  (mirrors src/components/OfflineNotice.tsx) ---- */
 Design.screen({
-  name: "ProfileScreen", folder: "screens",
-  summary: "Who is signed in, a few app settings, and sign out. Opened from the profile picture.",
-  states: [
-    { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "error", label: "Error" },
-    { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
-  ],
-  variants: [{ id: "A", label: "A: settings on the page" }, { id: "B", label: "B: short list of sub-pages" }],
+  name: "OfflineNotice", folder: "components",
+  summary: "How a screen says it is showing saved data because the phone is offline.",
+  states: [{ id: "offline", label: "Offline" }, { id: "reconnecting", label: "Reconnecting" }, { id: "restored", label: "Back online" }],
+  variants: [{ id: "A", label: "A: strip under the top bar" }, { id: "B", label: "B: floating pill" }, { id: "C", label: "C: snackbar at the bottom" }],
   controls: [
-    { id: "hasPicture", label: "Has profile picture", type: "toggle", value: false },
-    { id: "longName", label: "Very long name", type: "toggle", value: false },
-    { id: "pronouns", label: "Show pronouns", type: "toggle", value: true }
+    { id: "minutes", label: "Minutes since last update", type: "number", min: 0, max: 4000, value: 12 },
+    { id: "retry", label: "Show the Retry button", type: "toggle", value: true }
   ],
-  ui: function () { return { notify: { due: true, grade: true, news: true } }; },
   render: function (c) {
-    var A = Design.ui, d = c.data, st = c.state, ui = c.ui;
-    var name = d.longName ? "Alexandria Montgomery-Featherstonehaugh Student" : "Alex Student";
-    var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen" }) + '<div class="content">';
-    if (st === "loading") {
-      html += '<div class="skeleton card"></div><div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-    } else if (st === "error") {
-      html += '<div class="centered"><h2>Could not load your profile</h2><p>Brightspace did not answer. Your settings are still saved on this phone.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
-    } else if (st === "signedout") {
-      html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see your profile.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>';
-    } else if (c.variant === "A") {
-      html += '<div class="p-head">' + A.avatar({ large: true, picture: d.hasPicture }) + '<div class="p-name">' + name + '</div><div class="p-user">astudent' + (d.pronouns ? " · they/them" : "") +
-        '</div><div class="p-chip"><i></i>Signed in to Dal Brightspace</div></div>' +
-        '<div class="group-title">Notifications</div>' +
-        '<div class="p-row"><span class="p-label">Due soon</span>' + A.switchHtml(ui.notify.due, "toggle", "due", "Due soon") + "</div>" +
-        '<div class="p-row"><span class="p-label">New grades</span>' + A.switchHtml(ui.notify.grade, "toggle", "grade", "New grades") + "</div>" +
-        '<div class="p-row"><span class="p-label">Announcements</span>' + A.switchHtml(ui.notify.news, "toggle", "news", "Announcements") + "</div>" +
-        '<div class="group-title">Appearance</div>' +
-        '<button class="p-row" data-act="nav" data-arg="Theme"><span class="p-label">Theme</span><span class="p-val">System' + A.icon("forward") + "</span></button>" +
-        '<div class="group-title">About</div>' +
-        '<div class="p-row"><span class="p-label">Version</span><span class="p-val">1.0.0</span></div>' +
-        '<button class="p-row" data-act="nav" data-arg="Dal Brightspace in the browser"><span class="p-label">Open Brightspace in the browser</span>' + A.icon("external") + "</button>" +
-        '<div class="p-note">Your sign-in and your data stay on this phone. Nothing is sent anywhere else.</div>' +
-        '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
-    } else {
-      html += '<div class="p-compact">' + A.avatar({ picture: d.hasPicture }) + '<div style="min-width:0"><div class="p-name">' + name + '</div><div class="p-user">astudent' + (d.pronouns ? " · they/them" : "") + "</div></div></div>" +
-        '<div class="group-title">Settings</div>' +
-        '<button class="p-row" data-act="nav" data-arg="Notifications settings">' + A.icon("bell") + '<span class="p-label">Notifications</span><span class="p-val">' + A.icon("forward") + "</span></button>" +
-        '<button class="p-row" data-act="nav" data-arg="Appearance">' + A.icon("moon") + '<span class="p-label">Appearance</span><span class="p-val">System' + A.icon("forward") + "</span></button>" +
-        '<button class="p-row" data-act="nav" data-arg="About">' + A.icon("info") + '<span class="p-label">About</span><span class="p-val">' + A.icon("forward") + "</span></button>" +
-        '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
+    var A = Design.ui, rows = "";
+    ["Sample Course", "Example Studies", "Fake Science", "Demo Arts", "Mock Maths", "Test Language"].forEach(function (n, i) {
+      rows += '<div class="p-row"><span class="p-label">' + n + '<span class="p-sub">Next: Assignment ' + (i + 2) + ' · Tomorrow, 11:59 PM</span></span></div>';
+    });
+    return A.topBar({ kind: "main", title: "Courses" }) + A.offlineNotice(c.variant, { kind: c.state, minutes: c.data.minutes, retry: c.data.retry }) + '<div class="content">' + rows + "</div>" + A.tabBar("courses");
+  },
+  notes:
+    '<h2>Purpose</h2><p>Replaces the black bar that was at the top of every screen. When the phone is offline, every screen shows what it saved last time and says so with this notice. It is shared, so the style chosen here is used by all screens in this viewer.</p>' +
+    '<h2>Variants</h2><ul><li><b>A: strip under the top bar.</b> A soft grey strip with a cloud icon, "Offline · showing saved data", and when it was last updated. Takes a little space, never covers content. The retry button sits on the right.</li><li><b>B: floating pill.</b> A small rounded chip under the top bar that floats over the content. Takes no space, but can cover the first row.</li><li><b>C: snackbar at the bottom.</b> A dark rounded message above the tab bar, the Android way. Familiar, but the dark colour is close to the old bar.</li></ul>' +
+    '<h2>States</h2><ul><li><b>Offline</b>, <b>Reconnecting</b> (a spinner, no button) and <b>Back online</b> (a green tick, which would disappear after about two seconds). The screens in this viewer only show the Offline one.</li></ul>' +
+    '<h2>Data</h2><p>"Updated N min ago" is the time the app last got data from Brightspace, kept on the phone (the query cache, later the local database). Offline is detected when a request fails, or by the phone reporting no connection (needs a small library, not decided).</p>' +
+    '<h2>Open questions</h2><ul><li>Which of A, B or C?</li><li>Should the notice also appear on pushed screens that work fully offline, like the settings pages? (Currently not.)</li><li>Tapping it could explain what offline means. Worth it?</li></ul>'
+});
+
+/* ---- screens/ProfileScreen  (mirrors src/screens/ProfileScreen.tsx) ---- */
+(function () {
+  function sk(cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; }
+  // A skeleton that has the same shapes as the real screen, so nothing jumps when the data arrives.
+  function skeleton(variant) {
+    var rows = "";
+    [150, 120, 90].forEach(function (w) { rows += '<div class="sk-row">' + sk("sk-circle", "width:28px;height:28px") + sk("sk-line", "width:" + w + "px;height:14px") + sk("sk-line", "width:48px;margin-left:auto") + "</div>"; });
+    var head = variant === "A"
+      ? '<div class="sk-head">' + sk("sk-circle", "width:88px;height:88px") + sk("sk-line", "width:55%;height:20px") + sk("sk-line", "width:35%") + sk("sk-pill", "width:190px") + "</div>"
+      : '<div class="sk-compact">' + sk("sk-circle", "width:34px;height:34px") + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' + sk("sk-line", "width:50%;height:16px") + sk("sk-line", "width:30%") + "</div></div>";
+    return head + '<div class="skeleton-title"></div>' + rows + '<div style="display:flex;justify-content:center;padding:24px">' + sk("sk-pill", "width:140px;height:40px") + "</div>";
+  }
+  function navRow(icon, label, value, target) {
+    var A = Design.ui;
+    return '<button class="p-row" data-act="nav" data-arg="' + target + '">' + A.icon(icon) + '<span class="p-label">' + label + '</span><span class="p-val">' + value + A.icon("forward") + "</span></button>";
+  }
+
+  Design.screen({
+    name: "ProfileScreen", folder: "screens",
+    summary: "Who is signed in, with settings that open their own pages, and sign out.",
+    states: [
+      { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "error", label: "Error" },
+      { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+    ],
+    variants: [{ id: "A", label: "A: big header, then settings" }, { id: "B", label: "B: compact header, then settings" }],
+    controls: [
+      { id: "hasPicture", label: "Has profile picture", type: "toggle", value: false },
+      { id: "longName", label: "Very long name", type: "toggle", value: false },
+      { id: "pronouns", label: "Show pronouns", type: "toggle", value: true }
+    ],
+    ui: function () { return { confirm: false }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui;
+      var name = d.longName ? "Alexandria Montgomery-Featherstonehaugh Student" : "Alex Student";
+      var user = "astudent" + (d.pronouns ? " · they/them" : "");
+      var notif = Design.sessionOf("NotificationSettingsScreen"), appr = Design.sessionOf("AppearanceScreen");
+      var onCount = ["due", "grade", "news"].filter(function (k) { return notif.ui.notify[k]; }).length;
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen" }) + '<div class="content">';
+      if (st === "loading") {
+        html += skeleton(c.variant);
+      } else if (st === "error") {
+        html += '<div class="centered"><h2>Could not load your profile</h2><p>Brightspace did not answer. Your settings are still saved on this phone.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+      } else if (st === "signedout") {
+        html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see your profile.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>';
+      } else {
+        html += c.variant === "A"
+          ? '<div class="p-head">' + A.avatar({ large: true, picture: d.hasPicture }) + '<div class="p-name">' + name + '</div><div class="p-user">' + user + '</div><div class="p-chip"><i></i>Signed in to Dal Brightspace</div></div>'
+          : '<div class="p-compact">' + A.avatar({ picture: d.hasPicture }) + '<div style="min-width:0"><div class="p-name">' + name + '</div><div class="p-user">' + user + "</div></div></div>";
+        html += '<div class="group-title">Settings</div>' +
+          navRow("bell", "Notifications", onCount + " on", "NotificationSettingsScreen") +
+          navRow("moon", "Appearance", appr.ui.theme, "AppearanceScreen") +
+          navRow("info", "About", "", "AboutScreen") +
+          '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
+      }
+      html += "</div>";
+      if (ui.confirm) {
+        html += '<div class="scrim"><div class="dialog" role="dialog" aria-label="Sign out"><h2>Sign out of Dal Brightspace?</h2><p>You will need to sign in again. Your settings stay on this phone.</p><div class="actions"><button class="text-btn" data-act="cancel">Cancel</button><button class="text-btn" data-act="confirm" style="color:var(--danger)">Sign out</button></div></div></div>';
+      }
+      return html;
+    },
+    act: function (action, el, c) {
+      if (action === "nav") { c.goto(el.dataset.arg); }
+      if (action === "signout") { c.ui.confirm = true; }
+      if (action === "cancel") { c.ui.confirm = false; }
+      if (action === "confirm") { c.ui.confirm = false; c.toast("Would sign out. Sign-out is not built yet."); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Shows who is signed in, links to the few settings the app has, and is where signing out lives. Opened from the profile picture at the top left of the main screens. A pushed screen with a back arrow.</p>' +
+      '<h2>What changed after review</h2><ul><li>The settings are no longer switches on this page. Each one is a <b>row that opens its own page</b>: Notifications, Appearance, About.</li><li>The <b>big header</b> (picture, name, username, signed-in line) from the first variant A is kept, joined to the rows from the old variant B. That is the owner\'s choice.</li><li>The loading state now has a <b>skeleton with the same shapes</b> as the real page, so nothing jumps.</li><li>Offline uses the shared <code>OfflineNotice</code>, not the black bar.</li></ul>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr>' +
+      '<tr><td>Name, username, pronouns</td><td><code>whoami</code> (verified): <code>FirstName</code>, <code>LastName</code>, <code>UniqueName</code>, <code>Pronouns</code>. There is no display name, so the name is first plus last.</td></tr>' +
+      '<tr><td>Picture</td><td><code>profile/myProfile/image</code> (docs only, untested). Initials when there is none.</td></tr>' +
+      '<tr><td>"3 on", "System"</td><td>The settings pages, kept in the local database (phase 3).</td></tr>' +
+      '<tr><td>Sign out</td><td>Clears the WebView session. <b>Not built yet</b>: it needs a cookie library (decision 0010).</td></tr></table>' +
+      '<h2>Variants</h2><ul><li><b>A: big header.</b> A large picture and name. Friendly, takes more room.</li><li><b>B: compact header.</b> A small picture and name in one row. More of the settings visible at once.</li></ul>' +
+      '<h2>States</h2><ul><li>Normal, Loading, Error, Signed out, Offline. Tap Sign out to see the confirmation.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Big or compact header?</li><li>Anything else that should be a settings row, such as "clear saved data" or "send feedback"?</li><li>Should the profile also show the courses you are in, or the terms?</li></ul>'
+  });
+})();
+
+/* ---- screens/NotificationSettingsScreen  (mirrors src/screens/NotificationSettingsScreen.tsx) ---- */
+Design.screen({
+  name: "NotificationSettingsScreen", folder: "screens",
+  summary: "Which things the app tells you about, and when.",
+  states: [{ id: "normal", label: "Normal" }, { id: "blocked", label: "Phone permission off" }],
+  variants: [{ id: "A", label: "A: switches and a reminder choice" }],
+  ui: function () { return { notify: { due: true, grade: true, news: true }, lead: "1 day" }; },
+  render: function (c) {
+    var A = Design.ui, ui = c.ui, blocked = c.state === "blocked";
+    var KINDS = [["due", "Due soon", "Assignments, quizzes and other work coming due"], ["grade", "New grades", "When a grade is posted"], ["news", "Announcements", "New posts from your instructors"]];
+    var html = A.topBar({ kind: "pushed", title: "Notification settings", back: "ProfileScreen" }) + '<div class="content">';
+    if (blocked) {
+      html += '<div class="notice-card"><b>Notifications are off for NoPulse on this phone</b>Turn them on in Android settings to get alerts. Your choices below are saved, but nothing is shown until then.<br><button class="text-btn" data-act="phone">Open phone settings</button></div>';
     }
-    return html + "</div>";
+    html += '<div class="group-title">Tell me about</div>';
+    KINDS.forEach(function (k) {
+      html += '<div class="p-row' + (blocked ? " off" : "") + '"><span class="p-label">' + k[1] + '<span class="p-sub">' + k[2] + "</span></span>" + A.switchHtml(ui.notify[k[0]], "toggle", k[0], k[1]) + "</div>";
+    });
+    if (ui.notify.due) {
+      html += '<div class="group-title">Remind me before something is due</div>';
+      ["1 hour", "3 hours", "1 day", "2 days"].forEach(function (opt) {
+        html += '<button class="p-row' + (blocked ? " off" : "") + '" data-act="lead" data-arg="' + opt + '"><span class="p-label">' + opt + ' before</span>' + (ui.lead === opt ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>";
+      });
+    }
+    return html + '<div class="p-note">Checking for new grades and announcements while the app is closed only works while your sign-in is still valid.</div></div>';
   },
   act: function (action, el, c) {
     if (action === "toggle") { c.ui.notify[el.dataset.arg] = !c.ui.notify[el.dataset.arg]; }
-    if (action === "nav") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); }
-    if (action === "signout") { c.toast("Would ask to confirm, then sign out. Sign-out is not built yet."); }
+    if (action === "lead") { c.ui.lead = el.dataset.arg; }
+    if (action === "phone") { c.toast("Would open the phone's own settings for NoPulse"); }
   },
   notes:
-    '<h2>Purpose</h2><p>Shows who is signed in, holds the few settings the app has, and is where signing out lives. Opened from the profile picture at the top left of the main screens. A pushed screen with a back arrow.</p>' +
-    '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr>' +
-    '<tr><td>Name, username, pronouns</td><td><code>whoami</code> (verified): <code>FirstName</code>, <code>LastName</code>, <code>UniqueName</code>, <code>Pronouns</code>. There is no display name, so the name is first plus last.</td></tr>' +
-    '<tr><td>Picture</td><td><code>profile/myProfile/image</code> (docs only, untested). Initials when there is none.</td></tr>' +
-    '<tr><td>Notification switches, theme</td><td>Local database (phase 3). Not Brightspace.</td></tr>' +
-    '<tr><td>Version</td><td>The app itself.</td></tr>' +
-    '<tr><td>Sign out</td><td>Clears the WebView session. <b>Not built yet</b>: it needs a cookie library (decision 0010).</td></tr></table>' +
-    '<h2>Variants</h2><ul><li><b>A: settings on the page.</b> Everything visible at once, with the notification switches inline. Longer.</li><li><b>B: short list.</b> A compact header and three rows that open their own pages. Calmer, but needs three more screens.</li></ul>' +
-    '<h2>States</h2><ul><li><b>Normal</b>, <b>Loading</b> (placeholder blocks), <b>Error</b> (try again), <b>Signed out</b> (sign in again).</li><li><b>Offline</b>: the saved name and settings, with the bar at the very top.</li></ul>' +
-    '<h2>Interactions</h2><ul><li>The notification switches work in variant A.</li><li>Sign out would ask to confirm first. Here it shows a message.</li></ul>' +
-    '<h2>Open questions</h2><ul><li>Should the three notification switches be here, or in their own page? (Variant A vs B.)</li><li>Do you want a "per course" notification control later?</li><li>Should the theme choice (system, light, dark) be offered at all, or follow the phone?</li><li>Anything else that should live on this page, such as "clear saved data"?</li></ul>'
+    '<h2>Purpose</h2><p>Chooses which kinds of notification the app sends, and how early to remind about due dates. Opened from Profile, Notifications.</p>' +
+    '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>The switches and the reminder time</td><td>Local database (phase 3)</td></tr>' +
+    '<tr><td>Phone permission</td><td>The notifications permission on the phone (the Expo notifications module, not yet added)</td></tr>' +
+    '<tr><td>What triggers a notification</td><td>The app compares what Brightspace returns with what it saw last time: new grades by <code>LastModified</code>, new announcements by id, due dates by time.</td></tr></table>' +
+    '<h2>Honest limit</h2><p>New grades and announcements are only noticed when the app checks Brightspace. That works while the app is open, and in the background only while the sign-in is still valid (decision 0003). Due-soon reminders can be scheduled on the phone, so they work offline.</p>' +
+    '<h2>States</h2><ul><li><b>Normal</b>. <b>Phone permission off</b>: a card explains, with a button to the phone settings, and the options are greyed.</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Per-course control later (mute one course)?</li><li>Quiet hours (no alerts at night)?</li><li>Should there be a test notification button?</li></ul>'
+});
+
+/* ---- screens/AppearanceScreen  (mirrors src/screens/AppearanceScreen.tsx) ---- */
+Design.screen({
+  name: "AppearanceScreen", folder: "screens",
+  summary: "Light, dark, or follow the phone.",
+  states: [{ id: "normal", label: "Normal" }],
+  variants: [{ id: "A", label: "A: three choices" }],
+  ui: function () { return { theme: "System" }; },
+  render: function (c) {
+    var A = Design.ui, ui = c.ui;
+    var html = A.topBar({ kind: "pushed", title: "Appearance", back: "ProfileScreen" }) + '<div class="content"><div class="group-title">Theme</div>';
+    [["System", "Follows your phone's light or dark setting"], ["Light", ""], ["Dark", "Soft charcoal, not black"]].forEach(function (t) {
+      html += '<button class="p-row" data-act="theme" data-arg="' + t[0] + '"><span class="p-label">' + t[0] + (t[1] ? '<span class="p-sub">' + t[1] + "</span>" : "") + "</span>" + (ui.theme === t[0] ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>";
+    });
+    return html + '<div class="p-note">Text size follows the font size you set in your phone\'s settings.</div></div>';
+  },
+  act: function (action, el, c) { if (action === "theme") { c.ui.theme = el.dataset.arg; } },
+  notes:
+    '<h2>Purpose</h2><p>Lets the owner pick light, dark, or follow the phone. Opened from Profile, Appearance.</p>' +
+    '<h2>Data</h2><p>The choice is kept in the local database (phase 3). The default is System. Nothing comes from Brightspace.</p>' +
+    '<h2>Open questions</h2><ul><li>Is a theme choice worth a page at all, or should the app just follow the phone? Other settings could join it later (for example list density).</li><li>A preview of the colours here?</li></ul>'
+});
+
+/* ---- screens/AboutScreen  (mirrors src/screens/AboutScreen.tsx) ---- */
+Design.screen({
+  name: "AboutScreen", folder: "screens",
+  summary: "What this app is, its version, and how your data is used.",
+  states: [{ id: "normal", label: "Normal" }],
+  variants: [{ id: "A", label: "A: header and a few rows" }],
+  render: function (c) {
+    var A = Design.ui;
+    return A.topBar({ kind: "pushed", title: "About", back: "ProfileScreen" }) + '<div class="content">' +
+      '<div class="p-head"><span class="avatar lg" style="border-radius:22px;margin:0 auto 12px;display:grid">N</span><div class="p-name">NoPulse</div><div class="p-user">Version 1.0.0</div><div class="p-chip">An unofficial app. Not made by Dal or D2L.</div></div>' +
+      '<div class="notice-card"><b>Your data</b>Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone. Nothing is sent to any other server, and the app never sees your password.</div>' +
+      '<div class="group-title">More</div>' +
+      '<div class="p-row"><span class="p-label">Signed in as</span><span class="p-val">astudent</span></div>' +
+      '<button class="p-row" data-act="toast" data-arg="Dal Brightspace in the browser"><span class="p-label">Open Brightspace in the browser</span>' + A.icon("external") + "</button>" +
+      '<button class="p-row" data-act="toast" data-arg="Open source licenses"><span class="p-label">Open source licenses</span><span class="p-val">' + A.icon("forward") + "</span></button></div>";
+  },
+  act: function (action, el, c) { if (action === "toast") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); } },
+  notes:
+    '<h2>Purpose</h2><p>Says what the app is and is not. Opened from Profile, About.</p>' +
+    '<h2>Content</h2><ul><li>The version comes from the app itself.</li><li>"Unofficial" is deliberate: the app uses Dal\'s colours as a look only, and should not look like a Dal product.</li><li>The data statement matches the rules in <code>AGENTS.md</code> and decision 0009.</li><li>Open source licenses (the icon set, React Native, and so on) are legally needed once the app is shared.</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Should this link to the project\'s page on GitHub, for friends?</li><li>Should it say which school the app works with (Dal)?</li></ul>'
 });
 
 /* ---- screens/CoursesScreen  (mirrors src/screens/CoursesScreen.tsx) ---- */
@@ -1666,7 +1853,8 @@ Design.screen({
     out += '<h3>Top bar and tab bar</h3><div class="ds-stage"><div class="ds-mini" data-label="Top bar: main screen">' + A.topBar({ kind: "main", title: "Courses" }) + '</div><div class="ds-mini" data-label="Top bar: pushed screen">' + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen" }) +
       '</div><div class="ds-mini" data-label="Tab bar">' + A.tabBar("courses") + "</div></div>";
     out += '<h3>List rows</h3><div class="ds-stage" style="padding:0;gap:0;display:block"><div data-label="Row: settings with switch"><div class="p-row"><span class="p-label">Due soon</span>' + A.switchHtml(true, "none", "x", "x") + '</div></div><div data-label="Row: navigation"><button class="p-row"><span class="p-label">Theme</span><span class="p-val">System' + A.icon("forward") + "</span></button></div></div>";
-    out += '<h3>Messages</h3><div class="ds-stage"><div class="ds-mini" data-label="Banner: offline"><div class="banner top">Offline. Showing what was saved on this phone.</div></div><div class="ds-mini" data-label="Empty and error message"><div class="centered" style="padding:24px"><h2>Could not load</h2><p>Brightspace did not answer.</p><button class="primary-btn">Try again</button></div></div><div class="ds-mini" data-label="Loading skeleton"><div class="skeleton-title"></div><div class="skeleton"></div></div></div>';
+    out += '<h3>Offline notice (three options, see components/OfflineNotice)</h3><div class="ds-stage"><div class="ds-mini" data-label="Offline notice A: strip">' + A.offlineNotice("A", {}) + '</div><div class="ds-mini" data-label="Offline notice B: pill">' + A.offlineNotice("B", {}) + '</div><div class="ds-mini" data-label="Offline notice C: snackbar">' + A.offlineNotice("C", {}) + '</div></div>';
+    out += '<h3>Messages</h3><div class="ds-stage"><div class="ds-mini" data-label="Empty and error message"><div class="centered" style="padding:24px"><h2>Could not load</h2><p>Brightspace did not answer.</p><button class="primary-btn">Try again</button></div></div><div class="ds-mini" data-label="Loading skeleton"><div class="skeleton-title"></div><div class="skeleton"></div></div></div>';
     return out;
   }
 
