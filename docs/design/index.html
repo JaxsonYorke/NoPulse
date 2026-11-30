@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoPulse design</title>
+<!--
+  NoPulse design viewer. ONE self-contained file: no other files, no network, no server needed.
+  Open it by double-clicking, or from any preview. (Previews that load a single file are why this is one file.)
+
+  Sections, in order:
+    1. TOKENS        colours, spacing, type. PLACEHOLDER values, not decided.
+    2. VIEWER CSS    the page, sidebar, panels, phone frame, shared screen pieces.
+    3. ENGINE        routing, theme, state/variant/data panel, boards. Normally not edited.
+    4. SCREENS       one block per screen, named exactly like its file in src/screens/.
+  Fake data only. This repo is public: never paste anything real from Brightspace here.
+-->
+<style>
+/* ======================= 1. TOKENS ======================= */
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef1; --text: #14171a; --muted: #5d6874;
+  --line: #e1e5ea; --accent: #2f6fed; --accent-text: #ffffff;
+  --due: #c2410c; --grade: #15803d; --news: #6d28d9; --danger: #b42318;
+  --radius-s: 8px; --radius-m: 14px; --radius-l: 28px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-s: 12px; --text-m: 14px; --text-l: 16px; --text-title: 20px;
+}
+:root[data-theme="dark"] {
+  --bg: #0d0f12; --surface: #171a1f; --surface-2: #22262d; --text: #eef1f4; --muted: #98a2ae;
+  --line: #2a2f37; --accent: #7aa2ff; --accent-text: #0d0f12;
+  --due: #fb923c; --grade: #4ade80; --news: #c4b5fd; --danger: #f87171;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f12; --surface: #171a1f; --surface-2: #22262d; --text: #eef1f4; --muted: #98a2ae;
+    --line: #2a2f37; --accent: #7aa2ff; --accent-text: #0d0f12;
+    --due: #fb923c; --grade: #4ade80; --news: #c4b5fd; --danger: #f87171;
+  }
+}
+
+/* ======================= 2. VIEWER CSS ======================= */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color: var(--text); font-family: var(--font); }
+body { margin: 0; font-size: var(--text-m); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* page */
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: var(--text-m); }
+.crumbs button { background: none; border: 0; padding: 4px 6px; border-radius: 6px; color: var(--accent); font-weight: 600; }
+.crumbs button:hover { background: var(--surface-2); }
+.crumbs .here { padding: 4px 6px; font-weight: 700; }
+.crumbs .sep { color: var(--muted); }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+.sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 12px 8px; font-size: var(--text-m); }
+.sidebar .folder { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; margin-top: 8px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-size: var(--text-s); border-radius: 6px; }
+.sidebar .leaf { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 7px 10px 7px 22px; border-radius: 6px; }
+.sidebar button:hover:not(.todo) { background: var(--surface-2); }
+.sidebar .current { background: var(--surface-2); font-weight: 700; }
+.sidebar .todo { color: var(--muted); opacity: .6; cursor: default; }
+.main { padding: 20px; min-width: 0; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); align-content: start; } .sidebar { border-right: 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 4px; } .sidebar .folder { width: auto; margin-top: 0; } .sidebar .leaf { width: auto; padding-left: 10px; } }
+
+/* controls */
+.seg { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: var(--text-s); }
+.seg[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row > span { color: var(--muted); font-size: var(--text-s); margin-right: 4px; }
+
+/* home / folder boards */
+.folder-head { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 12px; }
+.folder-head button { background: none; border: 0; padding: 0; font-size: 18px; font-weight: 700; color: var(--text); }
+.folder-head button:hover { color: var(--accent); }
+.folder-head small { color: var(--muted); }
+.board { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: flex-start; margin-bottom: 32px; }
+.item-card { width: min-content; cursor: pointer; }
+.item-card:hover .cap b { color: var(--accent); }
+.item-card .cap { margin-top: 8px; font-size: var(--text-s); color: var(--muted); max-width: 200px; }
+.item-card .cap b { display: block; color: var(--text); font-size: var(--text-m); }
+.placeholder-card { width: 200px; border: 2px dashed var(--line); border-radius: var(--radius-m); padding: 16px; color: var(--muted); font-size: var(--text-s); }
+.placeholder-card b { display: block; color: var(--text); font-size: var(--text-m); margin-bottom: 4px; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); margin-left: 4px; vertical-align: middle; }
+.tag.template { background: var(--accent); color: var(--accent-text); }
+
+/* screen view */
+.screen-title { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.screen-title h1 { font-size: 20px; margin: 0; }
+.sv { display: grid; gap: 24px; grid-template-columns: 260px max-content minmax(0, 1fr); align-items: start; }
+.sv.states { grid-template-columns: 260px minmax(0, 1fr); }
+.sv .notes { grid-column: 1 / -1; }
+@media (min-width: 1500px) { .sv:not(.states) .notes { grid-column: auto; } }
+@media (max-width: 1499px) { .sv:not(.states) { grid-template-columns: 260px minmax(0, 1fr); } }
+@media (max-width: 760px) { .sv, .sv.states, .sv:not(.states) { grid-template-columns: minmax(0, 1fr); } .sv .phone-col { order: -1; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 4px 16px 16px; }
+.panel h3 { font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 8px; }
+.panel .stack { display: grid; gap: 6px; }
+.panel .stack .seg { text-align: left; border-radius: var(--radius-s); padding: 6px 10px; }
+.ctl { margin: 10px 0; }
+.ctl label { display: flex; justify-content: space-between; font-size: var(--text-m); margin-bottom: 4px; }
+.ctl .pair { display: flex; gap: 8px; align-items: center; }
+.ctl input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.ctl input[type=number] { width: 72px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.ctl.toggle label { justify-content: flex-start; gap: 8px; align-items: center; margin: 0; }
+.ctl-hint { color: var(--muted); font-size: var(--text-s); }
+.reset { margin-top: 8px; }
+.notes { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 8px 20px 20px; }
+.notes h2 { font-size: var(--text-m); margin: 20px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.notes p, .notes li { line-height: 1.5; }
+.notes ul { margin: 4px 0; padding-left: 20px; }
+.notes code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.notes table { width: 100%; border-collapse: collapse; font-size: var(--text-s); }
+.notes th, .notes td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.matrix { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.mcell .cap { margin-top: 6px; font-size: var(--text-s); color: var(--muted); }
+.howto { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 4px 16px; }
+.howto summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
+.howto code, .howto pre { background: var(--surface-2); border-radius: 6px; font-size: 12px; }
+.howto code { padding: 1px 5px; } .howto pre { padding: 10px; overflow-x: auto; }
+
+/* the phone. Always drawn 412 wide and scaled with --s, so boards can shrink it. */
+.phone-wrap { width: calc(412px * var(--s, 1)); height: calc(var(--phone-h, 915px) * var(--s, 1)); }
+.phone {
+  position: relative; width: 412px; height: var(--phone-h, 915px); transform: scale(var(--s, 1)); transform-origin: 0 0;
+  background: var(--surface); color: var(--text); border: 10px solid #101216; border-radius: 40px; overflow: hidden;
+  display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0, 0, 0, .22);
+}
+.phone.static { pointer-events: none; }
+.statusbar { display: flex; justify-content: space-between; padding: 8px 20px 4px; font-size: 12px; font-weight: 600; flex: none; }
+.phone-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.navbar { flex: none; height: 24px; display: grid; place-items: center; background: var(--surface); }
+.navbar i { width: 110px; height: 4px; border-radius: 2px; background: var(--muted); opacity: .6; }
+
+/* shared screen pieces (used inside phones) */
+.appbar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 8px; flex: none; }
+.appbar h1 { flex: 1; font-size: var(--text-title); margin: 0; padding-left: 4px; }
+.icon-btn { background: none; border: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.icon-btn:hover { background: var(--surface-2); }
+.text-btn { background: none; border: 0; color: var(--accent); padding: 8px 12px; border-radius: var(--radius-s); font-weight: 600; font-size: var(--text-m); }
+.text-btn:hover { background: var(--surface-2); }
+.content { flex: 1; overflow-y: auto; background: var(--bg); min-height: 0; }
+.chips { display: flex; gap: 8px; padding: 8px 16px 12px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: var(--text-m); white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.banner { padding: 10px 16px; font-size: var(--text-s); background: var(--surface-2); color: var(--muted); flex: none; }
+.centered { padding: 56px 32px; text-align: center; color: var(--muted); }
+.centered h2 { color: var(--text); font-size: var(--text-l); margin: 12px 0 4px; }
+.primary-btn { margin-top: 16px; background: var(--accent); color: var(--accent-text); border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 600; }
+.banner.top { text-align: center; font-weight: 600; background: var(--text); color: var(--bg); }
+.skeleton-title { height: 12px; width: 90px; margin: 22px 16px 6px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.skeleton { height: 64px; margin: 12px 16px; border-radius: var(--radius-m); background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #14171a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: var(--text-s); z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 90vw; }
+
+/* comments */
+body.comment-mode .phone.static { pointer-events: auto; }
+body.comment-mode .phone-body { cursor: crosshair; }
+.cm-hover { outline: 2px dashed var(--accent) !important; outline-offset: -2px; }
+.cm-flash { outline: 3px solid var(--due) !important; outline-offset: -3px; }
+.composer { margin: 8px 0; }
+.composer textarea, .cm-export { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; }
+.composer textarea { font: inherit; font-size: var(--text-m); resize: vertical; margin-bottom: 6px; }
+.cm-item { border-top: 1px solid var(--line); padding: 8px 0; font-size: var(--text-s); }
+.cm-item.done { opacity: .55; }
+.cm-head { color: var(--muted); margin-bottom: 2px; }
+.cm-text { font-size: var(--text-m); margin: 2px 0 6px; white-space: pre-wrap; }
+.cm-reply { background: var(--surface-2); border-radius: 6px; padding: 6px 8px; margin: 0 0 6px; }
+.cm-page { max-width: 760px; }
+.cm-page .cm-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 12px 16px; margin-bottom: 10px; }
+
+/* styles used only by NotificationsScreen */
+.group-title { padding: 16px 16px 6px; font-size: var(--text-s); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 16px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); }
+.item:hover { background: var(--surface-2); }
+.badge { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); }
+.badge .icon { width: 20px; height: 20px; }
+.badge.due { color: var(--due); } .badge.grade { color: var(--grade); } .badge.news { color: var(--news); }
+.item-body { flex: 1; min-width: 0; }
+.item-title { font-size: var(--text-l); line-height: 1.3; }
+.item-sub { font-size: var(--text-s); color: var(--muted); margin-top: 2px; }
+.item-time { font-size: var(--text-s); color: var(--muted); white-space: nowrap; }
+.item.unread .item-title { font-weight: 700; }
+.item.unread::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
+.flat .item { border-left: 4px solid transparent; }
+.flat .item.due { border-left-color: var(--due); } .flat .item.grade { border-left-color: var(--grade); } .flat .item.news { border-left-color: var(--news); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Comments kept in the file (section 5 of the guide). Normally empty. Claude puts any comment that must survive
+     a reload here, as a JSON array of the same objects the viewer makes. -->
+<script type="application/json" id="design-comments">[]</script>
+
+<script>
+/* ======================= 3. ENGINE ======================= */
+(function () {
+  var screens = [];                                   // registered screens (section 4)
+  var FOLDERS = ["screens", "components", "navigation"]; // mirrors src/ (only the visual folders)
+  // Planned but not designed yet. A screen disappears from this list once it is registered.
+  var PLANNED = {
+    screens: [
+      ["LoginScreen", ""], ["TodayScreen", "Bottom tab 1"], ["CoursesScreen", "Bottom tab 2"], ["GradesScreen", "Bottom tab 3"],
+      ["InboxScreen", "Bottom tab 4"], ["CourseScreen", "Content, Files, News, Grades"], ["CalendarScreen", "Proposed, not in the screen map yet"]
+    ],
+    components: [["(none yet)", "Reusable pieces get a page here when a second screen needs them"]],
+    navigation: [["(none yet)", "A clickable map of how screens connect"]]
+  };
+  var KEY = "nopulse-design-v1";
+  var BOARD_SCALE = 0.45;
+
+  var root = document.documentElement;
+  var app = document.getElementById("app");
+  var theme = "system";
+  var sessions = {};            // per screen: { state, variant, data, ui } kept while the page is open
+  var route = { folder: null, name: null, view: "interactive" };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function byName(name) { return screens.filter(function (s) { return s.name === name; })[0]; }
+
+  // ---- saving. Storage can be blocked (previews, private windows): everything still works without it.
+  function saved() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+  function save() {
+    try {
+      var slim = {};
+      Object.keys(sessions).forEach(function (n) { slim[n] = { state: sessions[n].state, variant: sessions[n].variant, data: sessions[n].data }; });
+      localStorage.setItem(KEY, JSON.stringify({ theme: theme, sessions: slim }));
+    } catch (e) { /* fine */ }
+  }
+  function session(screen) {
+    if (!sessions[screen.name]) {
+      var old = (saved().sessions || {})[screen.name] || {};
+      var data = {};
+      screen.controls.forEach(function (c) { data[c.id] = old.data && old.data[c.id] !== undefined ? old.data[c.id] : c.value; });
+      sessions[screen.name] = {
+        state: old.state || screen.states[0].id, variant: old.variant || screen.variants[0].id,
+        data: data, ui: screen.ui()
+      };
+    }
+    return sessions[screen.name];
+  }
+
+  // ---- theme
+  function setTheme(t) {
+    theme = t;
+    if (t === "system") { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", t); }
+    document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)); });
+    save();
+  }
+
+  // ---- toast and navigation between screens
+  var toastTimer;
+  function toast(message) {
+    var el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; document.body.appendChild(el); }
+    el.textContent = message; el.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 2200);
+  }
+  function gotoScreen(name) { if (byName(name)) { go("screens/" + name); } else { toast("Would open " + name + " (not designed yet)"); } }
+
+  // ---- routes look like  screens/NotificationsScreen?view=states
+  function parse(path) {
+    var parts = String(path || "").replace(/^#?\/?/, "").split("?");
+    var seg = parts[0].split("/").filter(Boolean);
+    if (seg[0] === "comments") { return { folder: null, name: null, view: "interactive", page: "comments" }; }
+    var view = /view=states/.test(parts[1] || "") ? "states" : "interactive";
+    var r = { folder: seg[0] || null, name: seg[1] || null, view: view };
+    if (r.folder && FOLDERS.indexOf(r.folder) === -1) { r = { folder: null, name: null, view: "interactive" }; }
+    if (r.name && !byName(r.name)) { r.name = null; }
+    return r;
+  }
+  function pathOf(r) { if (r.page === "comments") { return "comments"; } return (r.folder ? r.folder + (r.name ? "/" + r.name : "") : "") + (r.name && r.view === "states" ? "?view=states" : ""); }
+  function go(path) {
+    cm.mode = false; cm.pending = null; document.body.classList.remove("comment-mode");
+    route = parse(path);
+    // pushState (not location.hash) so previews that block navigation stay quiet; back/forward still work elsewhere.
+    try { var h = "#/" + pathOf(route); if (location.hash !== h) { history.pushState(null, "", h); } } catch (e) { /* fine */ }
+    renderRoute();
+    window.scrollTo(0, 0);
+  }
+
+  // ---- phones
+  var STATUS = '<div class="statusbar"><span>9:41</span><span>5G &nbsp; 87%</span></div>';
+  function phoneHtml(screen, state, variant, scale, interactive) {
+    var height = interactive ? "max(560px, min(915px, calc(100vh - 150px)))" : "915px";
+    return '<div class="phone-wrap" data-fit="' + (interactive ? 1 : 0) + '" style="--s:' + scale + ';--phone-h:' + height + '">' +
+      '<div class="phone' + (interactive ? "" : " static") + '" data-phone data-screen="' + screen.name + '" data-state="' + state + '" data-variant="' + variant + '"' + (interactive ? " data-interactive" : "") + '>' +
+      STATUS + '<div class="phone-body"></div><div class="navbar"><i></i></div></div></div>';
+  }
+  function refreshPhones() {
+    document.querySelectorAll("[data-phone]").forEach(function (el) {
+      var screen = byName(el.dataset.screen); var s = session(screen);
+      var body = el.querySelector(".phone-body");
+      var old = body.querySelector(".content"); var top = old ? old.scrollTop : 0;
+      body.innerHTML = screen.render({ state: el.dataset.state, variant: el.dataset.variant, data: s.data, ui: s.ui });
+      var now = body.querySelector(".content"); if (now) { now.scrollTop = top; }
+    });
+  }
+  function fitPhones() {
+    document.querySelectorAll('.phone-wrap[data-fit="1"]').forEach(function (wrap) {
+      var avail = wrap.parentElement.clientWidth;
+      wrap.style.setProperty("--s", Math.min(1, avail / 412).toFixed(3));
+    });
+  }
+
+  // ---- pages
+  function cardHtml(screen, scale) {
+    var s = session(screen);
+    return '<div class="item-card" data-route="screens/' + screen.name + '" role="link" tabindex="0">' +
+      phoneHtml(screen, s.state, s.variant, scale, false) +
+      '<div class="cap"><b>' + screen.name + (screen.template ? ' <span class="tag template">TEMPLATE</span>' : "") + '</b>' + esc(screen.summary) + '</div></div>';
+  }
+  function folderHtml(folder, scale) {
+    var out = '<div class="folder-head"><button data-route="' + folder + '">' + folder + '/</button><small>mirrors src/' + folder + '/</small></div><div class="board">';
+    screens.filter(function (s) { return s.folder === folder; }).forEach(function (s) { out += cardHtml(s, scale); });
+    (PLANNED[folder] || []).forEach(function (p) { if (!byName(p[0])) { out += '<div class="placeholder-card"><b>' + p[0] + '</b>' + (p[1] || "Not started") + '</div>'; } });
+    return out + "</div>";
+  }
+  function homeHtml() {
+    var out = "";
+    FOLDERS.forEach(function (f) { out += folderHtml(f, BOARD_SCALE); });
+    out += '<details class="howto"><summary>Adding a screen</summary>' +
+      '<p>Copy the <code>NotificationsScreen</code> block in section 4 of <code>docs/design/index.html</code>, rename it to match the file in <code>src/screens/</code>, and change its states, variants, controls, <code>render</code> function and notes. It then shows up here, in the sidebar and in the folder view by itself.</p>' +
+      '<p>A screen is registered with <code>Design.screen({ name, folder, summary, states, variants, controls, ui, render, act, notes })</code>. <code>render(c)</code> returns the HTML for the screen from <code>c.state</code>, <code>c.variant</code>, <code>c.data</code> (the data panel values) and <code>c.ui</code> (taps made in the screen).</p></details>';
+    return out;
+  }
+  function panelHtml(screen, s) {
+    var out = '<div class="panel"><h3>State</h3><div class="stack">';
+    screen.states.forEach(function (st) { out += '<button class="seg" data-set-state="' + st.id + '" aria-pressed="' + (s.state === st.id) + '">' + st.label + '</button>'; });
+    out += '</div><h3>Variant</h3><div class="stack">';
+    screen.variants.forEach(function (v) { out += '<button class="seg" data-set-variant="' + v.id + '" aria-pressed="' + (s.variant === v.id) + '">' + v.label + '</button>'; });
+    out += '</div>';
+    if (screen.controls.length) {
+      out += '<h3>Data (fake)</h3>';
+      screen.controls.forEach(function (c) {
+        var v = s.data[c.id];
+        if (c.type === "toggle") {
+          out += '<div class="ctl toggle"><label><input type="checkbox" data-ctl="' + c.id + '"' + (v ? " checked" : "") + '> ' + c.label + '</label></div>';
+        } else {
+          out += '<div class="ctl"><label>' + c.label + '</label><div class="pair"><input type="range" data-ctl="' + c.id + '" min="' + c.min + '" max="' + c.max + '" value="' + v + '">' +
+            '<input type="number" data-ctl="' + c.id + '" min="' + c.min + '" max="' + c.max + '" value="' + v + '"></div>' + (c.hint ? '<div class="ctl-hint">' + c.hint + '</div>' : "") + '</div>';
+        }
+      });
+      out += '<button class="seg reset" data-reset>Reset data</button>';
+    }
+    return out + '<div id="cmBox">' + commentBoxInner(screen) + '</div></div>';
+  }
+  function screenHtml(screen) {
+    var s = session(screen);
+    var out = '<div class="screen-title"><h1>' + screen.name + (screen.template ? ' <span class="tag template">TEMPLATE</span>' : "") + '</h1>' +
+      '<div class="row"><span>View</span><button class="seg" data-view="interactive" aria-pressed="' + (route.view !== "states") + '">Interactive</button>' +
+      '<button class="seg" data-view="states" aria-pressed="' + (route.view === "states") + '">All states</button></div></div>';
+    if (route.view === "states") {
+      // Every state of the variant chosen in the panel. Switch variants with the panel buttons.
+      out += '<div class="sv states">' + panelHtml(screen, s) + '<div class="matrix">';
+      screen.states.forEach(function (st) {
+        out += '<div class="mcell">' + phoneHtml(screen, st.id, s.variant, BOARD_SCALE, false) + '<div class="cap">' + st.label + '</div></div>';
+      });
+      out += '</div><aside class="notes">' + screen.notes + '</aside></div>';
+    } else {
+      out += '<div class="sv">' + panelHtml(screen, s) + '<div class="phone-col">' + phoneHtml(screen, s.state, s.variant, 1, true) + '</div><aside class="notes">' + screen.notes + '</aside></div>';
+    }
+    return out;
+  }
+  function sidebarHtml() {
+    var out = '<button class="folder" data-route="">Design (all)</button>';
+    FOLDERS.forEach(function (f) {
+      out += '<button class="folder" data-route="' + f + '">' + f + '/</button>';
+      screens.filter(function (s) { return s.folder === f; }).forEach(function (s) {
+        out += '<button class="leaf' + (route.name === s.name ? " current" : "") + '" data-route="' + f + "/" + s.name + '">' + s.name + '</button>';
+      });
+      (PLANNED[f] || []).forEach(function (p) { if (!byName(p[0]) && p[0].charAt(0) !== "(") { out += '<button class="leaf todo" tabindex="-1">' + p[0] + '</button>'; } });
+    });
+    return out + '<button class="folder" data-route="comments">Comments (<span class="cm-count">' + openCount() + '</span>)</button>';
+  }
+  function crumbsHtml() {
+    if (route.page === "comments") { return '<button data-route="">Design</button><span class="sep">›</span><span class="here">Comments</span>'; }
+    var out = '<button data-route="">Design</button>';
+    if (route.folder) { out += '<span class="sep">›</span>' + (route.name ? '<button data-route="' + route.folder + '">' + route.folder + '</button>' : '<span class="here">' + route.folder + '</span>'); }
+    if (route.name) { out += '<span class="sep">›</span><span class="here">' + route.name + '</span>'; }
+    return out;
+  }
+  function renderRoute() {
+    var main;
+    if (route.page === "comments") { main = commentsPageHtml(); }
+    else if (route.name) { main = screenHtml(byName(route.name)); }
+    else if (route.folder) { main = folderHtml(route.folder, 0.55); }
+    else { main = homeHtml(); }
+    app.innerHTML =
+      '<div class="topbar"><div class="crumbs">' + crumbsHtml() + '</div>' +
+      '<div class="row"><span>Theme</span><button class="seg" data-theme-set="system">System</button><button class="seg" data-theme-set="light">Light</button><button class="seg" data-theme-set="dark">Dark</button></div></div>' +
+      '<div class="layout"><nav class="sidebar">' + sidebarHtml() + '</nav><main class="main">' + main + '</main></div>';
+    setTheme(theme);
+    refreshPhones();
+    fitPhones();
+  }
+
+  // ---- comments
+  // A comment records WHERE it was made (screen, view, state, variant, data values, the element) so it can be
+  // reproduced. Sources, merged by id: comments embedded in the file (#design-comments), then this browser's own
+  // (localStorage, when allowed). Claude reads them live with Design.comments.json().
+  var cm = { mode: false, pending: null, base: [], local: {} };
+  var CM_KEY = KEY + "-comments";
+  try { cm.base = JSON.parse(document.getElementById("design-comments").textContent || "[]"); } catch (e) { cm.base = []; }
+  try { cm.local = JSON.parse(localStorage.getItem(CM_KEY) || "{}"); } catch (e) { cm.local = {}; }
+
+  function saveComments() { try { localStorage.setItem(CM_KEY, JSON.stringify(cm.local)); } catch (e) { /* fine */ } }
+  function allComments() {
+    var map = {};
+    cm.base.forEach(function (c) { map[c.id] = c; });
+    Object.keys(cm.local).forEach(function (id) { map[id] = Object.assign({}, map[id] || {}, cm.local[id]); });
+    return Object.keys(map).map(function (id) { return map[id]; }).filter(function (c) { return !c.deleted; })
+      .sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+  }
+  function putComment(patch) { cm.local[patch.id] = Object.assign({}, cm.local[patch.id] || {}, patch); saveComments(); }
+  function openCount() { return allComments().filter(function (c) { return c.status !== "done"; }).length; }
+  function commentById(id) { return allComments().filter(function (c) { return c.id === id; })[0]; }
+
+  function stateLabel(screenName, id) {
+    var sc = byName(screenName); var st = sc && sc.states.filter(function (x) { return x.id === id; })[0];
+    return st ? st.label : id;
+  }
+  function changedData(c) {   // only the data values that differ from the defaults
+    var sc = byName(c.screen); if (!sc || !c.data) { return ""; }
+    return sc.controls.filter(function (k) { return c.data[k.id] !== undefined && c.data[k.id] !== k.value; })
+      .map(function (k) { return k.id + "=" + c.data[k.id]; }).join(", ");
+  }
+  function whereText(c) {
+    var data = changedData(c);
+    return c.screen + " · " + stateLabel(c.screen, c.state) + " · variant " + c.variant + (data ? " · data: " + data : "") + (c.view === "states" ? " · all-states view" : "");
+  }
+  function commentsMarkdown(openOnly) {
+    var lines = [];
+    allComments().forEach(function (c, i) {
+      if (openOnly && c.status === "done") { return; }
+      var on = c.target ? " — on " + c.target.label + " (`" + c.target.selector + "`)" : " — whole screen";
+      lines.push((i + 1) + ". " + whereText(c) + on + "\n   > " + String(c.text).replace(/\n/g, "\n   > ") + (c.reply ? "\n   Reply: " + c.reply : ""));
+    });
+    return "# Design comments (" + lines.length + (openOnly ? " open" : "") + ")\n\n" + lines.join("\n\n") + "\n";
+  }
+  function copyText(text) {
+    var fail = function () { toast("Copy blocked here: select the text in the box and copy it"); };
+    try { navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fail); } catch (e) { fail(); }
+  }
+
+  // The element a click landed on, described for a human and as a path that can find it again.
+  var TARGETS = "button, a, h1, h2, input, .item, .chip, .banner, .group-title, .skeleton";
+  function describe(el) {
+    var t = el.closest(TARGETS) || el; var body = t.closest(".phone-body");
+    // First visible line only: textContent would run a row's title, subtitle and time together.
+    var text = ((t.innerText || t.textContent || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean)[0] || "").slice(0, 60);
+    var parts = [], n = t;
+    while (n && n !== body && n.parentNode) { parts.unshift(n.tagName.toLowerCase() + ":nth-child(" + ([].indexOf.call(n.parentNode.children, n) + 1) + ")"); n = n.parentNode; }
+    var cls = (t.getAttribute("class") || "").split(" ")[0];
+    return { label: t.tagName.toLowerCase() + (text ? ' "' + text + '"' : (cls ? "." + cls : "")), selector: parts.join(" > ") };
+  }
+  function startComment(screen, state, variant, target) {
+    cm.pending = { screen: screen.name, view: route.view, state: state, variant: variant, data: JSON.parse(JSON.stringify(session(screen).data)), target: target };
+    refreshComments();
+    var box = document.getElementById("cmText"); if (box) { box.focus(); }
+  }
+  function commentItemHtml(c, number, showWhere) {
+    return '<div class="cm-item' + (c.status === "done" ? " done" : "") + '"><div class="cm-head"><b>#' + number + '</b> ' + esc(showWhere ? whereText(c) : stateLabel(c.screen, c.state) + " · " + c.variant) +
+      (c.target ? " · " + esc(c.target.label) : " · whole screen") + '</div><div class="cm-text">' + esc(c.text) + '</div>' +
+      (c.reply ? '<div class="cm-reply">' + esc(c.reply) + '</div>' : "") +
+      '<div class="row"><button class="seg" data-cm="goto" data-id="' + c.id + '">Go to</button><button class="seg" data-cm="toggle" data-id="' + c.id + '">' + (c.status === "done" ? "Reopen" : "Done") +
+      '</button><button class="seg" data-cm="delete" data-id="' + c.id + '">Delete</button></div></div>';
+  }
+  function commentBoxInner(screen) {
+    var all = allComments();
+    var out = '<h3>Comments (<span class="cm-count">' + openCount() + '</span> open)</h3><div class="row">' +
+      '<button class="seg" data-cm="mode" aria-pressed="' + cm.mode + '">' + (cm.mode ? "Comment mode: ON" : "Add comment") + '</button>' +
+      '<button class="seg" data-cm="screen">Whole screen</button></div>';
+    if (cm.mode && !cm.pending) { out += '<div class="ctl-hint">Click something in the phone. Esc to stop.</div>'; }
+    if (cm.pending) {
+      out += '<div class="composer"><div class="ctl-hint">On ' + esc(cm.pending.target ? cm.pending.target.label : "the whole screen") + ' · ' + esc(stateLabel(cm.pending.screen, cm.pending.state)) + ' · ' + cm.pending.variant + '</div>' +
+        '<textarea id="cmText" rows="3" placeholder="What should change?"></textarea><div class="row"><button class="seg" data-cm="save" aria-pressed="true">Save</button><button class="seg" data-cm="cancel">Cancel</button></div></div>';
+    }
+    all.forEach(function (c, i) { if (c.screen === screen.name) { out += commentItemHtml(c, i + 1, false); } });
+    return out + '<div class="row"><button class="seg reset" data-route="comments">All comments, copy</button></div>';
+  }
+  function commentsPageHtml() {
+    var all = allComments();
+    var out = '<div class="cm-page"><div class="screen-title"><h1>Comments</h1><div class="row"><button class="seg" data-cm="copy-md">Copy open as Markdown</button><button class="seg" data-cm="copy-json">Copy all as JSON</button></div></div>';
+    if (!all.length) { out += '<p class="ctl-hint">No comments yet. Open a screen, press "Add comment", and click something in the phone.</p>'; }
+    all.forEach(function (c, i) { out += commentItemHtml(c, i + 1, true); });
+    return out + '<h3>Text to copy (open comments)</h3><textarea class="cm-export" readonly rows="12">' + esc(commentsMarkdown(true)) + '</textarea></div>';
+  }
+  function refreshComments() {
+    document.querySelectorAll(".cm-count").forEach(function (el) { el.textContent = openCount(); });
+    if (route.page === "comments") { renderRoute(); return; }
+    var box = document.getElementById("cmBox"); if (box && route.name) { box.innerHTML = commentBoxInner(byName(route.name)); }
+  }
+  function setCommentMode(on) {
+    cm.mode = on; document.body.classList.toggle("comment-mode", on);
+    if (!on) { cm.pending = null; }
+  }
+  function commentAction(el) {
+    var action = el.dataset.cm, id = el.dataset.id, screen = route.name ? byName(route.name) : null, c;
+    if (action === "mode") { setCommentMode(!cm.mode); refreshComments(); }
+    else if (action === "screen" && screen) { var s = session(screen); startComment(screen, s.state, s.variant, null); }
+    else if (action === "cancel") { cm.pending = null; refreshComments(); }
+    else if (action === "save") {
+      var text = (document.getElementById("cmText").value || "").trim();
+      if (!text) { toast("Type a comment first"); return; }
+      var p = cm.pending; cm.pending = null;
+      putComment(Object.assign({ id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), text: text, status: "open", reply: "" }, p));
+      refreshComments();
+    }
+    else if (action === "toggle" && (c = commentById(id))) { putComment({ id: id, status: c.status === "done" ? "open" : "done" }); refreshComments(); }
+    else if (action === "delete" && commentById(id)) { putComment({ id: id, deleted: true }); refreshComments(); }
+    else if (action === "goto" && (c = commentById(id)) && byName(c.screen)) {
+      var target = byName(c.screen), st = session(target);
+      st.state = c.state; st.variant = c.variant; st.data = Object.assign(st.data, c.data || {});
+      go("screens/" + c.screen + (c.view === "states" ? "?view=states" : ""));
+      setTimeout(function () {   // outline the element for a moment, if it still exists
+        var phone = document.querySelector('[data-phone][data-state="' + c.state + '"]'); var found = null;
+        try { found = c.target && phone ? phone.querySelector(".phone-body > " + c.target.selector) : null; } catch (e) { found = null; }
+        if (found) { found.classList.add("cm-flash"); found.scrollIntoView({ block: "center" }); setTimeout(function () { found.classList.remove("cm-flash"); }, 2500); }
+      }, 60);
+    }
+    else if (action === "copy-md") { copyText(commentsMarkdown(true)); }
+    else if (action === "copy-json") { copyText(JSON.stringify(allComments(), null, 2)); }
+  }
+  // In comment mode a click in the phone adds a comment instead of using the screen. Runs before other click handlers.
+  document.addEventListener("click", function (event) {
+    if (!cm.mode || !route.name) { return; }
+    var body = event.target.closest && event.target.closest(".phone-body"); if (!body) { return; }
+    event.preventDefault(); event.stopPropagation();
+    var phone = body.closest("[data-phone]");
+    startComment(byName(phone.dataset.screen), phone.dataset.state, phone.dataset.variant, describe(event.target));
+  }, true);
+  var hovered = null;
+  document.addEventListener("mouseover", function (event) {
+    if (hovered) { hovered.classList.remove("cm-hover"); hovered = null; }
+    if (!cm.mode || !event.target.closest) { return; }
+    var body = event.target.closest(".phone-body"); if (!body) { return; }
+    var el = event.target.closest(TARGETS) || event.target;
+    if (el !== body) { el.classList.add("cm-hover"); hovered = el; }
+  });
+  document.addEventListener("keydown", function (event) { if (event.key === "Escape" && cm.mode) { setCommentMode(false); refreshComments(); } });
+
+  // ---- events (one listener for each kind, using attributes)
+  document.addEventListener("click", function (event) {
+    var t = event.target;
+    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm]");
+    if (!el) { return; }
+    var screen = route.name ? byName(route.name) : null;
+    if (el.dataset.cm !== undefined) { commentAction(el); return; }
+    if (el.dataset.act !== undefined) {
+      var phone = el.closest("[data-phone]"); var sc = phone && byName(phone.dataset.screen);
+      if (sc && sc.act) { var s0 = session(sc); sc.act(el.dataset.act, el, { data: s0.data, ui: s0.ui, toast: toast, goto: gotoScreen }); refreshPhones(); }
+    } else if (el.dataset.route !== undefined) { go(el.dataset.route); }
+    else if (el.dataset.themeSet) { setTheme(el.dataset.themeSet); }
+    else if (el.dataset.goto) { gotoScreen(el.dataset.goto); }
+    else if (screen && el.dataset.setState) { session(screen).state = el.dataset.setState; save(); renderRoute(); }
+    else if (screen && el.dataset.setVariant) { session(screen).variant = el.dataset.setVariant; save(); renderRoute(); }
+    else if (screen && el.dataset.view) { route.view = el.dataset.view; go(pathOf(route)); }
+    else if (screen && el.hasAttribute("data-reset")) { delete sessions[screen.name]; try { var all = saved(); if (all.sessions) { delete all.sessions[screen.name]; localStorage.setItem(KEY, JSON.stringify(all)); } } catch (e) { /* fine */ } renderRoute(); }
+  });
+  document.addEventListener("keydown", function (event) {
+    if ((event.key === "Enter" || event.key === " ") && event.target.matches && event.target.matches('.item-card[data-route]')) { event.preventDefault(); go(event.target.dataset.route); }
+  });
+  var pending = false;
+  document.addEventListener("input", function (event) {
+    var input = event.target; var id = input.dataset && input.dataset.ctl;
+    if (!id || !route.name) { return; }
+    var screen = byName(route.name); var s = session(screen);
+    var def = screen.controls.filter(function (c) { return c.id === id; })[0];
+    if (def.type === "toggle") { s.data[id] = input.checked; }
+    else {
+      var v = Math.max(def.min, Math.min(def.max, parseInt(input.value, 10) || 0));
+      s.data[id] = v;
+      document.querySelectorAll('[data-ctl="' + id + '"]').forEach(function (other) { if (other !== input) { other.value = v; } });
+    }
+    if (screen.onDataChange) { screen.onDataChange(s.ui); }
+    save();
+    if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; refreshPhones(); }); }
+  });
+  window.addEventListener("resize", fitPhones);
+  function followAddress() { var r = parse(location.hash); if (pathOf(r) !== pathOf(route)) { route = r; renderRoute(); } }
+  window.addEventListener("popstate", followAddress);     // back / forward
+  window.addEventListener("hashchange", followAddress);   // address typed by hand
+
+  // ---- what screens use to register themselves, and a few helpers
+  window.Design = {
+    screen: function (def) {
+      def.controls = def.controls || [];
+      def.ui = def.ui || function () { return {}; };
+      screens.push(def);
+    },
+    esc: esc,
+    // For Claude: Design.comments.json() returns every comment as JSON, Design.comments.markdown() the open ones as text.
+    comments: { all: allComments, json: function () { return JSON.stringify(allComments(), null, 2); }, markdown: function () { return commentsMarkdown(true); } },
+    start: function () {
+      var s = saved(); theme = s.theme || "system";
+      route = parse(location.hash);
+      renderRoute();
+    }
+  };
+})();
+</script>
+
+<script>
+/* ======================= 4. SCREENS ======================= */
+
+/* ---- screens/NotificationsScreen  (mirrors src/screens/NotificationsScreen.tsx) ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var COURSES = ["Sample Course 101", "Example Studies 200", "Fake Science 300", "Demo Arts 150", "Mock Maths 220", "Test Language 110"];
+  var TITLES = {
+    due:   ["Assignment %n is due tonight", "Quiz %n opens tomorrow", "Essay draft is due Friday", "Lab report %n is due soon", "Reading response is due", "Group project milestone is due"],
+    grade: ["New grade: Quiz %n", "New grade: Lab report %n", "New grade: Assignment %n", "Midterm grade posted", "New grade: Participation", "Final project graded"],
+    news:  ["Midterm room has changed", "Reading list updated", "Office hours moved", "Class cancelled on Monday", "New study guide posted", "Reminder about the exam"]
+  };
+  var LONG = " — please read the full details posted by the instructor, including the updated rubric and the changes to the submission rules";
+  var OPENS = { due: "CourseScreen", grade: "GradesScreen", news: "InboxScreen" };
+  var ICONS = {
+    due:   '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    grade: '<svg class="icon" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>',
+    news:  '<svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'
+  };
+  var BACK = '<svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+
+  // Makes the fake list from the data panel: counts per kind, mixed in proportion, newest first.
+  function makeItems(d) {
+    var keyed = [];
+    ["due", "grade", "news"].forEach(function (kind, k) {
+      for (var i = 0; i < d[kind]; i++) { keyed.push({ kind: kind, key: (i + 0.5) / d[kind] + k * 0.0001, n: i }); }
+    });
+    keyed.sort(function (a, b) { return a.key - b.key; });
+    var total = keyed.length;
+    var unreadCount = Math.round(total * d.unread / 100);
+    return keyed.map(function (it, i) {
+      var group, time;
+      if (i < Math.ceil(total * 0.4)) { group = "Today"; time = (1 + Math.floor(i * 20 / Math.max(1, total * 0.4))) + "h"; }
+      else if (i < Math.ceil(total * 0.65)) { group = "Yesterday"; time = "1d"; }
+      else if (i < Math.ceil(total * 0.85)) { group = "This week"; time = (2 + (i % 5)) + "d"; }
+      else { group = "Earlier"; time = (1 + (i % 4)) + "w"; }
+      var titles = TITLES[it.kind];
+      return {
+        id: i, kind: it.kind, group: group, time: time, unreadBase: i < unreadCount,
+        title: titles[i % titles.length].replace("%n", String(1 + (i % 9))) + (d.longText ? LONG : ""),
+        sub: COURSES[(i * 7 + Math.floor(i / 3)) % COURSES.length] +(it.kind === "due" ? " · 11:59 PM" : it.kind === "grade" ? " · " + (14 + (i % 7)) + " / 20" : " · Announcement")
+      };
+    });
+  }
+  function rowHtml(item, ui) {
+    var unread = item.unreadBase && !ui.readAll && !ui.read[item.id];
+    return '<button class="item ' + item.kind + (unread ? " unread" : "") + '" data-act="open" data-arg="' + item.id + '" data-opens="' + OPENS[item.kind] + '">' +
+      '<span class="badge ' + item.kind + '">' + ICONS[item.kind] + '</span>' +
+      '<span class="item-body"><div class="item-title">' + item.title + '</div><div class="item-sub">' + item.sub + '</div></span>' +
+      '<span class="item-time">' + item.time + '</span></button>';
+  }
+
+  Design.screen({
+    name: "NotificationsScreen", folder: "screens", template: true,
+    summary: "Things to know about across all courses. Template: start here.",
+    states: [
+      { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
+      { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+    ],
+    variants: [{ id: "A", label: "A: grouped by day" }, { id: "B", label: "B: flat list" }],
+    controls: [
+      { id: "due", label: "Due soon", type: "number", min: 0, max: 500, value: 3 },
+      { id: "grade", label: "Grades", type: "number", min: 0, max: 500, value: 2 },
+      { id: "news", label: "News", type: "number", min: 0, max: 500, value: 2 },
+      { id: "unread", label: "Unread (%)", type: "number", min: 0, max: 100, value: 43 },
+      { id: "longText", label: "Long titles", type: "toggle", value: false }
+    ],
+    ui: function () { return { filter: "all", read: {}, readAll: false }; },
+    onDataChange: function (ui) { ui.read = {}; ui.readAll = false; },
+
+    render: function (c) {
+      var ui = c.ui, st = c.state;
+      var all = makeItems(c.data);
+      var items = all.filter(function (i) { return ui.filter === "all" || i.kind === ui.filter; });
+      var live = st === "normal" || st === "offline";
+      // Offline is a bar at the very top, above the app bar.
+      var html = st === "offline" ? '<div class="banner top">Offline. Showing what was saved on this phone.</div>' : "";
+      html += '<div class="appbar"><button class="icon-btn" data-goto="TodayScreen" aria-label="Back">' + BACK + '</button><h1>Notifications</h1>' +
+        (live ? '<button class="text-btn" data-act="markAll">Mark all read</button>' : "") + '</div>';
+      if (live || st === "loading") {
+        html += '<div class="chips">' + [["all", "All"], ["due", "Due soon"], ["grade", "Grades"], ["news", "News"]].map(function (f) {
+          return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + '</button>';
+        }).join("") + '</div>';
+      }
+      html += '<div class="content">';
+      if (st === "loading") {
+        // Variant A shows day headings too, so the list does not change shape when it loads.
+        if (c.variant === "A") {
+          [3, 2, 2].forEach(function (rows) {
+            html += '<div class="skeleton-title"></div>';
+            for (var k = 0; k < rows; k++) { html += '<div class="skeleton"></div>'; }
+          });
+        } else { for (var j = 0; j < 6; j++) { html += '<div class="skeleton"></div>'; } }
+      }
+      else if (st === "error") { html += '<div class="centered"><h2>Could not load notifications</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
+      else if (st === "signedout") { html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see new notifications.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
+      else if (st === "empty" || all.length === 0) { html += '<div class="centered"><svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><h2>No notifications</h2><p>Due dates, grades and announcements will show up here when there is something to show.</p></div>'; }
+      else if (items.length === 0) { html += '<div class="centered"><p>Nothing of this kind.</p></div>'; }
+      else if (c.variant === "A") {
+        var last = "";
+        items.forEach(function (i) { if (i.group !== last) { html += '<div class="group-title">' + i.group + '</div>'; last = i.group; } html += rowHtml(i, ui); });
+      } else { html += '<div class="flat">' + items.map(function (i) { return rowHtml(i, ui); }).join("") + '</div>'; }
+      return html + '</div>';
+    },
+
+    act: function (action, el, c) {
+      if (action === "filter") { c.ui.filter = el.dataset.arg; }
+      if (action === "markAll") { c.ui.readAll = true; }
+      if (action === "open") { c.ui.read[el.dataset.arg] = true; c.toast("Would open " + el.dataset.opens + " (not designed yet)"); }
+    },
+
+    notes:
+      '<h2>Purpose</h2><p>One list of things the owner should know about, across all courses: work that is due soon, new grades, and new announcements. Nothing here is created by Brightspace. The app works it out.</p>' +
+      '<h2>Where it lives</h2><p>Pushed screen with a back arrow, opened from a bell icon (placement still open, see questions). Mirrors <code>src/screens/NotificationsScreen.tsx</code>.</p>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Notes</th></tr>' +
+      '<tr><td>Due soon</td><td>Assignment folders, quizzes, calendar events (per course)</td><td>Merge the three and remove duplicates. See <code>guides/brightspace-api-findings.md</code>.</td></tr>' +
+      '<tr><td>New grade</td><td><code>grades/values/myGradeValues/</code></td><td>"New" means <code>LastModified</code> is newer than what the app last saw.</td></tr>' +
+      '<tr><td>News</td><td><code>news/</code></td><td>Same "newer than last seen" rule.</td></tr>' +
+      '<tr><td>Read / unread</td><td>Local database (phase 3)</td><td>Brightspace\'s own notifications call returned 404, so the app has to track this itself.</td></tr></table>' +
+      '<h2>Data panel</h2><p>The counts, unread share and long-titles switch on the left change the fake list, so crowded cases (hundreds of notifications, or mostly one kind) can be looked at. "Reset data" puts it back.</p>' +
+      '<h2>States</h2><ul><li><b>Normal</b>: list with unread dots.</li><li><b>Loading</b>: placeholder rows, filters visible. Variant A also has placeholder day headings.</li><li><b>Empty</b>: there is nothing to show yet (not "all caught up"), no actions. Also shown when the counts are all 0.</li><li><b>Error</b>: message plus Try again. Saved data is not lost.</li><li><b>Signed out</b>: session expired, one button to sign in again.</li><li><b>Offline</b>: the normal list from saved data, with a bar at the very top of the screen.</li></ul>' +
+      '<h2>Interactions</h2><ul><li>Tap a row: marks it read and opens the related screen (here it only shows a message).</li><li>Tap a filter: shows only that kind. Tap "Mark all read": clears the unread dots.</li><li>Back arrow: returns to the previous screen.</li></ul>' +
+      '<h2>Variants</h2><ul><li><b>A: grouped by day</b>: easier to scan by date.</li><li><b>B: flat list</b>: denser, with a colour bar per kind. Nothing is chosen yet.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Is this a real in-app screen, or only how the Android notifications look? (The system notification is a separate design.)</li><li>Where does it open from: a bell on Today, or a fifth tab?</li><li>Should kinds be switched on or off per course?</li></ul>' +
+      '<h2>Decision</h2><p>None yet. When one is made it goes in <code>docs/decisions/</code> and is linked here.</p>'
+  });
+})();
+
+Design.start();
+</script>
+</body>
+</html>
