@@ -1,6 +1,6 @@
 # Design documents
 
-Status: DRAFT. The viewer, a design system page, a shared top bar and seven screens exist (see "What is designed").
+Status: DRAFT. The viewer, a design system page, two shared components and ten screens exist (see "What is designed").
 The owner's tips are being folded in as they come.
 
 ## Why
@@ -113,9 +113,11 @@ small build step that joins them back into this one file. Not needed yet.
 
 ## What is designed
 All are drafts for the owner to react to.
-- **Component:** `MainTopBar` (profile picture left, title centre, notifications button right; decision 0011).
+- **Components:** `MainTopBar` (profile picture left, title centre, notifications button right; decision 0011) and
+  `OfflineNotice` (three options for the "offline, showing saved data" message, shared by every screen).
 - **Main screens:** `TodayScreen`, `CoursesScreen`, `GradesScreen`, `InboxScreen`.
-- **Pushed screens:** `NotificationsScreen`, `ProfileScreen`.
+- **Pushed screens:** `NotificationsScreen`, `ProfileScreen`, and the three pages Profile opens:
+  `NotificationSettingsScreen`, `AppearanceScreen`, `AboutScreen`.
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
 - **Not designed yet:** `CourseScreen` (content, files, news, grades), a calendar view, the web view fallback, and how
   a single Android system notification looks.
@@ -140,6 +142,9 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - Main screens have a profile picture button top left, the page title in the middle, and a notifications button
   top right. Notifications is a real screen. There is a profile page.
 - Pick an icon library and make a design system, in the viewer, commentable. **Ionicons chosen** (decision 0012).
+- Profile: settings are rows that open their own pages (not switches on the page), under the big header.
+- Not a black bar for offline: a shared notice with options. Loading skeletons should have the same shapes as the real
+  screen (done for Profile; the other screens still use simple blocks).
 - Use Dal's colours a bit (gold and charcoal, from Dal's brand page), and make dark mode softer than black. Done as a
   proposal: gold is a fill, a darker gold is used for text and icons on white, and dark mode is charcoal.
 - Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.
