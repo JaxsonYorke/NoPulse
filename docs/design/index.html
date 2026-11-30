@@ -17,23 +17,27 @@
 -->
 <style>
 /* ======================= 1. TOKENS ======================= */
+/* Dal's brand colours (dal.ca/brandguide): Wingtip Black #242424, Beak Gold #FFD400, Cloud White #FFFFFF. Everything else is a soft
+   neutral around them, so dark mode is charcoal and not black. --accent is a FILL (buttons, selected chips, badges) with
+   --accent-text on top. --accent-ink is the accent used as TEXT or an icon on a surface: gold is too light for that on white.
+   PLACEHOLDER values, not final. */
 :root {
-  --bg: #f4f5f7; --surface: #ffffff; --surface-2: #eceef1; --text: #14171a; --muted: #5d6874;
-  --line: #e1e5ea; --accent: #2f6fed; --accent-text: #ffffff;
+  --bg: #f4f3ef; --surface: #ffffff; --surface-2: #eceae4; --text: #242424; --muted: #66635c;
+  --line: #dedbd3; --accent: #ffd400; --accent-text: #242424; --accent-ink: #7a5c00;
   --due: #c2410c; --grade: #15803d; --news: #6d28d9; --danger: #b42318;
   --radius-s: 8px; --radius-m: 14px; --radius-l: 28px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --text-s: 12px; --text-m: 14px; --text-l: 16px; --text-title: 20px;
 }
 :root[data-theme="dark"] {
-  --bg: #0d0f12; --surface: #171a1f; --surface-2: #22262d; --text: #eef1f4; --muted: #98a2ae;
-  --line: #2a2f37; --accent: #7aa2ff; --accent-text: #0d0f12;
+  --bg: #232323; --surface: #2d2d2d; --surface-2: #383838; --text: #f1efe9; --muted: #aaa79f;
+  --line: #484848; --accent: #ffd400; --accent-text: #242424; --accent-ink: #ffd400;
   --due: #fb923c; --grade: #4ade80; --news: #c4b5fd; --danger: #f87171;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d0f12; --surface: #171a1f; --surface-2: #22262d; --text: #eef1f4; --muted: #98a2ae;
-    --line: #2a2f37; --accent: #7aa2ff; --accent-text: #0d0f12;
+    --bg: #232323; --surface: #2d2d2d; --surface-2: #383838; --text: #f1efe9; --muted: #aaa79f;
+    --line: #484848; --accent: #ffd400; --accent-text: #242424; --accent-ink: #ffd400;
     --due: #fb923c; --grade: #4ade80; --news: #c4b5fd; --danger: #f87171;
   }
 }
@@ -50,7 +54,7 @@ button { cursor: pointer; }
 /* page */
 .topbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: var(--text-m); }
-.crumbs button { background: none; border: 0; padding: 4px 6px; border-radius: 6px; color: var(--accent); font-weight: 600; }
+.crumbs button { background: none; border: 0; padding: 4px 6px; border-radius: 6px; color: var(--accent-ink); font-weight: 600; }
 .crumbs button:hover { background: var(--surface-2); }
 .crumbs .here { padding: 4px 6px; font-weight: 700; }
 .crumbs .sep { color: var(--muted); }
@@ -73,11 +77,11 @@ button { cursor: pointer; }
 /* home / folder boards */
 .folder-head { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 12px; }
 .folder-head button { background: none; border: 0; padding: 0; font-size: 18px; font-weight: 700; color: var(--text); }
-.folder-head button:hover { color: var(--accent); }
+.folder-head button:hover { color: var(--accent-ink); }
 .folder-head small { color: var(--muted); }
 .board { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: flex-start; margin-bottom: 32px; }
 .item-card { width: min-content; cursor: pointer; }
-.item-card:hover .cap b { color: var(--accent); }
+.item-card:hover .cap b { color: var(--accent-ink); }
 .item-card .cap { margin-top: 8px; font-size: var(--text-s); color: var(--muted); max-width: 200px; }
 .item-card .cap b { display: block; color: var(--text); font-size: var(--text-m); }
 .placeholder-card { width: 200px; border: 2px dashed var(--line); border-radius: var(--radius-m); padding: 16px; color: var(--muted); font-size: var(--text-s); }
@@ -136,7 +140,7 @@ button { cursor: pointer; }
 /* shared screen pieces (used inside phones) */
 .icon-btn { background: none; border: 0; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; position: relative; color: var(--text); }
 .icon-btn:hover { background: var(--surface-2); }
-.text-btn { background: none; border: 0; color: var(--accent); padding: 8px 12px; border-radius: var(--radius-s); font-weight: 600; font-size: var(--text-m); }
+.text-btn { background: none; border: 0; color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius-s); font-weight: 600; font-size: var(--text-m); }
 .text-btn:hover { background: var(--surface-2); }
 .content { flex: 1; overflow-y: auto; background: var(--bg); min-height: 0; }
 .chips { display: flex; gap: 8px; padding: 8px 16px 12px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
@@ -150,12 +154,12 @@ button { cursor: pointer; }
 .skeleton-title { height: 12px; width: 90px; margin: 22px 16px 6px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 .skeleton { height: 64px; margin: 12px 16px; border-radius: var(--radius-m); background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #14171a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: var(--text-s); z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 90vw; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2b2b2b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: var(--text-s); z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 90vw; }
 
 /* comments */
 body.comment-mode .phone.static { pointer-events: auto; }
 body.comment-mode .phone-body { cursor: crosshair; }
-.cm-hover { outline: 2px dashed var(--accent) !important; outline-offset: -2px; }
+.cm-hover { outline: 2px dashed var(--accent-ink) !important; outline-offset: -2px; }
 .cm-flash { outline: 3px solid var(--due) !important; outline-offset: -3px; }
 .composer { margin: 8px 0; }
 .composer textarea, .cm-export { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; }
@@ -176,7 +180,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .bar .right { justify-self: end; display: flex; align-items: center; }
 .bar h1 { margin: 0; font-size: var(--text-l); font-weight: 700; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-text); font-size: 13px; font-weight: 700; flex: none; }
-.avatar.pic { background: linear-gradient(135deg, #7aa2ff, #b794f6); color: #fff; }
+.avatar.pic { background: linear-gradient(135deg, #a39a74, #5f5a42); color: #fff; }
 .avatar .icon { width: 20px; height: 20px; }
 .avatar.lg { width: 88px; height: 88px; font-size: 30px; }
 .avatar.lg .icon { width: 44px; height: 44px; }
@@ -184,16 +188,16 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .bell-count { position: absolute; top: 6px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--surface); }
 .tabs { display: flex; flex: none; border-top: 1px solid var(--line); background: var(--surface); }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; background: none; border: 0; font-size: 11px; color: var(--muted); min-height: 56px; }
-.tab[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.tab[aria-current="page"] { color: var(--accent-ink); font-weight: 700; }
 .tab .icon { width: 24px; height: 24px; }
 .switch { width: 46px; height: 28px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); position: relative; flex: none; padding: 0; }
 .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
-.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent-ink); }
 .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--accent-text); }
 .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .pill .icon { width: 12px; height: 12px; }
 .pill.due { color: var(--due); }
-.pill.new { color: var(--accent); }
+.pill.new { color: var(--accent-ink); }
 .danger-btn { background: none; border: 1px solid var(--danger); color: var(--danger); border-radius: 999px; padding: 10px 22px; font-weight: 600; }
 
 /* ---- ProfileScreen ---- */
@@ -256,11 +260,11 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .ds-radius { width: 72px; height: 72px; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 11px; color: var(--muted); }
 .ds-icons td.ic { text-align: center; }
 .ds-icons .icon { width: 28px; height: 28px; color: var(--text); }
-.ds-icons .icon.act { color: var(--accent); }
+.ds-icons .icon.act { color: var(--accent-ink); }
 .ds-icons td.ic span { display: inline-flex; gap: 10px; align-items: center; }
 .lib-grid { display: flex; flex-wrap: wrap; gap: 12px; }
 .lib-card { border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px 16px; flex: 1 1 250px; font-size: var(--text-m); }
-.lib-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.lib-card.current { border-color: var(--accent-ink); box-shadow: 0 0 0 1px var(--accent-ink) inset; }
 .lib-card h4 { margin: 0 0 4px; font-size: var(--text-l); }
 .lib-card dl { margin: 8px 0 0; font-size: var(--text-s); color: var(--muted); }
 .lib-card dt { font-weight: 700; color: var(--text); margin-top: 6px; }
@@ -323,7 +327,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .news-title { font-size: var(--text-l); line-height: 1.3; margin-top: 2px; }
 .news-prev { font-size: var(--text-m); color: var(--muted); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .news-row.unread .news-title { font-weight: 700; }
-.news-row.unread::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
+.news-row.unread::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); margin-top: 8px; }
 .chips .spacer { flex: 1; }
 .chips .text-btn { padding: 4px 8px; white-space: nowrap; }
 
@@ -350,7 +354,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .item-sub { font-size: var(--text-s); color: var(--muted); margin-top: 2px; }
 .item-time { font-size: var(--text-s); color: var(--muted); white-space: nowrap; }
 .item.unread .item-title { font-weight: 700; }
-.item.unread::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
+.item.unread::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); margin-top: 8px; }
 .flat .item { border-left: 4px solid transparent; }
 .flat .item.due { border-left-color: var(--due); } .flat .item.grade { border-left-color: var(--grade); } .flat .item.news { border-left-color: var(--news); }
 </style>
@@ -360,7 +364,10 @@ body.comment-mode .phone-body { cursor: crosshair; }
 
 <!-- Comments kept in the file (section 5 of the guide). Normally empty. Claude puts any comment that must survive
      a reload here, as a JSON array of the same objects the viewer makes. -->
-<script type="application/json" id="design-comments">[]</script>
+<script type="application/json" id="design-comments">[
+{"screen":"DesignSystem","view":"interactive","state":"page","variant":"-","data":{},"status":"done","id":"c-ds1-dal-colours","at":"2026-11-30T19:00:00.000Z","target":{"label":"li \"The accent (a blue now): keep it, or pick a Dal-flavoured or\"","selector":"section:nth-child(4) > ul:nth-child(14) > li:nth-child(1)"},"text":"Yeah lets try to use dal colours a bit","reply":"Done. The accent is now Dal's Beak Gold #FFD400 with Wingtip Black #242424 for text, from Dal's brand page. Gold is used as a fill (buttons, selected chips, badges, the avatar). Where the accent is text or an icon on white, a darker gold is used (#7a5c00), since plain gold is too pale. Every contrast pair passes AA. See the new open decision about how much Dal to use."},
+{"screen":"DesignSystem","view":"interactive","state":"page","variant":"-","data":{},"status":"done","id":"c-ds2-softer","at":"2026-11-30T19:01:00.000Z","target":{"label":"h3 \"SURFACES\"","selector":"section:nth-child(4) > h3:nth-child(3)"},"text":"I think that I want it to be a bit softer than just straight black","reply":"Done. Dark mode is now charcoal: background #232323, cards #2d2d2d, raised parts #383838, and warm off-white text instead of near-white. Nothing is pure black. Light mode uses warm off-white too. Tell me if it should be lighter still."}
+]</script>
 
 <script>
 /* ======================= 3. ENGINE ======================= */
@@ -1543,11 +1550,11 @@ Design.screen({
   var TOKENS = [
     ["Surfaces", [["--bg", "Background"], ["--surface", "Surface"], ["--surface-2", "Surface 2"], ["--line", "Line"]]],
     ["Text", [["--text", "Text"], ["--muted", "Muted text"]]],
-    ["Brand", [["--accent", "Accent"], ["--accent-text", "Text on accent"]]],
+    ["Brand (Dal gold)", [["--accent", "Accent (fill)"], ["--accent-text", "Text on accent"], ["--accent-ink", "Accent as text or icon"]]],
     ["Meaning", [["--due", "Due soon"], ["--grade", "Grades"], ["--news", "Announcements"], ["--danger", "Danger and unread"]]]
   ];
   var PAIRS = [["--text", "--bg", "Text on background"], ["--muted", "--surface", "Muted text on surface"], ["--accent-text", "--accent", "Text on accent"],
-    ["--due", "--surface", "Due colour on surface"], ["--grade", "--surface", "Grade colour on surface"], ["--news", "--surface", "News colour on surface"], ["--danger", "--surface", "Danger on surface"], ["--accent", "--surface", "Accent on surface"]];
+    ["--due", "--surface", "Due colour on surface"], ["--grade", "--surface", "Grade colour on surface"], ["--news", "--surface", "News colour on surface"], ["--danger", "--surface", "Danger on surface"], ["--accent-ink", "--surface", "Accent used as text or icon on surface"]];
   var ICON_NAMES = ["back", "forward", "bell", "person", "today", "courses", "grades", "inbox", "clock", "check", "news", "settings", "logout", "search", "pin", "offline", "moon", "info", "external", "refresh", "filter", "more", "close", "school", "lock", "assignment", "quiz", "forum"];
 
   // The value of every token in light and in dark, read by switching the theme for a moment.
@@ -1579,16 +1586,16 @@ Design.screen({
     out += '<div class="lib-grid">';
     A.libs.forEach(function (l) {
       out += '<div class="lib-card' + (current === l.id ? " current" : "") + '" data-label="Icon library: ' + l.label + '"><h4>' + l.label +
-        (l.id === "ionicons" ? ' <span class="tag good">my pick</span>' : "") + (current === l.id ? ' <span class="tag template">shown now</span>' : "") + "</h4>" +
+        (l.id === "ionicons" ? ' <span class="tag good">chosen</span>' : "") + (current === l.id ? ' <span class="tag template">shown now</span>' : "") + "</h4>" +
         "<div>" + A.iconIn(l.id, "bell") + " " + A.iconIn(l.id, "courses") + " " + A.iconIn(l.id, "today") + " " + A.iconIn(l.id, "person") + " " + A.iconIn(l.id, "settings") + "</div>" +
         "<dl><dt>Style</dt><dd>" + l.style + "</dd><dt>Look</dt><dd>" + l.look + "</dd><dt>Package</dt><dd><code>" + l.pkg + "</code> (" + l.pkgNote + ")</dd><dt>License</dt><dd>" + l.license + "</dd><dt>Watch out</dt><dd>" + l.risk + "</dd></dl>" +
         '<p><button class="seg" data-icon-lib="' + l.id + '" aria-pressed="' + (current === l.id) + '">' + (current === l.id ? "Showing" : "Show in the app screens") + "</button></p></div>";
     });
     out += "</div>";
-    out += '<h3>My recommendation: Ionicons</h3><ul>' +
+    out += '<h3>Decision: Ionicons (chosen by the owner, 2026-11-30)</h3><p class="note">Recorded in decision 0012. The other two stay here for comparison only.</p><ul>' +
       "<li><b>It covers the tab bar properly.</b> Each tab has an outline icon and a filled one for the active tab. Lucide has no filled twins, and Material Icons are heavier.</li>" +
       "<li><b>It looks the same on Android and iPhone</b>, which matters because iOS stays buildable (decision 0009).</li>" +
-      "<li><b>Lucide is the alternative</b> if you prefer a thinner, more minimal look. Material Icons is the weakest pick: upstream no longer maintains that pack.</li></ul>" +
+      "<li><b>The alternatives were</b> Lucide (thinner and more minimal) and Material Icons (the react-native-vector-icons README lists that pack as no longer maintained upstream).</li></ul>" +
       "<h3>How it would be added to the app (needs your approval, nothing installed)</h3><ul>" +
       "<li>Expo has moved away from <code>@expo/vector-icons</code> (blog post of 2026-06-09, deprecation in a future SDK). It is not in this project. Expo's replacement is one package per icon set from the <code>@react-native-vector-icons</code> scope.</li>" +
       "<li>So the app would add <b>one</b> package, for example <code>@react-native-vector-icons/ionicons</code>, used as <code>&lt;Ionicons name=&quot;notifications-outline&quot; size={24} color={...} /&gt;</code>. Whether it also needs <code>react-native-svg</code> was not stated. Font-based packs normally do not.</li>" +
@@ -1612,7 +1619,7 @@ Design.screen({
 
   function colorsSection() {
     var light = readTokens("light"), dark = readTokens("dark");
-    var out = '<p class="note">These are <b>placeholder</b> values, not decisions. Each swatch shows light on the left and dark on the right. The real app theme will be copied from the final values.</p>';
+    var out = '<p class="note">Based on Dal\'s brand colours (<b>Wingtip Black #242424</b>, <b>Beak Gold #FFD400</b>, Cloud White), used a bit: gold for buttons, selected chips, badges and the avatar, charcoal for text. Dark mode is a soft charcoal, not black. Gold is a <i>fill</i> with dark text on it. When the accent is used as text or an icon on a surface, a darker gold is used in light mode (<code>--accent-ink</code>), because plain gold is too pale on white. Each swatch shows light on the left and dark on the right. Values are placeholders until you approve them.</p>';
     TOKENS.forEach(function (g) {
       out += "<h3>" + g[0] + '</h3><div class="ds-grid">' + g[1].map(function (t) {
         return '<div class="ds-swatch" data-label="Color: ' + t[1] + " (" + t[0].slice(2) + ')"><div class="halves"><i style="background:' + light[t[0]] + '"></i><i style="background:' + dark[t[0]] + '"></i></div><div class="meta"><b>' + t[1] + "</b><code>" + t[0] + "</code><br>" + light[t[0]] + " · " + dark[t[0]] + "</div></div>";
@@ -1621,7 +1628,7 @@ Design.screen({
     out += '<h3>Contrast (WCAG: 4.5:1 for body text, 3:1 for large text)</h3><table><tr><th>Pair</th><th>Light</th><th>Dark</th></tr>' + PAIRS.map(function (p) {
       return '<tr data-label="Contrast: ' + p[2] + '"><td>' + p[2] + "</td><td>" + ratioCell(ratio(light[p[0]], light[p[1]])) + "</td><td>" + ratioCell(ratio(dark[p[0]], dark[p[1]])) + "</td></tr>";
     }).join("") + "</table>";
-    out += "<h3>Open decisions</h3><ul><li>The accent (a blue now): keep it, or pick a Dal-flavoured or personal colour?</li><li>Course colours: generated from the course (as in CoursesScreen), or a fixed palette?</li><li>Is the near-white and near-black surface pair right, or do you want warmer greys?</li></ul>";
+    out += "<h3>Open decisions</h3><ul><li><b>Is this the right amount of Dal?</b> Gold is on buttons, chips, badges and the avatar. Black or charcoal could be the main button colour instead, with gold only as a highlight.</li><li>Is the dark mode soft enough (charcoal #232323 behind #2d2d2d cards), or should it be lighter still?</li><li>Course colours: generated from the course (as in CoursesScreen), or a fixed palette?</li><li><b>This is an unofficial app.</b> Dal's colours are used as a look only: no Dal logo or name in the app's own branding, and a line saying it is not made by Dal. Dal's design team (design.services@dal.ca) handles questions about the brand.</li></ul>";
     return out;
   }
 
@@ -1631,7 +1638,7 @@ Design.screen({
     rows.forEach(function (r) {
       out += '<div class="ds-spec" data-label="Type: ' + r[0] + '"><div class="meta"><b>' + r[0] + "</b><br>" + r[2] + " · weight " + r[3] + '</div><div style="font-size:var(' + r[1] + ');font-weight:' + r[3] + '">The quick brown fox jumps over the lazy dog. 0123456789</div></div>';
     });
-    out += "<h3>Open decisions</h3><ul><li>System font, or a custom font? A custom font adds a file to the app and a small load.</li><li>Is 14px body text right, or should lists be a bit larger?</li></ul>";
+    out += "<h3>Open decisions</h3><ul><li><b>System font, or Dal's brand typeface?</b> Dal uses <b>Public Sans</b>, a free open source font. It would add a font file to the app and tie the look to Dal. The phone's own font (Roboto on Android) adds nothing and feels native.</li><li>Is 14px body text right, or should lists be a bit larger?</li></ul>";
     return out;
   }
 
