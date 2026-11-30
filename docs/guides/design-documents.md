@@ -139,5 +139,7 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - A vertical panel to change the data (counts, toggles) next to the app.
 - Main screens have a profile picture button top left, the page title in the middle, and a notifications button
   top right. Notifications is a real screen. There is a profile page.
-- Pick an icon library and make a design system, in the viewer, commentable.
+- Pick an icon library and make a design system, in the viewer, commentable. **Ionicons chosen** (decision 0012).
+- Use Dal's colours a bit (gold and charcoal, from Dal's brand page), and make dark mode softer than black. Done as a
+  proposal: gold is a fill, a darker gold is used for text and icons on white, and dark mode is charcoal.
 - Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.
