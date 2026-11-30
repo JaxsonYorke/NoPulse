@@ -17,8 +17,9 @@ Docs are organized by topic. Each folder answers one kind of question.
 
 ## Current contents
 - architecture: [overview](architecture/overview.md), [navigation](architecture/navigation.md)
-- decisions: see the `decisions/` folder (0001 to 0009)
+- decisions: see the `decisions/` folder (0001 to 0010)
 - guides: [code conventions](guides/code-conventions.md), [environment setup](guides/environment-setup.md),
-  [git workflow](guides/git-workflow.md), [Brightspace API findings](guides/brightspace-api-findings.md)
+  [git workflow](guides/git-workflow.md), [Brightspace API findings](guides/brightspace-api-findings.md),
+  [testing the login on a device](guides/login-device-test.md)
 - plans: [roadmap](plans/roadmap.md), [open questions](plans/open-questions.md)
 - design: [design documents guide](guides/design-documents.md) and the clickable viewer, `design/index.html`

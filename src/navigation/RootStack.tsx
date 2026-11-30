@@ -1,15 +1,17 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { useIsSignedIn } from '../hooks/useIsSignedIn';
+import { useIsSignedOut } from '../hooks/useIsSignedOut';
 import CourseScreen from '../screens/CourseScreen';
 import LoginScreen from '../screens/LoginScreen';
 import { MainTabs } from './MainTabs';
 
+// Each screen's `if` decides whether it exists. When the session check changes, the navigator
+// switches between Login and Main by itself, so no screen has to navigate manually.
 export const RootStack = createNativeStackNavigator({
-  // Starts on Main because there is no login yet. Change to 'Login' when login is built.
-  initialRouteName: 'Main',
   screens: {
-    Login: LoginScreen,
-    Main: { screen: MainTabs, options: { headerShown: false } },
-    Course: CourseScreen,
+    Login: { screen: LoginScreen, if: useIsSignedOut },
+    Main: { screen: MainTabs, if: useIsSignedIn, options: { headerShown: false } },
+    Course: { screen: CourseScreen, if: useIsSignedIn },
   },
 });
