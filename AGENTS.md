@@ -4,38 +4,59 @@ Instructions for AI coding tools (and a quick summary for humans) working in thi
 
 ## What this project is
 A personal Android app, built with React Native, that talks to Dalhousie's Brightspace through the
-same web session the owner already logs in with. It replaces the Pulse app. See `docs/` for details.
+same web session the owner already logs in with. It is a custom front end meant to replace the
+Brightspace Pulse app for the owner, and a proof of concept: new features get added whenever the owner
+thinks "I wish I could do that". See `docs/` for details.
 
 ## The most important rule
-The owner is building this partly to practice, and will extend it by hand without AI. Every choice
-should favor code a learner can read and change. When in doubt, pick the simpler and more obvious option.
+The owner is an experienced developer and will extend the app by hand, on their own branches, alongside
+AI work. Keep the code consistent and easy to pick up. When in doubt, pick the simpler and more obvious
+option.
 
 ## Working style
 - Ask before making structural decisions (folders, new libraries, new patterns). Do not decide silently.
-- Explain what you changed and why, in plain language.
-- Make small changes. One idea per change, and keep files short.
+- Ask before removing anything that exists on purpose (a field, a button, a behavior), even during a
+  refactor or restyle. Default to keeping it.
+- Smallest change that works. When options differ in size, say how many files and roughly how many
+  lines each touches before the owner picks.
+- Fix the cause, do not guard against it. Replace broken logic instead of layering more on top.
+- Do not state a cause you have not checked. Prove each step, or label it unverified.
+- Check the owner's answers against the code before building on them, and say so if something is wrong.
+- If a question was already settled, restate the answer briefly instead of re-investigating.
 - Do not add a dependency without asking first. Say what it does and what the plain alternative is.
+- After any change, say in chat: new or changed config and environment values (with defaults),
+  database migrations, new files by path, and changes to shared files (navigation, app entry, build config).
 - Update the docs in the same change when you alter behavior, structure, or a decision.
+- Settle open questions before an irreversible step such as a push.
+- Git: follow `docs/guides/git-workflow.md`.
+- Do not edit files with `sed` (it breaks on macOS). Use the edit tool.
 
 ## Code rules
 - Follow `docs/guides/code-conventions.md` for folders and naming. Summary:
   - Organized by type: `screens/`, `components/`, `hooks/`, `api/`, and so on.
   - Components and screens: PascalCase files (`CourseList.tsx`). Everything else: camelCase (`getCourses.ts`).
 - Names must say what a thing is or does. No abbreviations, no clever names.
-- Comments explain why, not what.
+- Comments explain why, not what, in a sentence or two.
 - TypeScript everywhere. Avoid `any`.
 
 ## Safety rules for Brightspace
 - Read-only requests only, unless the owner explicitly approves a specific write.
 - Keep request rates low. Cache results.
-- Never commit session cookies, tokens, passwords, or `.env` files. Never print them in logs.
+- Never commit session cookies, tokens, passwords, or `.env` files. Never print them in logs or chat.
 - This app is for the owner's own account only.
+- Do not enter the owner's credentials anywhere. The owner signs in themself.
+- What the API actually returns for Dal is recorded in `docs/guides/brightspace-api-findings.md`.
+
+## Device testing
+The test device is the owner's Samsung phone, which is also their daily phone. Before any `adb` tap,
+check that the app is the focused window and take a fresh screenshot. Tap once, then check again.
+Never press anything that sends or posts something.
 
 ## Stack (see docs/decisions for the reasons)
 - React Native (Android only for now), TypeScript
 - Expo modules and dev builds, but NOT Expo Router
-- React Navigation 7 (static API)
-- TanStack Query for fetched data, expo-sqlite with Drizzle for personal data
+- React Navigation (static API). Version 7 or 8 is still open, see `docs/plans/open-questions.md`
+- TanStack Query for fetched data, expo-sqlite for personal data (Drizzle is decided later, see decision 0006)
 - Zod to validate Brightspace responses
 - Commit `android/` to the repo so leaving Expo later stays easy
 
