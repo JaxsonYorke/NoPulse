@@ -1,7 +1,9 @@
 # Git workflow
 
 ## Branches and pull requests
-- Never commit straight to `main`. Every task gets a branch and a pull request, so the owner can review.
+- Every task gets a branch and a pull request, so the owner can review.
+- Exception: for doc edits and very basic changes (constants, text, small UI fixes), the AI may commit
+  straight to `main`, but only after asking the owner each time. Anything bigger goes through a pull request.
 - Branch names: `<type>/<slug>`, for example `feat/course-list` or `fix/session-expiry`.
 - Create branches with `--no-track`. On the first push use `git push -u origin <name>`, and check that
   `git rev-parse --abbrev-ref @{upstream}` shows `origin/<same name>`.
