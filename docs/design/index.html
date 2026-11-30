@@ -465,6 +465,15 @@ button.group-title .icon { width: 16px; height: 16px; }
 .cal-dots { display: flex; gap: 2px; height: 5px; }
 .cal-dots i { width: 5px; height: 5px; border-radius: 50%; }
 
+/* ---- press and hold: the pressed look, and the held row with its floating menu ---- */
+[data-hold] { transition: transform .12s ease, background-color .12s ease, box-shadow .12s ease; }
+[data-hold].pressing { background: var(--surface-2); transform: scale(.985); }
+.ctx-layer { position: absolute; inset: 0; z-index: 5; background: rgba(0, 0, 0, .5); }
+.menu.ctx { left: 16px; right: auto; top: 0; min-width: 236px; animation: pop-in .14s ease; }
+@keyframes pop-in { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+[data-hold].held { position: relative; z-index: 6; background: var(--surface); transform: scale(1.02); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); }
+.ctx-hint { padding: 8px 16px 2px; font-size: 11px; color: var(--muted); }
+
 /* ---- GradesScreen: weights ---- */
 .wchip { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 .wchip.add { color: var(--accent-ink); font-weight: 700; }
@@ -626,7 +635,24 @@ button.group-title .icon { width: 16px; height: 16px; }
       var old = body.querySelector(".content"); var top = old ? old.scrollTop : 0;
       body.innerHTML = screen.render({ state: el.dataset.state, variant: el.dataset.variant, data: s.data, ui: s.ui });
       var now = body.querySelector(".content"); if (now) { now.scrollTop = top; }
+      positionHolds(body);
     });
+  }
+  // The held row is lifted above a dimmed screen and its menu sits next to it (below, or above when there is no room).
+  var pressPreview = false;
+  function positionHolds(body) {
+    var ctx = body.querySelector(".ctx[data-for]");
+    if (ctx) {
+      var row = body.querySelector('[data-hold="' + ctx.dataset.for + '"]');
+      if (row) {
+        row.classList.add("held");
+        var b = body.getBoundingClientRect(), r = row.getBoundingClientRect(), scale = b.width / body.offsetWidth || 1;
+        var top = (r.top - b.top) / scale, bottom = (r.bottom - b.top) / scale, h = ctx.offsetHeight;
+        ctx.style.top = (bottom + 10 + h <= body.offsetHeight - 8 ? bottom + 10 : Math.max(8, top - 10 - h)) + "px";
+      }
+    } else if (pressPreview) {
+      var first = body.querySelector("[data-hold]"); if (first) { first.classList.add("pressing"); }
+    }
   }
   function fitPhones() {
     document.querySelectorAll('.phone-wrap[data-fit="1"]').forEach(function (wrap) {
@@ -678,6 +704,10 @@ button.group-title .icon { width: 16px; height: 16px; }
         }
       });
       out += '<button class="seg reset" data-reset>Reset data</button>';
+    }
+    if (screen.hold) {
+      out += '<h3>Press and hold</h3><div class="stack"><button class="seg" data-hold-preview>Show a held row</button><button class="seg" data-press-preview aria-pressed="' + pressPreview + '">Show the pressed look</button>' +
+        '<div class="ctl-hint">Or hold a row with the mouse for half a second (right-click also works). Tap outside the menu to close it.</div></div>';
     }
     return out + '<div id="cmBox">' + commentBoxInner(screen) + '</div></div>';
   }
@@ -887,19 +917,51 @@ button.group-title .icon { width: 16px; height: 16px; }
   });
   document.addEventListener("keydown", function (event) { if (event.key === "Escape" && cm.mode) { setCommentMode(false); refreshComments(); } });
 
+  // ---- press and hold: a row marked data-hold looks pressed straight away, and after half a second opens its hold menu
+  var holdTimer = null, holdRow = null, holdFrom = null, swallowClick = false;
+  function clearPress() { clearTimeout(holdTimer); holdTimer = null; if (holdRow) { holdRow.classList.remove("pressing"); holdRow = null; } }
+  function openHold(row) {
+    var phone = row.closest("[data-phone]"), screen = phone && byName(phone.dataset.screen); if (!screen) { return; }
+    session(screen).ui.held = row.dataset.hold; refreshPhones();
+  }
+  document.addEventListener("pointerdown", function (event) {
+    swallowClick = false;
+    if (cm.mode || !event.target.closest || event.button > 0) { return; }
+    var row = event.target.closest("[data-hold]"); if (!row || !row.closest("[data-interactive]")) { return; }
+    clearPress(); holdRow = row; holdFrom = { x: event.clientX, y: event.clientY }; row.classList.add("pressing");
+    holdTimer = setTimeout(function () { clearPress(); swallowClick = true; openHold(row); }, 500);
+  });
+  document.addEventListener("pointermove", function (event) { if (holdRow && Math.abs(event.clientX - holdFrom.x) + Math.abs(event.clientY - holdFrom.y) > 12) { clearPress(); } });
+  ["pointerup", "pointercancel"].forEach(function (name) {
+    document.addEventListener(name, function () { clearPress(); if (swallowClick) { setTimeout(function () { swallowClick = false; }, 150); } });
+  });
+  document.addEventListener("contextmenu", function (event) {
+    var row = !cm.mode && event.target.closest && event.target.closest("[data-hold]");
+    if (row && row.closest("[data-interactive]")) { event.preventDefault(); clearPress(); openHold(row); }
+  });
+  // The click that ends a long press must not also tap the row or the menu that just appeared.
+  document.addEventListener("click", function (event) { if (swallowClick) { swallowClick = false; event.preventDefault(); event.stopPropagation(); } }, true);
+
   // ---- events (one listener for each kind, using attributes)
   document.addEventListener("click", function (event) {
     var t = event.target;
-    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-jump],[data-app-icon]");
+    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-jump],[data-app-icon],[data-hold-preview],[data-press-preview]");
     if (!el) { return; }
     var screen = route.name ? byName(route.name) : null;
+    if (el.hasAttribute("data-press-preview")) { pressPreview = !pressPreview; var yp = window.scrollY; renderRoute(); window.scrollTo(0, yp); return; }
+    if (el.hasAttribute("data-hold-preview")) { var first = document.querySelector("[data-phone] [data-hold]"); if (first) { openHold(first); } else { toast("Nothing to hold in this state"); } return; }
     if (el.dataset.cm !== undefined) { commentAction(el); return; }
     if (el.dataset.jump) { event.preventDefault(); var jumpTo = document.getElementById(el.dataset.jump); if (jumpTo) { jumpTo.scrollIntoView({ block: "start" }); } return; }
     if (el.dataset.iconLib) { setIconLib(el.dataset.iconLib); return; }
     if (el.dataset.appIcon) { appIconChoice = el.dataset.appIcon; save(); var yy = window.scrollY; renderRoute(); window.scrollTo(0, yy); return; }
     if (el.dataset.act !== undefined) {
       var phone = el.closest("[data-phone]"); var sc = phone && byName(phone.dataset.screen);
-      if (sc && sc.act) { var s0 = session(sc); sc.act(el.dataset.act, el, { data: s0.data, ui: s0.ui, toast: toast, goto: gotoScreen }); refreshPhones(); }
+      if (sc && sc.act) {
+        var s0 = session(sc), heldBefore = s0.ui.held;
+        sc.act(el.dataset.act, el, { data: s0.data, ui: s0.ui, toast: toast, goto: gotoScreen });
+        if (heldBefore != null && s0.ui.held === heldBefore) { s0.ui.held = null; }   // any choice in the hold menu (or tapping outside it) closes it
+        refreshPhones();
+      }
     } else if (el.dataset.route !== undefined) { go(el.dataset.route); }
     else if (el.dataset.themeSet) { setTheme(el.dataset.themeSet); }
     else if (el.dataset.goto) { gotoScreen(el.dataset.goto); }
@@ -1103,6 +1165,39 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (a === "remind") { if (el.dataset.arg) { ui.remind[id] = el.dataset.arg; } else { delete ui.remind[id]; } ui.sheet = null; return true; }
     return false;
   };
+
+  // ---- loading skeletons: each one has the same shapes and sizes as the real row, so nothing jumps when data arrives.
+  function sk(cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; }
+  function lines(a, b, c) { return '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">' + sk("sk-line", "width:" + a + "%;height:14px") + sk("sk-line", "width:" + b + "%") + (c ? sk("sk-line", "width:" + c + "%") : "") + "</div>"; }
+  var ROWBOX = "display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)";
+  A.skel = {
+    title: function () { return '<div class="skeleton-title"></div>'; },
+    // Notifications row: round kind icon, two-line text, time
+    notification: function (i) { return '<div style="' + ROWBOX + '">' + sk("sk-circle", "width:36px;height:36px") + lines(60 + (i * 13) % 30, 40 + (i * 7) % 20) + sk("sk-line", "width:34px;margin-top:2px") + "</div>"; },
+    // Today row: check circle, title, course dot and due time
+    todo: function (i) { return '<div style="display:flex;align-items:flex-start;padding:2px 4px;background:var(--surface);border-bottom:1px solid var(--line)"><div style="width:44px;height:44px;display:grid;place-items:center;flex:none">' + sk("sk-circle", "width:20px;height:20px") + '</div><div style="flex:1;min-width:0;padding:10px 12px 12px 0;display:flex;flex-direction:column;gap:9px">' + sk("sk-line", "width:" + (55 + (i * 17) % 35) + "%;height:14px") + '<div style="display:flex;gap:10px">' + sk("sk-line", "width:70px") + sk("sk-line", "width:90px") + "</div></div></div>"; },
+    // Courses: card with a coloured banner, and the compact row
+    courseCard: function () { return '<div style="margin:12px 16px;border:1px solid var(--line);border-radius:var(--radius-m);overflow:hidden;background:var(--surface)">' + sk("", "height:64px;border-radius:0") + '<div style="padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px">' + sk("sk-line", "width:65%;height:16px") + sk("sk-line", "width:40%") + '<div style="display:flex;gap:8px">' + sk("sk-pill", "width:64px;height:22px") + sk("sk-pill", "width:78px;height:22px") + "</div></div></div>"; },
+    courseRow: function (i) { return '<div style="display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + sk("", "width:44px;height:44px;border-radius:12px;flex:none") + lines(45 + (i * 11) % 30, 30) + "</div>"; },
+    // Grades: course header with a score and progress bar, then item lines
+    gradeCourse: function (i) { var items = ""; for (var j = 0; j < 3; j++) { items += '<div style="display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)">' + sk("sk-line", "width:" + (40 + ((i + j) * 19) % 30) + "%;height:14px") + sk("sk-line", "width:36px;margin-left:auto;height:14px") + "</div>"; }
+      return '<div style="background:var(--surface);border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:12px;padding:14px 16px 10px">' + lines(50 + (i * 9) % 25, 30) + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">' + sk("sk-line", "width:48px;height:20px") + sk("sk-line", "width:30px") + "</div></div>" + sk("sk-line", "height:6px;margin:0 16px 8px") + '<div style="padding:0 16px">' + items + "</div></div>"; },
+    // Inbox: announcement row (title, course and date, two lines of text); compact variant has just the title line
+    news: function (i, compact) { return '<div style="' + ROWBOX + '">' + (compact ? lines(70 - (i * 9) % 25, 35) : lines(75 - (i * 8) % 25, 38, 90)) + sk("sk-line", "width:34px;margin-top:2px") + "</div>"; }
+  };
+  // Press and hold: the floating menu next to the held row. The engine positions it (see positionHolds).
+  A.holdMenu = function (id, items) {
+    return '<div class="ctx-layer"><div class="backdrop" data-act="closeHold"></div><div class="menu ctx" data-for="' + id + '">' + items.map(function (it) {
+      return '<button data-act="' + it.act + '">' + A.icon(it.icon) + "<span>" + it.label + "</span></button>";
+    }).join("") + "</div></div>";
+  };
+  // The hold actions every row shares: note and reminder. Returns true when it handled the action.
+  A.holdAct = function (a, c) {
+    var ui = c.ui, id = ui.held;
+    if (a === "holdNote") { ui.sheet = id; ui.noteMode = true; return true; }
+    if (a === "holdRemind") { ui.remind[id] = "Tomorrow, 9:00 AM"; return true; }
+    return false;
+  };
   // The note and reminder lines shown under a row.
   A.rowExtras = function (note, remind) {
     return (note ? '<div class="item-note">' + A.icon("assignment") + "<span>" + Design.esc(note) + "</span></div>" : "") + (remind ? '<div class="item-note remind">' + A.icon("clock") + "<span>Reminder: " + remind + "</span></div>" : "");
@@ -1113,9 +1208,10 @@ button.group-title .icon { width: 16px; height: 16px; }
   var ICONS = {
     n: '<path d="M32 80V30l44 50V30" fill="none" stroke="' + K + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
     sun: '<circle cx="54" cy="36" r="9" fill="' + K + '"/><path d="M54 16v6M54 50v6M34 36h6M68 36h6M40 22l4 4M64 46l4 4M68 22l-4 4M44 46l-4 4" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><path d="M24 86c14-8 24-8 30-2 6-6 16-6 30 2V64c-14-8-24-8-30-2-6-6-16-6-30 2z" fill="none" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>',
+    ndal: '<path d="M26 74V24l32 50V24" fill="none" stroke="' + K + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="68" width="46" height="26" rx="8" fill="' + K + '"/><text x="73" y="87" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="19" fill="' + G + '">Dal</text>',
     cal: '<rect x="24" y="30" width="60" height="54" rx="10" fill="none" stroke="' + K + '" stroke-width="7"/><path d="M40 22v14M68 22v14M24 48h60" stroke="' + K + '" stroke-width="7" stroke-linecap="round"/><path d="M40 66l10 10 19-22" fill="none" stroke="' + K + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
   };
-  A.APP_ICONS = [["n", "A bold N", "Simple and easy to recognise. A pulse line could be added later as a nod to the Pulse app this replaces."], ["sun", "Sunrise over a page", "A bright start on an open book."], ["cal", "Calendar with a tick", "Due dates, done."]];
+  A.APP_ICONS = [["n", "A bold N", "Simple and easy to recognise. A pulse line could be added later as a nod to the Pulse app this replaces."], ["sun", "Sunrise over a page", "A bright start on an open book."], ["cal", "Calendar with a tick", "Due dates, done."], ["ndal", "N with a Dal badge", "Plain \"Dal\" lettering in a corner. Not Dal's crest or logo."]];
   A.appIcon = function (choice, size, round) {
     choice = choice || Design.getAppIcon(); size = size || 72;
     return '<span class="appicon' + (round ? " round" : "") + '" style="width:' + size + "px;height:" + size + 'px"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="' + G + '"/>' + (ICONS[choice] || ICONS.n) + "</svg></span>";
@@ -1337,7 +1433,7 @@ Design.screen({
   act: function (action, el, c) { if (action === "toast") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); } },
   notes:
     '<h2>Purpose</h2><p>Says what the app is and is not. Opened from Profile, About.</p>' +
-    '<h2>The app icon</h2><p>The icon shown is one of three original concepts on the <b>Design system</b> page (App icon), chosen there. They use Dal\'s gold and charcoal but <b>do not copy D2L or Brightspace artwork</b>: those logos are trademarks, and an icon that looks like them could pass this app off as official.</p>' +
+    '<h2>The app icon</h2><p>The icon shown is one of four concepts on the <b>Design system</b> page (App icon), chosen there. They use Dal\'s gold and charcoal but <b>do not copy D2L or Brightspace artwork</b>: those logos are trademarks, and an icon that looks like them could pass this app off as official.</p>' +
     '<h2>Content</h2><ul><li>"Unofficial" is deliberate.</li><li>The data statement matches <code>AGENTS.md</code> and decision 0009.</li><li>Open source licenses are needed once the app is shared.</li></ul>' +
     '<h2>Open questions</h2><ul><li>Link to the project\'s GitHub page, for friends?</li><li>Say which school it works with (Dal)?</li></ul>'
 });
@@ -1348,6 +1444,7 @@ Design.screen({
   var ROMAN = ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
   var NEXT = ["Assignment 3", "Quiz 4", "Lab report 2", "Essay draft", "Reading response", "Group milestone"];
   var WHEN = ["Tomorrow, 11:59 PM", "Friday, 9:00 AM", "Monday, 11:59 PM", "in 3 days", "Wednesday, 2:30 PM"];
+  function courseIndexOf(id) { return Design.ui.course(parseInt(id.slice(1), 10)).index; }
   var PAST_TERMS = ["Winter 2026", "Fall 2025", "Summer 2025", "Winter 2025", "Fall 2024"];
 
   function makeCourse(i, past, d) {
@@ -1370,20 +1467,20 @@ Design.screen({
   }
   function card(cr) {
     var A = Design.ui;
-    return '<div class="course-card"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span><span style=\"display:flex;gap:10px;align-items:center\">" + (cr.pinned ? A.icon("pin", { active: true }) : "") +
+    return '<div class="course-card" data-hold="' + cr.id + '"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span><span style=\"display:flex;gap:10px;align-items:center\">" + (cr.pinned ? A.icon("pin", { active: true }) : "") +
       '<button class="cdot" style="color:#fff" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour"><i style="background:#fff"></i>Colour</button></span></div>' +
       '<button class="cc-body" data-act="open" data-arg="' + cr.id + '"><div class="cc-name">' + cr.name + '</div><div class="cc-term">' + cr.term + "</div>" +
       (pills(cr) ? '<div class="cc-meta">' + pills(cr) + "</div>" : "") + (cr.next ? '<div class="cc-next">Next: ' + cr.next + "</div>" : "") + "</button></div>";
   }
   function row(cr) {
     var A = Design.ui;
-    return '<div class="course-row"><button class="cr-tile" style="background:hsl(' + cr.hue + ' 48% 38%)" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour">' + cr.prefix + "</button>" +
+    return '<div class="course-row" data-hold="' + cr.id + '"><button class="cr-tile" style="background:hsl(' + cr.hue + ' 48% 38%)" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour">' + cr.prefix + "</button>" +
       '<button class="cr-main" data-act="open" data-arg="' + cr.id + '"><span class="cr-name">' + cr.name + '</span><span class="cr-sub">' + cr.code + " · " + cr.term + "</span>" + (cr.next ? '<span class="cr-next">Next: ' + cr.next + "</span>" : "") + "</button>" +
       '<span class="cr-badges">' + (cr.pinned ? A.icon("pin", { active: true, size: 16 }) : "") + pills(cr) + "</span></div>";
   }
 
   Design.screen({
-    name: "CoursesScreen", folder: "screens",
+    name: "CoursesScreen", folder: "screens", hold: true,
     summary: "Your current courses, with what is due and what is new in each.",
     states: [
       { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
@@ -1411,8 +1508,8 @@ Design.screen({
       var list = (ui.filter === "current" ? current : past).slice(), make = cards ? card : row;
       if (ui.sort === "due") { list.sort(function (a, b) { return (b.dueCount ? 1 : 0) - (a.dueCount ? 1 : 0); }); }
       if (st === "loading") {
-        if (cards) { html += '<div class="skeleton card"></div><div class="skeleton card"></div><div class="skeleton card"></div>'; }
-        else { for (i = 0; i < 7; i++) { html += '<div class="skeleton"></div>'; } }
+        if (cards) { for (i = 0; i < 3; i++) { html += A.skel.courseCard(); } }
+        else { for (i = 0; i < 8; i++) { html += A.skel.courseRow(i); } }
       } else if (st === "error") {
         html += '<div class="centered"><h2>Could not load your courses</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
       } else if (st === "signedout") {
@@ -1432,6 +1529,10 @@ Design.screen({
         html += A.menu([{ label: "Cards", act: "layout", arg: "cards", check: cards }, { label: "Compact list", act: "layout", arg: "compact", check: !cards },
           { label: "Sort by name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Sort by what is due next", act: "sort", arg: "due", check: ui.sort === "due" }], { low: true });
       }
+      if (ui.held != null) {
+        var hc = A.course(parseInt(ui.held.slice(1), 10));
+        html += A.holdMenu(ui.held, [{ label: "Change colour of " + hc.prefix + " " + hc.number, act: "holdColor", icon: "courses" }, { label: "Open course", act: "holdOpen", icon: "forward" }]);
+      }
       if (ui.colorFor !== null) {
         var cc = A.course(ui.colorFor);
         html += A.sheet("Colour for " + cc.code, A.swatches(A.hues[cc.index], "setHue", cc.index));
@@ -1440,6 +1541,8 @@ Design.screen({
     },
     act: function (action, el, c) {
       var ui = c.ui;
+      if (action === "holdColor") { ui.colorFor = courseIndexOf(ui.held); }
+      if (action === "holdOpen") { c.toast("Would open CourseScreen (not designed yet)"); }
       if (action === "filter") { ui.filter = el.dataset.arg; }
       if (action === "open") { c.toast("Would open CourseScreen (not designed yet)"); }
       if (action === "menu") { ui.menu = !ui.menu; }
@@ -1505,13 +1608,13 @@ Design.screen({
   }
   function rowHtml(it, ui) {
     var A = Design.ui;
-    return '<div class="item ' + it.kind + (isUnread(it, ui) ? " unread" : "") + '"><button class="item-main" data-act="open" data-arg="' + it.id + '"><span class="badge ' + it.kind + '">' + A.icon(KIND_ICON[it.kind], { size: 20 }) + "</span>" +
+    return '<div class="item ' + it.kind + (isUnread(it, ui) ? " unread" : "") + '" data-hold="' + it.id + '"><button class="item-main" data-act="open" data-arg="' + it.id + '"><span class="badge ' + it.kind + '">' + A.icon(KIND_ICON[it.kind], { size: 20 }) + "</span>" +
       '<span class="item-body"><div class="item-title">' + it.title + '</div><div class="item-sub">' + subLine(it, ui) + "</div>" + A.rowExtras(ui.notes[it.id], ui.remind[it.id]) + '</span><span class="item-time">' + it.time + "</span></button>" +
       '<button class="item-more" data-act="more" data-arg="' + it.id + '" aria-label="More">' + A.icon("more") + "</button></div>";
   }
 
   Design.screen({
-    name: "NotificationsScreen", folder: "screens", template: true,
+    name: "NotificationsScreen", folder: "screens", hold: true, template: true,
     summary: "Things to know about across all courses.",
     states: [
       { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
@@ -1539,7 +1642,7 @@ Design.screen({
         }).join("") + "</div>";
       }
       html += '<div class="content">';
-      if (st === "loading") { html += '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; }
+      if (st === "loading") { for (var k = 0; k < 8; k++) { html += A.skel.notification(k); } }
       else if (st === "error") { html += '<div class="centered"><h2>Could not load notifications</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
       else if (st === "signedout") { html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see new notifications.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
       else if (st === "empty" || all.length === 0) { html += '<div class="centered">' + A.icon("bell", { size: 40 }) + "<h2>No notifications</h2><p>Due dates, grades and announcements will show up here when there is something to show.</p></div>"; }
@@ -1551,6 +1654,10 @@ Design.screen({
       html += "</div>";
       if (ui.menu) {
         html += A.menu([{ label: "Mark all as read", act: "markAll", icon: "check" }, { label: "Hide grades until opened", act: "hideGrades", check: ui.hideGrades, icon: "lock" }, { label: "Notification settings", act: "nav", arg: "NotificationSettingsScreen", icon: "settings" }]);
+      }
+      if (ui.held != null) {
+        var hit = all.filter(function (x) { return x.id === ui.held; })[0];
+        if (hit) { html += A.holdMenu(ui.held, [{ label: isUnread(hit, ui) ? "Mark as read" : "Mark as unread", act: "holdRead", icon: isUnread(hit, ui) ? "check" : "inbox" }, { label: "Add a note", act: "holdNote", icon: "assignment" }, { label: "Remind me tomorrow", act: "holdRemind", icon: "clock" }]); }
       }
       if (ui.sheet !== null) {
         var it = all.filter(function (x) { return x.id === ui.sheet; })[0];
@@ -1565,6 +1672,8 @@ Design.screen({
       else if (a === "markAll") { ui.readAll = true; ui.unread = {}; ui.menu = false; }
       else if (a === "open") { ui.read[id] = true; delete ui.unread[id]; ui.revealed[id] = true; ui.justRevealed = id; var it0 = makeItems(c.data).filter(function (x) { return x.id === id; })[0]; c.toast("Would open " + OPENS[it0.kind] + " (not designed yet)"); }
       else if (a === "more") { ui.sheet = id; ui.noteMode = false; }
+      else if (a === "holdRead") { var h0 = makeItems(c.data).filter(function (x) { return x.id === ui.held; })[0]; if (isUnread(h0, ui)) { ui.read[ui.held] = true; delete ui.unread[ui.held]; } else { ui.unread[ui.held] = true; delete ui.read[ui.held]; } }
+      else if (Design.ui.holdAct(a, c)) { /* note or reminder from the hold menu */ }
       else if (a === "menu") { ui.menu = !ui.menu; }
       else if (a === "closeMenu") { ui.menu = false; }
       else if (a === "hideGrades") { ui.hideGrades = !ui.hideGrades; ui.menu = false; }
@@ -1620,7 +1729,7 @@ Design.screen({
   function whenText(it) { return it.group === "Later" || it.group === "This week" ? dayLabel(it.off).split(",")[0] + " " + it.time : it.time; }
   function rowHtml(it, ui) {
     var A = Design.ui, done = ui.done[it.id];
-    return '<div class="todo' + (done ? " done" : "") + '"><button class="check' + (done ? " on" : "") + '" data-act="done" data-arg="' + it.id + '" aria-label="Mark done"><i>' + (done ? A.icon("check") : "") + "</i></button>" +
+    return '<div class="todo' + (done ? " done" : "") + '" data-hold="' + it.id + '"><button class="check' + (done ? " on" : "") + '" data-act="done" data-arg="' + it.id + '" aria-label="Mark done"><i>' + (done ? A.icon("check") : "") + "</i></button>" +
       '<div class="todo-body"><button class="todo-open" data-act="open" data-arg="' + it.id + '"><span class="todo-title">' + it.title + '</span><span class="todo-when' + (it.overdue ? " over" : it.soon ? " soon" : "") + '">' + whenText(it) + "</span></button>" +
       '<div class="todo-meta"><button class="cdot" data-act="color" data-arg="' + it.course.index + '"><i style="background:hsl(' + it.course.hue + ' 48% 45%)"></i>' + it.course.code + "</button><span>" + A.icon(TYPE_ICON[it.type]) + " " + TYPE_LABEL[it.type] + "</span>" +
       (it.submitted ? '<span class="pill ok">' + A.icon("check") + "Submitted " + it.subDate + "</span>" : "") + (done ? '<span class="pill sub">' + A.icon("check") + "Done " + done + "</span>" : "") + "</div>" + A.rowExtras(ui.notes[it.id], ui.remind[it.id]) + "</div>" +
@@ -1670,7 +1779,7 @@ Design.screen({
   var CHIPS = [["all", "All"], ["assignment", "Assignments"], ["quiz", "Quizzes"], ["other", "Other"]];
 
   Design.screen({
-    name: "TodayScreen", folder: "screens",
+    name: "TodayScreen", folder: "screens", hold: true,
     summary: "Everything due, across all your courses, as a list, a timeline or a calendar.",
     states: [
       { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
@@ -1696,7 +1805,7 @@ Design.screen({
       html += '<div class="chips">' + CHIPS.map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>";
       html += '<div class="content">';
       if (st === "loading") {
-        for (var g = 0; g < 2; g++) { html += '<div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; }
+        for (var g = 0; g < 2; g++) { html += A.skel.title(); for (var k = 0; k < 3; k++) { html += A.skel.todo(g * 3 + k); } }
       } else if (st === "error") {
         html += '<div class="centered"><h2>Could not load what is due</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
       } else if (st === "signedout") {
@@ -1709,6 +1818,10 @@ Design.screen({
       else if (ui.view === "calendar") { html += calendarView(items, c); }
       else { html += listView(items, c); }
       html += '<div style="height:12px"></div></div>' + A.tabBar("today");
+      if (ui.held != null) {
+        var hit = all.filter(function (x) { return x.id === ui.held; })[0];
+        if (hit) { html += A.holdMenu(ui.held, [{ label: ui.done[hit.id] ? "Mark as not done" : "Mark as done", act: "holdDone", icon: "check" }, { label: "Add a note", act: "holdNote", icon: "assignment" }, { label: "Remind me tomorrow", act: "holdRemind", icon: "clock" }, { label: "Change colour of " + hit.course.code, act: "holdColor", icon: "courses" }]); }
+      }
       if (ui.colorFor !== null) { var cc = A.course(ui.colorFor); html += A.sheet("Colour for " + cc.code, A.swatches(A.hues[cc.index], "setHue", cc.index)); }
       else if (ui.sheet !== null) {
         var it = all.filter(function (x) { return x.id === ui.sheet; })[0];
@@ -1728,6 +1841,9 @@ Design.screen({
       else if (a === "done") { if (ui.done[id]) { delete ui.done[id]; } else { ui.done[id] = "Nov 30"; } ui.sheet = null; }
       else if (a === "open") { c.toast("Would open CourseScreen (not designed yet)"); }
       else if (a === "more") { ui.sheet = id; ui.noteMode = false; }
+      else if (a === "holdDone") { if (ui.done[ui.held]) { delete ui.done[ui.held]; } else { ui.done[ui.held] = "Nov 30"; } }
+      else if (a === "holdColor") { ui.colorFor = makeItems(c.data).filter(function (x) { return x.id === ui.held; })[0].course.index; }
+      else if (Design.ui.holdAct(a, c)) { /* note or reminder from the hold menu */ }
       else if (a === "color") { ui.colorFor = parseInt(id, 10); ui.sheet = null; }
       else if (a === "closeSheet") { ui.colorFor = null; ui.sheet = null; ui.noteMode = false; }
       else if (a === "setHue") { var p = id.split(":"); Design.ui.setHue(parseInt(p[0], 10), p[1] === "auto" ? null : parseInt(p[1], 10)); ui.colorFor = null; }
@@ -1797,7 +1913,7 @@ Design.screen({
       html += '<div class="chips">' + (c.variant === "B" ? '<button class="chip" data-act="filter" data-arg="all" aria-pressed="' + (ui.filter === "all") + '">All</button><button class="chip" data-act="filter" data-arg="new" aria-pressed="' + (ui.filter === "new") + '">New</button>' : "") +
         '<button class="chip" data-act="censor" aria-pressed="' + ui.censor + '">Censor mode</button><span class="spacer"></span>' + A.moreBtn("Options") + "</div>";
       html += '<div class="content">';
-      if (st === "loading") { html += '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; }
+      if (st === "loading") { for (var k = 0; k < 4; k++) { html += A.skel.gradeCourse(k); } }
       else if (st === "error") { html += '<div class="centered"><h2>Could not load your grades</h2><p>Brightspace did not answer. Your saved grades are still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
       else if (st === "signedout") { html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see your grades.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
       else if (st === "empty" || courses.length === 0) { html += '<div class="centered">' + A.icon("grades", { size: 40 }) + "<h2>No grades yet</h2><p>Grades show up here when your instructors post them.</p></div>"; }
@@ -1823,12 +1939,12 @@ Design.screen({
           html += '<div class="p-row"><span class="cr-tile" style="background:hsl(' + it.course.hue + ' 48% 38%);width:36px;height:36px;border-radius:10px;font-size:10px">' + it.course.prefix + '</span><span class="p-label"><b style="font-weight:600">' + it.name + (it.isNew ? '<span class="newtag">NEW</span>' : "") + '</b><div class="gi-sub">' + it.course.code + (it.w !== null ? " · " + it.w + "% of the grade" : "") + '</div></span><span class="gscore"><b style="font-size:var(--text-l)">' + val(it.key, it.pct + "%") + "</b><span>" + (ui.censor && !ui.reveal[it.key] ? "" : it.num + " / " + it.den) + "</span></span></div>";
         });
       }
-      if (st === "normal" || st === "offline") { html += '<div class="g-note">Standing uses the weights you entered. Where a weight is missing it is a plain average, marked "estimate". Final grades from Brightspace appear once released.</div>'; }
+      if (st === "normal" || st === "offline") { html += '<div class="g-note">Standing uses the weights from Brightspace, plus any you entered. Where a weight is missing it is a plain average, marked "estimate". Final grades from Brightspace appear once released.</div>'; }
       html += "</div>" + A.tabBar("grades");
       if (ui.menu) { html += A.menu([{ label: "Censor mode", act: "censor", check: ui.censor, icon: "lock" }, { label: "Show letter grades", act: "letters", check: ui.letters }], { low: true }); }
       if (ui.weightFor !== null) {
         var cur = ui.weights[ui.weightFor];
-        html += A.sheet("Weight of this item", '<div class="sheet-sub">Percent of the course grade</div><input class="note-input" type="number" min="0" max="100" value="' + (cur !== undefined ? cur : "") + '" placeholder="For example 20"><div class="p-note" style="padding:0 16px 8px">Brightspace may not tell students the weights (not tested). For now, copy them from the syllabus.</div><div class="actions"><button class="text-btn" data-act="weightClear">Clear</button><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="weightSave" style="margin:0">Save</button></div>');
+        html += A.sheet("Weight of this item", '<div class="sheet-sub">Percent of the course grade</div><input class="note-input" type="number" min="0" max="100" value="' + (cur !== undefined ? cur : "") + '" placeholder="For example 20"><div class="p-note" style="padding:0 16px 8px">Brightspace gives the weight for most items. Type one only where it is missing, for example from the syllabus.</div><div class="actions"><button class="text-btn" data-act="weightClear">Clear</button><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="weightSave" style="margin:0">Save</button></div>');
       }
       return html;
     },
@@ -1852,11 +1968,11 @@ Design.screen({
       '<h2>What changed after review</h2><ul><li><b>Censor mode</b> (the chip, or the ⋯ menu): percentages, letter grades and item scores turn into "•••". <b>Tap one to show it</b>, with a small pop. Turning censor mode off or on again hides them all again.</li><li><b>Weights</b>: each graded item shows its weight. Where it is unknown it says "Set weight", and you <b>enter it by hand</b> from the syllabus. The course standing is then <b>weighted</b>; with any weight missing it is a plain average marked "estimate".</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>Graded items</td><td><code>grades/values/myGradeValues/</code>: name, points, <code>LastModified</code></td><td>Verified: 6 of 11 courses had grades.</td></tr>' +
-      '<tr><td>Weights</td><td>Entered by hand, kept on the phone. Brightspace\'s grade items (<code>grades/</code>) may include a weight, but whether a student can see it is <b>not tested</b>: the next probe. Reading weights out of syllabus files with OCR is possible later but a big job.</td><td>Open.</td></tr>' +
+      '<tr><td>Weights</td><td>Entered by hand, kept on the phone. Brightspace\'s grade items (<code>grades/</code>) include a weight a student can read (tested: every item in 7 courses had one; 4 courses had no items yet). Hand entry is only for items without one. No OCR needed.</td><td>Answered.</td></tr>' +
       '<tr><td>The course percentage</td><td>Worked out by the app. Brightspace\'s final grade call was empty when tested.</td><td>Estimate unless weighted.</td></tr>' +
       '<tr><td>"New"</td><td><code>LastModified</code> newer than the last visit</td><td>Design only.</td></tr></table>' +
       '<h2>Variants</h2><ul><li><b>A: by course.</b> <b>B: latest first</b>, with a New filter.</li></ul>' +
-      '<h2>Open questions</h2><ul><li>Should censor mode be remembered, and also hide grades in notifications (they already hide until opened)?</li><li>Dal\'s letter scale is unknown, so the letters are an example.</li><li>Is manual weight entry acceptable until the Brightspace weights are checked?</li></ul>'
+      '<h2>Open questions</h2><ul><li>Should censor mode be remembered, and also hide grades in notifications (they already hide until opened)?</li><li>Dal\'s letter scale is unknown, so the letters are an example.</li><li>Should weights from Brightspace be shown as plain, and only hand-entered ones marked as yours?</li></ul>'
   });
 })();
 
@@ -1884,14 +2000,14 @@ Design.screen({
   function isPinned(it, ui) { return it.pinned || !!ui.pins[it.id]; }
   function rowHtml(it, ui, compact) {
     var A = Design.ui;
-    return '<div class="news-row' + (isUnread(it, ui) ? " unread" : "") + '"><button class="news-main" data-act="open" data-arg="' + it.id + '"><div class="news-top"><i class="dot" style="background:hsl(' + it.course.hue + ' 48% 45%)"></i><span>' + it.course.code + "</span>" +
+    return '<div class="news-row' + (isUnread(it, ui) ? " unread" : "") + '" data-hold="' + it.id + '"><button class="news-main" data-act="open" data-arg="' + it.id + '"><div class="news-top"><i class="dot" style="background:hsl(' + it.course.hue + ' 48% 45%)"></i><span>' + it.course.code + "</span>" +
       (it.pinned ? "<span>· Pinned by instructor</span>" : "") + (ui.pins[it.id] ? '<span class="pill new" style="padding:0 6px">' + A.icon("pin", { active: true }) + "Your pin</span>" : "") + '<span class="when">' + it.time + '</span></div><div class="news-title">' + it.title + "</div>" +
       (compact ? "" : '<div class="news-prev">' + it.preview + "</div>") + A.rowExtras(ui.notes[it.id], ui.remind[it.id]) + '</button><button class="item-more" data-act="more" data-arg="' + it.id + '" aria-label="More">' + A.icon("more") + "</button></div>";
   }
   var CHIPS = [["all", "All"], ["unread", "Unread"], ["pinned", "Pinned"]];
 
   Design.screen({
-    name: "InboxScreen", folder: "screens",
+    name: "InboxScreen", folder: "screens", hold: true,
     summary: "Announcements from all your courses, with what you have not read yet.",
     states: [
       { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
@@ -1913,7 +2029,7 @@ Design.screen({
       var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Inbox" });
       html += '<div class="chips">' + CHIPS.map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn" data-act="markAll">Mark all read</button></div>';
       html += '<div class="content">';
-      if (st === "loading") { html += '<div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div>'; }
+      if (st === "loading") { for (var g = 0; g < 2; g++) { html += A.skel.title(); for (var k = 0; k < 3; k++) { html += A.skel.news(g * 3 + k, compact); } } }
       else if (st === "error") { html += '<div class="centered"><h2>Could not load announcements</h2><p>Brightspace did not answer. Your saved announcements are still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
       else if (st === "signedout") { html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see announcements.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
       else if (st === "empty" || all.length === 0) { html += '<div class="centered">' + A.icon("inbox", { size: 40 }) + "<h2>No announcements</h2><p>Announcements from your instructors show up here.</p></div>"; }
@@ -1924,6 +2040,10 @@ Design.screen({
         items.forEach(function (it) { var g = isPinned(it, ui) ? "Pinned" : it.group; if (g !== last) { html += '<div class="group-title">' + g + "</div>"; last = g; } html += rowHtml(it, ui, false); });
       }
       html += "</div>" + A.tabBar("inbox");
+      if (ui.held != null) {
+        var hit = all.filter(function (x) { return x.id === ui.held; })[0];
+        if (hit) { html += A.holdMenu(ui.held, [{ label: ui.pins[hit.id] ? "Remove your pin" : "Pin to the top", act: "holdPin", icon: "pin" }, { label: isUnread(hit, ui) ? "Mark as read" : "Mark as unread", act: "holdRead", icon: isUnread(hit, ui) ? "check" : "inbox" }, { label: "Add a note", act: "holdNote", icon: "assignment" }, { label: "Remind me tomorrow", act: "holdRemind", icon: "clock" }]); }
+      }
       if (ui.sheet !== null) {
         var it0 = all.filter(function (x) { return x.id === ui.sheet; })[0];
         if (it0) { html += A.rowSheet(it0.title, { read: !isUnread(it0, ui), note: ui.notes[it0.id], remind: ui.remind[it0.id], noteMode: ui.noteMode, extra: A.sheetRow("pin", ui.pins[it0.id] ? "Unpin from the top" : "Pin to the top", "pin") }); }
@@ -1936,6 +2056,9 @@ Design.screen({
       else if (a === "markAll") { ui.readAll = true; ui.unread = {}; }
       else if (a === "open") { ui.read[id] = true; delete ui.unread[id]; c.toast("Would open the announcement (not designed yet)"); }
       else if (a === "more") { ui.sheet = id; ui.noteMode = false; }
+      else if (a === "holdPin") { if (ui.pins[ui.held]) { delete ui.pins[ui.held]; } else { ui.pins[ui.held] = true; } }
+      else if (a === "holdRead") { var h1 = makeItems(c.data).filter(function (x) { return x.id === ui.held; })[0]; if (isUnread(h1, ui)) { ui.read[ui.held] = true; delete ui.unread[ui.held]; } else { ui.unread[ui.held] = true; delete ui.read[ui.held]; } }
+      else if (Design.ui.holdAct(a, c)) { /* note or reminder from the hold menu */ }
       else if (a === "pin") { if (ui.pins[ui.sheet]) { delete ui.pins[ui.sheet]; } else { ui.pins[ui.sheet] = true; } ui.sheet = null; }
       else if (ui.sheet !== null) {
         var sid = ui.sheet, cur = makeItems(c.data).filter(function (x) { return x.id === sid; })[0];
@@ -2115,7 +2238,7 @@ Design.screen({
 
   function appIconSection() {
     var cur = Design.getAppIcon();
-    var out = '<p class="note">Three <b>original</b> concepts in Dal\'s gold and charcoal. They deliberately do <b>not</b> copy D2L or Brightspace artwork: those logos are trademarks, and an icon that looks like them could make this unofficial app look official. The Android launcher icon is a gold square with the shape in the middle, which the phone crops to a circle or a rounded square.</p><div class="lib-grid">';
+    var out = '<p class="note">Four concepts in Dal\'s gold and charcoal. They deliberately do <b>not</b> copy D2L or Brightspace artwork: those logos are trademarks, and an icon that looks like them could make this unofficial app look official. The Android launcher icon is a gold square with the shape in the middle, which the phone crops to a circle or a rounded square.</p><div class="lib-grid">';
     A.APP_ICONS.forEach(function (ic) {
       out += '<div class="lib-card' + (cur === ic[0] ? " current" : "") + '" data-label="App icon: ' + ic[1] + '"><h4>' + ic[1] + (cur === ic[0] ? ' <span class="tag template">shown now</span>' : "") + '</h4><div style="display:flex;gap:12px;align-items:center;margin:8px 0">' +
         A.appIcon(ic[0], 96) + A.appIcon(ic[0], 56, true) + A.appIcon(ic[0], 36) + '</div><dl><dt>Idea</dt><dd>' + ic[2] + '</dd></dl><p><button class="seg" data-app-icon="' + ic[0] + '" aria-pressed="' + (cur === ic[0]) + '">' + (cur === ic[0] ? "Showing" : "Use in the screens") + "</button></p></div>";

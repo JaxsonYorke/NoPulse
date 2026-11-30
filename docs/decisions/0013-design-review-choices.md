@@ -15,13 +15,14 @@ decision 0011.
   letters and scores until one is tapped.
 - **Course colours can be chosen**, and a course always shows its number (SMPL 3101). Colours are kept on the phone.
 - **Personal notes, reminders and "mark as unread"** on rows, kept on the phone only. Nothing is written to Brightspace.
-- **Weights are entered by hand** for now. Whether Brightspace gives a student the weights is untested.
+- **Weights come from Brightspace** (probed: a student can read them for every grade item that exists). Hand entry stays only
+  for items with no weight.
 - **Today has three views:** list, timeline and calendar. Groups in the list collapse.
 - **Inbox has two kinds of pin:** the instructor's (from Brightspace) and the owner's own (on the phone).
 - **Colours:** Dal's gold and charcoal, with a soft charcoal dark mode (see decision 0012 for the icon library).
 
 ## Still open
-- Which app icon concept (three drafts are in the viewer), and the animation when a grade is opened.
+- Which app icon concept (four drafts are in the viewer, one with a "Dal" badge; using Dal's real logo needs Dal's brand permission), and the animation when a grade is opened.
 - The compact versus big Profile header, the strip versus pill if the owner changes their mind.
 - Whether the reminders can be scheduled on the phone without extra permissions (the Expo notifications module is not added).
 

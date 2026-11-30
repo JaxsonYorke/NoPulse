@@ -146,11 +146,13 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - Rows can be marked unread and given a note or a reminder. Course colours are chosen by the owner, and the course
   code always has its number. Today has list, timeline and calendar views, and its groups collapse.
 - Grades: a censor mode, and weights entered by hand. Inbox: the owner can pin announcements themselves.
-- An app icon, drawn as SVG, but not copied from Brightspace's (trademarks): three drafts on the design system page.
+- An app icon, drawn as SVG, but not copied from Brightspace's (trademarks): four drafts on the design system page. The owner wants Dal in it: the fourth draft has plain "Dal" lettering. Dal's own crest or logo needs Dal's permission first (trademark), so it is not drawn.
 - Courses: cards or a compact list is a setting in a ⋯ menu, not two variants.
 - Profile: settings are rows that open their own pages (not switches on the page), under the big header.
-- Not a black bar for offline: a shared notice with options. Loading skeletons should have the same shapes as the real
-  screen (done for Profile; the other screens still use simple blocks).
+- Not a black bar for offline: a shared notice with options. Loading skeletons have the same shapes as the real
+  screen (done on every screen).
 - Use Dal's colours a bit (gold and charcoal, from Dal's brand page), and make dark mode softer than black. Done as a
   proposal: gold is a fill, a darker gold is used for text and icons on white, and dark mode is charcoal.
+- Press and hold: a row looks pressed straight away, and after half a second it lifts above a dimmed screen with a small menu
+  (Today, Notifications, Inbox, Courses). Panel buttons show both looks; right-click also opens it.
 - Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.
