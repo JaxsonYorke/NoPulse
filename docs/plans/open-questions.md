@@ -29,5 +29,8 @@ Still open:
 - Whether React Native's `fetch` shares cookies with the WebView on Android (needs a real device test)
 - Whether Microsoft sign-in with MFA works inside a WebView at Dal
 - How long a Dal session stays valid, and how long before MFA is asked again
+- Sign-out: how to clear the WebView session (needs a cookie library or another approach, which needs a decision)
+- Session lifetime is still unknown, and what the app should do when a session expires while it is open
+  (today it only checks on open and during sign-in)
 - Which call returns upcoming work across all courses in one request (the cross-course calendar call returned 400)
 - Dal's acceptable use policy was only partly read; nothing found about automated access

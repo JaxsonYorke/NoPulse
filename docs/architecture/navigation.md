@@ -22,5 +22,8 @@ flowchart LR
 
 - The web view opens pages the app does not support yet (quizzes, discussions, dropbox).
   It reuses the existing login, so the phone browser is never needed.
+- `Login` exists only when no session is found. `Main` and `Course` exist only when signed in. The
+  navigator switches by itself when the session check changes (decision 0010). While the check runs, or
+  when Brightspace cannot be reached, `App.tsx` shows a status screen instead of the navigator.
 - Built with React Navigation 7 using the static API. See `decisions/0002-react-navigation.md`.
 - Deep links (for example, opening a course from a notification) come from a `linking` setup added later.
