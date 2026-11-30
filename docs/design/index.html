@@ -45,7 +45,7 @@ html { background: var(--bg); color: var(--text); font-family: var(--font); }
 body { margin: 0; font-size: var(--text-m); }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon { width: 22px; height: 22px; flex: none; }
 
 /* page */
 .topbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -134,9 +134,7 @@ button { cursor: pointer; }
 .navbar i { width: 110px; height: 4px; border-radius: 2px; background: var(--muted); opacity: .6; }
 
 /* shared screen pieces (used inside phones) */
-.appbar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 8px; flex: none; }
-.appbar h1 { flex: 1; font-size: var(--text-title); margin: 0; padding-left: 4px; }
-.icon-btn { background: none; border: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.icon-btn { background: none; border: 0; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; position: relative; color: var(--text); }
 .icon-btn:hover { background: var(--surface-2); }
 .text-btn { background: none; border: 0; color: var(--accent); padding: 8px 12px; border-radius: var(--radius-s); font-weight: 600; font-size: var(--text-m); }
 .text-btn:hover { background: var(--surface-2); }
@@ -169,6 +167,176 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .cm-reply { background: var(--surface-2); border-radius: 6px; padding: 6px 8px; margin: 0 0 6px; }
 .cm-page { max-width: 760px; }
 .cm-page .cm-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 12px 16px; margin-bottom: 10px; }
+
+/* ---- shared app pieces: top bar, avatar, bell, tabs, switch, pills (used by the screens and the design system) ---- */
+.icon.line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon.solid { fill: currentColor; stroke: none; }
+.bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 4px 6px; min-height: 56px; flex: none; background: var(--surface); }
+.bar .left { justify-self: start; display: flex; align-items: center; }
+.bar .right { justify-self: end; display: flex; align-items: center; }
+.bar h1 { margin: 0; font-size: var(--text-l); font-weight: 700; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-text); font-size: 13px; font-weight: 700; flex: none; }
+.avatar.pic { background: linear-gradient(135deg, #7aa2ff, #b794f6); color: #fff; }
+.avatar .icon { width: 20px; height: 20px; }
+.avatar.lg { width: 88px; height: 88px; font-size: 30px; }
+.avatar.lg .icon { width: 44px; height: 44px; }
+.bell-dot { position: absolute; top: 11px; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); border: 2px solid var(--surface); }
+.bell-count { position: absolute; top: 6px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--surface); }
+.tabs { display: flex; flex: none; border-top: 1px solid var(--line); background: var(--surface); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; background: none; border: 0; font-size: 11px; color: var(--muted); min-height: 56px; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.tab .icon { width: 24px; height: 24px; }
+.switch { width: 46px; height: 28px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); position: relative; flex: none; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--accent-text); }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.pill .icon { width: 12px; height: 12px; }
+.pill.due { color: var(--due); }
+.pill.new { color: var(--accent); }
+.danger-btn { background: none; border: 1px solid var(--danger); color: var(--danger); border-radius: 999px; padding: 10px 22px; font-weight: 600; }
+
+/* ---- ProfileScreen ---- */
+.p-head { text-align: center; padding: 24px 16px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.p-head .avatar { margin: 0 auto 12px; }
+.p-name { font-size: var(--text-title); font-weight: 700; word-break: break-word; }
+.p-user { color: var(--muted); font-size: var(--text-m); margin-top: 2px; }
+.p-chip { display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; font-size: var(--text-s); color: var(--muted); background: var(--surface-2); padding: 4px 12px; border-radius: 999px; }
+.p-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--grade); }
+.p-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); min-height: 52px; }
+.p-row .p-label { flex: 1; }
+.p-row .p-val { color: var(--muted); font-size: var(--text-m); display: flex; align-items: center; gap: 4px; }
+.p-row > .icon { color: var(--muted); }
+.p-row .p-val .icon { width: 18px; height: 18px; }
+.p-compact { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.p-compact .p-name { font-size: var(--text-l); }
+.p-foot { padding: 24px 16px; text-align: center; }
+.p-note { padding: 8px 16px 0; font-size: var(--text-s); color: var(--muted); }
+
+/* ---- CoursesScreen ---- */
+.course-card { display: block; width: calc(100% - 32px); margin: 12px 16px; padding: 0; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
+.cc-banner { height: 64px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: flex-start; color: #fff; font-weight: 700; font-size: var(--text-s); letter-spacing: .04em; }
+.cc-banner .icon { width: 16px; height: 16px; }
+.cc-body { padding: 12px 14px 14px; }
+.cc-name { font-size: var(--text-l); font-weight: 700; line-height: 1.3; }
+.cc-term { color: var(--muted); font-size: var(--text-s); margin-top: 2px; }
+.cc-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.cc-next { margin-top: 10px; font-size: var(--text-s); color: var(--muted); }
+.course-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 16px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); }
+.cr-tile { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; }
+.cr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cr-name { font-size: var(--text-l); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-sub, .cr-next { font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.skeleton.card { height: 150px; }
+
+/* ---- design system page ---- */
+.ds { min-width: 0; }
+.ds-sec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 4px 20px 20px; margin-bottom: 20px; }
+.ds-sec h2 { font-size: 18px; margin: 18px 0 4px; }
+.ds-sec h3 { font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 20px 0 8px; }
+.ds p, .ds li { line-height: 1.5; }
+.ds .note { color: var(--muted); font-size: var(--text-m); margin: 2px 0 8px; }
+.ds code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.ds table { width: 100%; border-collapse: collapse; font-size: var(--text-s); }
+.ds th, .ds td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ds-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.ds-swatch { width: 164px; border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; font-size: var(--text-s); background: var(--surface); }
+.ds-swatch .halves { display: flex; height: 52px; }
+.ds-swatch .halves i { flex: 1; }
+.ds-swatch .meta { padding: 8px; color: var(--muted); }
+.ds-swatch b { display: block; color: var(--text); font-size: var(--text-m); }
+.ds-stage { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.ds-stage .primary-btn { margin-top: 0; }
+.ds-mini { width: 360px; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; background: var(--surface); }
+.ds-spec { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ds-spec .meta { width: 170px; font-size: var(--text-s); color: var(--muted); flex: none; }
+.ds-bars { display: flex; gap: 16px; align-items: flex-end; }
+.ds-bar { background: var(--accent); border-radius: 2px; }
+.ds-radius { width: 72px; height: 72px; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 11px; color: var(--muted); }
+.ds-icons td.ic { text-align: center; }
+.ds-icons .icon { width: 28px; height: 28px; color: var(--text); }
+.ds-icons .icon.act { color: var(--accent); }
+.ds-icons td.ic span { display: inline-flex; gap: 10px; align-items: center; }
+.lib-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.lib-card { border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px 16px; flex: 1 1 250px; font-size: var(--text-m); }
+.lib-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.lib-card h4 { margin: 0 0 4px; font-size: var(--text-l); }
+.lib-card dl { margin: 8px 0 0; font-size: var(--text-s); color: var(--muted); }
+.lib-card dt { font-weight: 700; color: var(--text); margin-top: 6px; }
+.lib-card dd { margin: 0; }
+.tag.good { background: var(--grade); color: var(--bg); }
+.tag.warn { background: var(--due); color: var(--bg); }
+.tabs-demo { display: flex; flex-wrap: wrap; gap: 16px; }
+.tabs-demo > div { width: 300px; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; }
+.tabs-demo .cap { padding: 6px 10px; font-size: var(--text-s); color: var(--muted); background: var(--surface-2); }
+
+/* ---- TodayScreen ---- */
+.date-line { padding: 2px 16px 10px; color: var(--muted); font-size: var(--text-m); background: var(--surface); flex: none; }
+.todo { display: flex; gap: 4px; align-items: flex-start; width: 100%; padding: 4px 8px 4px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.todo .check { flex: none; width: 48px; height: 48px; background: none; border: 0; display: grid; place-items: center; padding: 0; }
+.todo .check i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; color: var(--accent-text); }
+.todo .check.on i { background: var(--grade); border-color: var(--grade); }
+.todo .check .icon { width: 16px; height: 16px; }
+.todo-body { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 10px 4px 10px 0; }
+.todo-main { flex: 1; min-width: 0; }
+.todo-title { font-size: var(--text-l); line-height: 1.3; }
+.todo.done .todo-title { text-decoration: line-through; color: var(--muted); }
+.todo-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; font-size: var(--text-s); color: var(--muted); }
+.todo-meta .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.todo-meta .icon { width: 14px; height: 14px; vertical-align: -2px; }
+.todo-when { flex: none; font-size: var(--text-s); text-align: right; color: var(--muted); white-space: nowrap; padding-top: 3px; }
+.todo-when.soon { color: var(--due); font-weight: 700; }
+.todo-when.over { color: var(--danger); font-weight: 700; }
+.pill.ok { color: var(--grade); }
+.next-card { display: block; width: calc(100% - 32px); margin: 12px 16px; padding: 14px 16px; border: 0; text-align: left; border-radius: var(--radius-m); background: var(--accent); color: var(--accent-text); }
+.next-card small { display: block; font-size: var(--text-s); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+.next-card b { display: block; font-size: var(--text-title); margin: 4px 0 2px; line-height: 1.25; }
+.next-card span { font-size: var(--text-m); opacity: .9; }
+
+/* ---- GradesScreen ---- */
+.gcourse { background: var(--surface); border-bottom: 1px solid var(--line); }
+.ghead { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px 10px; background: none; border: 0; }
+.gname { flex: 1; min-width: 0; }
+.gname b { display: block; font-size: var(--text-l); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gname span { font-size: var(--text-s); color: var(--muted); }
+.gscore { text-align: right; flex: none; }
+.gscore b { font-size: var(--text-title); display: block; }
+.gscore span { font-size: var(--text-s); color: var(--muted); }
+.gbar { height: 6px; background: var(--surface-2); border-radius: 3px; margin: 0 16px 12px; overflow: hidden; }
+.gbar i { display: block; height: 100%; background: var(--grade); }
+.gitems { padding: 0 16px 8px; }
+.gitem { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: var(--text-m); }
+.gitem .gi-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gitem .gi-score { font-weight: 700; white-space: nowrap; }
+.gitem .gi-sub { color: var(--muted); font-size: var(--text-s); }
+.newtag { font-size: 10px; font-weight: 800; color: var(--accent-text); background: var(--accent); padding: 1px 6px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
+.g-note { padding: 10px 16px; font-size: var(--text-s); color: var(--muted); }
+
+/* ---- InboxScreen ---- */
+.news-row { display: flex; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); }
+.news-main { flex: 1; min-width: 0; }
+.news-top { display: flex; gap: 8px; align-items: center; font-size: var(--text-s); color: var(--muted); }
+.news-top .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.news-top .when { margin-left: auto; white-space: nowrap; }
+.news-top .icon { width: 14px; height: 14px; }
+.news-title { font-size: var(--text-l); line-height: 1.3; margin-top: 2px; }
+.news-prev { font-size: var(--text-m); color: var(--muted); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-row.unread .news-title { font-weight: 700; }
+.news-row.unread::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
+.chips .spacer { flex: 1; }
+.chips .text-btn { padding: 4px 8px; white-space: nowrap; }
+
+/* ---- LoginScreen ---- */
+.wv { flex: 1; min-height: 0; background: var(--surface); padding: 24px 20px; display: flex; flex-direction: column; gap: 12px; }
+.wv .fake-line { height: 14px; border-radius: 7px; background: var(--surface-2); }
+.wv .fake-btn { height: 44px; border-radius: 8px; background: var(--surface-2); margin-top: 8px; }
+.wv-note { font-size: var(--text-s); color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius-s); padding: 10px 12px; margin-top: auto; }
+.welcome { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; gap: 8px; background: var(--bg); }
+.welcome .logo { width: 72px; height: 72px; border-radius: 20px; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; font-size: 30px; font-weight: 800; margin-bottom: 8px; }
+.welcome h1 { margin: 0; font-size: 26px; }
+.welcome p { color: var(--muted); margin: 0; max-width: 280px; line-height: 1.5; }
+.welcome .small { font-size: var(--text-s); margin-top: 16px; }
 
 /* styles used only by NotificationsScreen */
 .group-title { padding: 16px 16px 6px; font-size: var(--text-s); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
@@ -218,7 +386,11 @@ body.comment-mode .phone-body { cursor: crosshair; }
   var route = { folder: null, name: null, view: "interactive" };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function byName(name) { return screens.filter(function (s) { return s.name === name; })[0]; }
+  // The design system page takes comments like a screen does, so it gets a stand-in screen object.
+  var systemScreen = { name: "DesignSystem", folder: "", controls: [], states: [{ id: "page", label: "Page" }], variants: [{ id: "-", label: "-" }], ui: function () { return {}; } };
+  var ICON_LIBS = ["ionicons", "lucide", "material"];
+  var iconLib = "ionicons";   // which icon library every screen draws with (chosen on the design system page)
+  function byName(name) { if (name === "DesignSystem") { return systemScreen; } return screens.filter(function (s) { return s.name === name; })[0]; }
 
   // ---- saving. Storage can be blocked (previews, private windows): everything still works without it.
   function saved() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
@@ -226,7 +398,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
     try {
       var slim = {};
       Object.keys(sessions).forEach(function (n) { slim[n] = { state: sessions[n].state, variant: sessions[n].variant, data: sessions[n].data }; });
-      localStorage.setItem(KEY, JSON.stringify({ theme: theme, sessions: slim }));
+      localStorage.setItem(KEY, JSON.stringify({ theme: theme, iconLib: iconLib, sessions: slim }));
     } catch (e) { /* fine */ }
   }
   function session(screen) {
@@ -243,12 +415,15 @@ body.comment-mode .phone-body { cursor: crosshair; }
   }
 
   // ---- theme
-  function setTheme(t) {
-    theme = t;
-    if (t === "system") { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", t); }
-    document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)); });
-    save();
+  function applyTheme() {
+    if (theme === "system") { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", theme); }
+    document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme)); });
   }
+  function setTheme(t) {
+    theme = t; applyTheme(); save();
+    if (route.page === "system") { var y = window.scrollY; renderRoute(); window.scrollTo(0, y); }   // the design system page shows theme values
+  }
+  function setIconLib(lib) { if (ICON_LIBS.indexOf(lib) === -1) { return; } iconLib = lib; save(); var y = window.scrollY; renderRoute(); window.scrollTo(0, y); }
 
   // ---- toast and navigation between screens
   var toastTimer;
@@ -258,20 +433,24 @@ body.comment-mode .phone-body { cursor: crosshair; }
     el.textContent = message; el.hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 2200);
   }
-  function gotoScreen(name) { if (byName(name)) { go("screens/" + name); } else { toast("Would open " + name + " (not designed yet)"); } }
+  function gotoScreen(name) {
+    var sc = byName(name);
+    if (sc && sc !== systemScreen) { go(sc.folder + "/" + sc.name); } else { toast("Would open " + name + " (not designed yet)"); }
+  }
 
   // ---- routes look like  screens/NotificationsScreen?view=states
   function parse(path) {
     var parts = String(path || "").replace(/^#?\/?/, "").split("?");
     var seg = parts[0].split("/").filter(Boolean);
     if (seg[0] === "comments") { return { folder: null, name: null, view: "interactive", page: "comments" }; }
+    if (seg[0] === "design-system") { return { folder: null, name: null, view: "interactive", page: "system" }; }
     var view = /view=states/.test(parts[1] || "") ? "states" : "interactive";
     var r = { folder: seg[0] || null, name: seg[1] || null, view: view };
     if (r.folder && FOLDERS.indexOf(r.folder) === -1) { r = { folder: null, name: null, view: "interactive" }; }
-    if (r.name && !byName(r.name)) { r.name = null; }
+    if (r.name && (r.name === "DesignSystem" || !byName(r.name))) { r.name = null; }
     return r;
   }
-  function pathOf(r) { if (r.page === "comments") { return "comments"; } return (r.folder ? r.folder + (r.name ? "/" + r.name : "") : "") + (r.name && r.view === "states" ? "?view=states" : ""); }
+  function pathOf(r) { if (r.page === "comments") { return "comments"; } if (r.page === "system") { return "design-system"; } return (r.folder ? r.folder + (r.name ? "/" + r.name : "") : "") + (r.name && r.view === "states" ? "?view=states" : ""); }
   function go(path) {
     cm.mode = false; cm.pending = null; document.body.classList.remove("comment-mode");
     route = parse(path);
@@ -308,14 +487,18 @@ body.comment-mode .phone-body { cursor: crosshair; }
   // ---- pages
   function cardHtml(screen, scale) {
     var s = session(screen);
-    return '<div class="item-card" data-route="screens/' + screen.name + '" role="link" tabindex="0">' +
+    return '<div class="item-card" data-route="' + screen.folder + '/' + screen.name + '" role="link" tabindex="0">' +
       phoneHtml(screen, s.state, s.variant, scale, false) +
       '<div class="cap"><b>' + screen.name + (screen.template ? ' <span class="tag template">TEMPLATE</span>' : "") + '</b>' + esc(screen.summary) + '</div></div>';
   }
   function folderHtml(folder, scale) {
     var out = '<div class="folder-head"><button data-route="' + folder + '">' + folder + '/</button><small>mirrors src/' + folder + '/</small></div><div class="board">';
     screens.filter(function (s) { return s.folder === folder; }).forEach(function (s) { out += cardHtml(s, scale); });
-    (PLANNED[folder] || []).forEach(function (p) { if (!byName(p[0])) { out += '<div class="placeholder-card"><b>' + p[0] + '</b>' + (p[1] || "Not started") + '</div>'; } });
+    var hasAny = screens.some(function (s) { return s.folder === folder; });
+    (PLANNED[folder] || []).forEach(function (p) {
+      if (byName(p[0]) || (hasAny && p[0].charAt(0) === "(")) { return; }   // a "(none yet)" note goes away once the folder has something
+      out += '<div class="placeholder-card"><b>' + p[0] + '</b>' + (p[1] || "Not started") + '</div>';
+    });
     return out + "</div>";
   }
   function homeHtml() {
@@ -365,7 +548,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
     return out;
   }
   function sidebarHtml() {
-    var out = '<button class="folder" data-route="">Design (all)</button>';
+    var out = '<button class="folder" data-route="">Design (all)</button><button class="folder" data-route="design-system">Design system</button>';
     FOLDERS.forEach(function (f) {
       out += '<button class="folder" data-route="' + f + '">' + f + '/</button>';
       screens.filter(function (s) { return s.folder === f; }).forEach(function (s) {
@@ -377,14 +560,20 @@ body.comment-mode .phone-body { cursor: crosshair; }
   }
   function crumbsHtml() {
     if (route.page === "comments") { return '<button data-route="">Design</button><span class="sep">›</span><span class="here">Comments</span>'; }
+    if (route.page === "system") { return '<button data-route="">Design</button><span class="sep">›</span><span class="here">Design system</span>'; }
     var out = '<button data-route="">Design</button>';
     if (route.folder) { out += '<span class="sep">›</span>' + (route.name ? '<button data-route="' + route.folder + '">' + route.folder + '</button>' : '<span class="here">' + route.folder + '</span>'); }
     if (route.name) { out += '<span class="sep">›</span><span class="here">' + route.name + '</span>'; }
     return out;
   }
+  function systemPageHtml() {
+    return '<div class="sv states"><div class="panel"><div id="cmBox">' + commentBoxInner(systemScreen) + '</div></div>' + (Design.systemPage ? Design.systemPage() : "") + '</div>';
+  }
   function renderRoute() {
+    applyTheme();   // before the page is built, because the design system page reads the theme values
     var main;
     if (route.page === "comments") { main = commentsPageHtml(); }
+    else if (route.page === "system") { main = systemPageHtml(); }
     else if (route.name) { main = screenHtml(byName(route.name)); }
     else if (route.folder) { main = folderHtml(route.folder, 0.55); }
     else { main = homeHtml(); }
@@ -392,7 +581,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
       '<div class="topbar"><div class="crumbs">' + crumbsHtml() + '</div>' +
       '<div class="row"><span>Theme</span><button class="seg" data-theme-set="system">System</button><button class="seg" data-theme-set="light">Light</button><button class="seg" data-theme-set="dark">Dark</button></div></div>' +
       '<div class="layout"><nav class="sidebar">' + sidebarHtml() + '</nav><main class="main">' + main + '</main></div>';
-    setTheme(theme);
+    applyTheme();
     refreshPhones();
     fitPhones();
   }
@@ -446,15 +635,16 @@ body.comment-mode .phone-body { cursor: crosshair; }
   }
 
   // The element a click landed on, described for a human and as a path that can find it again.
-  var TARGETS = "button, a, h1, h2, input, .item, .chip, .banner, .group-title, .skeleton";
+  var TARGETS = "button, a, h1, h2, input, .item, .chip, .banner, .group-title, .skeleton, .course-card, .course-row, .p-row, .tab, .bar, .avatar, .pill, .todo, .gcourse, .news-row, .next-card";
   function describe(el) {
-    var t = el.closest(TARGETS) || el; var body = t.closest(".phone-body");
+    var lab = el.closest(".ds") ? el.closest("[data-label]") : null;   // design system parts carry their own label
+    var t = lab || el.closest(TARGETS) || el; var body = t.closest(".phone-body") || t.closest(".ds");
     // First visible line only: textContent would run a row's title, subtitle and time together.
     var text = ((t.innerText || t.textContent || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean)[0] || "").slice(0, 60);
     var parts = [], n = t;
     while (n && n !== body && n.parentNode) { parts.unshift(n.tagName.toLowerCase() + ":nth-child(" + ([].indexOf.call(n.parentNode.children, n) + 1) + ")"); n = n.parentNode; }
     var cls = (t.getAttribute("class") || "").split(" ")[0];
-    return { label: t.tagName.toLowerCase() + (text ? ' "' + text + '"' : (cls ? "." + cls : "")), selector: parts.join(" > ") };
+    return { label: lab ? lab.dataset.label : t.tagName.toLowerCase() + (text ? ' "' + text + '"' : (cls ? "." + cls : "")), selector: parts.join(" > ") };
   }
   function startComment(screen, state, variant, target) {
     cm.pending = { screen: screen.name, view: route.view, state: state, variant: variant, data: JSON.parse(JSON.stringify(session(screen).data)), target: target };
@@ -491,14 +681,15 @@ body.comment-mode .phone-body { cursor: crosshair; }
   function refreshComments() {
     document.querySelectorAll(".cm-count").forEach(function (el) { el.textContent = openCount(); });
     if (route.page === "comments") { renderRoute(); return; }
-    var box = document.getElementById("cmBox"); if (box && route.name) { box.innerHTML = commentBoxInner(byName(route.name)); }
+    var box = document.getElementById("cmBox"); var sc = route.name ? byName(route.name) : (route.page === "system" ? systemScreen : null);
+    if (box && sc) { box.innerHTML = commentBoxInner(sc); }
   }
   function setCommentMode(on) {
     cm.mode = on; document.body.classList.toggle("comment-mode", on);
     if (!on) { cm.pending = null; }
   }
   function commentAction(el) {
-    var action = el.dataset.cm, id = el.dataset.id, screen = route.name ? byName(route.name) : null, c;
+    var action = el.dataset.cm, id = el.dataset.id, screen = route.name ? byName(route.name) : (route.page === "system" ? systemScreen : null), c;
     if (action === "mode") { setCommentMode(!cm.mode); refreshComments(); }
     else if (action === "screen" && screen) { var s = session(screen); startComment(screen, s.state, s.variant, null); }
     else if (action === "cancel") { cm.pending = null; refreshComments(); }
@@ -512,12 +703,12 @@ body.comment-mode .phone-body { cursor: crosshair; }
     else if (action === "toggle" && (c = commentById(id))) { putComment({ id: id, status: c.status === "done" ? "open" : "done" }); refreshComments(); }
     else if (action === "delete" && commentById(id)) { putComment({ id: id, deleted: true }); refreshComments(); }
     else if (action === "goto" && (c = commentById(id)) && byName(c.screen)) {
-      var target = byName(c.screen), st = session(target);
+      var target = byName(c.screen), st = session(target), isSystem = target === systemScreen;
       st.state = c.state; st.variant = c.variant; st.data = Object.assign(st.data, c.data || {});
-      go("screens/" + c.screen + (c.view === "states" ? "?view=states" : ""));
+      go(isSystem ? "design-system" : target.folder + "/" + c.screen + (c.view === "states" ? "?view=states" : ""));
       setTimeout(function () {   // outline the element for a moment, if it still exists
-        var phone = document.querySelector('[data-phone][data-state="' + c.state + '"]'); var found = null;
-        try { found = c.target && phone ? phone.querySelector(".phone-body > " + c.target.selector) : null; } catch (e) { found = null; }
+        var scope = isSystem ? document.querySelector(".ds") : document.querySelector('[data-phone][data-state="' + c.state + '"]'); var found = null;
+        try { found = c.target && scope ? scope.querySelector((isSystem ? ".ds > " : ".phone-body > ") + c.target.selector) : null; } catch (e) { found = null; }
         if (found) { found.classList.add("cm-flash"); found.scrollIntoView({ block: "center" }); setTimeout(function () { found.classList.remove("cm-flash"); }, 2500); }
       }, 60);
     }
@@ -526,9 +717,11 @@ body.comment-mode .phone-body { cursor: crosshair; }
   }
   // In comment mode a click in the phone adds a comment instead of using the screen. Runs before other click handlers.
   document.addEventListener("click", function (event) {
-    if (!cm.mode || !route.name) { return; }
-    var body = event.target.closest && event.target.closest(".phone-body"); if (!body) { return; }
+    var onSystem = route.page === "system";
+    if (!cm.mode || (!route.name && !onSystem) || !event.target.closest) { return; }
+    var body = event.target.closest(onSystem ? ".ds" : ".phone-body"); if (!body) { return; }
     event.preventDefault(); event.stopPropagation();
+    if (onSystem) { startComment(systemScreen, "page", "-", describe(event.target)); return; }
     var phone = body.closest("[data-phone]");
     startComment(byName(phone.dataset.screen), phone.dataset.state, phone.dataset.variant, describe(event.target));
   }, true);
@@ -536,8 +729,9 @@ body.comment-mode .phone-body { cursor: crosshair; }
   document.addEventListener("mouseover", function (event) {
     if (hovered) { hovered.classList.remove("cm-hover"); hovered = null; }
     if (!cm.mode || !event.target.closest) { return; }
-    var body = event.target.closest(".phone-body"); if (!body) { return; }
-    var el = event.target.closest(TARGETS) || event.target;
+    var onSystem = route.page === "system";
+    var body = event.target.closest(onSystem ? ".ds" : ".phone-body"); if (!body) { return; }
+    var el = (onSystem && event.target.closest("[data-label]")) || event.target.closest(TARGETS) || event.target;
     if (el !== body) { el.classList.add("cm-hover"); hovered = el; }
   });
   document.addEventListener("keydown", function (event) { if (event.key === "Escape" && cm.mode) { setCommentMode(false); refreshComments(); } });
@@ -545,10 +739,12 @@ body.comment-mode .phone-body { cursor: crosshair; }
   // ---- events (one listener for each kind, using attributes)
   document.addEventListener("click", function (event) {
     var t = event.target;
-    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm]");
+    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-jump]");
     if (!el) { return; }
     var screen = route.name ? byName(route.name) : null;
     if (el.dataset.cm !== undefined) { commentAction(el); return; }
+    if (el.dataset.jump) { event.preventDefault(); var jumpTo = document.getElementById(el.dataset.jump); if (jumpTo) { jumpTo.scrollIntoView({ block: "start" }); } return; }
+    if (el.dataset.iconLib) { setIconLib(el.dataset.iconLib); return; }
     if (el.dataset.act !== undefined) {
       var phone = el.closest("[data-phone]"); var sc = phone && byName(phone.dataset.screen);
       if (sc && sc.act) { var s0 = session(sc); sc.act(el.dataset.act, el, { data: s0.data, ui: s0.ui, toast: toast, goto: gotoScreen }); refreshPhones(); }
@@ -592,10 +788,12 @@ body.comment-mode .phone-body { cursor: crosshair; }
       screens.push(def);
     },
     esc: esc,
+    getIconLib: function () { return iconLib; },
+    sessionOf: function (name) { var sc = byName(name); return sc ? session(sc) : null; },   // lets shared pieces read a component's data
     // For Claude: Design.comments.json() returns every comment as JSON, Design.comments.markdown() the open ones as text.
     comments: { all: allComments, json: function () { return JSON.stringify(allComments(), null, 2); }, markdown: function () { return commentsMarkdown(true); } },
     start: function () {
-      var s = saved(); theme = s.theme || "system";
+      var s = saved(); theme = s.theme || "system"; if (ICON_LIBS.indexOf(s.iconLib) !== -1) { iconLib = s.iconLib; }
       route = parse(location.hash);
       renderRoute();
     }
@@ -605,6 +803,282 @@ body.comment-mode .phone-body { cursor: crosshair; }
 
 <script>
 /* ======================= 4. SCREENS ======================= */
+
+/* ---- icons: real glyphs from three candidate libraries, trimmed to the icons this app uses ----
+   Ionicons (MIT, Copyright Ionic), Lucide (ISC, Copyright Lucide Icons and Contributors; portions Cole Bemis / Feather, MIT),
+   Material Icons (Apache-2.0, Copyright Google). Generated from the npm packages ionicons 8.1.1, lucide-static 1.84.0
+   and @material-design-icons/svg 0.14.15. Only the shape data is kept. Used for the viewer, not shipped in the app.
+   Full license texts are in docs/design/ICON-LICENSES.md. */
+
+/* ---- shared pieces used by several screens (mirrors src/components/) ---- */
+(function () {
+  var ICON_DATA = /*ICONS:BEGIN*/{"ionicons":{"back":{"vb":"0 0 512 512","i":"<path d=\"M328 112 184 256l144 144\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"48px\"/>","n":"chevron-back-outline"},"forward":{"vb":"0 0 512 512","i":"<path d=\"m184 112 144 144-144 144\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"48px\"/>","n":"chevron-forward-outline"},"bell":{"vb":"0 0 512 512","i":"<path d=\"M427.68 351.43C402 320 383.87 304 383.87 217.35 383.87 138 343.35 109.73 310 96c-4.43-1.82-8.6-6-9.95-10.55C294.2 65.54 277.8 48 256 48s-38.21 17.55-44 37.47c-1.35 4.6-5.52 8.71-9.95 10.53-33.39 13.75-73.87 41.92-73.87 121.35C128.13 304 110 320 84.32 351.43 73.68 364.45 83 384 101.61 384h308.88c18.51 0 27.77-19.61 17.19-32.57M320 384v16a64 64 0 0 1-128 0v-16\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M440.08 341.31c-1.66-2-3.29-4-4.89-5.93-22-26.61-35.31-42.67-35.31-118 0-39-9.33-71-27.72-95-13.56-17.73-31.89-31.18-56.05-41.12a3 3 0 0 1-.82-.67C306.6 51.49 282.82 32 256 32s-50.59 19.49-59.28 48.56a3.1 3.1 0 0 1-.81.65c-56.38 23.21-83.78 67.74-83.78 136.14 0 75.36-13.29 91.42-35.31 118-1.6 1.93-3.23 3.89-4.89 5.93a35.16 35.16 0 0 0-4.65 37.62c6.17 13 19.32 21.07 34.33 21.07H410.5c14.94 0 28-8.06 34.19-21a35.17 35.17 0 0 0-4.61-37.66M256 480a80.06 80.06 0 0 0 70.44-42.13 4 4 0 0 0-3.54-5.87H189.12a4 4 0 0 0-3.55 5.87A80.06 80.06 0 0 0 256 480\"/>","avb":"0 0 512 512","n":"notifications-outline"},"person":{"vb":"0 0 512 512","i":"<path d=\"M344 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M256 304c-87 0-175.3 48-191.64 138.6C62.39 453.52 68.57 464 80 464h352c11.44 0 17.62-10.48 15.65-21.4C431.3 352 343 304 256 304Z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/>","a":"<path d=\"M332.64 64.58C313.18 43.57 286 32 256 32c-30.16 0-57.43 11.5-76.8 32.38-19.58 21.11-29.12 49.8-26.88 80.78C156.76 206.28 203.27 256 256 256s99.16-49.71 103.67-110.82c2.27-30.7-7.33-59.33-27.03-80.6M432 480H80a31 31 0 0 1-24.2-11.13c-6.5-7.77-9.12-18.38-7.18-29.11C57.06 392.94 83.4 353.61 124.8 326c36.78-24.51 83.37-38 131.2-38s94.42 13.5 131.2 38c41.4 27.6 67.74 66.93 76.18 113.75 1.94 10.73-.68 21.34-7.18 29.11A31 31 0 0 1 432 480\"/>","avb":"0 0 512 512","n":"person-outline"},"today":{"vb":"0 0 512 512","i":"<rect width=\"416\" height=\"384\" x=\"48\" y=\"80\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" rx=\"48\"/><circle cx=\"296\" cy=\"232\" r=\"24\"/><circle cx=\"376\" cy=\"232\" r=\"24\"/><circle cx=\"296\" cy=\"312\" r=\"24\"/><circle cx=\"376\" cy=\"312\" r=\"24\"/><circle cx=\"136\" cy=\"312\" r=\"24\"/><circle cx=\"216\" cy=\"312\" r=\"24\"/><circle cx=\"136\" cy=\"392\" r=\"24\"/><circle cx=\"216\" cy=\"392\" r=\"24\"/><circle cx=\"296\" cy=\"392\" r=\"24\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M128 48v32M384 48v32\"/><path fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32\" d=\"M464 160H48\"/>","a":"<path d=\"M480 128a64 64 0 0 0-64-64h-16V48.45c0-8.61-6.62-16-15.23-16.43A16 16 0 0 0 368 48v16H144V48.45c0-8.61-6.62-16-15.23-16.43A16 16 0 0 0 112 48v16H96a64 64 0 0 0-64 64v12a4 4 0 0 0 4 4h440a4 4 0 0 0 4-4ZM32 416a64 64 0 0 0 64 64h320a64 64 0 0 0 64-64V179a3 3 0 0 0-3-3H35a3 3 0 0 0-3 3Zm344-208a24 24 0 1 1-24 24 24 24 0 0 1 24-24m0 80a24 24 0 1 1-24 24 24 24 0 0 1 24-24m-80-80a24 24 0 1 1-24 24 24 24 0 0 1 24-24m0 80a24 24 0 1 1-24 24 24 24 0 0 1 24-24m0 80a24 24 0 1 1-24 24 24 24 0 0 1 24-24m-80-80a24 24 0 1 1-24 24 24 24 0 0 1 24-24m0 80a24 24 0 1 1-24 24 24 24 0 0 1 24-24m-80-80a24 24 0 1 1-24 24 24 24 0 0 1 24-24m0 80a24 24 0 1 1-24 24 24 24 0 0 1 24-24\"/>","avb":"0 0 512 512","n":"calendar-outline"},"courses":{"vb":"0 0 512 512","i":"<path d=\"M256 160c16-63.16 76.43-95.41 208-96a15.94 15.94 0 0 1 16 16v288a16 16 0 0 1-16 16c-128 0-177.45 25.81-208 64-30.37-38-80-64-208-64-9.88 0-16-8.05-16-17.93V80a15.94 15.94 0 0 1 16-16c131.57.59 192 32.84 208 96M256 160v288\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M202.24 74C166.11 56.75 115.61 48.3 48 48a31.36 31.36 0 0 0-17.92 5.33A32 32 0 0 0 16 79.9V366c0 19.34 13.76 33.93 32 33.93 71.07 0 142.36 6.64 185.06 47a4.11 4.11 0 0 0 6.94-3V106.82a15.9 15.9 0 0 0-5.46-12A143 143 0 0 0 202.24 74M481.92 53.3A31.33 31.33 0 0 0 464 48c-67.61.3-118.11 8.71-154.24 26a143.3 143.3 0 0 0-32.31 20.78 15.93 15.93 0 0 0-5.45 12v337.13a3.93 3.93 0 0 0 6.68 2.81c25.67-25.5 70.72-46.82 185.36-46.81a32 32 0 0 0 32-32v-288a32 32 0 0 0-14.12-26.61\"/>","avb":"0 0 512 512","n":"book-outline"},"grades":{"vb":"0 0 512 512","i":"<rect width=\"48\" height=\"160\" x=\"64\" y=\"320\" rx=\"8\" ry=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><rect width=\"48\" height=\"256\" x=\"288\" y=\"224\" rx=\"8\" ry=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><rect width=\"48\" height=\"368\" x=\"400\" y=\"112\" rx=\"8\" ry=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><rect width=\"48\" height=\"448\" x=\"176\" y=\"32\" rx=\"8\" ry=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M104 496H72a24 24 0 0 1-24-24V328a24 24 0 0 1 24-24h32a24 24 0 0 1 24 24v144a24 24 0 0 1-24 24M328 496h-32a24 24 0 0 1-24-24V232a24 24 0 0 1 24-24h32a24 24 0 0 1 24 24v240a24 24 0 0 1-24 24M440 496h-32a24 24 0 0 1-24-24V120a24 24 0 0 1 24-24h32a24 24 0 0 1 24 24v352a24 24 0 0 1-24 24M216 496h-32a24 24 0 0 1-24-24V40a24 24 0 0 1 24-24h32a24 24 0 0 1 24 24v432a24 24 0 0 1-24 24\"/>","avb":"0 0 512 512","n":"stats-chart-outline"},"inbox":{"vb":"0 0 512 512","i":"<path d=\"M384 80H128c-26 0-43 14-48 40L48 272v112a48.14 48.14 0 0 0 48 48h320a48.14 48.14 0 0 0 48-48V272l-32-152c-5-27-23-40-48-40Z\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M48 272h144M320 272h144M192 272a64 64 0 0 0 128 0\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"m479.66 268.7-32-151.81C441.48 83.77 417.68 64 384 64H128c-16.8 0-31 4.69-42.1 13.94s-18.37 22.31-21.58 38.89l-32 151.87A16.7 16.7 0 0 0 32 272v112a64 64 0 0 0 64 64h320a64 64 0 0 0 64-64V272a16.7 16.7 0 0 0-.34-3.3m-384-145.4v-.28c3.55-18.43 13.81-27 32.29-27H384c18.61 0 28.87 8.55 32.27 26.91 0 .13.05.26.07.39l26.93 127.88a4 4 0 0 1-3.92 4.82H320a15.92 15.92 0 0 0-16 15.82 48 48 0 1 1-96 0A15.92 15.92 0 0 0 192 256H72.65a4 4 0 0 1-3.92-4.82Z\"/>","avb":"0 0 512 512","n":"file-tray-outline"},"clock":{"vb":"0 0 512 512","i":"<path d=\"M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64Z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/><path d=\"M256 128v144h96\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M256 48C141.13 48 48 141.13 48 256s93.13 208 208 208 208-93.13 208-208S370.87 48 256 48m96 240h-96a16 16 0 0 1-16-16V128a16 16 0 0 1 32 0v128h80a16 16 0 0 1 0 32\"/>","avb":"0 0 512 512","n":"time-outline"},"check":{"vb":"0 0 512 512","i":"<path d=\"M416 128 192 384l-96-96\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","n":"checkmark-outline"},"news":{"vb":"0 0 512 512","i":"<path d=\"M407.94 52.22S321.3 160 240 160H80a16 16 0 0 0-16 16v96a16 16 0 0 0 16 16h160c81.3 0 167.94 108.23 167.94 108.23 6.06 8 24.06 2.52 24.06-9.83V62c0-12.31-17-18.82-24.06-9.78M64 256s-16-6-16-32 16-32 16-32M448 246s16-4.33 16-22-16-22-16-22M256 160v128M112 160v128\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M144 288v168a8 8 0 0 0 8 8h53a16 16 0 0 0 15.29-20.73C211.91 416.39 192 386.08 192 336h16a16 16 0 0 0 16-16v-16a16 16 0 0 0-16-16h-16\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M48 176v.66a17.38 17.38 0 0 1-4.2 11.23v.05C38.4 194.32 32 205.74 32 224c0 16.55 5.3 28.23 11.68 35.91A19 19 0 0 1 48 272a32 32 0 0 0 32 32h8a8 8 0 0 0 8-8V152a8 8 0 0 0-8-8h-8a32 32 0 0 0-32 32M452.18 186.55l-.93-.17a4 4 0 0 1-3.25-3.93V62c0-12.64-8.39-24-20.89-28.32-11.92-4.11-24.34-.76-31.68 8.53a431 431 0 0 1-51.31 51.69c-23.63 20-46.24 34.25-67 42.31a8 8 0 0 0-5.15 7.47V299a16 16 0 0 0 9.69 14.69c19.34 8.29 40.24 21.83 62 40.28a434 434 0 0 1 51.68 52.16 26.22 26.22 0 0 0 21.1 9.87 33 33 0 0 0 10.44-1.74C439.71 410 448 399.05 448 386.4V265.53a4 4 0 0 1 3.33-3.94l.85-.14C461.8 258.84 480 247.67 480 224s-18.2-34.84-27.82-37.45M240 320V152a8 8 0 0 0-8-8h-96a8 8 0 0 0-8 8v304a24 24 0 0 0 24 24h52.45a32.66 32.66 0 0 0 25.93-12.45 31.65 31.65 0 0 0 5.21-29.05c-1.62-5.18-3.63-11-5.77-17.19-7.91-22.9-18.34-37.07-21.12-69.32A32 32 0 0 0 240 320\"/>","avb":"0 0 512 512","n":"megaphone-outline"},"settings":{"vb":"0 0 512 512","i":"<path d=\"M262.29 192.31a64 64 0 1 0 57.4 57.4 64.13 64.13 0 0 0-57.4-57.4M416.39 256a154 154 0 0 1-1.53 20.79l45.21 35.46a10.81 10.81 0 0 1 2.45 13.75l-42.77 74a10.81 10.81 0 0 1-13.14 4.59l-44.9-18.08a16.11 16.11 0 0 0-15.17 1.75A164.5 164.5 0 0 1 325 400.8a15.94 15.94 0 0 0-8.82 12.14l-6.73 47.89a11.08 11.08 0 0 1-10.68 9.17h-85.54a11.11 11.11 0 0 1-10.69-8.87l-6.72-47.82a16.07 16.07 0 0 0-9-12.22 155 155 0 0 1-21.46-12.57 16 16 0 0 0-15.11-1.71l-44.89 18.07a10.81 10.81 0 0 1-13.14-4.58l-42.77-74a10.8 10.8 0 0 1 2.45-13.75l38.21-30a16.05 16.05 0 0 0 6-14.08c-.36-4.17-.58-8.33-.58-12.5s.21-8.27.58-12.35a16 16 0 0 0-6.07-13.94l-38.19-30A10.81 10.81 0 0 1 49.48 186l42.77-74a10.81 10.81 0 0 1 13.14-4.59l44.9 18.08a16.11 16.11 0 0 0 15.17-1.75A164.5 164.5 0 0 1 187 111.2a15.94 15.94 0 0 0 8.82-12.14l6.73-47.89A11.08 11.08 0 0 1 213.23 42h85.54a11.11 11.11 0 0 1 10.69 8.87l6.72 47.82a16.07 16.07 0 0 0 9 12.22 155 155 0 0 1 21.46 12.57 16 16 0 0 0 15.11 1.71l44.89-18.07a10.81 10.81 0 0 1 13.14 4.58l42.77 74a10.8 10.8 0 0 1-2.45 13.75l-38.21 30a16.05 16.05 0 0 0-6.05 14.08c.33 4.14.55 8.3.55 12.47\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<circle cx=\"256\" cy=\"256\" r=\"48\"/><path d=\"m470.39 300-.47-.38-31.56-24.75a16.11 16.11 0 0 1-6.1-13.33v-11.56a16 16 0 0 1 6.11-13.22L469.92 212l.47-.38a26.68 26.68 0 0 0 5.9-34.06l-42.71-73.9a1.6 1.6 0 0 1-.13-.22A26.86 26.86 0 0 0 401 92.14l-.35.13-37.1 14.93a15.94 15.94 0 0 1-14.47-1.29q-4.92-3.1-10-5.86a15.94 15.94 0 0 1-8.19-11.82l-5.59-39.59-.12-.72A27.22 27.22 0 0 0 298.76 26h-85.52a26.92 26.92 0 0 0-26.45 22.39l-.09.56-5.57 39.67a16 16 0 0 1-8.13 11.82 175 175 0 0 0-10 5.82 15.92 15.92 0 0 1-14.43 1.27l-37.13-15-.35-.14a26.87 26.87 0 0 0-32.48 11.34l-.13.22-42.77 73.95a26.71 26.71 0 0 0 5.9 34.1l.47.38 31.56 24.75a16.11 16.11 0 0 1 6.1 13.33v11.56a16 16 0 0 1-6.11 13.22L42.08 300l-.47.38a26.68 26.68 0 0 0-5.9 34.06l42.71 73.9a1.6 1.6 0 0 1 .13.22 26.86 26.86 0 0 0 32.45 11.3l.35-.13 37.07-14.93a15.94 15.94 0 0 1 14.47 1.29q4.92 3.11 10 5.86a15.94 15.94 0 0 1 8.19 11.82l5.56 39.59.12.72A27.22 27.22 0 0 0 213.24 486h85.52a26.92 26.92 0 0 0 26.45-22.39l.09-.56 5.57-39.67a16 16 0 0 1 8.18-11.82c3.42-1.84 6.76-3.79 10-5.82a15.92 15.92 0 0 1 14.43-1.27l37.13 14.95.35.14a26.85 26.85 0 0 0 32.48-11.34 3 3 0 0 1 .13-.22l42.71-73.89a26.7 26.7 0 0 0-5.89-34.11m-134.48-40.24a80 80 0 1 1-83.66-83.67 80.21 80.21 0 0 1 83.66 83.67\"/>","avb":"0 0 512 512","n":"settings-outline"},"logout":{"vb":"0 0 512 512","i":"<path d=\"M304 336v40a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V136a40 40 0 0 1 40-40h152c22.09 0 48 17.91 48 40v40M368 336l80-80-80-80M176 256h256\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","n":"log-out-outline"},"search":{"vb":"0 0 512 512","i":"<path d=\"M221.09 64a157.09 157.09 0 1 0 157.09 157.09A157.1 157.1 0 0 0 221.09 64Z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/><path d=\"M338.29 338.29 448 448\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/>","n":"search-outline"},"pin":{"vb":"0 0 512 512","i":"<circle cx=\"256\" cy=\"96\" r=\"64\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M272 164a9 9 0 0 0-9-9h-14a9 9 0 0 0-9 9v293.56a32.1 32.1 0 0 0 2.49 12.38l10.07 24a3.92 3.92 0 0 0 6.88 0l10.07-24a32.1 32.1 0 0 0 2.49-12.38Z\"/><circle cx=\"280\" cy=\"72\" r=\"24\"/>","a":"<path d=\"M336 96a80 80 0 1 0-96 78.39v283.17a32.1 32.1 0 0 0 2.49 12.38l10.07 24a3.92 3.92 0 0 0 6.88 0l10.07-24a32.1 32.1 0 0 0 2.49-12.38V174.39A80.13 80.13 0 0 0 336 96m-56 0a24 24 0 1 1 24-24 24 24 0 0 1-24 24\"/>","avb":"0 0 512 512","n":"pin-outline"},"offline":{"vb":"0 0 512 512","i":"<path d=\"M93.72 183.25C49.49 198.05 16 233.1 16 288c0 66 54 112 120 112h184.37M467.82 377.74C485.24 363.3 496 341.61 496 312c0-59.82-53-85.76-96-88-8.89-89.54-71-144-144-144-26.16 0-48.79 6.93-67.6 18.14\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M448 448 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/>","n":"cloud-offline-outline"},"moon":{"vb":"0 0 512 512","i":"<path d=\"M160 136c0-30.62 4.51-61.61 16-88C99.57 81.27 48 159.32 48 248c0 119.29 96.71 216 216 216 88.68 0 166.73-51.57 200-128-26.39 11.49-57.38 16-88 16-119.29 0-216-96.71-216-216\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M264 480A232 232 0 0 1 32 248c0-94 54-178.28 137.61-214.67a16 16 0 0 1 21.06 21.06C181.07 76.43 176 104.66 176 136c0 110.28 89.72 200 200 200 31.34 0 59.57-5.07 81.61-14.67a16 16 0 0 1 21.06 21.06C442.28 426 358 480 264 480\"/>","avb":"0 0 512 512","n":"moon-outline"},"info":{"vb":"0 0 512 512","i":"<path d=\"M248 64C146.39 64 64 146.39 64 248s82.39 184 184 184 184-82.39 184-184S349.61 64 248 64Z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/><path d=\"M220 220h32v116\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M208 340h88\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/><path fill=\"currentColor\" d=\"M248 130a26 26 0 1 0 26 26 26 26 0 0 0-26-26\"/>","a":"<path d=\"M256 56C145.72 56 56 145.72 56 256s89.72 200 200 200 200-89.72 200-200S366.28 56 256 56m0 82a26 26 0 1 1-26 26 26 26 0 0 1 26-26m48 226h-88a16 16 0 0 1 0-32h28v-88h-16a16 16 0 0 1 0-32h32a16 16 0 0 1 16 16v104h28a16 16 0 0 1 0 32\"/>","avb":"0 0 512 512","n":"information-circle-outline"},"external":{"vb":"0 0 512 512","i":"<path d=\"M384 224v184a40 40 0 0 1-40 40H104a40 40 0 0 1-40-40V168a40 40 0 0 1 40-40h167.48M336 64h112v112M224 288 440 72\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","n":"open-outline"},"refresh":{"vb":"0 0 512 512","i":"<path d=\"M320 146s24.36-12-64-12a160 160 0 1 0 160 160\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/><path d=\"m256 58 80 80-80 80\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","n":"refresh-outline"},"filter":{"vb":"0 0 512 512","i":"<path d=\"M32 144h448M112 256h288M208 368h96\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","n":"filter-outline"},"more":{"vb":"0 0 512 512","i":"<circle cx=\"256\" cy=\"256\" r=\"48\"/><circle cx=\"416\" cy=\"256\" r=\"48\"/><circle cx=\"96\" cy=\"256\" r=\"48\"/>","n":"ellipsis-horizontal"},"close":{"vb":"0 0 512 512","i":"<path d=\"M368 368 144 144M368 144 144 368\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","n":"close-outline"},"school":{"vb":"0 0 512 512","i":"<path d=\"M32 192 256 64l224 128-224 128z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M112 240v128l144 80 144-80V240M480 368V192M256 320v128\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M256 368a16 16 0 0 1-7.94-2.11L108 285.84a8 8 0 0 0-12 6.94V368a16 16 0 0 0 8.23 14l144 80a16 16 0 0 0 15.54 0l144-80a16 16 0 0 0 8.23-14v-75.22a8 8 0 0 0-12-6.94l-140.06 80.05A16 16 0 0 1 256 368\"/><path d=\"M495.92 190.5v-.11a16 16 0 0 0-8-12.28l-224-128a16 16 0 0 0-15.88 0l-224 128a16 16 0 0 0 0 27.78l224 128a16 16 0 0 0 15.88 0L461 221.28a2 2 0 0 1 3 1.74v144.53c0 8.61 6.62 16 15.23 16.43A16 16 0 0 0 496 368V192a15 15 0 0 0-.08-1.5\"/>","avb":"0 0 512 512","n":"school-outline"},"lock":{"vb":"0 0 512 512","i":"<path d=\"M336 208v-95a80 80 0 0 0-160 0v95\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><rect width=\"320\" height=\"272\" x=\"96\" y=\"208\" rx=\"48\" ry=\"48\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M368 192h-16v-80a96 96 0 1 0-192 0v80h-16a64.07 64.07 0 0 0-64 64v176a64.07 64.07 0 0 0 64 64h224a64.07 64.07 0 0 0 64-64V256a64.07 64.07 0 0 0-64-64m-48 0H192v-80a64 64 0 1 1 128 0Z\"/>","avb":"0 0 512 512","n":"lock-closed-outline"},"assignment":{"vb":"0 0 512 512","i":"<path d=\"M416 221.25V416a48 48 0 0 1-48 48H144a48 48 0 0 1-48-48V96a48 48 0 0 1 48-48h98.75a32 32 0 0 1 22.62 9.37l141.26 141.26a32 32 0 0 1 9.37 22.62Z\" fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"32px\"/><path d=\"M256 56v120a32 32 0 0 0 32 32h120M176 288h160M176 368h160\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"32px\"/>","a":"<path d=\"M428 224H288a48 48 0 0 1-48-48V36a4 4 0 0 0-4-4h-92a64 64 0 0 0-64 64v320a64 64 0 0 0 64 64h224a64 64 0 0 0 64-64V228a4 4 0 0 0-4-4m-92 160H176a16 16 0 0 1 0-32h160a16 16 0 0 1 0 32m0-80H176a16 16 0 0 1 0-32h160a16 16 0 0 1 0 32\"/><path d=\"M419.22 188.59 275.41 44.78a2 2 0 0 0-3.41 1.41V176a16 16 0 0 0 16 16h129.81a2 2 0 0 0 1.41-3.41\"/>","avb":"0 0 512 512","n":"document-text-outline"},"quiz":{"vb":"0 0 512 512","i":"<path d=\"M256 80a176 176 0 1 0 176 176A176 176 0 0 0 256 80Z\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/><path d=\"M200 202.29s.84-17.5 19.57-32.57C230.68 160.77 244 158.18 256 158c10.93-.14 20.69 1.67 26.53 4.45 10 4.76 29.47 16.38 29.47 41.09 0 26-17 37.81-36.37 50.8S251 281.43 251 296\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"28px\"/><circle cx=\"250\" cy=\"348\" r=\"20\"/>","a":"<path d=\"M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64m-6 304a20 20 0 1 1 20-20 20 20 0 0 1-20 20m33.44-102C267.23 276.88 265 286.85 265 296a14 14 0 0 1-28 0c0-21.91 10.08-39.33 30.82-53.26C287.1 229.8 298 221.6 298 203.57c0-12.26-7-21.57-21.49-28.46-3.41-1.62-11-3.2-20.34-3.09-11.72.15-20.82 2.95-27.83 8.59C215.12 191.25 214 202.83 214 203a14 14 0 1 1-28-1.35c.11-2.43 1.8-24.32 24.77-42.8 11.91-9.58 27.06-14.56 45-14.78 12.7-.15 24.63 2 32.72 5.82C312.7 161.34 326 180.43 326 203.57c0 33.83-22.61 49.02-42.56 62.43\"/>","avb":"0 0 512 512","n":"help-circle-outline"},"forum":{"vb":"0 0 512 512","i":"<path d=\"M431 320.6c-1-3.6 1.2-8.6 3.3-12.2a34 34 0 0 1 2.1-3.1A162 162 0 0 0 464 215c.3-92.2-77.5-167-173.7-167-83.9 0-153.9 57.1-170.3 132.9a160.7 160.7 0 0 0-3.7 34.2c0 92.3 74.8 169.1 171 169.1 15.3 0 35.9-4.6 47.2-7.7s22.5-7.2 25.4-8.3a26.4 26.4 0 0 1 9.3-1.7 26 26 0 0 1 10.1 2l56.7 20.1a13.5 13.5 0 0 0 3.9 1 8 8 0 0 0 8-8 13 13 0 0 0-.5-2.7Z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/><path d=\"M66.46 232a146.23 146.23 0 0 0 6.39 152.67c2.31 3.49 3.61 6.19 3.21 8s-11.93 61.87-11.93 61.87a8 8 0 0 0 2.71 7.68A8.17 8.17 0 0 0 72 464a7.3 7.3 0 0 0 2.91-.6l56.21-22a15.7 15.7 0 0 1 12 .2c18.94 7.38 39.88 12 60.83 12A159.2 159.2 0 0 0 284 432.11\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-miterlimit=\"10\" stroke-width=\"32px\"/>","a":"<path d=\"M60.44 389.17c0 .07 0 .2-.08.38.03-.12.05-.25.08-.38M439.9 405.6a26.8 26.8 0 0 1-9.59-2l-56.78-20.13-.42-.17a9.9 9.9 0 0 0-3.91-.76 10.3 10.3 0 0 0-3.62.66c-1.38.52-13.81 5.19-26.85 8.77-7.07 1.94-31.68 8.27-51.43 8.27-50.48 0-97.68-19.4-132.89-54.63A183.38 183.38 0 0 1 100.3 215.1a176 176 0 0 1 4.06-37.58c8.79-40.62 32.07-77.57 65.55-104A194.76 194.76 0 0 1 290.3 32c52.21 0 100.86 20 137 56.18 34.16 34.27 52.88 79.33 52.73 126.87a177.86 177.86 0 0 1-30.3 99.15l-.19.28-.74 1c-.17.23-.34.45-.5.68l-.15.27a22 22 0 0 0-1.08 2.09l15.74 55.94a26.4 26.4 0 0 1 1.12 7.11 24 24 0 0 1-24.03 24.03\"/><path d=\"M299.87 425.39a15.74 15.74 0 0 0-10.29-8.1c-5.78-1.53-12.52-1.27-17.67-1.65a201.78 201.78 0 0 1-128.82-58.75A199.2 199.2 0 0 1 86.4 244.16C85 234.42 85 232 85 232a16 16 0 0 0-28-10.58s-7.88 8.58-11.6 17.19a162.09 162.09 0 0 0 11 150.06C59 393 59 395 58.42 399.5c-2.73 14.11-7.51 39-10 51.91a24 24 0 0 0 8 22.92l.46.39A24.34 24.34 0 0 0 72 480a23.4 23.4 0 0 0 9-1.79l53.51-20.65a8.05 8.05 0 0 1 5.72 0c21.07 7.84 43 12 63.78 12a176 176 0 0 0 74.91-16.66c5.46-2.56 14-5.34 19-11.12a15 15 0 0 0 1.95-16.39\"/>","avb":"0 0 512 512","n":"chatbubbles-outline"}},"lucide":{"back":{"vb":"0 0 24 24","i":"<path d=\"m15 18-6-6 6-6\"/>","n":"chevron-left"},"forward":{"vb":"0 0 24 24","i":"<path d=\"m9 18 6-6-6-6\"/>","n":"chevron-right"},"bell":{"vb":"0 0 24 24","i":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","n":"bell"},"person":{"vb":"0 0 24 24","i":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","n":"user"},"today":{"vb":"0 0 24 24","i":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","n":"calendar-check"},"courses":{"vb":"0 0 24 24","i":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","n":"book-open"},"grades":{"vb":"0 0 24 24","i":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","n":"chart-column"},"inbox":{"vb":"0 0 24 24","i":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","n":"inbox"},"clock":{"vb":"0 0 24 24","i":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","n":"clock"},"check":{"vb":"0 0 24 24","i":"<path d=\"M20 6 9 17l-5-5\"/>","n":"check"},"news":{"vb":"0 0 24 24","i":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","n":"megaphone"},"settings":{"vb":"0 0 24 24","i":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","n":"settings"},"logout":{"vb":"0 0 24 24","i":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","n":"log-out"},"search":{"vb":"0 0 24 24","i":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","n":"search"},"pin":{"vb":"0 0 24 24","i":"<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>","n":"pin"},"offline":{"vb":"0 0 24 24","i":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","n":"cloud-off"},"moon":{"vb":"0 0 24 24","i":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","n":"moon"},"info":{"vb":"0 0 24 24","i":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","n":"info"},"external":{"vb":"0 0 24 24","i":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","n":"external-link"},"refresh":{"vb":"0 0 24 24","i":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","n":"refresh-cw"},"filter":{"vb":"0 0 24 24","i":"<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>","n":"list-filter"},"more":{"vb":"0 0 24 24","i":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","n":"ellipsis"},"close":{"vb":"0 0 24 24","i":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","n":"x"},"school":{"vb":"0 0 24 24","i":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","n":"graduation-cap"},"lock":{"vb":"0 0 24 24","i":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","n":"lock"},"assignment":{"vb":"0 0 24 24","i":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","n":"file-text"},"quiz":{"vb":"0 0 24 24","i":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5\"/><path d=\"M12 17h.01\"/>","n":"circle-help"},"forum":{"vb":"0 0 24 24","i":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","n":"messages-square"}},"material":{"back":{"vb":"0 0 24 24","i":"<path d=\"M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59z\"/>","n":"chevron_left"},"forward":{"vb":"0 0 24 24","i":"<path d=\"M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6z\"/>","n":"chevron_right"},"bell":{"vb":"0 0 24 24","i":"<path d=\"M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z\"/>","a":"<path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\"/>","avb":"0 0 24 24","n":"notifications"},"person":{"vb":"0 0 24 24","i":"<path d=\"M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 10c2.7 0 5.8 1.29 6 2H6c.23-.72 3.31-2 6-2m0-12C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","a":"<path d=\"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","avb":"0 0 24 24","n":"person"},"today":{"vb":"0 0 24 24","i":"<path d=\"M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V9h14v10zM5 7V5h14v2H5zm5.56 10.46 5.93-5.93-1.06-1.06-4.87 4.87-2.11-2.11-1.06 1.06z\"/>","a":"<path d=\"M16.53 11.06 15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94zM19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z\"/>","avb":"0 0 24 24","n":"event_available"},"courses":{"vb":"0 0 24 24","i":"<path d=\"M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z\"/><path d=\"M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z\"/>","a":"<path d=\"M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z\"/><path d=\"M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z\"/>","avb":"0 0 24 24","n":"menu_book"},"grades":{"vb":"0 0 24 24","i":"<path d=\"M4 9h4v11H4zm12 4h4v7h-4zm-6-9h4v16h-4z\"/>","a":"<path d=\"M4 9h4v11H4zm12 4h4v7h-4zm-6-9h4v16h-4z\"/>","avb":"0 0 24 24","n":"bar_chart"},"inbox":{"vb":"0 0 24 24","i":"<path d=\"M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5v-3h3.56c.69 1.19 1.97 2 3.45 2s2.75-.81 3.45-2H19v3zm0-5h-4.99c0 1.1-.9 2-2 2s-2-.9-2-2H5V5h14v9z\"/>","a":"<path d=\"M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5a2 2 0 0 0-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z\"/>","avb":"0 0 24 24","n":"inbox"},"clock":{"vb":"0 0 24 24","i":"<path d=\"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z\"/>","a":"<path d=\"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z\"/><path d=\"M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z\"/>","avb":"0 0 24 24","n":"schedule"},"check":{"vb":"0 0 24 24","i":"<path d=\"M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z\"/>","n":"check"},"news":{"vb":"0 0 24 24","i":"<path d=\"M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm5.03 1.71L11 9.53v4.94l-1.97-1.18-.48-.29H4v-2h4.55l.48-.29zM15.5 12c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z\"/>","a":"<path d=\"M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z\"/>","avb":"0 0 24 24","n":"campaign"},"settings":{"vb":"0 0 24 24","i":"<path d=\"M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65A.488.488 0 0 0 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.566.566 0 0 0-.18-.03c-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98 0 .33.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.06.02.12.03.18.03.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-1.98-1.71c.04.31.05.52.05.73 0 .21-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7.14 1.13zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z\"/>","a":"<path d=\"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z\"/>","avb":"0 0 24 24","n":"settings"},"logout":{"vb":"0 0 24 24","i":"<path d=\"m17 8-1.41 1.41L17.17 11H9v2h8.17l-1.58 1.58L17 16l4-4-4-4zM5 5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h7v-2H5V5z\"/>","n":"logout"},"search":{"vb":"0 0 24 24","i":"<path d=\"M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/>","n":"search"},"pin":{"vb":"0 0 24 24","i":"<path d=\"M14 4v5c0 1.12.37 2.16 1 3H9c.65-.86 1-1.9 1-3V4h4m3-2H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3V4h1c.55 0 1-.45 1-1s-.45-1-1-1z\"/>","a":"<path fill-rule=\"evenodd\" d=\"M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z\"/>","avb":"0 0 24 24","n":"push_pin"},"offline":{"vb":"0 0 24 24","i":"<path d=\"M24 15c0-2.64-2.05-4.78-4.65-4.96A7.49 7.49 0 0 0 12 4c-1.33 0-2.57.36-3.65.97l1.49 1.49C10.51 6.17 11.23 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19a2.996 2.996 0 0 1 1.79 5.4l1.41 1.41c1.09-.92 1.8-2.27 1.8-3.81zM4.41 3.86 3 5.27l2.77 2.77h-.42A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h11.73l2 2 1.41-1.41L4.41 3.86zM6 18c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73l8 8H6z\"/>","n":"cloud_off"},"moon":{"vb":"0 0 24 24","i":"<path d=\"M9.37 5.51A7.35 7.35 0 0 0 9.1 7.5c0 4.08 3.32 7.4 7.4 7.4.68 0 1.35-.09 1.99-.27A7.014 7.014 0 0 1 12 19c-3.86 0-7-3.14-7-7 0-2.93 1.81-5.45 4.37-6.49zM12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z\"/>","a":"<path d=\"M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z\"/>","avb":"0 0 24 24","n":"dark_mode"},"info":{"vb":"0 0 24 24","i":"<path d=\"M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z\"/>","a":"<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z\"/>","avb":"0 0 24 24","n":"info"},"external":{"vb":"0 0 24 24","i":"<path d=\"M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z\"/>","n":"open_in_new"},"refresh":{"vb":"0 0 24 24","i":"<path d=\"M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z\"/>","n":"refresh"},"filter":{"vb":"0 0 24 24","i":"<path d=\"M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z\"/>","n":"filter_list"},"more":{"vb":"0 0 24 24","i":"<path d=\"M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z\"/>","n":"more_horiz"},"close":{"vb":"0 0 24 24","i":"<path d=\"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z\"/>","n":"close"},"school":{"vb":"0 0 24 24","i":"<path d=\"M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z\"/>","a":"<path d=\"M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z\"/>","avb":"0 0 24 24","n":"school"},"lock":{"vb":"0 0 24 24","i":"<path d=\"M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z\"/>","a":"<path d=\"M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z\"/>","avb":"0 0 24 24","n":"lock"},"assignment":{"vb":"0 0 24 24","i":"<path d=\"M7 15h7v2H7zm0-4h10v2H7zm0-4h10v2H7zm12-4h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-.14 0-.27.01-.4.04a2.008 2.008 0 0 0-1.44 1.19c-.1.23-.16.49-.16.77v14c0 .27.06.54.16.78s.25.45.43.64c.27.27.62.47 1.01.55.13.02.26.03.4.03h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7-.25c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75zM19 19H5V5h14v14z\"/>","a":"<path d=\"M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z\"/>","avb":"0 0 24 24","n":"assignment"},"quiz":{"vb":"0 0 24 24","i":"<path d=\"M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zm-6.49-5.84c.41-.73 1.18-1.16 1.63-1.8.48-.68.21-1.94-1.14-1.94-.88 0-1.32.67-1.5 1.23l-1.37-.57C11.51 5.96 12.52 5 13.99 5c1.23 0 2.08.56 2.51 1.26.37.6.58 1.73.01 2.57-.63.93-1.23 1.21-1.56 1.81-.13.24-.18.4-.18 1.18h-1.52c.01-.41-.06-1.08.26-1.66zm-.56 3.79c0-.59.47-1.04 1.05-1.04.59 0 1.04.45 1.04 1.04 0 .58-.44 1.05-1.04 1.05-.58 0-1.05-.47-1.05-1.05z\"/>","a":"<path d=\"M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z\"/><path d=\"M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-5.99 13c-.59 0-1.05-.47-1.05-1.05 0-.59.47-1.04 1.05-1.04.59 0 1.04.45 1.04 1.04-.01.58-.45 1.05-1.04 1.05zm2.5-6.17c-.63.93-1.23 1.21-1.56 1.81-.13.24-.18.4-.18 1.18h-1.52c0-.41-.06-1.08.26-1.65.41-.73 1.18-1.16 1.63-1.8.48-.68.21-1.94-1.14-1.94-.88 0-1.32.67-1.5 1.23l-1.37-.57C11.51 5.96 12.52 5 13.99 5c1.23 0 2.08.56 2.51 1.26.37.61.58 1.73.01 2.57z\"/>","avb":"0 0 24 24","n":"quiz"},"forum":{"vb":"0 0 24 24","i":"<path d=\"M15 4v7H5.17L4 12.17V4h11m1-2H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1V3c0-.55-.45-1-1-1zm5 4h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1z\"/>","a":"<path d=\"M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z\"/>","avb":"0 0 24 24","n":"forum"}}}/*ICONS:END*/;
+
+  var LIBS = [
+    { id: "ionicons", label: "Ionicons", pkg: "@react-native-vector-icons/ionicons", pkgNote: "name confirmed by Expo's docs", license: "MIT", style: "Rounded outline icons, most with a filled twin for the active state.", look: "Friendly and slightly iOS flavoured. Works well on both platforms.", risk: "Some shapes are quite round and heavy at small sizes." },
+    { id: "lucide", label: "Lucide", pkg: "@react-native-vector-icons/lucide", pkgNote: "name confirmed by Expo's blog post", license: "ISC", style: "Thin, very consistent 2px outline. No filled twins.", look: "Clean and modern, like many current web apps.", risk: "The active tab state has to come from colour and weight, since there is no filled version." },
+    { id: "material", label: "Material Icons", pkg: "@react-native-vector-icons/material-icons", pkgNote: "name confirmed by Expo's setup guide", license: "Apache-2.0", style: "Google's solid icons, with outlined and filled forms.", look: "Looks native on Android, a little foreign on iPhone.", risk: "The react-native-vector-icons README lists this pack as no longer maintained upstream. Material Symbols is the successor, but its package name was not confirmed." }
+  ];
+  var LIB_IDS = LIBS.map(function (l) { return l.id; });
+
+  // One icon from a given library. o.active uses the filled twin when the library has one. o.size is in px.
+  function iconIn(lib, name, o) {
+    o = o || {};
+    var set = ICON_DATA[lib]; var e = set && set[name];
+    if (!e) { return ""; }
+    var useActive = o.active && e.a;
+    var inner = useActive ? e.a : e.i, vb = useActive ? e.avb : e.vb;
+    var line = lib === "lucide";
+    var style = (o.size ? "width:" + o.size + "px;height:" + o.size + "px;" : "") + (line && o.active ? "stroke-width:2.6;" : "");
+    return '<svg class="icon ' + (line ? "line" : "solid") + (o.cls ? " " + o.cls : "") + '" viewBox="' + vb + '"' + (style ? ' style="' + style + '"' : "") + ' aria-hidden="true">' + inner + "</svg>";
+  }
+  function icon(name, o) { return iconIn(Design.getIconLib(), name, o); }
+
+  function shared() { return Design.sessionOf("MainTopBar"); }
+  // Profile picture button. A picture is a placeholder circle here, since the real one comes from Brightspace (untested).
+  function avatar(o) {
+    o = o || {};
+    var hasPicture = o.picture !== undefined ? o.picture : (shared() ? shared().data.hasPicture : false);
+    return '<span class="avatar' + (o.large ? " lg" : "") + (hasPicture ? " pic" : "") + '">' + (hasPicture ? icon("person") : "AS") + "</span>";
+  }
+  function bellBadge() {
+    var s = shared(); var n = s ? s.data.unread : 0;
+    if (!n) { return ""; }
+    return s.variant === "B" ? '<span class="bell-count">' + (n > 99 ? "99+" : n) + "</span>" : '<span class="bell-dot"></span>';
+  }
+  // The bar at the top of every screen. Main screens: profile left, title centre, notifications right.
+  // Pushed screens: back arrow left, title centre, an optional action on the right.
+  function topBar(o) {
+    var left, right;
+    if (o.kind === "main") {
+      left = '<button class="icon-btn" data-goto="ProfileScreen" aria-label="Profile">' + avatar() + "</button>";
+      right = '<button class="icon-btn" data-goto="NotificationsScreen" aria-label="Notifications">' + icon("bell") + bellBadge() + "</button>";
+    } else {
+      left = '<button class="icon-btn" data-goto="' + (o.back || "TodayScreen") + '" aria-label="Back">' + icon("back") + "</button>";
+      right = o.action || "";
+    }
+    return '<div class="bar"><div class="left">' + left + "</div><h1>" + Design.esc(o.title) + '</h1><div class="right">' + right + "</div></div>";
+  }
+  var TABS = [["today", "Today", "TodayScreen"], ["courses", "Courses", "CoursesScreen"], ["grades", "Grades", "GradesScreen"], ["inbox", "Inbox", "InboxScreen"]];
+  function tabBar(active, lib) {
+    return '<div class="tabs">' + TABS.map(function (t) {
+      var on = t[0] === active;
+      return '<button class="tab" data-goto="' + t[2] + '"' + (on ? ' aria-current="page"' : "") + ">" + (lib ? iconIn(lib, t[0], { active: on }) : icon(t[0], { active: on })) + "<span>" + t[1] + "</span></button>";
+    }).join("") + "</div>";
+  }
+  function offlineBar() { return '<div class="banner top">Offline. Showing what was saved on this phone.</div>'; }
+  function switchHtml(on, act, arg, label) {
+    return '<button class="switch" role="switch" aria-checked="' + (!!on) + '" aria-label="' + label + '" data-act="' + act + '" data-arg="' + arg + '"></button>';
+  }
+
+  Design.ui = { icon: icon, iconIn: iconIn, libs: LIBS, libIds: LIB_IDS, iconData: ICON_DATA, avatar: avatar, topBar: topBar, tabBar: tabBar, offlineBar: offlineBar, switchHtml: switchHtml, bellBadge: bellBadge };
+})();
+
+/* ---- components/MainTopBar  (mirrors src/components/MainTopBar.tsx) ---- */
+Design.screen({
+  name: "MainTopBar", folder: "components",
+  summary: "Profile picture left, page title centre, notifications button right.",
+  states: [{ id: "main", label: "Main screen" }, { id: "pushed", label: "Pushed screen (back arrow)" }],
+  variants: [{ id: "A", label: "A: dot on the bell" }, { id: "B", label: "B: count on the bell" }],
+  controls: [
+    { id: "unread", label: "Unread notifications", type: "number", min: 0, max: 150, value: 3 },
+    { id: "hasPicture", label: "Has profile picture", type: "toggle", value: false },
+    { id: "longTitle", label: "Long page title", type: "toggle", value: false }
+  ],
+  render: function (c) {
+    var A = Design.ui, title = c.data.longTitle ? "A very long page title that has to be cut off" : "Courses";
+    var html = c.state === "main"
+      ? A.topBar({ kind: "main", title: title })
+      : A.topBar({ kind: "pushed", title: title, back: "CoursesScreen", action: '<button class="text-btn">Action</button>' });
+    html += '<div class="content"><div class="centered"><p>Page content goes here.</p></div></div>';
+    if (c.state === "main") { html += A.tabBar("courses"); }
+    return html;
+  },
+  notes:
+    '<h2>Purpose</h2><p>The bar at the top of every screen. On the four main screens (Today, Courses, Grades, Inbox) it has the <b>profile picture</b> on the left, the <b>page title</b> in the middle and the <b>notifications button</b> on the right. This layout was decided by the owner on 2026-11-30.</p>' +
+    '<h2>Behaviour</h2><ul><li>Profile picture: opens <code>ProfileScreen</code>. If there is no picture, initials are shown.</li><li>Notifications button: opens <code>NotificationsScreen</code>, and shows that there is something unread.</li><li>Pushed screens (Profile, Notifications, a course) swap the profile picture for a <b>back arrow</b> and may have one action on the right. The title stays centred.</li><li>Long titles are cut off with an ellipsis. Both buttons are 48 px wide, the Android touch target size.</li></ul>' +
+    '<h2>Variants</h2><ul><li><b>A: dot.</b> A small red dot when anything is unread. Quiet.</li><li><b>B: count.</b> The number of unread items, capped at 99+. More informative, noisier.</li></ul><p>The variant chosen here is used by every screen in this viewer, so changing it shows the effect everywhere.</p>' +
+    '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>Name and initials</td><td><code>whoami</code> (verified on Dal)</td></tr><tr><td>Picture</td><td><code>profile/myProfile/image</code> (in the docs, <b>not tested on Dal</b>; 404 when there is none)</td></tr><tr><td>Unread count</td><td>Worked out by the app (new grades, announcements, due soon) and the read marks in the local database (phase 3)</td></tr></table>' +
+    '<h2>Open questions</h2><ul><li>Dot or count?</li><li>Does the picture load with the session, the way the data calls do? Needs a device test. Until then, initials.</li><li>Should the bar also carry a search or filter action on some screens?</li></ul>'
+});
+
+/* ---- screens/ProfileScreen  (mirrors src/screens/ProfileScreen.tsx) ---- */
+Design.screen({
+  name: "ProfileScreen", folder: "screens",
+  summary: "Who is signed in, a few app settings, and sign out. Opened from the profile picture.",
+  states: [
+    { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "error", label: "Error" },
+    { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+  ],
+  variants: [{ id: "A", label: "A: settings on the page" }, { id: "B", label: "B: short list of sub-pages" }],
+  controls: [
+    { id: "hasPicture", label: "Has profile picture", type: "toggle", value: false },
+    { id: "longName", label: "Very long name", type: "toggle", value: false },
+    { id: "pronouns", label: "Show pronouns", type: "toggle", value: true }
+  ],
+  ui: function () { return { notify: { due: true, grade: true, news: true } }; },
+  render: function (c) {
+    var A = Design.ui, d = c.data, st = c.state, ui = c.ui;
+    var name = d.longName ? "Alexandria Montgomery-Featherstonehaugh Student" : "Alex Student";
+    var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen" }) + '<div class="content">';
+    if (st === "loading") {
+      html += '<div class="skeleton card"></div><div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    } else if (st === "error") {
+      html += '<div class="centered"><h2>Could not load your profile</h2><p>Brightspace did not answer. Your settings are still saved on this phone.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+    } else if (st === "signedout") {
+      html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see your profile.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>';
+    } else if (c.variant === "A") {
+      html += '<div class="p-head">' + A.avatar({ large: true, picture: d.hasPicture }) + '<div class="p-name">' + name + '</div><div class="p-user">astudent' + (d.pronouns ? " · they/them" : "") +
+        '</div><div class="p-chip"><i></i>Signed in to Dal Brightspace</div></div>' +
+        '<div class="group-title">Notifications</div>' +
+        '<div class="p-row"><span class="p-label">Due soon</span>' + A.switchHtml(ui.notify.due, "toggle", "due", "Due soon") + "</div>" +
+        '<div class="p-row"><span class="p-label">New grades</span>' + A.switchHtml(ui.notify.grade, "toggle", "grade", "New grades") + "</div>" +
+        '<div class="p-row"><span class="p-label">Announcements</span>' + A.switchHtml(ui.notify.news, "toggle", "news", "Announcements") + "</div>" +
+        '<div class="group-title">Appearance</div>' +
+        '<button class="p-row" data-act="nav" data-arg="Theme"><span class="p-label">Theme</span><span class="p-val">System' + A.icon("forward") + "</span></button>" +
+        '<div class="group-title">About</div>' +
+        '<div class="p-row"><span class="p-label">Version</span><span class="p-val">1.0.0</span></div>' +
+        '<button class="p-row" data-act="nav" data-arg="Dal Brightspace in the browser"><span class="p-label">Open Brightspace in the browser</span>' + A.icon("external") + "</button>" +
+        '<div class="p-note">Your sign-in and your data stay on this phone. Nothing is sent anywhere else.</div>' +
+        '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
+    } else {
+      html += '<div class="p-compact">' + A.avatar({ picture: d.hasPicture }) + '<div style="min-width:0"><div class="p-name">' + name + '</div><div class="p-user">astudent' + (d.pronouns ? " · they/them" : "") + "</div></div></div>" +
+        '<div class="group-title">Settings</div>' +
+        '<button class="p-row" data-act="nav" data-arg="Notifications settings">' + A.icon("bell") + '<span class="p-label">Notifications</span><span class="p-val">' + A.icon("forward") + "</span></button>" +
+        '<button class="p-row" data-act="nav" data-arg="Appearance">' + A.icon("moon") + '<span class="p-label">Appearance</span><span class="p-val">System' + A.icon("forward") + "</span></button>" +
+        '<button class="p-row" data-act="nav" data-arg="About">' + A.icon("info") + '<span class="p-label">About</span><span class="p-val">' + A.icon("forward") + "</span></button>" +
+        '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
+    }
+    return html + "</div>";
+  },
+  act: function (action, el, c) {
+    if (action === "toggle") { c.ui.notify[el.dataset.arg] = !c.ui.notify[el.dataset.arg]; }
+    if (action === "nav") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); }
+    if (action === "signout") { c.toast("Would ask to confirm, then sign out. Sign-out is not built yet."); }
+  },
+  notes:
+    '<h2>Purpose</h2><p>Shows who is signed in, holds the few settings the app has, and is where signing out lives. Opened from the profile picture at the top left of the main screens. A pushed screen with a back arrow.</p>' +
+    '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr>' +
+    '<tr><td>Name, username, pronouns</td><td><code>whoami</code> (verified): <code>FirstName</code>, <code>LastName</code>, <code>UniqueName</code>, <code>Pronouns</code>. There is no display name, so the name is first plus last.</td></tr>' +
+    '<tr><td>Picture</td><td><code>profile/myProfile/image</code> (docs only, untested). Initials when there is none.</td></tr>' +
+    '<tr><td>Notification switches, theme</td><td>Local database (phase 3). Not Brightspace.</td></tr>' +
+    '<tr><td>Version</td><td>The app itself.</td></tr>' +
+    '<tr><td>Sign out</td><td>Clears the WebView session. <b>Not built yet</b>: it needs a cookie library (decision 0010).</td></tr></table>' +
+    '<h2>Variants</h2><ul><li><b>A: settings on the page.</b> Everything visible at once, with the notification switches inline. Longer.</li><li><b>B: short list.</b> A compact header and three rows that open their own pages. Calmer, but needs three more screens.</li></ul>' +
+    '<h2>States</h2><ul><li><b>Normal</b>, <b>Loading</b> (placeholder blocks), <b>Error</b> (try again), <b>Signed out</b> (sign in again).</li><li><b>Offline</b>: the saved name and settings, with the bar at the very top.</li></ul>' +
+    '<h2>Interactions</h2><ul><li>The notification switches work in variant A.</li><li>Sign out would ask to confirm first. Here it shows a message.</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Should the three notification switches be here, or in their own page? (Variant A vs B.)</li><li>Do you want a "per course" notification control later?</li><li>Should the theme choice (system, light, dark) be offered at all, or follow the phone?</li><li>Anything else that should live on this page, such as "clear saved data"?</li></ul>'
+});
+
+/* ---- screens/CoursesScreen  (mirrors src/screens/CoursesScreen.tsx) ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var BASES = [["Sample Course", "SMPL", 1010], ["Example Studies", "EXST", 2000], ["Fake Science", "FKSC", 3000], ["Demo Arts", "DMAR", 1500], ["Mock Maths", "MKMT", 2200], ["Test Language", "TSLG", 1100],
+    ["Draft History", "DRHS", 2400], ["Trial Biology", "TRBI", 1300], ["Pilot Economics", "PLEC", 2100], ["Model Physics", "MDPH", 1900], ["Dummy Computing", "DMCP", 1600], ["Placeholder Music", "PHMU", 1200]];
+  var ROMAN = ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  var NEXT = ["Assignment 3", "Quiz 4", "Lab report 2", "Essay draft", "Reading response", "Group milestone"];
+  var WHEN = ["Tomorrow, 11:59 PM", "Friday, 9:00 AM", "Monday, 11:59 PM", "in 3 days", "Wednesday, 2:30 PM"];
+  var PAST_TERMS = ["Winter 2026", "Fall 2025", "Summer 2025", "Winter 2025", "Fall 2024"];
+
+  function makeCourse(i, past, d) {
+    var b = BASES[i % BASES.length], round = Math.floor(i / BASES.length);
+    var due = !past && ((i * 37) % 100) < d.duePct, unread = !past && ((i * 53) % 100) < d.unreadPct;
+    return {
+      id: (past ? "p" : "c") + i, past: past,
+      name: b[0] + (round ? " " + (ROMAN[round - 1] || round + 1) : "") + (d.longNames ? " and Professional Practice in Contemporary Settings" : ""),
+      code: b[1] + " " + (b[2] + round), prefix: b[1],
+      term: past ? PAST_TERMS[i % PAST_TERMS.length] : "Fall 2026", hue: (i * 47 + (past ? 20 : 0)) % 360,
+      pinned: !past && i < d.pinned, dueCount: due ? 1 + (i % 3) : 0, unreadCount: unread ? 1 + (i % 5) : 0,
+      next: due ? NEXT[i % NEXT.length] + " · " + WHEN[i % WHEN.length] : ""
+    };
+  }
+  function pills(cr) {
+    var A = Design.ui, out = "";
+    if (cr.dueCount) { out += '<span class="pill due">' + A.icon("clock") + cr.dueCount + " due soon</span>"; }
+    if (cr.unreadCount) { out += '<span class="pill new">' + cr.unreadCount + " new</span>"; }
+    return out;
+  }
+  function card(cr) {
+    var A = Design.ui;
+    return '<button class="course-card" data-act="open" data-arg="' + cr.id + '"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span>" + (cr.pinned ? A.icon("pin", { active: true }) : "") + "</div>" +
+      '<div class="cc-body"><div class="cc-name">' + cr.name + '</div><div class="cc-term">' + cr.term + "</div>" +
+      (pills(cr) ? '<div class="cc-meta">' + pills(cr) + "</div>" : "") + (cr.next ? '<div class="cc-next">Next: ' + cr.next + "</div>" : "") + "</div></button>";
+  }
+  function row(cr) {
+    var A = Design.ui;
+    return '<button class="course-row" data-act="open" data-arg="' + cr.id + '"><span class="cr-tile" style="background:hsl(' + cr.hue + ' 48% 38%)">' + cr.prefix + "</span>" +
+      '<span class="cr-main"><span class="cr-name">' + cr.name + '</span><span class="cr-sub">' + cr.code + " · " + cr.term + "</span>" + (cr.next ? '<span class="cr-next">Next: ' + cr.next + "</span>" : "") + "</span>" +
+      '<span class="cr-badges">' + (cr.pinned ? A.icon("pin", { active: true, size: 16 }) : "") + pills(cr) + "</span></button>";
+  }
+
+  Design.screen({
+    name: "CoursesScreen", folder: "screens",
+    summary: "Your current courses, with what is due and what is new in each.",
+    states: [
+      { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
+      { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+    ],
+    variants: [{ id: "A", label: "A: cards" }, { id: "B", label: "B: compact list" }],
+    controls: [
+      { id: "courses", label: "Current courses", type: "number", min: 0, max: 80, value: 11 },
+      { id: "past", label: "Past courses", type: "number", min: 0, max: 80, value: 20 },
+      { id: "pinned", label: "Pinned (on this phone)", type: "number", min: 0, max: 10, value: 2 },
+      { id: "duePct", label: "With something due soon (%)", type: "number", min: 0, max: 100, value: 35 },
+      { id: "unreadPct", label: "With something new (%)", type: "number", min: 0, max: 100, value: 35 },
+      { id: "longNames", label: "Long course names", type: "toggle", value: false }
+    ],
+    ui: function () { return { filter: "current" }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, cards = c.variant === "A";
+      var current = [], past = [], i;
+      for (i = 0; i < d.courses; i++) { current.push(makeCourse(i, false, d)); }
+      for (i = 0; i < d.past; i++) { past.push(makeCourse(i, true, d)); }
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Courses" });
+      html += '<div class="chips"><button class="chip" data-act="filter" data-arg="current" aria-pressed="' + (ui.filter === "current") + '">Current ' + d.courses + '</button>' +
+        '<button class="chip" data-act="filter" data-arg="past" aria-pressed="' + (ui.filter === "past") + '">Past ' + d.past + "</button></div>";
+      html += '<div class="content">';
+      var list = ui.filter === "current" ? current : past, make = cards ? card : row;
+      if (st === "loading") {
+        if (cards) { html += '<div class="skeleton card"></div><div class="skeleton card"></div><div class="skeleton card"></div>'; }
+        else { for (i = 0; i < 7; i++) { html += '<div class="skeleton"></div>'; } }
+      } else if (st === "error") {
+        html += '<div class="centered"><h2>Could not load your courses</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+      } else if (st === "signedout") {
+        html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see your courses.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>';
+      } else if (st === "empty" || list.length === 0) {
+        html += ui.filter === "current"
+          ? '<div class="centered">' + A.icon("courses", { size: 40 }) + '<h2>No current courses</h2><p>Courses for a new term show up here when they open.</p><button class="primary-btn" data-act="filter" data-arg="past">Show past courses</button></div>'
+          : '<div class="centered">' + A.icon("courses", { size: 40 }) + "<h2>No past courses</h2><p>Courses from earlier terms will be listed here.</p></div>";
+      } else {
+        var pinned = list.filter(function (x) { return x.pinned; }), rest = list.filter(function (x) { return !x.pinned; });
+        if (pinned.length) { html += '<div class="group-title">Pinned</div>' + pinned.map(make).join(""); }
+        if (pinned.length && rest.length) { html += '<div class="group-title">' + (ui.filter === "current" ? "This term" : "Earlier") + "</div>"; }
+        html += rest.map(make).join("");
+        html += '<div style="height:12px"></div>';
+      }
+      return html + "</div>" + A.tabBar("courses");
+    },
+    act: function (action, el, c) {
+      if (action === "filter") { c.ui.filter = el.dataset.arg; }
+      if (action === "open") { c.toast("Would open CourseScreen (not designed yet)"); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>The list of the owner\'s courses, so any of them is one tap away, with a hint of what needs attention in each (something due soon, something new). Bottom tab 2. Tapping a course opens <code>CourseScreen</code> (content, files, news, grades).</p>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
+      '<tr><td>The courses (name, code, dates)</td><td><code>myenrollments</code> with <code>orgUnitTypeId=3&amp;isActive=true&amp;canAccess=true</code></td><td>Verified on Dal: 11 current courses.</td></tr>' +
+      '<tr><td>Past courses</td><td>Same call without <code>isActive</code>, or the course offerings that are not active</td><td>Not tested. 31 offerings exist, 11 active.</td></tr>' +
+      '<tr><td>Term name ("Fall 2026")</td><td><code>courses/parents?orgUnitIdsCSV=</code> (up to 25 at once)</td><td>In the docs, untested.</td></tr>' +
+      '<tr><td>"N new"</td><td><code>updates/myUpdates/</code>: unread discussions, unread feedback, unattempted quizzes</td><td>Verified. It does not count new announcements or grades.</td></tr>' +
+      '<tr><td>"N due soon" and "Next: ..."</td><td>Dropbox folders, quizzes and <code>content/myItems/due/</code> per course</td><td>Verified, but <code>myItems/due</code> is not a complete list, so the app combines sources.</td></tr>' +
+      '<tr><td>Pins</td><td>Local database on this phone (phase 3). Brightspace\'s own pin is a write, so the app never changes it.</td><td>Design only.</td></tr>' +
+      '<tr><td>Course picture</td><td><code>ImageUrl</code> on each enrollment</td><td>Whether it loads with the session is untested, so the design uses colour banners.</td></tr></table>' +
+      '<h2>Variants</h2><ul><li><b>A: cards.</b> A colour banner with the course code, the name, the term, badges and the next due item. Roomy: about three courses per screen.</li><li><b>B: compact list.</b> A colour tile, the name, code and term, the next due item, and badges on the right. About seven courses per screen.</li></ul>' +
+      '<h2>States</h2><ul><li><b>Normal, Loading, Error, Signed out, Offline</b> as on the other screens.</li><li><b>Empty:</b> no current courses (between terms), with a button to show past courses. Also shown when the Current count is 0.</li></ul>' +
+      '<h2>Interactions</h2><ul><li>Current / Past chips switch the list. Tap a course to open it.</li><li>Pinned courses come first, under a "Pinned" heading.</li><li>Try the data panel: 80 courses, long names, everything due, nothing due.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Cards or compact list (or let the user choose)?</li><li>Group by term when there are many courses?</li><li>Search, for when there are dozens of past courses?</li><li>How should pinning work (long press, a star), and should courses be hideable?</li><li>Course pictures instead of colour banners, if they turn out to load?</li><li>Default order: by name, by next due date, or by recently opened?</li></ul>'
+  });
+})();
+
 
 /* ---- screens/NotificationsScreen  (mirrors src/screens/NotificationsScreen.tsx) ---- */
 (function () {
@@ -617,12 +1091,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
   };
   var LONG = " — please read the full details posted by the instructor, including the updated rubric and the changes to the submission rules";
   var OPENS = { due: "CourseScreen", grade: "GradesScreen", news: "InboxScreen" };
-  var ICONS = {
-    due:   '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    grade: '<svg class="icon" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>',
-    news:  '<svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>'
-  };
-  var BACK = '<svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+  var KIND_ICON = { due: "clock", grade: "check", news: "news" };
 
   // Makes the fake list from the data panel: counts per kind, mixed in proportion, newest first.
   function makeItems(d) {
@@ -650,7 +1119,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
   function rowHtml(item, ui) {
     var unread = item.unreadBase && !ui.readAll && !ui.read[item.id];
     return '<button class="item ' + item.kind + (unread ? " unread" : "") + '" data-act="open" data-arg="' + item.id + '" data-opens="' + OPENS[item.kind] + '">' +
-      '<span class="badge ' + item.kind + '">' + ICONS[item.kind] + '</span>' +
+      '<span class="badge ' + item.kind + '">' + Design.ui.icon(KIND_ICON[item.kind], { size: 20 }) + '</span>' +
       '<span class="item-body"><div class="item-title">' + item.title + '</div><div class="item-sub">' + item.sub + '</div></span>' +
       '<span class="item-time">' + item.time + '</span></button>';
   }
@@ -679,9 +1148,8 @@ body.comment-mode .phone-body { cursor: crosshair; }
       var items = all.filter(function (i) { return ui.filter === "all" || i.kind === ui.filter; });
       var live = st === "normal" || st === "offline";
       // Offline is a bar at the very top, above the app bar.
-      var html = st === "offline" ? '<div class="banner top">Offline. Showing what was saved on this phone.</div>' : "";
-      html += '<div class="appbar"><button class="icon-btn" data-goto="TodayScreen" aria-label="Back">' + BACK + '</button><h1>Notifications</h1>' +
-        (live ? '<button class="text-btn" data-act="markAll">Mark all read</button>' : "") + '</div>';
+      var html = st === "offline" ? Design.ui.offlineBar() : "";
+      html += Design.ui.topBar({ kind: "pushed", title: "Notifications", back: "TodayScreen", action: live ? '<button class="text-btn" data-act="markAll">Mark all read</button>' : "" });
       if (live || st === "loading") {
         html += '<div class="chips">' + [["all", "All"], ["due", "Due soon"], ["grade", "Grades"], ["news", "News"]].map(function (f) {
           return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + '</button>';
@@ -699,7 +1167,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
       }
       else if (st === "error") { html += '<div class="centered"><h2>Could not load notifications</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
       else if (st === "signedout") { html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see new notifications.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
-      else if (st === "empty" || all.length === 0) { html += '<div class="centered"><svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><h2>No notifications</h2><p>Due dates, grades and announcements will show up here when there is something to show.</p></div>'; }
+      else if (st === "empty" || all.length === 0) { html += '<div class="centered">' + Design.ui.icon("bell", { size: 40 }) + '<h2>No notifications</h2><p>Due dates, grades and announcements will show up here when there is something to show.</p></div>'; }
       else if (items.length === 0) { html += '<div class="centered"><p>Nothing of this kind.</p></div>'; }
       else if (c.variant === "A") {
         var last = "";
@@ -716,7 +1184,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
 
     notes:
       '<h2>Purpose</h2><p>One list of things the owner should know about, across all courses: work that is due soon, new grades, and new announcements. Nothing here is created by Brightspace. The app works it out.</p>' +
-      '<h2>Where it lives</h2><p>Pushed screen with a back arrow, opened from a bell icon (placement still open, see questions). Mirrors <code>src/screens/NotificationsScreen.tsx</code>.</p>' +
+      '<h2>Where it lives</h2><p>A real in-app screen, pushed with a back arrow. It is opened from a <b>notifications button in the top right</b> of the top bar (decided by the owner on 2026-11-30). How the Android system notifications look is a separate design. Mirrors <code>src/screens/NotificationsScreen.tsx</code>.</p>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Notes</th></tr>' +
       '<tr><td>Due soon</td><td>Assignment folders, quizzes, calendar events (per course)</td><td>Merge the three and remove duplicates. See <code>guides/brightspace-api-findings.md</code>.</td></tr>' +
       '<tr><td>New grade</td><td><code>grades/values/myGradeValues/</code></td><td>"New" means <code>LastModified</code> is newer than what the app last saw.</td></tr>' +
@@ -726,9 +1194,481 @@ body.comment-mode .phone-body { cursor: crosshair; }
       '<h2>States</h2><ul><li><b>Normal</b>: list with unread dots.</li><li><b>Loading</b>: placeholder rows, filters visible. Variant A also has placeholder day headings.</li><li><b>Empty</b>: there is nothing to show yet (not "all caught up"), no actions. Also shown when the counts are all 0.</li><li><b>Error</b>: message plus Try again. Saved data is not lost.</li><li><b>Signed out</b>: session expired, one button to sign in again.</li><li><b>Offline</b>: the normal list from saved data, with a bar at the very top of the screen.</li></ul>' +
       '<h2>Interactions</h2><ul><li>Tap a row: marks it read and opens the related screen (here it only shows a message).</li><li>Tap a filter: shows only that kind. Tap "Mark all read": clears the unread dots.</li><li>Back arrow: returns to the previous screen.</li></ul>' +
       '<h2>Variants</h2><ul><li><b>A: grouped by day</b>: easier to scan by date.</li><li><b>B: flat list</b>: denser, with a colour bar per kind. Nothing is chosen yet.</li></ul>' +
-      '<h2>Open questions</h2><ul><li>Is this a real in-app screen, or only how the Android notifications look? (The system notification is a separate design.)</li><li>Where does it open from: a bell on Today, or a fifth tab?</li><li>Should kinds be switched on or off per course?</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Does the top-right button show an unread count or a dot? Not decided.</li><li>Is the button in the top bar of every main screen, or only on Today?</li><li>Should kinds be switched on or off per course?</li><li>The Android system notification (how a single notification looks in the shade) still needs its own design.</li></ul>' +
       '<h2>Decision</h2><p>None yet. When one is made it goes in <code>docs/decisions/</code> and is linked here.</p>'
   });
+})();
+
+/* ---- fake courses shared by the next screens (same names and colours as CoursesScreen) ---- */
+(function () {
+  var BASES = [["Sample Course", "SMPL"], ["Example Studies", "EXST"], ["Fake Science", "FKSC"], ["Demo Arts", "DMAR"], ["Mock Maths", "MKMT"], ["Test Language", "TSLG"],
+    ["Draft History", "DRHS"], ["Trial Biology", "TRBI"], ["Pilot Economics", "PLEC"], ["Model Physics", "MDPH"], ["Dummy Computing", "DMCP"], ["Placeholder Music", "PHMU"]];
+  Design.ui.course = function (i) { var b = BASES[i % BASES.length]; return { name: b[0], prefix: b[1], hue: (i % BASES.length) * 47 % 360 }; };
+})();
+
+/* ---- screens/TodayScreen  (mirrors src/screens/TodayScreen.tsx) ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var TITLES = {
+    assignment: ["Assignment 3", "Lab report 2", "Essay draft", "Problem set 5", "Project proposal"],
+    quiz: ["Quiz 4", "Midterm quiz", "Chapter 6 quiz", "Practice quiz"],
+    discussion: ["Week 6 discussion post", "Reply to two classmates", "Case study discussion"],
+    checklist: ["Weekly checklist", "Reading checklist"]
+  };
+  var TYPE_OF = ["assignment", "assignment", "assignment", "assignment", "quiz", "quiz", "quiz", "discussion", "discussion", "checklist"];
+  var TYPE_LABEL = { assignment: "Assignment", quiz: "Quiz", discussion: "Discussion", checklist: "Checklist" };
+  var TYPE_ICON = { assignment: "assignment", quiz: "quiz", discussion: "forum", checklist: "check" };
+  var WHEN = { Today: ["9:00 AM", "1:30 PM", "11:59 PM"], Tomorrow: ["9:00 AM", "11:59 PM"], "This week": ["Wed 2:30 PM", "Thu 11:59 PM", "Fri 9:00 AM", "Sat 11:59 PM"], Later: ["Dec 14", "Dec 18", "Jan 8"] };
+
+  function makeItems(d) {
+    var n = d.items, over = Math.round(n * d.overduePct / 100), out = [];
+    for (var i = 0; i < n; i++) {
+      var group, when, soon = false, overdue = false;
+      if (i < over) { group = "Overdue"; when = (1 + (i % 5)) + (i % 5 ? " days ago" : " day ago"); overdue = true; }
+      else {
+        var k = (i - over) / Math.max(1, n - over);
+        group = k < 0.2 ? "Today" : k < 0.4 ? "Tomorrow" : k < 0.75 ? "This week" : "Later";
+        var w = WHEN[group]; when = w[i % w.length]; soon = group === "Today" || group === "Tomorrow";
+      }
+      var type = TYPE_OF[(i * 7) % 10], titles = TITLES[type];
+      out.push({ id: i, group: group, type: type, when: when, soon: soon, overdue: overdue, course: Design.ui.course(i * 3 + Math.floor(i / 4)),
+        title: titles[i % titles.length] + (d.longTitles ? " and the written reflection on the course readings" : ""),
+        submitted: !overdue && ((i * 11) % 100) < d.submittedPct });
+    }
+    return out;
+  }
+  function rowHtml(it, ui) {
+    var A = Design.ui, done = !!ui.done[it.id];
+    return '<div class="todo' + (done ? " done" : "") + '"><button class="check' + (done ? " on" : "") + '" data-act="done" data-arg="' + it.id + '" aria-label="Mark done"><i>' + (done ? A.icon("check") : "") + "</i></button>" +
+      '<button class="todo-body" data-act="open" data-arg="' + it.id + '"><span class="todo-main"><div class="todo-title">' + it.title + '</div><div class="todo-meta"><span><i class="dot" style="background:hsl(' + it.course.hue + ' 48% 45%)"></i>' + it.course.prefix + "</span><span>" +
+      A.icon(TYPE_ICON[it.type]) + " " + TYPE_LABEL[it.type] + "</span>" + (it.submitted ? '<span class="pill ok">' + A.icon("check") + "Submitted</span>" : "") + '</div></span><span class="todo-when' + (it.overdue ? " over" : it.soon ? " soon" : "") + '">' + it.when + "</span></button></div>";
+  }
+  var CHIPS = [["all", "All"], ["assignment", "Assignments"], ["quiz", "Quizzes"], ["other", "Other"]];
+
+  Design.screen({
+    name: "TodayScreen", folder: "screens",
+    summary: "Everything due, across all your courses, soonest first.",
+    states: [
+      { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
+      { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+    ],
+    variants: [{ id: "A", label: "A: grouped by day" }, { id: "B", label: "B: next up, then the rest" }],
+    controls: [
+      { id: "items", label: "Items due", type: "number", min: 0, max: 300, value: 14 },
+      { id: "overduePct", label: "Overdue (%)", type: "number", min: 0, max: 100, value: 10 },
+      { id: "submittedPct", label: "Already submitted (%)", type: "number", min: 0, max: 100, value: 20 },
+      { id: "longTitles", label: "Long titles", type: "toggle", value: false }
+    ],
+    ui: function () { return { filter: "all", done: {} }; },
+    onDataChange: function (ui) { ui.done = {}; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui;
+      var items = makeItems(d).filter(function (it) {
+        return ui.filter === "all" || (ui.filter === "other" ? (it.type === "discussion" || it.type === "checklist") : it.type === ui.filter);
+      });
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Today" }) + '<div class="date-line">Monday, November 30</div>';
+      html += '<div class="chips">' + CHIPS.map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>";
+      html += '<div class="content">';
+      if (st === "loading") {
+        for (var g = 0; g < 2; g++) { html += '<div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>'; }
+      } else if (st === "error") {
+        html += '<div class="centered"><h2>Could not load what is due</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+      } else if (st === "signedout") {
+        html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see what is due.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>';
+      } else if (st === "empty" || d.items === 0) {
+        html += '<div class="centered">' + A.icon("check", { size: 40 }) + "<h2>Nothing due</h2><p>Nothing is due in the next two weeks, and nothing is overdue.</p></div>";
+      } else if (items.length === 0) {
+        html += '<div class="centered"><p>Nothing of this kind.</p></div>';
+      } else if (c.variant === "A") {
+        var last = "", counts = {};
+        items.forEach(function (it) { counts[it.group] = (counts[it.group] || 0) + 1; });
+        items.forEach(function (it) {
+          if (it.group !== last) { html += '<div class="group-title">' + it.group + " · " + counts[it.group] + "</div>"; last = it.group; }
+          html += rowHtml(it, ui);
+        });
+      } else {
+        var next = items.filter(function (it) { return !it.overdue && !ui.done[it.id]; })[0], overdue = items.filter(function (it) { return it.overdue; });
+        if (next) {
+          html += '<button class="next-card" data-act="open" data-arg="' + next.id + '"><small>Next up</small><b>' + next.title + "</b><span>" + next.course.name + " · " + next.when + "</span></button>";
+        }
+        if (overdue.length) { html += '<div class="group-title">Overdue · ' + overdue.length + "</div>" + overdue.map(function (it) { return rowHtml(it, ui); }).join(""); }
+        var rest = items.filter(function (it) { return !it.overdue && it !== next; });
+        if (rest.length) { html += '<div class="group-title">Coming up · ' + rest.length + "</div>" + rest.map(function (it) { return rowHtml(it, ui); }).join(""); }
+      }
+      return html + '<div style="height:12px"></div></div>' + A.tabBar("today");
+    },
+    act: function (action, el, c) {
+      if (action === "filter") { c.ui.filter = el.dataset.arg; }
+      if (action === "done") { c.ui.done[el.dataset.arg] = !c.ui.done[el.dataset.arg]; }
+      if (action === "open") { c.toast("Would open CourseScreen (not designed yet)"); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>The screen Pulse does worst and the main reason this app exists: <b>everything that is due, across every course, in one list</b>, soonest first. Bottom tab 1, and the home screen of the app.</p>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
+      '<tr><td>What is due</td><td>The app merges dropbox folders, quizzes and <code>content/myItems/due/</code> for every current course, and removes duplicates. Calendar events add a little (2 in the test).</td><td>Verified, but no single call is complete: <code>myItems/due</code> gave 14 items where the per-course calls gave 8 + 9.</td></tr>' +
+      '<tr><td>"Submitted"</td><td>Dropbox <code>mysubmissions</code> status (1 submitted, 2 draft, 3 published)</td><td>In the docs, untested.</td></tr>' +
+      '<tr><td>The checkmark</td><td>Local database on this phone (phase 3). It never changes anything in Brightspace.</td><td>Design only.</td></tr>' +
+      '<tr><td>Times</td><td>Due dates are UTC. They are shown in Dal\'s time zone (<code>organization/info</code>) or the phone\'s.</td><td>To decide.</td></tr></table>' +
+      '<h2>Variants</h2><ul><li><b>A: grouped by day.</b> Overdue, Today, Tomorrow, This week, Later, each with a count. Easy to scan.</li><li><b>B: next up, then the rest.</b> One big card for the single most urgent item, then the rest as a list. More focused, less of an overview.</li></ul>' +
+      '<h2>States</h2><ul><li><b>Normal, Loading, Error, Signed out, Offline</b> as elsewhere. <b>Empty</b> means nothing due and nothing overdue (a good thing, so it is worded positively).</li></ul>' +
+      '<h2>Interactions</h2><ul><li>Filter chips narrow by kind. Tap the circle to tick an item off (it is struck through). Tap the row to open the course.</li><li>Try 300 items, 100% overdue, and long titles in the data panel.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>How far ahead to look (14 days is assumed), and whether "Later" should be there at all.</li><li>Should overdue items that were submitted late disappear?</li><li>Should ticked items hide after a while, or stay?</li><li>Group by course as an alternative view?</li><li>Should the date line at the top show anything useful, like the term week?</li></ul>'
+  });
+})();
+
+/* ---- screens/GradesScreen  (mirrors src/screens/GradesScreen.tsx) ---- */
+(function () {
+  var NAMES = ["Quiz 1", "Assignment 1", "Lab 1", "Midterm", "Quiz 2", "Assignment 2", "Lab 2", "Participation", "Quiz 3", "Project"];
+  var DENOM = [20, 10, 50, 100, 25];
+  function letter(p) { return p >= 90 ? "A+" : p >= 85 ? "A" : p >= 80 ? "A-" : p >= 77 ? "B+" : p >= 73 ? "B" : p >= 70 ? "B-" : p >= 65 ? "C+" : p >= 60 ? "C" : "D"; }
+  function makeCourses(d) {
+    var out = [];
+    for (var i = 0; i < d.courses; i++) {
+      var course = Design.ui.course(i), items = [];
+      for (var j = 0; j < d.items; j++) {
+        var den = DENOM[(i + j) % 5], num = Math.min(den, Math.round(den * (0.55 + ((i * 7 + j * 13) % 40) / 100)));
+        items.push({ course: course, name: NAMES[(i + j) % 10], num: num, den: den, pct: Math.round(100 * num / den), isNew: ((i * 7 + j * 3) % 100) < d.newPct, key: i + "-" + j, order: j * 100 + i });
+      }
+      out.push({ index: i, course: course, pct: 62 + ((i * 17) % 37), items: items });
+    }
+    return out;
+  }
+  function score(it, letters) { return it.num + " / " + it.den + (letters ? " · " + letter(it.pct) : ""); }
+
+  Design.screen({
+    name: "GradesScreen", folder: "screens",
+    summary: "Your standing in each course, and the latest grades that were posted.",
+    states: [
+      { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
+      { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+    ],
+    variants: [{ id: "A", label: "A: by course" }, { id: "B", label: "B: latest first" }],
+    controls: [
+      { id: "courses", label: "Courses with grades", type: "number", min: 0, max: 30, value: 6 },
+      { id: "items", label: "Graded items per course", type: "number", min: 0, max: 20, value: 4 },
+      { id: "newPct", label: "New since last visit (%)", type: "number", min: 0, max: 100, value: 25 },
+      { id: "showLetters", label: "Show letter grades", type: "toggle", value: false }
+    ],
+    ui: function () { return { filter: "all", open: { 0: true } }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui;
+      var courses = makeCourses(d);
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Grades" });
+      if (c.variant === "B") {
+        html += '<div class="chips"><button class="chip" data-act="filter" data-arg="all" aria-pressed="' + (ui.filter === "all") + '">All</button><button class="chip" data-act="filter" data-arg="new" aria-pressed="' + (ui.filter === "new") + '">New</button></div>';
+      }
+      html += '<div class="content">';
+      if (st === "loading") {
+        html += '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      } else if (st === "error") {
+        html += '<div class="centered"><h2>Could not load your grades</h2><p>Brightspace did not answer. Your saved grades are still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+      } else if (st === "signedout") {
+        html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see your grades.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>';
+      } else if (st === "empty" || courses.length === 0) {
+        html += '<div class="centered">' + A.icon("grades", { size: 40 }) + "<h2>No grades yet</h2><p>Grades show up here when your instructors post them.</p></div>";
+      } else if (c.variant === "A") {
+        courses.forEach(function (cr) {
+          var open = !!ui.open[cr.index], news = cr.items.filter(function (x) { return x.isNew; }).length;
+          html += '<div class="gcourse"><button class="ghead" data-act="toggle" data-arg="' + cr.index + '"><span class="cr-tile" style="background:hsl(' + cr.course.hue + ' 48% 38%)">' + cr.course.prefix + '</span>' +
+            '<span class="gname"><b>' + cr.course.name + "</b><span>" + cr.items.length + " graded" + (news ? " · " + news + " new" : "") + '</span></span><span class="gscore"><b>' + cr.pct + "%</b><span>" + (d.showLetters ? letter(cr.pct) : "current") + "</span></span>" + A.icon(open ? "close" : "forward", { size: 18 }) + "</button>" +
+            '<div class="gbar"><i style="width:' + cr.pct + '%"></i></div>';
+          if (open) {
+            html += '<div class="gitems">' + cr.items.map(function (it) { return '<div class="gitem"><span class="gi-name">' + it.name + (it.isNew ? '<span class="newtag">NEW</span>' : "") + '</span><span class="gi-score">' + score(it, d.showLetters) + "</span></div>"; }).join("") + "</div>";
+          }
+          html += "</div>";
+        });
+      } else {
+        var feed = []; courses.forEach(function (cr) { feed = feed.concat(cr.items); });
+        feed.sort(function (a, b) { return a.order - b.order; });
+        feed = feed.filter(function (it) { return ui.filter === "all" || it.isNew; });
+        if (!feed.length) { html += '<div class="centered"><p>Nothing new.</p></div>'; }
+        feed.forEach(function (it) {
+          html += '<button class="p-row" data-act="open" data-arg="' + it.key + '"><span class="cr-tile" style="background:hsl(' + it.course.hue + ' 48% 38%);width:36px;height:36px;border-radius:10px;font-size:10px">' + it.course.prefix + '</span><span class="p-label"><b style="font-weight:600">' + it.name + (it.isNew ? '<span class="newtag">NEW</span>' : "") + '</b><div class="gi-sub">' + it.course.name + '</div></span><span class="gscore"><b style="font-size:var(--text-l)">' + it.pct + "%</b><span>" + score(it, d.showLetters) + "</span></span></button>";
+        });
+      }
+      if (st !== "loading" && st !== "error" && st !== "signedout" && st !== "empty" && courses.length) { html += '<div class="g-note">Standing is worked out from the graded items. Final grades from Brightspace appear here once they are released.</div>'; }
+      return html + "</div>" + A.tabBar("grades");
+    },
+    act: function (action, el, c) {
+      if (action === "toggle") { c.ui.open[el.dataset.arg] = !c.ui.open[el.dataset.arg]; }
+      if (action === "filter") { c.ui.filter = el.dataset.arg; }
+      if (action === "open") { c.toast("Would open the grade in its course (not designed yet)"); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>How you are doing in each course, and what was graded recently. Bottom tab 3. A grade calculator (what do I need on the final?) is planned for phase 3 and would open from here.</p>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
+      '<tr><td>Graded items</td><td><code>grades/values/myGradeValues/</code> per course: name, points, weighted points, <code>LastModified</code></td><td>Verified: 6 of 11 courses had grades.</td></tr>' +
+      '<tr><td>The course percentage</td><td>Worked out by the app from points and weights. Brightspace\'s <code>grades/final/values/myGradeValues/</code> only gives a final grade, and it was empty when tested.</td><td>Estimate: label it as such.</td></tr>' +
+      '<tr><td>"New"</td><td><code>LastModified</code> newer than the last visit, kept on the phone</td><td>Design only.</td></tr>' +
+      '<tr><td>Letter grades</td><td>Dal\'s scale is not known. The letters here are an example only.</td><td>Open.</td></tr></table>' +
+      '<h2>Variants</h2><ul><li><b>A: by course.</b> A row per course with the percentage and a bar. Tap to open the graded items.</li><li><b>B: latest first.</b> One feed of recent grades across courses, with a New filter. Better for "did anything get posted?".</li></ul>' +
+      '<h2>States</h2><ul><li>Normal, Loading, Error, Signed out, Offline as elsewhere. <b>Empty</b>: no grades posted yet.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Percentage, letter, or both? Dal\'s letter scale is needed for that.</li><li>Show "what-if" and the grade calculator here, or on a separate page?</li><li>Should the course percentage be shown at all while it is only an estimate?</li><li>A chart over time per course?</li></ul>'
+  });
+})();
+
+/* ---- screens/InboxScreen  (mirrors src/screens/InboxScreen.tsx) ---- */
+(function () {
+  var TITLES = ["Midterm room has changed", "Reading list updated", "Office hours moved", "Class cancelled on Monday", "New study guide posted", "Reminder about the exam", "Lab groups are posted", "Welcome to the course"];
+  var PREVIEW = ["The midterm will now be held in the larger lecture hall on the second floor. Please bring your student card and arrive ten minutes early.",
+    "I added three readings for next week and moved one to the following week. The updated list is in the content area under Week 7.",
+    "Office hours this week move to Thursday afternoon because of a faculty meeting. The usual time is back next week.",
+    "Because of the storm warning, Monday's class is cancelled. We will cover the material on Wednesday, and the quiz moves with it."];
+  var GROUPS = ["Today", "Yesterday", "This week", "Earlier"], TIMES = { Today: ["2h", "5h", "9h"], Yesterday: ["1d"], "This week": ["3d", "4d", "5d"], Earlier: ["2w", "3w", "5w"] };
+
+  function makeItems(d) {
+    var n = d.items, unreadCount = Math.round(n * d.unreadPct / 100), pins = 0, out = [];
+    for (var i = 0; i < n; i++) {
+      var k = i / Math.max(1, n), group = k < 0.25 ? GROUPS[0] : k < 0.45 ? GROUPS[1] : k < 0.75 ? GROUPS[2] : GROUPS[3];
+      var pinned = (i % 4 === 1) && pins < d.pinned; if (pinned) { pins++; }
+      var t = TIMES[group];
+      out.push({ id: i, group: group, time: t[i % t.length], pinned: pinned, unreadBase: i < unreadCount, course: Design.ui.course(i * 5 + 2),
+        title: TITLES[i % TITLES.length] + (d.longText ? " and what it means for everyone in the course" : ""), preview: PREVIEW[i % PREVIEW.length] + (d.longText ? " " + PREVIEW[(i + 1) % PREVIEW.length] : "") });
+    }
+    out.sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || a.id - b.id; });
+    return out;
+  }
+  function rowHtml(it, ui, compact) {
+    var A = Design.ui, unread = it.unreadBase && !ui.readAll && !ui.read[it.id];
+    return '<button class="news-row' + (unread ? " unread" : "") + '" data-act="open" data-arg="' + it.id + '"><span class="news-main"><div class="news-top"><i class="dot" style="background:hsl(' + it.course.hue + ' 48% 45%)"></i><span>' + it.course.prefix + "</span>" +
+      (it.pinned ? A.icon("pin", { active: true }) : "") + '<span class="when">' + it.time + '</span></div><div class="news-title">' + it.title + "</div>" + (compact ? "" : '<div class="news-prev">' + it.preview + "</div>") + "</span></button>";
+  }
+  var CHIPS = [["all", "All"], ["unread", "Unread"], ["pinned", "Pinned"]];
+
+  Design.screen({
+    name: "InboxScreen", folder: "screens",
+    summary: "Announcements from all your courses, with what you have not read yet.",
+    states: [
+      { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Empty" },
+      { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+    ],
+    variants: [{ id: "A", label: "A: with previews" }, { id: "B", label: "B: compact" }],
+    controls: [
+      { id: "items", label: "Announcements", type: "number", min: 0, max: 200, value: 9 },
+      { id: "unreadPct", label: "Unread (%)", type: "number", min: 0, max: 100, value: 40 },
+      { id: "pinned", label: "Pinned by instructors", type: "number", min: 0, max: 10, value: 1 },
+      { id: "longText", label: "Long titles and text", type: "toggle", value: false }
+    ],
+    ui: function () { return { filter: "all", read: {}, readAll: false }; },
+    onDataChange: function (ui) { ui.read = {}; ui.readAll = false; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, compact = c.variant === "B";
+      var all = makeItems(d);
+      var items = all.filter(function (it) {
+        var unread = it.unreadBase && !ui.readAll && !ui.read[it.id];
+        return ui.filter === "all" || (ui.filter === "unread" && unread) || (ui.filter === "pinned" && it.pinned);
+      });
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Inbox" });
+      html += '<div class="chips">' + CHIPS.map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn" data-act="markAll">Mark all read</button></div>';
+      html += '<div class="content">';
+      if (st === "loading") {
+        html += '<div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      } else if (st === "error") {
+        html += '<div class="centered"><h2>Could not load announcements</h2><p>Brightspace did not answer. Your saved announcements are still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+      } else if (st === "signedout") {
+        html += '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see announcements.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>';
+      } else if (st === "empty" || all.length === 0) {
+        html += '<div class="centered">' + A.icon("inbox", { size: 40 }) + "<h2>No announcements</h2><p>Announcements from your instructors show up here.</p></div>";
+      } else if (items.length === 0) {
+        html += '<div class="centered"><p>Nothing of this kind.</p></div>';
+      } else if (compact) {
+        html += items.map(function (it) { return rowHtml(it, ui, true); }).join("");
+      } else {
+        var last = "";
+        items.forEach(function (it) {
+          var g = it.pinned ? "Pinned" : it.group;
+          if (g !== last) { html += '<div class="group-title">' + g + "</div>"; last = g; }
+          html += rowHtml(it, ui, false);
+        });
+      }
+      return html + "</div>" + A.tabBar("inbox");
+    },
+    act: function (action, el, c) {
+      if (action === "filter") { c.ui.filter = el.dataset.arg; }
+      if (action === "markAll") { c.ui.readAll = true; }
+      if (action === "open") { c.ui.read[el.dataset.arg] = true; c.toast("Would open the announcement (not designed yet)"); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Announcements from every course in one place, newest first, with a clear sign of which you have not read. Bottom tab 4.</p>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
+      '<tr><td>Announcements</td><td><code>news/</code> per course (title, body, dates, <code>IsPinned</code>, attachments)</td><td>Verified: 31 across the 11 courses.</td></tr>' +
+      '<tr><td>Unread</td><td><b>Brightspace has no read flag for announcements.</b> The app remembers what you have opened, in the local database (phase 3).</td><td>Design only.</td></tr>' +
+      '<tr><td>Pinned</td><td><code>IsPinned</code> set by the instructor</td><td>Field exists.</td></tr>' +
+      '<tr><td>The body</td><td>HTML from the instructor. Needs a safe way to show it, and attachments need downloading.</td><td>To decide.</td></tr></table>' +
+      '<h2>Variants</h2><ul><li><b>A: with previews.</b> Two lines of the text under each title, grouped by day with pinned first.</li><li><b>B: compact.</b> Only the course, title and time. Many more per screen.</li></ul>' +
+      '<h2>States</h2><ul><li>Normal, Loading, Error, Signed out, Offline as elsewhere. <b>Empty</b>: no announcements.</li></ul>' +
+      '<h2>Interactions</h2><ul><li>Chips filter all, unread and pinned. "Mark all read" clears the unread dots. Tap a row to read it (it would open the announcement).</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Is "Inbox" the right name for announcements, or "News"? Brightspace also has course email, which this app does not cover.</li><li>Should unread announcements also raise the notification count on the bell?</li><li>Filter by course?</li><li>Archive or hide old announcements?</li></ul>'
+  });
+})();
+
+/* ---- screens/LoginScreen  (mirrors src/screens/LoginScreen.tsx) ---- */
+Design.screen({
+  name: "LoginScreen", folder: "screens",
+  summary: "Sign in on Dal's own page. Variant A is what is built today.",
+  states: [
+    { id: "normal", label: "Normal" }, { id: "checking", label: "Checking sign-in" }, { id: "offline", label: "Cannot reach Brightspace" }, { id: "error", label: "Page did not load" }
+  ],
+  variants: [{ id: "A", label: "A: straight to Dal's page (built)" }, { id: "B", label: "B: welcome screen first (proposal)" }],
+  controls: [],
+  render: function (c) {
+    var st = c.state, html = '<div class="wv" style="flex:1">';
+    if (st === "checking") {
+      return '<div class="centered" style="flex:1;display:grid;place-content:center"><div class="skeleton" style="height:36px;width:36px;border-radius:50%;margin:0 auto 12px"></div><p>Checking sign-in…</p></div>';
+    }
+    if (st === "offline") {
+      return '<div class="centered" style="flex:1;display:grid;place-content:center"><h2>Could not reach Brightspace</h2><p>Check your connection.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+    }
+    if (st === "error") {
+      return '<div class="centered" style="flex:1;display:grid;place-content:center"><p>The sign-in page could not be loaded.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>';
+    }
+    if (c.variant === "B") {
+      return '<div class="welcome"><div class="logo">N</div><h1>NoPulse</h1><p>Your Dal Brightspace courses, due dates and grades, in one clear place.</p><button class="primary-btn" data-act="signin" style="margin-top:16px;width:100%;max-width:280px;padding:14px">Sign in with Dal</button>' +
+        '<p class="small">You sign in on Dal\'s own page. NoPulse never sees your password, and your data stays on this phone.</p></div>';
+    }
+    return html + '<div class="fake-line" style="width:40%"></div><div class="fake-line" style="width:90%;height:38px"></div><div class="fake-line" style="width:90%;height:38px"></div><div class="fake-btn"></div>' +
+      '<div class="wv-note">Placeholder. Dal\'s own sign-in page appears here, including the Microsoft sign-in and MFA. It is a web page inside the app, so it is not designed here, and NoPulse never sees what you type.</div></div>';
+  },
+  act: function (action, el, c) { if (action === "signin") { c.toast("Would open Dal's own sign-in page"); } },
+  notes:
+    '<h2>Purpose</h2><p>Gets you signed in to Dal Brightspace. The sign-in itself is Dal\'s own web page (with Microsoft sign-in and MFA) shown in a WebView, so the app cannot style it and never sees the password.</p>' +
+    '<h2>What is built today (variant A, decision 0010)</h2><ul><li>The app opens straight to Dal\'s sign-in page. After sign-in it switches to the tabs by itself.</li><li><b>Checking sign-in</b>: a spinner while the app asks Brightspace who you are.</li><li><b>Cannot reach Brightspace</b>: shown when offline, with Try again. Offline is not treated as signed out.</li><li><b>Page did not load</b>: the WebView could not load the page, with Try again.</li></ul>' +
+    '<h2>Proposal (variant B)</h2><p>A short welcome screen first: the app name, one line on what it does, a Sign in button, and a plain statement that the password is never seen and data stays on the phone. It adds one screen and one tap, and makes the app feel less abrupt on first launch.</p>' +
+    '<h2>Open questions</h2><ul><li>Is a welcome screen wanted, or straight to the sign-in page?</li><li>Should the welcome screen mention that this is an unofficial app, not made by Dal or D2L?</li><li>Sign-out is not built yet (it needs a cookie library). Where should it return to?</li><li>If friends use it: should it say which school it works with?</li></ul>'
+});
+
+/* ---- the design system page: foundations, icons and components (comment on any part of it) ---- */
+(function () {
+  var A = Design.ui;
+  var TOKENS = [
+    ["Surfaces", [["--bg", "Background"], ["--surface", "Surface"], ["--surface-2", "Surface 2"], ["--line", "Line"]]],
+    ["Text", [["--text", "Text"], ["--muted", "Muted text"]]],
+    ["Brand", [["--accent", "Accent"], ["--accent-text", "Text on accent"]]],
+    ["Meaning", [["--due", "Due soon"], ["--grade", "Grades"], ["--news", "Announcements"], ["--danger", "Danger and unread"]]]
+  ];
+  var PAIRS = [["--text", "--bg", "Text on background"], ["--muted", "--surface", "Muted text on surface"], ["--accent-text", "--accent", "Text on accent"],
+    ["--due", "--surface", "Due colour on surface"], ["--grade", "--surface", "Grade colour on surface"], ["--news", "--surface", "News colour on surface"], ["--danger", "--surface", "Danger on surface"], ["--accent", "--surface", "Accent on surface"]];
+  var ICON_NAMES = ["back", "forward", "bell", "person", "today", "courses", "grades", "inbox", "clock", "check", "news", "settings", "logout", "search", "pin", "offline", "moon", "info", "external", "refresh", "filter", "more", "close", "school", "lock", "assignment", "quiz", "forum"];
+
+  // The value of every token in light and in dark, read by switching the theme for a moment.
+  function readTokens(theme) {
+    var root = document.documentElement, prev = root.getAttribute("data-theme"), out = {};
+    root.setAttribute("data-theme", theme);
+    var cs = getComputedStyle(root);
+    TOKENS.forEach(function (g) { g[1].forEach(function (t) { out[t[0]] = cs.getPropertyValue(t[0]).trim(); }); });
+    if (prev === null) { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", prev); }
+    return out;
+  }
+  function rgb(hex) { var m = /^#([0-9a-f]{6})$/i.exec(hex); return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : null; }
+  function lum(c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
+  function ratio(h1, h2) {
+    var a = rgb(h1), b = rgb(h2); if (!a || !b) { return null; }
+    var l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function ratioCell(r) {
+    if (r === null) { return "?"; }
+    var ok = r >= 4.5 ? "AA" : r >= 3 ? "large text only" : "fails";
+    return r.toFixed(1) + ":1 · " + ok;
+  }
+
+  function section(id, title, body) { return '<section class="ds-sec" id="' + id + '"><h2>' + title + "</h2>" + body + "</section>"; }
+
+  function iconLibrarySection() {
+    var current = Design.getIconLib();
+    var out = '<p class="note">Switch the library below. <b>Every icon in every screen of this viewer changes</b>, so you can judge them in context.</p>';
+    out += '<div class="lib-grid">';
+    A.libs.forEach(function (l) {
+      out += '<div class="lib-card' + (current === l.id ? " current" : "") + '" data-label="Icon library: ' + l.label + '"><h4>' + l.label +
+        (l.id === "ionicons" ? ' <span class="tag good">my pick</span>' : "") + (current === l.id ? ' <span class="tag template">shown now</span>' : "") + "</h4>" +
+        "<div>" + A.iconIn(l.id, "bell") + " " + A.iconIn(l.id, "courses") + " " + A.iconIn(l.id, "today") + " " + A.iconIn(l.id, "person") + " " + A.iconIn(l.id, "settings") + "</div>" +
+        "<dl><dt>Style</dt><dd>" + l.style + "</dd><dt>Look</dt><dd>" + l.look + "</dd><dt>Package</dt><dd><code>" + l.pkg + "</code> (" + l.pkgNote + ")</dd><dt>License</dt><dd>" + l.license + "</dd><dt>Watch out</dt><dd>" + l.risk + "</dd></dl>" +
+        '<p><button class="seg" data-icon-lib="' + l.id + '" aria-pressed="' + (current === l.id) + '">' + (current === l.id ? "Showing" : "Show in the app screens") + "</button></p></div>";
+    });
+    out += "</div>";
+    out += '<h3>My recommendation: Ionicons</h3><ul>' +
+      "<li><b>It covers the tab bar properly.</b> Each tab has an outline icon and a filled one for the active tab. Lucide has no filled twins, and Material Icons are heavier.</li>" +
+      "<li><b>It looks the same on Android and iPhone</b>, which matters because iOS stays buildable (decision 0009).</li>" +
+      "<li><b>Lucide is the alternative</b> if you prefer a thinner, more minimal look. Material Icons is the weakest pick: upstream no longer maintains that pack.</li></ul>" +
+      "<h3>How it would be added to the app (needs your approval, nothing installed)</h3><ul>" +
+      "<li>Expo has moved away from <code>@expo/vector-icons</code> (blog post of 2026-06-09, deprecation in a future SDK). It is not in this project. Expo's replacement is one package per icon set from the <code>@react-native-vector-icons</code> scope.</li>" +
+      "<li>So the app would add <b>one</b> package, for example <code>@react-native-vector-icons/ionicons</code>, used as <code>&lt;Ionicons name=&quot;notifications-outline&quot; size={24} color={...} /&gt;</code>. Whether it also needs <code>react-native-svg</code> was not stated. Font-based packs normally do not.</li>" +
+      "<li>For a development build Expo recommends the static import plus a plugin entry in <code>app.json</code>, then <code>npx expo prebuild</code>. That changes <code>android/</code>. It cannot be updated over the air.</li>" +
+      "<li>Never mix <code>@expo/vector-icons</code> and the new packages in one app: it can render empty squares. <code>npx expo-doctor</code> warns about it.</li></ul>";
+    out += "<h3>The icons this app uses, side by side</h3>" +
+      '<p class="note">Same job, three libraries. A second icon in a cell is the filled twin used for the active tab (Lucide has none).</p><table class="ds-icons"><tr><th>Job</th>' +
+      A.libs.map(function (l) { return "<th>" + l.label + "</th>"; }).join("") + "</tr>";
+    ICON_NAMES.forEach(function (n) {
+      out += "<tr><td><code>" + n + "</code></td>" + A.libs.map(function (l) {
+        var e = A.iconData[l.id] && A.iconData[l.id][n];
+        return '<td class="ic" data-label="Icon: ' + n + " (" + l.label + ')"><span>' + A.iconIn(l.id, n) + (e && e.a ? A.iconIn(l.id, n, { active: true, cls: "act" }) : "") + "</span></td>";
+      }).join("") + "</tr>";
+    });
+    out += "</table>";
+    out += '<h3>The bottom tab bar in each library</h3><div class="tabs-demo">' + A.libs.map(function (l) {
+      return '<div data-label="Tab bar (' + l.label + ')"><div class="cap">' + l.label + "</div>" + A.tabBar("courses", l.id) + "</div>";
+    }).join("") + "</div>";
+    return out;
+  }
+
+  function colorsSection() {
+    var light = readTokens("light"), dark = readTokens("dark");
+    var out = '<p class="note">These are <b>placeholder</b> values, not decisions. Each swatch shows light on the left and dark on the right. The real app theme will be copied from the final values.</p>';
+    TOKENS.forEach(function (g) {
+      out += "<h3>" + g[0] + '</h3><div class="ds-grid">' + g[1].map(function (t) {
+        return '<div class="ds-swatch" data-label="Color: ' + t[1] + " (" + t[0].slice(2) + ')"><div class="halves"><i style="background:' + light[t[0]] + '"></i><i style="background:' + dark[t[0]] + '"></i></div><div class="meta"><b>' + t[1] + "</b><code>" + t[0] + "</code><br>" + light[t[0]] + " · " + dark[t[0]] + "</div></div>";
+      }).join("") + "</div>";
+    });
+    out += '<h3>Contrast (WCAG: 4.5:1 for body text, 3:1 for large text)</h3><table><tr><th>Pair</th><th>Light</th><th>Dark</th></tr>' + PAIRS.map(function (p) {
+      return '<tr data-label="Contrast: ' + p[2] + '"><td>' + p[2] + "</td><td>" + ratioCell(ratio(light[p[0]], light[p[1]])) + "</td><td>" + ratioCell(ratio(dark[p[0]], dark[p[1]])) + "</td></tr>";
+    }).join("") + "</table>";
+    out += "<h3>Open decisions</h3><ul><li>The accent (a blue now): keep it, or pick a Dal-flavoured or personal colour?</li><li>Course colours: generated from the course (as in CoursesScreen), or a fixed palette?</li><li>Is the near-white and near-black surface pair right, or do you want warmer greys?</li></ul>";
+    return out;
+  }
+
+  function typeSection() {
+    var rows = [["Title", "--text-title", "20px", 700, "Screen titles, large numbers"], ["Large", "--text-l", "16px", 600, "Page titles in the bar, row titles, buttons"], ["Body", "--text-m", "14px", 400, "Everything else"], ["Small", "--text-s", "12px", 400, "Captions, hints, badges"]];
+    var out = '<p class="note">Placeholder scale. The app would use the phone\'s system font (Roboto on Android, San Francisco on iPhone) so it feels native, and sizes in scalable pixels so the phone\'s font size setting is respected.</p>';
+    rows.forEach(function (r) {
+      out += '<div class="ds-spec" data-label="Type: ' + r[0] + '"><div class="meta"><b>' + r[0] + "</b><br>" + r[2] + " · weight " + r[3] + '</div><div style="font-size:var(' + r[1] + ');font-weight:' + r[3] + '">The quick brown fox jumps over the lazy dog. 0123456789</div></div>';
+    });
+    out += "<h3>Open decisions</h3><ul><li>System font, or a custom font? A custom font adds a file to the app and a small load.</li><li>Is 14px body text right, or should lists be a bit larger?</li></ul>";
+    return out;
+  }
+
+  function spacingSection() {
+    var sp = [4, 8, 12, 16, 24];
+    var out = '<p class="note">Spacing on a 4px grid, three corner radii, and one rule for touch targets.</p><h3>Spacing</h3><div class="ds-bars">' + sp.map(function (n) {
+      return '<div data-label="Spacing ' + n + 'px" style="text-align:center;font-size:11px;color:var(--muted)"><div class="ds-bar" style="width:' + n + "px;height:" + n + 'px;margin:0 auto 6px"></div>' + n + "</div>";
+    }).join("") + '</div><h3>Corner radius</h3><div class="ds-grid">' +
+      [["Small", 8, "buttons in lists, inputs"], ["Medium", 14, "cards, panels"], ["Round", 999, "chips, pills, buttons, avatars"]].map(function (r) {
+        return '<div data-label="Radius: ' + r[0] + '"><div class="ds-radius" style="border-radius:' + (r[1] === 999 ? "36px" : r[1] + "px") + '">' + r[1] + '</div><div style="font-size:11px;color:var(--muted);margin-top:4px;max-width:110px">' + r[0] + ", " + r[2] + "</div></div>";
+      }).join("") + "</div>" +
+      '<h3>Rules</h3><ul><li><b>Touch targets are at least 48px</b> (Android guidance). The top bar buttons and tab bar follow it.</li><li>Depth comes from borders and surface colours, not shadows.</li><li>Every screen is designed in light and dark.</li><li>Colours come from the tokens only, never typed in a screen.</li></ul>';
+    return out;
+  }
+
+  function componentsSection() {
+    var out = '<p class="note">The shared building blocks the screens are made from. Click any of them in comment mode to comment on that part.</p>';
+    out += '<h3>Buttons</h3><div class="ds-stage"><span data-label="Button: primary"><button class="primary-btn">Primary</button></span><span data-label="Button: text"><button class="text-btn">Text button</button></span><span data-label="Button: danger"><button class="danger-btn">Sign out</button></span>' +
+      '<span data-label="Button: icon"><button class="icon-btn">' + A.icon("settings") + "</button></span></div>";
+    out += '<h3>Chips and pills</h3><div class="ds-stage"><span data-label="Chip: selected"><button class="chip" aria-pressed="true">Current 11</button></span><span data-label="Chip: unselected"><button class="chip" aria-pressed="false">Past 20</button></span>' +
+      '<span data-label="Pill: due soon"><span class="pill due">' + A.icon("clock") + '2 due soon</span></span><span data-label="Pill: new"><span class="pill new">3 new</span></span></div>';
+    out += '<h3>Switch</h3><div class="ds-stage"><span data-label="Switch: on">' + A.switchHtml(true, "none", "x", "on") + '</span><span data-label="Switch: off">' + A.switchHtml(false, "none", "x", "off") + "</span></div>";
+    out += '<h3>Avatar and the bell</h3><div class="ds-stage"><span data-label="Avatar: initials">' + A.avatar({ picture: false }) + '</span><span data-label="Avatar: picture">' + A.avatar({ picture: true }) + '</span><span data-label="Avatar: large">' + A.avatar({ large: true, picture: false }) + '</span>' +
+      '<span data-label="Bell: dot"><button class="icon-btn">' + A.icon("bell") + '<span class="bell-dot"></span></button></span><span data-label="Bell: count"><button class="icon-btn">' + A.icon("bell") + '<span class="bell-count">12</span></button></span></div>';
+    out += '<h3>Top bar and tab bar</h3><div class="ds-stage"><div class="ds-mini" data-label="Top bar: main screen">' + A.topBar({ kind: "main", title: "Courses" }) + '</div><div class="ds-mini" data-label="Top bar: pushed screen">' + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen" }) +
+      '</div><div class="ds-mini" data-label="Tab bar">' + A.tabBar("courses") + "</div></div>";
+    out += '<h3>List rows</h3><div class="ds-stage" style="padding:0;gap:0;display:block"><div data-label="Row: settings with switch"><div class="p-row"><span class="p-label">Due soon</span>' + A.switchHtml(true, "none", "x", "x") + '</div></div><div data-label="Row: navigation"><button class="p-row"><span class="p-label">Theme</span><span class="p-val">System' + A.icon("forward") + "</span></button></div></div>";
+    out += '<h3>Messages</h3><div class="ds-stage"><div class="ds-mini" data-label="Banner: offline"><div class="banner top">Offline. Showing what was saved on this phone.</div></div><div class="ds-mini" data-label="Empty and error message"><div class="centered" style="padding:24px"><h2>Could not load</h2><p>Brightspace did not answer.</p><button class="primary-btn">Try again</button></div></div><div class="ds-mini" data-label="Loading skeleton"><div class="skeleton-title"></div><div class="skeleton"></div></div></div>';
+    return out;
+  }
+
+  Design.systemPage = function () {
+    return '<div class="ds"><div class="screen-title"><h1>Design system <span class="tag template">DRAFT</span></h1></div>' +
+      '<div class="ds-sec"><p class="note">Everything here is a proposal for you to react to. Press <b>Add comment</b> (left) and click any swatch, icon, type sample or component. Jump to: <a href="#" data-jump="ds-icons">Icons</a> · <a href="#" data-jump="ds-colors">Colors</a> · <a href="#" data-jump="ds-type">Type</a> · <a href="#" data-jump="ds-space">Spacing</a> · <a href="#" data-jump="ds-comp">Components</a></p></div>' +
+      section("ds-icons", "Icon library", iconLibrarySection()) + section("ds-colors", "Colors", colorsSection()) + section("ds-type", "Typography", typeSection()) +
+      section("ds-space", "Spacing and shape", spacingSection()) + section("ds-comp", "Components", componentsSection()) + "</div>";
+  };
 })();
 
 Design.start();
