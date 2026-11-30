@@ -5,7 +5,10 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "platforms": ["android"],
+    "platforms": ["android", "ios"],
+    "ios": {
+      "bundleIdentifier": "com.jaxsonyorke.nopulse"
+    },
     "android": {
       "package": "com.jaxsonyorke.nopulse",
       "adaptiveIcon": {

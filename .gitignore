@@ -177,3 +177,6 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 *.pem
+
+# ios/ is generated on the Mac that builds for iPhone, not committed (see docs/decisions/0009)
+/ios/
