@@ -18,7 +18,13 @@ flowchart LR
   end
   Main -.-> WebView[Web view modal]
   Course -.-> WebView
+  Main -->|profile picture, top left| Profile
+  Main -->|bell, top right| Notifications
 ```
+
+- Every main screen has the same top bar: profile picture left, page title centred, notifications button right.
+  Pushed screens (Profile, Notifications, Course) show a back arrow instead of the profile picture (decision 0011).
+  These screens are designed in `docs/design/index.html` and not built yet.
 
 - The web view opens pages the app does not support yet (quizzes, discussions, dropbox).
   It reuses the existing login, so the phone browser is never needed.

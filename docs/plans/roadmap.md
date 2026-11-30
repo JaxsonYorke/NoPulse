@@ -10,8 +10,8 @@ Plans can change. Decisions and architecture are recorded elsewhere.
 
 ## Phase 1: Prove the connection
 Done on 2026-11-30 from a desktop browser (see `guides/brightspace-api-findings.md`): items 2 and 3.
-Still to do on the real device: item 1, plus the cookie-sharing and session-lifetime questions.
-1. WebView login to Dal's Brightspace. Implemented (decision 0010) but NOT yet tested on the real device.
+Item 1 worked on the owner's Samsung on 2026-11-30. Still to record: how long the session lasts.
+1. WebView login to Dal's Brightspace. Done (decision 0010): sign-in with MFA worked on the real device.
    Test steps are in `guides/login-device-test.md`. No sign-out yet.
 2. Call the versions endpoint and a "who am I" endpoint.
 3. Find out which endpoints Dal allows for students.
@@ -31,3 +31,9 @@ Still to do on the real device: item 1, plus the cookie-sharing and session-life
 
 ## Phase 4: Widgets (Android)
 Home screen widgets, likely with a small Kotlin piece.
+
+## Later ideas (not scheduled)
+- **Check the grade weights.** Brightspace gives a weight for every grade item, but it is not yet confirmed that they match
+  the syllabus. Compare a few by hand before the Grades screen is trusted for standing.
+- **Read the syllabus with OCR** for general course information (weights, policies, dates), and as a check on the weights
+  above. A big job, so only after the core screens work.

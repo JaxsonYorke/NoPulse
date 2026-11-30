@@ -44,6 +44,12 @@ Without a session, `whoami` returns 403.
   discussions and checklists is still to do) and remove duplicates.
 - Grades came back for 6 of the 11 courses (the rest returned an empty list).
 
+## Grade weights (probed 2026-11-30)
+`GET /d2l/api/le/1.100/{orgUnitId}/grades/` (grade items) was called once for each of the 11 active courses, 500 ms apart.
+All answered 200. Seven courses had grade items (1 to 11 each) and every item in them had a non-null `Weight` and, with one
+exception, `MaxPoints`. The other four courses had no grade items yet. So a student **can** read weights, and the
+"enter weights by hand" idea in the Grades design is only a fallback for items that have none. Only counts were recorded.
+
 ## iCal calendar feed
 Dal offers it: Calendar, Settings, "Enable Calendar Feeds" (a private address for an iCal feed). It is off
 by default and was left off. Because it only carries calendar events and profs rarely add them, it is a
