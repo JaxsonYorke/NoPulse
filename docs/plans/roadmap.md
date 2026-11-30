@@ -8,6 +8,8 @@ Plans can change. Decisions and architecture are recorded elsewhere.
 3. Scaffold the app (Expo template, TypeScript, React Navigation 7).
 
 ## Phase 1: Prove the connection
+Done on 2026-11-30 from a desktop browser (see `guides/brightspace-api-findings.md`): items 2 and 3.
+Still to do on the real device: item 1, plus the cookie-sharing and session-lifetime questions.
 1. WebView login to Dal's Brightspace.
 2. Call the versions endpoint and a "who am I" endpoint.
 3. Find out which endpoints Dal allows for students.

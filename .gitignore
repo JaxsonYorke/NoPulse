@@ -70,6 +70,12 @@ web_modules/
 .env.*
 !.env.example
 
+# Claude Code worktrees (one folder per task, created next to the main checkout)
+.claude/worktrees/
+
+# macOS
+.DS_Store
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache

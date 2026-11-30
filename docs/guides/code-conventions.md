@@ -1,6 +1,6 @@
 # Code conventions
 
-These rules exist so the code stays readable to someone who is still learning.
+These rules exist so the code stays consistent when the owner and AI both work in it.
 
 ## Folder layout (organized by type)
 ```
