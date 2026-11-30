@@ -33,7 +33,7 @@ Still open:
 - Sign-out: how to clear the WebView session. The owner approved a cookie library, but the usual one (`@react-native-cookies/cookies`)
   is unmaintained and unsupported on the New Architecture (checked with `expo-doctor`, 2026-11-30), so it was not installed.
   Candidate: `@preeternal/react-native-cookie-manager` 7.0.0 (MIT, a drop-in replacement made for the New Architecture, updated
-  2026-09-21). Tried in a throwaway install: type-check passes and `expo-doctor` raises no warning about it. Not installed yet.
+  2026-09-21). Tried in a throwaway install: type-check passes and `expo-doctor` raises no warning about it. Installed on PR #7 (owner approved).
   It needs a dev build, and on iOS the WebView keeps its cookies in a separate store, so check on a real device that sign-out
   really signs out. The plain alternative is loading Dal's own sign-out page in the WebView.
 - Session lifetime is still unknown, and what the app should do when a session expires while it is open
