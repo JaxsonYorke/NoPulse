@@ -1,7 +1,9 @@
 # Git workflow
 
 ## Branches and pull requests
-- Never commit straight to `main`. Every task gets a branch and a pull request, so the owner can review.
+- Every task gets a branch and a pull request, so the owner can review.
+- Exception: for doc edits and very basic changes (constants, text, small UI fixes), the AI may commit
+  straight to `main`, but only after asking the owner each time. Anything bigger goes through a pull request.
 - Branch names: `<type>/<slug>`, for example `feat/course-list` or `fix/session-expiry`.
 - Create branches with `--no-track`. On the first push use `git push -u origin <name>`, and check that
   `git rev-parse --abbrev-ref @{upstream}` shows `origin/<same name>`.
@@ -20,9 +22,8 @@
 - A short imperative subject, for example `Add course list screen`. Add a body when the why is not obvious.
 - One idea per commit.
 - AI-assisted commits end with the co-author line the tool provides.
-- Commit identity for this repo is the GitHub noreply address, not a work email. Check with
-  `git config user.email`.
+- Commit identity for this repo is the GitHub noreply address. Check with `git config user.email`.
 
 ## GitHub account
-This repo belongs to the personal account (`JaxsonYorke`). A second, work account is signed in to `gh` on
-this machine. Check `gh auth status` before any `gh` command that creates or pushes something.
+This repo belongs to the personal account (`JaxsonYorke`) and is public. Check that `gh auth status` shows
+that account as active before any `gh` command that creates or pushes something.

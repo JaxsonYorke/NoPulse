@@ -3,7 +3,7 @@
 Plans can change. Decisions and architecture are recorded elsewhere.
 
 ## Phase 0: Set up
-1. Create the private GitHub repo on the personal account.
+1. Create the GitHub repo on the personal account. Done (public, so never commit secrets or personal data).
 2. Check the Mac environment and write it down.
 3. Scaffold the app (Expo template, TypeScript, React Navigation 7).
 
