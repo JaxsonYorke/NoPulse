@@ -30,7 +30,9 @@ Still open:
   WebView, and the app reached the tabs afterwards, which means `fetch` shares the WebView's cookies on Android.
   Still to write down from `guides/login-device-test.md`: staying signed in after closing the app, and airplane mode.
 - How long a Dal session stays valid, and how long before MFA is asked again
-- Sign-out: how to clear the WebView session (needs a cookie library or another approach, which needs a decision)
+- Sign-out: how to clear the WebView session. The owner approved a cookie library, but the usual one (`@react-native-cookies/cookies`)
+  is unmaintained and unsupported on the New Architecture (checked with `expo-doctor`, 2026-11-30), so it was not installed.
+  Options to compare when sign-out is built: loading Dal's own sign-out page in the WebView, or a small Expo module of our own.
 - Session lifetime is still unknown, and what the app should do when a session expires while it is open
   (today it only checks on open and during sign-in)
 - Which call returns upcoming work across all courses in one request (the cross-course calendar call returned 400)
