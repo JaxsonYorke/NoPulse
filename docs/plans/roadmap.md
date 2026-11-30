@@ -1,0 +1,29 @@
+# Roadmap
+
+Plans can change. Decisions and architecture are recorded elsewhere.
+
+## Phase 0: Set up
+1. Create the private GitHub repo on the personal account.
+2. Check the Mac environment and write it down.
+3. Scaffold the app (Expo template, TypeScript, React Navigation 7).
+
+## Phase 1: Prove the connection
+1. WebView login to Dal's Brightspace.
+2. Call the versions endpoint and a "who am I" endpoint.
+3. Find out which endpoints Dal allows for students.
+
+## Phase 2: Core screens
+1. Course list
+2. Today: everything due, across courses
+3. Grades
+4. Inbox: announcements
+5. Course content and files, with the web view fallback
+
+## Phase 3: Personal tools
+1. Done checkmarks and pinned or hidden courses (local database)
+2. Calendar sync to a dedicated "Dal" calendar
+3. Notifications for due dates and new grades
+4. Grade calculator
+
+## Phase 4: Widgets (Android)
+Home screen widgets, likely with a small Kotlin piece.

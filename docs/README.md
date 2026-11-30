@@ -1,0 +1,22 @@
+# Documentation index
+
+Docs are organized by topic. Each folder answers one kind of question.
+
+| Folder | Answers | Example |
+|---|---|---|
+| `architecture/` | How is the app built? | layers, data flow, screen map |
+| `decisions/` | Why did we choose this? | one short file per decision |
+| `guides/` | How do I do or follow X? | conventions, environment setup |
+| `plans/` | What are we building next? | roadmap, open questions |
+
+## Rules for these docs
+- One topic per file, with a plain-language title.
+- Decision files are numbered (`0001-...`) and never rewritten. If a decision changes, add a new file
+  that says it replaces the old one.
+- Plans may change freely. Decisions and architecture should always match the real code.
+
+## Current contents
+- architecture: [overview](architecture/overview.md), [navigation](architecture/navigation.md)
+- decisions: see the `decisions/` folder (0001 to 0005)
+- guides: [code conventions](guides/code-conventions.md), [environment setup](guides/environment-setup.md)
+- plans: [roadmap](plans/roadmap.md), [open questions](plans/open-questions.md)

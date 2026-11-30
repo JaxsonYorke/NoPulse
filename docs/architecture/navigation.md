@@ -1,0 +1,26 @@
+# Navigation and screens
+
+```mermaid
+flowchart LR
+  Login --> Main
+  subgraph Main[Main: bottom tabs]
+    Today
+    Courses
+    Grades
+    Inbox
+  end
+  Courses --> Course
+  subgraph Course[Course detail: top tabs]
+    Content
+    Files
+    News
+    CourseGrades[Grades]
+  end
+  Main -.-> WebView[Web view modal]
+  Course -.-> WebView
+```
+
+- The web view opens pages the app does not support yet (quizzes, discussions, dropbox).
+  It reuses the existing login, so the phone browser is never needed.
+- Built with React Navigation 7 using the static API. See `decisions/0002-react-navigation.md`.
+- Deep links (for example, opening a course from a notification) come from a `linking` setup added later.
