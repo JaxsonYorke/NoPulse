@@ -3,18 +3,20 @@
 Questions to settle with the owner before or during building.
 
 ## Code organization
-- Exact folder names inside `src/` (are the proposed ones right?)
+- Exact folder names inside `src/`. The scaffold uses the proposed ones; still to be confirmed.
 - Where do screen-specific small components live, in `components/` or beside the screen?
-- Where does navigation typing live?
+- Navigation typing: the scaffold puts it in `src/navigation/Navigation.tsx`. Confirm or move.
 
 ## Style and tooling
 - Formatting and linting tools (Prettier, ESLint) and their settings
-- How strict should TypeScript be?
+- TypeScript strictness: `strict` is on since the scaffold (decision 0008). Settled unless it gets in the way.
 - Whether to add file header comments (comment style itself is settled: why, not what, one or two sentences)
 - Tests: any, and where would they live?
 
 ## Project habits
 - Final repo name
+- Final app name and Android package id (placeholders in `app.json`, see decision 0008). Settle before the first install.
+- How the app is run during development: emulator or the owner's phone
 
 ## Stack
 - Drizzle or plain `expo-sqlite`. Decided when Phase 3 starts, see decision 0006.

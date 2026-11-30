@@ -61,4 +61,11 @@ Never press anything that sends or posts something.
 - Commit `android/` to the repo so leaving Expo later stays easy
 
 ## Commands
-To be filled in once the project is scaffolded.
+- Install: `npm install`
+- Add an Expo-managed package: `npx expo install <package>` (ask first, see Working style)
+- Start the dev server: `npm start`
+- Type-check: `npm run typecheck`
+- Check the project: `npx expo-doctor`
+- Regenerate `android/` after changing `app.json`: `npx expo prebuild --platform android`
+- Build a debug APK: `cd android && ./gradlew assembleDebug`
+- Build and install on a device or emulator: `npm run android` (only when the owner asks)
