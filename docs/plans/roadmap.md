@@ -31,3 +31,9 @@ Item 1 worked on the owner's Samsung on 2026-11-30. Still to record: how long th
 
 ## Phase 4: Widgets (Android)
 Home screen widgets, likely with a small Kotlin piece.
+
+## Later ideas (not scheduled)
+- **Check the grade weights.** Brightspace gives a weight for every grade item, but it is not yet confirmed that they match
+  the syllabus. Compare a few by hand before the Grades screen is trusted for standing.
+- **Read the syllabus with OCR** for general course information (weights, policies, dates), and as a check on the weights
+  above. A big job, so only after the core screens work.

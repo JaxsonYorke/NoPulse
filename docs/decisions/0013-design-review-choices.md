@@ -22,7 +22,7 @@ decision 0011.
 - **Colours:** Dal's gold and charcoal, with a soft charcoal dark mode (see decision 0012 for the icon library).
 
 ## Still open
-- Which app icon concept (four drafts are in the viewer, one with a "Dal" badge; using Dal's real logo needs Dal's brand permission), and the animation when a grade is opened.
+- Which app icon concept (five drafts are in the viewer, two with "Dal" lettering in the sunrise; using Dal's real logo needs Dal's brand permission), and the animation when a grade is opened.
 - The compact versus big Profile header, the strip versus pill if the owner changes their mind.
 - Whether the reminders can be scheduled on the phone without extra permissions (the Expo notifications module is not added).
 
