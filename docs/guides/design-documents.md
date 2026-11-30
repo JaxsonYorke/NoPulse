@@ -59,6 +59,9 @@ How Claude reads them (nothing to run or send):
    Those cannot be read from outside, so use **Copy open as Markdown** on the Comments page and paste it into
    the chat.
 
+A comment saved in a browser under a different id, but with the same screen and text as an embedded one, is treated as that
+embedded comment (so old copies do not show as open again).
+
 The embedded block is normally empty. It is a hand-off, not a record: decisions go in `decisions/`.
 
 ## Rules

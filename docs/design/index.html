@@ -786,7 +786,15 @@ button.group-title .icon { width: 16px; height: 16px; }
   function allComments() {
     var map = {};
     cm.base.forEach(function (c) { map[c.id] = c; });
-    Object.keys(cm.local).forEach(function (id) { map[id] = Object.assign({}, map[id] || {}, cm.local[id]); });
+    // A comment saved in this browser under another id, but with the same screen and text as an embedded one, is the same comment
+    // (the embedded copy carries my reply and its done status), so it is not shown twice.
+    var seen = {};
+    cm.base.forEach(function (c) { seen[c.screen + "|" + (c.text || "").trim()] = c.id; });
+    Object.keys(cm.local).forEach(function (id) {
+      var twin = !map[id] && seen[(cm.local[id].screen || "") + "|" + (cm.local[id].text || "").trim()];
+      if (twin) { return; }
+      map[id] = Object.assign({}, map[id] || {}, cm.local[id]);
+    });
     return Object.keys(map).map(function (id) { return map[id]; }).filter(function (c) { return !c.deleted; })
       .sort(function (a, b) { return a.at < b.at ? -1 : 1; });
   }
