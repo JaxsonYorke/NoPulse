@@ -26,8 +26,9 @@ Answered on 2026-11-30 in `guides/brightspace-api-findings.md`: which endpoints 
 signed-in session alone is enough for GET requests (tested from a desktop browser).
 
 Still open:
-- Whether React Native's `fetch` shares cookies with the WebView on Android (needs a real device test)
-- Whether Microsoft sign-in with MFA works inside a WebView at Dal
+- Answered on 2026-11-30 by the owner's device test ("it worked"): Microsoft sign-in with MFA works inside the
+  WebView, and the app reached the tabs afterwards, which means `fetch` shares the WebView's cookies on Android.
+  Still to write down from `guides/login-device-test.md`: staying signed in after closing the app, and airplane mode.
 - How long a Dal session stays valid, and how long before MFA is asked again
 - Sign-out: how to clear the WebView session (needs a cookie library or another approach, which needs a decision)
 - Session lifetime is still unknown, and what the app should do when a session expires while it is open

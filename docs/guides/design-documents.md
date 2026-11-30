@@ -1,6 +1,7 @@
 # Design documents
 
-Status: DRAFT. The viewer and one template screen exist. The owner's tips are being folded in as they come.
+Status: DRAFT. The viewer, a design system page, a shared top bar and seven screens exist (see "What is designed").
+The owner's tips are being folded in as they come.
 
 ## Why
 The owner dislikes how Pulse looks (notifications, calendar, due dates, grades, and the UI overall) and
@@ -27,12 +28,21 @@ file). It is a design viewer, not the app. A screen design is kept as reference 
   across reloads (when the browser allows storing them). Back and forward work between views.
 - Tapping inside the phone works (filters, rows, buttons). Where a button would open another screen, it
   opens that screen's design if it exists, or shows a message that it is not designed yet.
+- **Components** (`components/`) get their own page too, in the same format as a screen. `MainTopBar` is the
+  first: the top bar shared by the main screens.
+- **Design system** (sidebar, above the folders) is one page with the icon library comparison, colors (light
+  and dark, with contrast ratios), type, spacing and shape, and the shared components. Every swatch, icon,
+  type sample and component can be commented on.
+- **Icon library switch** (on the design system page): changes the icons in every screen of the viewer
+  between Ionicons, Lucide and Material Icons, so they can be judged in context.
 
 ## Comments
 Comments are written in the page, on the thing they are about.
 - In a screen view, press **Add comment** (left panel), then click anything in the phone (a button, a row, a
   banner). Type the comment and Save. **Whole screen** comments on the screen as a whole. **Esc** leaves
   comment mode. It also works in the All states view, on the state you click.
+- On the **design system page** the same panel comments on a swatch, an icon, a type sample, a component or a
+  whole section. The comment records what it was on (for example "Icon: bell (Lucide)").
 - Each comment records where it was made: screen, view, state, variant, the changed data values, and the
   element (its text and a path to it), so it can be reproduced. Comments can be marked **Done**, reopened,
   deleted, or jumped to with **Go to** (it restores the state, variant and data and outlines the element).
@@ -68,8 +78,14 @@ The embedded block is normally empty. It is a hand-off, not a record: decisions 
 1. **Tokens**: colors, spacing, type.
 2. **Viewer CSS**: page, sidebar, panels, phone frame, shared screen pieces.
 3. **Engine**: routing, theme, panel, boards. Normally not edited.
-4. **Screens**: one block per screen. Add a screen by copying the `NotificationsScreen` block and
-   changing its states, variants, controls, `render` function and notes.
+4. **Shared pieces and screens**: first the icon data and `Design.ui` (the icon helper, top bar, tab bar, avatar,
+   switch), then one block per component or screen, then the design system page. Add a screen by copying a
+   screen block and changing its states, variants, controls, `render` function and notes.
+
+Draw icons with `Design.ui.icon("bell")`, never with a hand-written SVG, so the icon library switch works.
+The icon data (about 40 KB) is real shape data from the three libraries, trimmed to the icons the app uses. It is
+generated from the npm packages `ionicons`, `lucide-static` and `@material-design-icons/svg`, which are licensed MIT,
+ISC and Apache-2.0 (the license texts are in `docs/design/ICON-LICENSES.md`). The viewer is not shipped in the app.
 
 A screen is registered with `Design.screen({ name, folder, summary, states, variants, controls, ui,
 render, act, notes })`. `render(c)` returns the screen's HTML from `c.state`, `c.variant`, `c.data` (the
@@ -95,11 +111,16 @@ small build step that joins them back into this one file. Not needed yet.
 4. Repeat until accepted, then record any real decision.
 5. The real screen is built from the accepted design, in its own branch and pull request.
 
-## Where to start (proposed)
-Start with the things the owner dislikes most and Pulse does worst, since they are the reason the app
-exists: **Today** (everything due, merged across courses), **Grades**, the **calendar** view, and how
-**notifications** look. The calendar is not in `architecture/navigation.md` yet, so it needs to be placed
-in the screen map.
+## What is designed
+All are drafts for the owner to react to.
+- **Component:** `MainTopBar` (profile picture left, title centre, notifications button right; decision 0011).
+- **Main screens:** `TodayScreen`, `CoursesScreen`, `GradesScreen`, `InboxScreen`.
+- **Pushed screens:** `NotificationsScreen`, `ProfileScreen`.
+- **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
+- **Not designed yet:** `CourseScreen` (content, files, news, grades), a calendar view, the web view fallback, and how
+  a single Android system notification looks.
+
+The calendar is not in `architecture/navigation.md` yet, so it needs to be placed in the screen map if it is wanted.
 
 ## Other ways to share the design (instead of Claude artifacts)
 - **The file in the repo** (current): works offline, reviewed in pull requests, nothing to host.
@@ -116,4 +137,7 @@ in the screen map.
 - Every screen visible together on one page, plus click-through.
 - A clickable path, including the folder level.
 - A vertical panel to change the data (counts, toggles) next to the app.
+- Main screens have a profile picture button top left, the page title in the middle, and a notifications button
+  top right. Notifications is a real screen. There is a profile page.
+- Pick an icon library and make a design system, in the viewer, commentable.
 - Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.
