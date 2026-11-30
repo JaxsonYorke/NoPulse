@@ -1,0 +1,77 @@
+import { useNavigation } from '@react-navigation/native';
+import { ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTheme } from '../hooks/useTheme';
+import { useTopBarData } from '../hooks/useTopBarData';
+import { textSizes } from '../utils/theme';
+import Avatar from './Avatar';
+import Icon from './Icon';
+import IconButton from './IconButton';
+
+type TopBarProps = {
+  title: string;
+  // "main": profile picture left, bell with the unread count right. "pushed": back arrow left, an optional action right.
+  kind: 'main' | 'pushed';
+  action?: ReactNode;
+};
+
+// The bar at the top of every screen (decisions 0011 and 0013). Its height is 56 plus the status bar.
+export default function TopBar({ title, kind, action }: TopBarProps) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
+  const { initials, unreadCount } = useTopBarData();
+
+  return (
+    <View style={[styles.bar, { backgroundColor: colors.surface, paddingTop: insets.top, minHeight: 56 + insets.top }]}>
+      <View style={styles.left}>
+        {kind === 'main' ? (
+          <IconButton label="Profile" onPress={() => navigation.navigate('Profile')}>
+            <Avatar initials={initials} />
+          </IconButton>
+        ) : (
+          <IconButton label="Back" icon="back" onPress={() => navigation.goBack()} />
+        )}
+      </View>
+      <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>
+        {title}
+      </Text>
+      <View style={styles.right}>
+        {kind === 'main' ? (
+          <IconButton label="Notifications" onPress={() => navigation.navigate('Notifications')}>
+            <Icon name="bell" color={colors.text} />
+            {unreadCount > 0 ? (
+              <View style={[styles.badge, { backgroundColor: colors.danger, borderColor: colors.surface }]}>
+                <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+              </View>
+            ) : null}
+          </IconButton>
+        ) : (
+          action
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 },
+  left: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
+  right: { flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
+  title: { maxWidth: 190, fontSize: textSizes.large, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
+  badge: {
+    position: 'absolute',
+    top: 6,
+    right: 4,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { color: '#ffffff', fontSize: 11, fontWeight: '700' },
+});
