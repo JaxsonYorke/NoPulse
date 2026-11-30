@@ -55,7 +55,7 @@ Never press anything that sends or posts something.
 ## Stack (see docs/decisions for the reasons)
 - React Native (Android only for now), TypeScript
 - Expo modules and dev builds, but NOT Expo Router
-- React Navigation (static API). Version 7 or 8 is still open, see `docs/plans/open-questions.md`
+- React Navigation 7 (static API). Move to 8 once it is stable, see decision 0007
 - TanStack Query for fetched data, expo-sqlite for personal data (Drizzle is decided later, see decision 0006)
 - Zod to validate Brightspace responses
 - Commit `android/` to the repo so leaving Expo later stays easy

@@ -17,9 +17,6 @@ Questions to settle with the owner before or during building.
 - Final repo name
 
 ## Stack
-- React Navigation 7 or 8. As of 2026-11-30 version 8 is still alpha (needs React Native 0.83+, Expo SDK 55+,
-  the new architecture, and a dev build). It defaults to native bottom tabs and infers route types.
-  Recommendation: start on 7, move once 8 is stable.
 - Drizzle or plain `expo-sqlite`. Decided when Phase 3 starts, see decision 0006.
 
 ## Technical unknowns
