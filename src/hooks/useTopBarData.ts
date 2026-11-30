@@ -1,6 +1,12 @@
-import { fakeUnreadNotificationCount, getFakeProfile } from '../utils/fakeData';
+import { fakeUnreadNotificationCount } from '../utils/fakeData';
+import { getInitials } from '../utils/getInitials';
+import { useSession } from './useSession';
 
-// Fake for now. The initials come from who-am-I, the count from the notifications screen's data.
+// The initials come from who-am-I. The count is still fake until the notifications screen has real data.
 export function useTopBarData(): { initials: string; unreadCount: number } {
-  return { initials: getFakeProfile().initials, unreadCount: fakeUnreadNotificationCount };
+  const { user } = useSession();
+  return {
+    initials: user ? getInitials(user.FirstName, user.LastName) : '',
+    unreadCount: fakeUnreadNotificationCount,
+  };
 }
