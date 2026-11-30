@@ -2,16 +2,27 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useIsSignedIn } from '../hooks/useIsSignedIn';
 import { useIsSignedOut } from '../hooks/useIsSignedOut';
+import AboutScreen from '../screens/AboutScreen';
+import AppearanceScreen from '../screens/AppearanceScreen';
 import CourseScreen from '../screens/CourseScreen';
 import LoginScreen from '../screens/LoginScreen';
+import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
+import NotificationsScreen from '../screens/NotificationsScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 import { MainTabs } from './MainTabs';
 
 // Each screen's `if` decides whether it exists. When the session check changes, the navigator
 // switches between Login and Main by itself, so no screen has to navigate manually.
+// The pushed screens draw their own top bar with a back arrow, so their native header is off.
 export const RootStack = createNativeStackNavigator({
   screens: {
     Login: { screen: LoginScreen, if: useIsSignedOut },
     Main: { screen: MainTabs, if: useIsSignedIn, options: { headerShown: false } },
     Course: { screen: CourseScreen, if: useIsSignedIn },
+    Notifications: { screen: NotificationsScreen, if: useIsSignedIn, options: { headerShown: false } },
+    Profile: { screen: ProfileScreen, if: useIsSignedIn, options: { headerShown: false } },
+    NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },
+    Appearance: { screen: AppearanceScreen, if: useIsSignedIn, options: { headerShown: false } },
+    About: { screen: AboutScreen, if: useIsSignedIn, options: { headerShown: false } },
   },
 });

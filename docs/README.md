@@ -22,4 +22,5 @@ Docs are organized by topic. Each folder answers one kind of question.
   [git workflow](guides/git-workflow.md), [Brightspace API findings](guides/brightspace-api-findings.md),
   [testing the login on a device](guides/login-device-test.md)
 - plans: [roadmap](plans/roadmap.md), [open questions](plans/open-questions.md)
+- screens with fake data: see `architecture/navigation.md` (UI only, no Brightspace requests yet)
 - design: [design documents guide](guides/design-documents.md) and the clickable viewer, `design/index.html`
