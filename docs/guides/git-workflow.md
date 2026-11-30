@@ -20,9 +20,8 @@
 - A short imperative subject, for example `Add course list screen`. Add a body when the why is not obvious.
 - One idea per commit.
 - AI-assisted commits end with the co-author line the tool provides.
-- Commit identity for this repo is the GitHub noreply address, not a work email. Check with
-  `git config user.email`.
+- Commit identity for this repo is the GitHub noreply address. Check with `git config user.email`.
 
 ## GitHub account
-This repo belongs to the personal account (`JaxsonYorke`). A second, work account is signed in to `gh` on
-this machine. Check `gh auth status` before any `gh` command that creates or pushes something.
+This repo belongs to the personal account (`JaxsonYorke`) and is public. Check that `gh auth status` shows
+that account as active before any `gh` command that creates or pushes something.
