@@ -1,5 +1,117 @@
-import { Text } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import CenteredMessage from '../components/CenteredMessage';
+import { Chip, ChipBar } from '../components/Chip';
+import CourseCard from '../components/CourseCard';
+import CourseColourSheet from '../components/CourseColourSheet';
+import CourseRow from '../components/CourseRow';
+import GroupTitle from '../components/GroupTitle';
+import IconButton from '../components/IconButton';
+import PopupMenu from '../components/Menu';
+import OfflineNotice from '../components/OfflineNotice';
+import ScreenContainer from '../components/ScreenContainer';
+import { CourseCardSkeleton, CourseRowSkeleton } from '../components/Skeletons';
+import TopBar from '../components/TopBar';
+import { useCourseColours } from '../hooks/useCourseColours';
+import { useCoursesData } from '../hooks/useCoursesData';
+import { useTheme } from '../hooks/useTheme';
+import { Course, CourseSummary } from '../types/course';
+
+type CourseLayout = 'cards' | 'compact';
+type CourseSort = 'name' | 'due';
 
 export default function CoursesScreen() {
-  return <Text>CoursesScreen</Text>;
+  const { colors } = useTheme();
+  const navigation = useNavigation();
+  const { status, minutesSinceUpdate, courses } = useCoursesData();
+  const { getHue } = useCourseColours();
+  const [showPast, setShowPast] = useState(false);
+  // Cards or compact list is a setting in the ⋯ menu (decision 0013). It should be remembered on the phone later.
+  const [layout, setLayout] = useState<CourseLayout>('cards');
+  const [sort, setSort] = useState<CourseSort>('name');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [colourCourse, setColourCourse] = useState<CourseSummary | null>(null);
+
+  const currentCourses = courses.filter((course) => !course.isPast);
+  const pastCourses = courses.filter((course) => course.isPast);
+  const shownCourses = (showPast ? pastCourses : currentCourses).slice();
+  if (sort === 'due') {
+    shownCourses.sort((a, b) => (b.dueCount ? 1 : 0) - (a.dueCount ? 1 : 0));
+  }
+  const pinnedCourses = shownCourses.filter((course) => course.isPinned);
+  const otherCourses = shownCourses.filter((course) => !course.isPinned);
+
+  function renderCourse(course: Course) {
+    const menuItems = [
+      { label: `Change colour of ${course.code}`, icon: 'courses' as const, onPress: () => setColourCourse(course) },
+      { label: 'Open course', icon: 'forward' as const, onPress: () => navigation.navigate('Course') },
+    ];
+    const common = {
+      course,
+      hue: getHue(course),
+      menuItems,
+      onPress: () => navigation.navigate('Course'),
+      onPressColour: () => setColourCourse(course),
+    };
+    return layout === 'cards' ? <CourseCard key={course.id} {...common} /> : <CourseRow key={course.id} {...common} />;
+  }
+
+  function renderContent() {
+    if (status === 'loading') {
+      return layout === 'cards'
+        ? [0, 1, 2].map((index) => <CourseCardSkeleton key={index} />)
+        : [0, 1, 2, 3, 4, 5, 6, 7].map((index) => <CourseRowSkeleton key={index} index={index} />);
+    }
+    if (status === 'error') {
+      return <CenteredMessage title="Could not load your courses" message="Brightspace did not answer. Your saved data is still safe." buttonLabel="Try again" onButtonPress={() => undefined} />;
+    }
+    if (shownCourses.length === 0) {
+      return showPast ? (
+        <CenteredMessage icon="courses" title="No past courses" message="Courses from earlier terms will be listed here." />
+      ) : (
+        <CenteredMessage icon="courses" title="No current courses" message="Courses for a new term show up here when they open." buttonLabel="Show past courses" onButtonPress={() => setShowPast(true)} />
+      );
+    }
+    return (
+      <>
+        {pinnedCourses.length ? <GroupTitle label="Pinned" /> : null}
+        {pinnedCourses.map(renderCourse)}
+        {pinnedCourses.length && otherCourses.length ? <GroupTitle label={showPast ? 'Earlier' : 'This term'} /> : null}
+        {otherCourses.map(renderCourse)}
+        <View style={{ height: 12 }} />
+      </>
+    );
+  }
+
+  return (
+    <ScreenContainer>
+      <TopBar kind="main" title="Courses" />
+      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
+      <ChipBar trailing={<IconButton label="View options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
+        <Chip label={`Current ${currentCourses.length}`} selected={!showPast} onPress={() => setShowPast(false)} />
+        <Chip label={`Past ${pastCourses.length}`} selected={showPast} onPress={() => setShowPast(true)} />
+      </ChipBar>
+      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+        {renderContent()}
+      </ScrollView>
+      <PopupMenu
+        low
+        visible={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        items={[
+          { label: 'Cards', checked: layout === 'cards', onPress: () => setLayout('cards') },
+          { label: 'Compact list', checked: layout === 'compact', onPress: () => setLayout('compact') },
+          { label: 'Sort by name', checked: sort === 'name', onPress: () => setSort('name') },
+          { label: 'Sort by what is due next', checked: sort === 'due', onPress: () => setSort('due') },
+        ]}
+      />
+      <CourseColourSheet course={colourCourse} onClose={() => setColourCourse(null)} />
+    </ScreenContainer>
+  );
 }
+
+const styles = StyleSheet.create({
+  content: { flexGrow: 1 },
+});
