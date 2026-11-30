@@ -142,6 +142,12 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - Main screens have a profile picture button top left, the page title in the middle, and a notifications button
   top right. Notifications is a real screen. There is a profile page.
 - Pick an icon library and make a design system, in the viewer, commentable. **Ionicons chosen** (decision 0012).
+- The bell shows the number. Offline is a floating pill with Retry. The welcome screen comes first (decision 0013).
+- Rows can be marked unread and given a note or a reminder. Course colours are chosen by the owner, and the course
+  code always has its number. Today has list, timeline and calendar views, and its groups collapse.
+- Grades: a censor mode, and weights entered by hand. Inbox: the owner can pin announcements themselves.
+- An app icon, drawn as SVG, but not copied from Brightspace's (trademarks): three drafts on the design system page.
+- Courses: cards or a compact list is a setting in a ⋯ menu, not two variants.
 - Profile: settings are rows that open their own pages (not switches on the page), under the big header.
 - Not a black bar for offline: a shared notice with options. Loading skeletons should have the same shapes as the real
   screen (done for Profile; the other screens still use simple blocks).
