@@ -549,7 +549,7 @@ button.group-title .icon { width: 16px; height: 16px; }
   var systemScreen = { name: "DesignSystem", folder: "", controls: [], states: [{ id: "page", label: "Page" }], variants: [{ id: "-", label: "-" }], ui: function () { return {}; } };
   var ICON_LIBS = ["ionicons", "lucide", "material"];
   var iconLib = "ionicons";   // which icon library every screen draws with (chosen on the design system page)
-  var appIconChoice = "n";    // which app icon concept is shown (chosen on the design system page)
+  var appIconChoice = "fan";    // which app icon concept is shown (chosen on the design system page)
   function byName(name) { if (name === "DesignSystem") { return systemScreen; } return screens.filter(function (s) { return s.name === name; })[0]; }
 
   // ---- saving. Storage can be blocked (previews, private windows): everything still works without it.
@@ -1009,7 +1009,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     // For Claude: Design.comments.json() returns every comment as JSON, Design.comments.markdown() the open ones as text.
     comments: { all: allComments, json: function () { return JSON.stringify(allComments(), null, 2); }, markdown: function () { return commentsMarkdown(true); } },
     start: function () {
-      var s = saved(); theme = s.theme || "system"; if (ICON_LIBS.indexOf(s.iconLib) !== -1) { iconLib = s.iconLib; } if (["n", "sun", "cal"].indexOf(s.appIcon) !== -1) { appIconChoice = s.appIcon; } if (Design.ui) { Design.ui.hues = s.hues || {}; }
+      var s = saved(); theme = s.theme || "system"; if (ICON_LIBS.indexOf(s.iconLib) !== -1) { iconLib = s.iconLib; } if (["fan", "half", "horizon", "full"].indexOf(s.appIcon) !== -1) { appIconChoice = s.appIcon; } if (Design.ui) { Design.ui.hues = s.hues || {}; }
       route = parse(location.hash);
       renderRoute();
     }
@@ -1206,16 +1206,15 @@ button.group-title .icon { width: 16px; height: 16px; }
   // ---- app icon: three original concepts. They do NOT copy D2L or Brightspace artwork or marks.
   var G = "#FFD400", K = "#242424";
   var ICONS = {
-    n: '<path d="M32 80V30l44 50V30" fill="none" stroke="' + K + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
-    sun: '<circle cx="54" cy="36" r="9" fill="' + K + '"/><path d="M54 16v6M54 50v6M34 36h6M68 36h6M40 22l4 4M64 46l4 4M68 22l-4 4M44 46l-4 4" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><path d="M24 86c14-8 24-8 30-2 6-6 16-6 30 2V64c-14-8-24-8-30-2-6-6-16-6-30 2z" fill="none" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>',
-    sundal: '<path d="M54 12v6M32 20l4 4M76 20l-4 4M20 36h6M82 36h6" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><text x="54" y="48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="27" fill="' + K + '">Dal</text><path d="M24 86c14-8 24-8 30-2 6-6 16-6 30 2V64c-14-8-24-8-30-2-6-6-16-6-30 2z" fill="none" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>',
-    dalrise: '<path d="M34 54a20 20 0 0 1 40 0" fill="none" stroke="' + K + '" stroke-width="6" stroke-linecap="round"/><path d="M54 18v8M30 28l5 5M78 28l-5 5M18 48h8M82 48h8" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><rect x="22" y="62" width="64" height="30" rx="9" fill="' + K + '"/><text x="54" y="85" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="24" fill="' + G + '">Dal</text>',
-    cal: '<rect x="24" y="30" width="60" height="54" rx="10" fill="none" stroke="' + K + '" stroke-width="7"/><path d="M40 22v14M68 22v14M24 48h60" stroke="' + K + '" stroke-width="7" stroke-linecap="round"/><path d="M40 66l10 10 19-22" fill="none" stroke="' + K + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+    fan: '<path d="M24.0 46.0L14.0 46.0M26.3 34.5L17.0 30.7M32.8 24.8L25.7 17.7M42.5 18.3L38.7 9.0M54.0 16.0L54.0 6.0M65.5 18.3L69.3 9.0M75.2 24.8L82.3 17.7M81.7 34.5L91.0 30.7M84.0 46.0L94.0 46.0" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><text x="54" y="56" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="28" fill="' + K + '">Dal</text><path d="M24 88c14-8 24-8 30-2 6-6 16-6 30 2V68c-14-8-24-8-30-2-6-6-16-6-30 2z" fill="none" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>',
+    half: '<path d="M22.0 62.0L12.0 62.0M26.3 46.0L17.6 41.0M38.0 34.3L33.0 25.6M54.0 30.0L54.0 20.0M70.0 34.3L75.0 25.6M81.7 46.0L90.4 41.0M86.0 62.0L96.0 62.0" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><path d="M28 62a26 26 0 0 1 52 0z" fill="' + K + '"/><text x="54" y="60" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="21" fill="' + G + '">Dal</text><path d="M24 92c14-8 24-8 30-2 6-6 16-6 30 2" fill="none" stroke="' + K + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+    horizon: '<path d="M16.0 70.0L4.0 70.0M18.9 55.5L7.8 50.9M27.1 43.1L18.6 34.6M39.5 34.9L34.9 23.8M54.0 32.0L54.0 20.0M68.5 34.9L73.1 23.8M80.9 43.1L89.4 34.6M89.1 55.5L100.2 50.9M92.0 70.0L104.0 70.0" stroke="' + K + '" stroke-width="4" stroke-linecap="round"/><path d="M28 70a26 26 0 0 1 52 0" fill="none" stroke="' + K + '" stroke-width="6" stroke-linecap="round"/><text x="54" y="68" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="22" fill="' + K + '">Dal</text><path d="M16 82h76" stroke="' + K + '" stroke-width="6" stroke-linecap="round"/><path d="M30 94h48" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/>',
+    full: '<path d="M85.0 54.0L97.0 54.0M80.8 69.5L91.2 75.5M69.5 80.8L75.5 91.2M54.0 85.0L54.0 97.0M38.5 80.8L32.5 91.2M27.2 69.5L16.8 75.5M23.0 54.0L11.0 54.0M27.2 38.5L16.8 32.5M38.5 27.2L32.5 16.8M54.0 23.0L54.0 11.0M69.5 27.2L75.5 16.8M80.8 38.5L91.2 32.5" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="54" r="24" fill="' + K + '"/><text x="54" y="62" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="22" fill="' + G + '">Dal</text>'
   };
-  A.APP_ICONS = [["n", "A bold N", "Simple and easy to recognise. A pulse line could be added later as a nod to the Pulse app this replaces."], ["sun", "Sunrise over a page", "A bright start on an open book."], ["cal", "Calendar with a tick", "Due dates, done."], ["sundal", "Dal rising over a page", "\"Dal\" lettering where the sun was, over the open book."], ["dalrise", "Sunrise over a Dal badge", "A sunrise over a Dal badge in place of the book. Plain lettering, not Dal's logo."]];
+  A.APP_ICONS = [["fan", "Fan of rays", "Dal lettering with a fan of sun rays above the open book."], ["half", "Half sun", "A solid half sun rising from the book, with Dal cut out of it."], ["horizon", "Sunrise on the horizon", "Dal inside an outlined half sun on a horizon line, with long rays."], ["full", "Dal is the sun", "A full sun with rays all round and Dal in the middle. No book."]];
   A.appIcon = function (choice, size, round) {
     choice = choice || Design.getAppIcon(); size = size || 72;
-    return '<span class="appicon' + (round ? " round" : "") + '" style="width:' + size + "px;height:" + size + 'px"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="' + G + '"/>' + (ICONS[choice] || ICONS.n) + "</svg></span>";
+    return '<span class="appicon' + (round ? " round" : "") + '" style="width:' + size + "px;height:" + size + 'px"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="' + G + '"/>' + (ICONS[choice] || ICONS.fan) + "</svg></span>";
   };
 })();
 
@@ -1434,7 +1433,7 @@ Design.screen({
   act: function (action, el, c) { if (action === "toast") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); } },
   notes:
     '<h2>Purpose</h2><p>Says what the app is and is not. Opened from Profile, About.</p>' +
-    '<h2>The app icon</h2><p>The icon shown is one of five concepts on the <b>Design system</b> page (App icon), chosen there. They use Dal\'s gold and charcoal but <b>do not copy D2L or Brightspace artwork</b>: those logos are trademarks, and an icon that looks like them could pass this app off as official.</p>' +
+    '<h2>The app icon</h2><p>The icon shown is one of four concepts on the <b>Design system</b> page (App icon), chosen there. They use Dal\'s gold and charcoal but <b>do not copy D2L or Brightspace artwork</b>: those logos are trademarks, and an icon that looks like them could pass this app off as official.</p>' +
     '<h2>Content</h2><ul><li>"Unofficial" is deliberate.</li><li>The data statement matches <code>AGENTS.md</code> and decision 0009.</li><li>Open source licenses are needed once the app is shared.</li></ul>' +
     '<h2>Open questions</h2><ul><li>Link to the project\'s GitHub page, for friends?</li><li>Say which school it works with (Dal)?</li></ul>'
 });
@@ -2239,7 +2238,7 @@ Design.screen({
 
   function appIconSection() {
     var cur = Design.getAppIcon();
-    var out = '<p class="note">Five concepts in Dal\'s gold and charcoal. They deliberately do <b>not</b> copy D2L or Brightspace artwork: those logos are trademarks, and an icon that looks like them could make this unofficial app look official. The Android launcher icon is a gold square with the shape in the middle, which the phone crops to a circle or a rounded square.</p><div class="lib-grid">';
+    var out = '<p class="note">Four concepts in Dal\'s gold and charcoal. They deliberately do <b>not</b> copy D2L or Brightspace artwork: those logos are trademarks, and an icon that looks like them could make this unofficial app look official. The Android launcher icon is a gold square with the shape in the middle, which the phone crops to a circle or a rounded square.</p><div class="lib-grid">';
     A.APP_ICONS.forEach(function (ic) {
       out += '<div class="lib-card' + (cur === ic[0] ? " current" : "") + '" data-label="App icon: ' + ic[1] + '"><h4>' + ic[1] + (cur === ic[0] ? ' <span class="tag template">shown now</span>' : "") + '</h4><div style="display:flex;gap:12px;align-items:center;margin:8px 0">' +
         A.appIcon(ic[0], 96) + A.appIcon(ic[0], 56, true) + A.appIcon(ic[0], 36) + '</div><dl><dt>Idea</dt><dd>' + ic[2] + '</dd></dl><p><button class="seg" data-app-icon="' + ic[0] + '" aria-pressed="' + (cur === ic[0]) + '">' + (cur === ic[0] ? "Showing" : "Use in the screens") + "</button></p></div>";
