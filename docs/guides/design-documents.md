@@ -164,6 +164,8 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - An app icon, drawn as SVG, but not copied from Brightspace's (trademarks): four drafts on the design system page, all "Dal" lettering with a rising sun (the owner chose "Half sun": a half sun rising from behind the same simple open book as the fan of rays). Dal's own crest or logo needs Dal's permission first (trademark), so it is not drawn.
 - Courses: cards or a compact list is a setting in a ⋯ menu, not two variants.
 - Profile: settings are rows that open their own pages (not switches on the page), under the big header.
+- The design system has a **List rows** section: six styles for the full-width rows, with a switch that restyles the whole viewer, and
+  other designs for particular uses (decision 0019). `OnboardingScreen` is a first-time walk-through, also opened from Profile.
 - Anything with more than one layout gets a **View** button so it can be switched in the app (decision 0018). Course content nests to any
   depth, and a tab (Work first) can be arranged.
 - Courses are pinned or hidden by holding them (the app ignores Brightspace's pins), and hidden ones fold into a section at the bottom.

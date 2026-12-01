@@ -674,14 +674,89 @@ button.group-title .icon { width: 16px; height: 16px; }
 .dl-file { display: flex; justify-content: space-between; padding: 8px 16px 8px 44px; font-size: var(--text-m); border-top: 1px solid var(--line); }
 .dl-file small { color: var(--muted); }
 .primary-btn.danger { background: var(--danger); color: #fff; }
-.fb-pill { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 8px; background: #242424; color: #fff; border-radius: 999px; padding: 8px 8px 8px 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); max-width: calc(100% - 24px); white-space: nowrap; }
-.fb-text { font-size: var(--text-m); font-weight: 600; }
+.fb-pill { position: absolute; left: 12px; right: 12px; margin: 0 auto; width: fit-content; bottom: 84px; z-index: 4; display: flex; align-items: center; gap: 8px; background: #242424; color: #fff; border-radius: 26px; padding: 8px 8px 8px 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); max-width: calc(100% - 24px); }
+.fb-text { font-size: var(--text-m); font-weight: 600; flex: 1; min-width: 0; line-height: 1.3; }
+.fb-btn { white-space: nowrap; }
 .fb-btn { background: rgba(255, 255, 255, .16); color: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: var(--text-s); }
 .fb-btn.go { background: var(--accent); color: var(--accent-text); }
 .pickable { cursor: crosshair; }
 .pickable:hover { outline: 2px dashed var(--accent-ink); outline-offset: -2px; }
 .picked { outline: 3px solid var(--accent-ink); outline-offset: -3px; }
 .fb-steps { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; font-size: var(--text-m); }
+
+/* ---- round 8: reminders check, feedback dialog, wrapping pill, thin Dal line ---- */
+.rem .check { flex: none; width: 44px; height: 44px; background: none; border: 0; display: grid; place-items: center; padding: 0; }
+.rem .check i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; }
+.fb-dialog { position: relative; padding: 18px 20px 16px; }
+.fb-dialog h2 { margin: 0 32px 10px 0; font-size: var(--text-l); }
+.dlg-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; color: var(--muted); }
+.dlg-x .icon { width: 20px; height: 20px; }
+.fb-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.dal-line { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: var(--surface-2); border: 0; border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 7px 12px 7px 12px; font: inherit; font-size: var(--text-m); color: var(--text); }
+.dal-line .icon { width: 16px; height: 16px; color: var(--accent-ink); }
+.dal-line > span:nth-of-type(1) { flex: 0 1 auto; font-weight: 600; }
+.dal-line .chev { margin-left: auto; }
+
+/* ---- list row styles. The attribute is on the page (the choice) or on a sample (the preview). ---- */
+[data-rows="inset"] .crow, [data-rows="inset"] .todo, [data-rows="inset"] .item, [data-rows="inset"] .news-row, [data-rows="inset"] .course-row, [data-rows="inset"] .rem, [data-rows="inset"] .p-row, [data-rows="inset"] .mod-head, [data-rows="inset"] .gcourse { background: transparent; margin-left: 16px; margin-right: 16px; width: auto; }
+[data-rows="inset"] .crow, [data-rows="inset"] .todo, [data-rows="inset"] .item, [data-rows="inset"] .news-row, [data-rows="inset"] .course-row, [data-rows="inset"] .rem { padding-left: 0; padding-right: 0; }
+[data-rows="inset"] .cbox { background: transparent; border-color: transparent; }
+[data-rows="cards"] .crow, [data-rows="cards"] .todo, [data-rows="cards"] .item, [data-rows="cards"] .news-row, [data-rows="cards"] .course-row, [data-rows="cards"] .rem, [data-rows="cards"] .mod-head { margin: 6px 12px; width: calc(100% - 24px); border: 1px solid var(--line); border-radius: 14px; box-sizing: border-box; }
+[data-rows="cards"] .cbox { background: transparent; border: 0; padding: 2px 0; }
+[data-rows="tiles"] .crow, [data-rows="tiles"] .todo, [data-rows="tiles"] .item, [data-rows="tiles"] .news-row, [data-rows="tiles"] .course-row, [data-rows="tiles"] .rem, [data-rows="tiles"] .mod-head { margin: 6px 12px; width: calc(100% - 24px); border: 0; border-radius: 18px; box-sizing: border-box; box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 1px rgba(128, 128, 128, .08); }
+[data-rows="tiles"] .cbox { background: transparent; border: 0; padding: 2px 0; }
+[data-rows="accent"] .crow, [data-rows="accent"] .todo, [data-rows="accent"] .item, [data-rows="accent"] .news-row, [data-rows="accent"] .course-row, [data-rows="accent"] .rem, [data-rows="accent"] .mod-head { margin: 6px 12px; width: calc(100% - 24px); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; box-sizing: border-box; }
+[data-rows="accent"] .cbox { background: transparent; border: 0; padding: 2px 0; }
+[data-rows="airy"] .crow, [data-rows="airy"] .todo, [data-rows="airy"] .item, [data-rows="airy"] .news-row, [data-rows="airy"] .course-row, [data-rows="airy"] .rem, [data-rows="airy"] .p-row, [data-rows="airy"] .mod-head { background: transparent; border-bottom: 0; padding-top: 14px; padding-bottom: 14px; }
+[data-rows="airy"] .cbox { background: transparent; border-color: transparent; }
+.ro-demo { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; margin: 8px 0; overflow: hidden; }
+.ro-demo .crow { text-align: left; }
+.ro-alts { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin: 8px 0 20px; }
+.ro-alt { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 10px 12px 12px; }
+.ro-alt h4 { margin: 0 0 8px; font-size: var(--text-s); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.ro-stage { background: var(--bg); border-radius: 10px; padding: 8px; }
+.ro-stage .crow, .ro-stage .todo, .ro-stage .news-row, .ro-stage .rem, .ro-stage .course-row, .ro-stage .gitem, .ro-stage .post { width: 100%; }
+.ro-time { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.rt-t { width: 52px; text-align: center; line-height: 1.1; } .rt-t b { display: block; font-size: 17px; } .rt-t small { color: var(--muted); font-size: 11px; }
+.rt-bar { width: 4px; align-self: stretch; border-radius: 2px; }
+.rt-b b { display: block; } .rt-b small { color: var(--muted); font-size: var(--text-s); }
+.ro-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.rc-strip { display: flex; justify-content: space-between; color: #fff; font-size: var(--text-s); font-weight: 700; padding: 6px 12px; }
+.rc-main { padding: 10px 12px; } .rc-main b { display: block; } .rc-main small { color: var(--muted); font-size: var(--text-s); }
+.ro-msg { display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.rm-top { display: flex; gap: 8px; font-size: var(--text-s); color: var(--muted); } .rm-top b { color: var(--text); font-size: var(--text-m); }
+.rm-title { font-weight: 700; margin-top: 2px; } .rm-prev { color: var(--muted); font-size: var(--text-m); margin-top: 2px; }
+.ro-head { display: flex; gap: 10px; align-items: stretch; background: var(--surface); border-radius: 8px; padding: 10px 12px; }
+.rh-bar { width: 4px; border-radius: 2px; } .ro-head small { display: block; color: var(--muted); font-size: var(--text-s); } .ro-head b { font-size: var(--text-l); line-height: 1.25; }
+.ro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.rg-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 2px; justify-items: start; }
+.rg-tile b { font-size: var(--text-m); } .rg-tile small { color: var(--muted); font-size: var(--text-s); }
+.ftile.big { width: 48px; height: 48px; font-size: 12px; margin-bottom: 6px; }
+.ro-chips { display: flex; flex-wrap: wrap; gap: 6px; } .ro-chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: var(--text-s); }
+.ro-ring { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.rr { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--grade) calc(var(--p) * 1%), var(--surface-2) 0); position: relative; flex: none; }
+.rr::after { content: ""; position: absolute; inset: 6px; background: var(--surface); border-radius: 50%; } .rr b { position: relative; z-index: 1; font-size: 13px; }
+.ro-ring b { display: block; } .ro-ring small { color: var(--muted); font-size: var(--text-s); }
+.ro-bar { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; } .rb2-top { display: flex; justify-content: space-between; } .ro-bar small { color: var(--muted); font-size: var(--text-s); } .ro-bar .gbar { margin: 6px 0 4px; }
+.ro-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .rp { aspect-ratio: 1; border-radius: 14px; color: #fff; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; } .rp b { font-size: 13px; } .rp small { font-size: 11px; opacity: .9; }
+.ro-act { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; } .ro-act b { display: block; } .ro-act small { color: var(--muted); font-size: var(--text-s); } .ra-btns { display: flex; gap: 8px; margin-top: 10px; }
+.ro-bubble { display: flex; gap: 8px; align-items: flex-end; } .rb-b { background: var(--surface-2); border-radius: 16px 16px 16px 4px; padding: 8px 12px; } .rb-b b { font-size: var(--text-s); color: var(--muted); } .rb-b p { margin: 2px 0; } .rb-b small { color: var(--muted); font-size: 11px; }
+
+/* ---- onboarding ---- */
+.ob-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; flex: none; }
+.ob-dots { display: flex; gap: 6px; } .ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); } .ob-dots i.past { background: var(--muted); } .ob-dots i.on { background: var(--accent-ink); width: 20px; border-radius: 4px; }
+.ob-content { padding-bottom: 12px; }
+.ob-h { margin: 12px 16px 4px; font-size: 24px; line-height: 1.2; } .ob-p { margin: 0 16px 8px; color: var(--muted); line-height: 1.5; font-size: var(--text-m); }
+.ob-hero { display: grid; place-items: center; padding: 28px 0 8px; } .ob-hero.ok { color: var(--grade); }
+.ob-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 14px; border-top: 1px solid var(--line); background: var(--surface); flex: none; }
+.ob-count { font-size: var(--text-s); color: var(--muted); }
+.ob-chips { border: 0; background: none; flex-wrap: wrap; }
+.ob-prev { margin: 10px 16px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; } .ob-prev small { color: var(--muted); display: block; } .ob-btn { display: inline-block; justify-self: start; border-radius: 999px; padding: 6px 16px; font-weight: 700; }
+.ob-rows { margin: 10px 0; background: var(--bg); padding: 4px 0; }
+.ob-intro { padding-bottom: 8px; } .ob-intro .gbar { margin: 8px 16px 0; }
+.ob-check { align-items: center; gap: 4px; } .ob-check .check { width: 44px; height: 44px; background: none; border: 0; display: grid; place-items: center; padding: 0; flex: none; } .ob-check .check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; color: var(--accent-text); } .ob-check .check.on i { background: var(--grade); border-color: var(--grade); } .ob-check .check .icon { width: 14px; height: 14px; }
+.ob-row { flex: 1; display: flex; align-items: center; gap: 8px; background: none; border: 0; text-align: left; font: inherit; color: inherit; padding: 4px 0; }
+.ob-sum .p-row { padding-top: 10px; padding-bottom: 10px; }
 
 /* ---- GradesScreen: weights ---- */
 .wchip { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
@@ -750,7 +825,12 @@ button.group-title .icon { width: 16px; height: 16px; }
 {"id":"c-r7-38","at":"2026-12-01T15:00:00.000Z","screen":"CourseContentScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I really like this, but sometimes there are sections inside of sections. we need to adapt for that, and I think we just keep adding more of these bars down and down.\n\nI would want it to default to the first subfolder, UNLESS this is the same \"session\"on this course's page.","status":"done","reply":"Done. Content now goes as deep as the course does (the panel's levels control shows one to three). In the strip and picker views each level adds another strip or bar below, and the list and one-at-a-time views nest too. The first section is chosen at every level unless you already chose in this visit, and then it stays where you left it. Choosing a section sends the levels below back to their first. In the viewer, changing any data value counts as a new visit. How long a visit lasts is an open question."},
 {"id":"c-r7-39","at":"2026-12-01T15:00:00.000Z","screen":"CourseWorkScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I should be able to use this to arrange elements in here how I want.","status":"done","reply":"Done. The ⋯ menu on the Work tab has Rearrange this page: the filters move left and right or hide, and the groups move up and down, hide or come back, with Done and Reset. It is meant to be one shared piece used on every tab."},
 {"id":"c-r7-40","at":"2026-12-01T15:00:00.000Z","screen":"CourseWorkScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I also want to find a place where I can put the feedback button on the course page","status":"done","reply":"Done. The feedback bubble is now in the course header, next to the ⋯ menu, on the course home, every course tab and the detail pages. It opens the same point-at-it flow."},
-{"id":"c-r7-41","at":"2026-12-01T15:00:00.000Z","screen":"CourseWorkScreen","view":"interactive","state":"normal","variant":"B","data":{},"target":null,"text":"The two variants you have here, we should be able to switch between in app","status":"done","reply":"Done, and not only on Work. A View ▾ button at the end of the filter row switches the layout in the app, and the choice is kept on the phone. It is on Content, Work, Discussions, Files, News and Grades. The main screens get the same button when they are built."}
+{"id":"c-r7-41","at":"2026-12-01T15:00:00.000Z","screen":"CourseWorkScreen","view":"interactive","state":"normal","variant":"B","data":{},"target":null,"text":"The two variants you have here, we should be able to switch between in app","status":"done","reply":"Done, and not only on Work. A View ▾ button at the end of the filter row switches the layout in the app, and the choice is kept on the phone. It is on Content, Work, Discussions, Files, News and Grades. The main screens get the same button when they are built."},
+{"id":"c-r8-38","at":"2026-12-01T17:00:00.000Z","screen":"RemindersScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Broken","status":"done","reply":"Fixed. The check circle was drawn as a plain grey button, because its style only existed inside Today's rows. It is a proper circle now, and ticking it still removes the reminder."},
+{"id":"c-r8-39","at":"2026-12-01T17:00:00.000Z","screen":"InboxScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Lets have this be just a line banner like it is now, but just a thinner line with just Dal Announcements, with a \"new\" if there is something new","status":"done","reply":"Done. It is a thin one-line banner: \"Dal announcements\" with a New tag when something is new. Tapping it opens the Dal announcements, where the Student supports button now lives."},
+{"id":"c-r8-40","at":"2026-12-01T17:00:00.000Z","screen":"FeedbackModeScreen","view":"interactive","state":"intro","variant":"A","data":{},"target":null,"text":"These are weirdly spaced, and instead of Not Now lets just put an X in the top right, and just have write it myself and Start","status":"done","reply":"Done. The popup has an X in the top right, and only Write it myself (left) and Start (right), spaced evenly."},
+{"id":"c-r8-41","at":"2026-12-01T17:00:00.000Z","screen":"FeedbackModeScreen","view":"interactive","state":"intro","variant":"A","data":{},"target":null,"text":"One thing is that I dont really like the boxey, from left to right of the screen list elements, I feel they look old, and not great to look at, but I agree that most of those types of elements should look similar, so in the design system I want you to create some more options for these left to right box elements and different ways we could have them designed. I also think it would be fine to have specific designs for specific uses of these boxey elements, so bring those up too if you have ideas.","status":"done","reply":"Done. The design system has a new List rows section. First, six styles for the full-width rows (lines as now, inset lines, cards, soft tiles, accent edge, airy), with a switch that restyles every list in every screen so each can be judged in context. Then specific designs for specific uses, two or three each: a due item (check row, time block, course strip card), an announcement (row, message card, headline strip), a file (row, grid of tiles, chips), a grade (row, score ring, bar row), a course (banner card, compact row, poster tiles), a reminder (row, action card) and a discussion post (row, chat bubble). My suggestion is to try Cards or Inset lines in context first."},
+{"id":"c-r8-42","at":"2026-12-01T17:00:00.000Z","screen":"FeedbackModeScreen","view":"interactive","state":"pick","variant":"A","data":{},"target":null,"text":"it is okay to have this wrap","status":"done","reply":"Done. The floating pill now wraps onto a second line when the text is long."}
 ]</script>
 
 <script>
@@ -784,6 +864,8 @@ button.group-title .icon { width: 16px; height: 16px; }
   var systemScreen = { name: "DesignSystem", folder: "", controls: [], states: [{ id: "page", label: "Page" }], variants: [{ id: "-", label: "-" }], ui: function () { return {}; } };
   var ICON_LIBS = ["ionicons", "lucide", "material"];
   var iconLib = "ionicons";   // which icon library every screen draws with (chosen on the design system page)
+  var ROW_STYLES = ["lines", "inset", "cards", "tiles", "accent", "airy"];
+  var rowStyle = "lines";   // how list rows look in every screen (chosen on the design system page)
   var appIconChoice = "half";    // which app icon concept is shown (chosen on the design system page)
   function byName(name) { if (name === "DesignSystem") { return systemScreen; } return screens.filter(function (s) { return s.name === name; })[0]; }
 
@@ -793,7 +875,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     try {
       var slim = {};
       Object.keys(sessions).forEach(function (n) { slim[n] = { state: sessions[n].state, variant: sessions[n].variant, data: sessions[n].data }; });
-      localStorage.setItem(KEY, JSON.stringify({ theme: theme, iconLib: iconLib, appIcon: appIconChoice, hues: (window.Design && Design.ui && Design.ui.hues) || {}, sessions: slim }));
+      localStorage.setItem(KEY, JSON.stringify({ theme: theme, iconLib: iconLib, rowStyle: rowStyle, appIcon: appIconChoice, hues: (window.Design && Design.ui && Design.ui.hues) || {}, sessions: slim }));
     } catch (e) { /* fine */ }
   }
   function session(screen) {
@@ -812,12 +894,14 @@ button.group-title .icon { width: 16px; height: 16px; }
   // ---- theme
   function applyTheme() {
     if (theme === "system") { root.removeAttribute("data-theme"); } else { root.setAttribute("data-theme", theme); }
+    root.setAttribute("data-rows", rowStyle);
     document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme)); });
   }
   function setTheme(t) {
     theme = t; applyTheme(); save();
     if (route.page === "system") { var y = window.scrollY; renderRoute(); window.scrollTo(0, y); }   // the design system page shows theme values
   }
+  function setRowStyle(r) { if (ROW_STYLES.indexOf(r) === -1) { return; } rowStyle = r; save(); var y = window.scrollY; renderRoute(); window.scrollTo(0, y); }
   function setIconLib(lib) { if (ICON_LIBS.indexOf(lib) === -1) { return; } iconLib = lib; save(); var y = window.scrollY; renderRoute(); window.scrollTo(0, y); }
 
   // ---- toast and navigation between screens
@@ -1207,7 +1291,7 @@ button.group-title .icon { width: 16px; height: 16px; }
   // ---- events (one listener for each kind, using attributes)
   document.addEventListener("click", function (event) {
     var t = event.target;
-    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-jump],[data-app-icon],[data-hold-preview],[data-press-preview]");
+    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-row-style],[data-jump],[data-app-icon],[data-hold-preview],[data-press-preview]");
     if (!el) { return; }
     var screen = route.name ? byName(route.name) : null;
     if (el.hasAttribute("data-press-preview")) { pressPreview = !pressPreview; var yp = window.scrollY; renderRoute(); window.scrollTo(0, yp); return; }
@@ -1215,6 +1299,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (el.dataset.cm !== undefined) { commentAction(el); return; }
     if (el.dataset.jump) { event.preventDefault(); var jumpTo = document.getElementById(el.dataset.jump); if (jumpTo) { jumpTo.scrollIntoView({ block: "start" }); } return; }
     if (el.dataset.iconLib) { setIconLib(el.dataset.iconLib); return; }
+    if (el.dataset.rowStyle) { setRowStyle(el.dataset.rowStyle); return; }
     if (el.dataset.appIcon) { appIconChoice = el.dataset.appIcon; save(); var yy = window.scrollY; renderRoute(); window.scrollTo(0, yy); return; }
     if (el.dataset.act !== undefined) {
       var phone = el.closest("[data-phone]"); var sc = phone && byName(phone.dataset.screen);
@@ -1275,6 +1360,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     esc: esc,
     getIconLib: function () { return iconLib; },
     getAppIcon: function () { return appIconChoice; },
+    getRowStyle: function () { return rowStyle; },
     saveState: function () { save(); },
     sessionOf: function (name) { var sc = byName(name); return sc ? session(sc) : null; },
     // Lets a screen that is a step-by-step flow move itself to another state (the panel's state buttons follow).
@@ -1282,7 +1368,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     // For Claude: Design.comments.json() returns every comment as JSON, Design.comments.markdown() the open ones as text.
     comments: { all: allComments, json: function () { return JSON.stringify(allComments(), null, 2); }, markdown: function () { return commentsMarkdown(true); } },
     start: function () {
-      var s = saved(); theme = s.theme || "system"; if (ICON_LIBS.indexOf(s.iconLib) !== -1) { iconLib = s.iconLib; } if (["fan", "half", "horizon", "full"].indexOf(s.appIcon) !== -1) { appIconChoice = s.appIcon; } if (Design.ui) { Design.ui.hues = s.hues || {}; }
+      var s = saved(); theme = s.theme || "system"; if (ICON_LIBS.indexOf(s.iconLib) !== -1) { iconLib = s.iconLib; } if (ROW_STYLES.indexOf(s.rowStyle) !== -1) { rowStyle = s.rowStyle; } if (["fan", "half", "horizon", "full"].indexOf(s.appIcon) !== -1) { appIconChoice = s.appIcon; } if (Design.ui) { Design.ui.hues = s.hues || {}; }
       route = parse(location.hash);
       renderRoute();
     }
@@ -1603,6 +1689,7 @@ Design.screen({
           navRow("moon", "Appearance", appr.ui.theme, "AppearanceScreen") +
           navRow("assignment", "Downloads", ({ app: "In the app", phone: "On the phone" })[Design.sessionOf("DownloadsScreen").ui.mode] || "Not set", "DownloadsScreen") +
           navRow("forum", "Send feedback", "", "FeedbackScreen") +
+          navRow("refresh", "Set up the app again", "", "OnboardingScreen") +
           navRow("info", "About", "", "AboutScreen") +
           '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
       }
@@ -2422,7 +2509,7 @@ Design.screen({
       html += '<div class="chips">' + CHIPS.map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn" data-act="markAll">Mark all read</button></div>';
       html += '<div class="content">';
       if ((st === "normal" || st === "offline") && ui.filter !== "dal") {
-        html += '<div class="dal-card"><div class="dal-top"><span class="dal-badge">' + A.icon("school") + '</span><div class="dal-main"><b>From Dal</b><small>' + DAL.filter(function (x) { return x[2]; }).length + ' new university announcements</small></div><button class="text-btn small" data-act="filter" data-arg="dal">See all</button></div><div class="dal-row">' + DAL[0][0] + '</div><div class="dal-actions"><button class="seg" data-act="supports">' + A.icon("info") + " Student supports</button></div></div>";
+        html += '<button class="dal-line" data-act="filter" data-arg="dal">' + A.icon("school") + "<span>Dal announcements</span>" + (DAL.some(function (x) { return x[2]; }) ? '<span class="pill new">New</span>' : "") + '<span class="chev">' + A.icon("forward") + "</span></button>";
       }
       if (ui.filter === "dal" && (st === "normal" || st === "offline")) { html += '<div class="group-title">University announcements</div>' + DAL.map(dalRow).join("") + '<div style="padding:12px 16px"><button class="seg" data-act="supports">' + A.icon("info") + " Student supports</button></div>"; }
       else if (st === "loading") { for (var g = 0; g < 2; g++) { html += A.skel.title(); for (var k = 0; k < 3; k++) { html += A.skel.news(g * 3 + k, compact); } } }
@@ -3273,7 +3360,7 @@ Design.screen({
       html += '<div class="fb-pill">' + (st === "pick" ? '<span class="fb-text">Tap what you want to comment on</span>' + (n ? '<button class="fb-btn go" data-act="ready">Send ' + n + "</button>" : "") + '<button class="fb-btn" data-act="cancel">' + (n ? "Done" : "Cancel") + "</button>" : '<span class="fb-text">' + n + " comment" + (n === 1 ? "" : "s") + '</span><button class="fb-btn" data-act="more">Add another</button><button class="fb-btn go" data-act="send">Send</button>') + "</div>";
     }
     if (st === "intro") {
-      html += '<div class="scrim"><div class="backdrop"></div><div class="dialog"><h2 style="margin:0 0 8px">Here\'s how to give feedback</h2><ol class="fb-steps"><li>Press <b>Start</b>.</li><li><b>Tap anything</b> in the app that you want to comment on.</li><li>Say what is wrong, or what you would like instead.</li><li>Add as many as you like, then <b>send them all at once</b>.</li></ol><div class="actions"><button class="text-btn" data-goto="FeedbackScreen">Write it myself</button><button class="text-btn" data-act="cancel">Not now</button><button class="primary-btn" data-act="start" style="margin:0">Start</button></div></div></div>';
+      html += '<div class="scrim"><div class="backdrop"></div><div class="dialog fb-dialog"><button class="dlg-x" data-act="cancel" aria-label="Close">' + A.icon("close") + '</button><h2>Here\'s how to give feedback</h2><ol class="fb-steps"><li>Press <b>Start</b>.</li><li><b>Tap anything</b> in the app that you want to comment on.</li><li>Say what is wrong, or what you would like instead.</li><li>Add as many as you like, then <b>send them all at once</b>.</li></ol><div class="fb-actions"><button class="text-btn" data-goto="FeedbackScreen">Write it myself</button><button class="primary-btn" data-act="start" style="margin:0">Start</button></div></div></div>';
     }
     if (st === "comment") {
       html += A.sheet("About: " + ui.picked, '<input class="note-input" type="text" placeholder="What is wrong, or what would you like instead?"><div class="p-note" style="padding:0 16px 8px">The app records the screen and what you tapped, never your grades or names.</div><div class="actions"><button class="text-btn" data-act="skip">Cancel</button><button class="primary-btn" data-act="add" style="margin:0">Add comment</button></div>');
@@ -3598,6 +3685,77 @@ Design.screen({
     '<h2>Open questions</h2><ul><li>Should links inside the text open in the phone\'s browser, or the web view?</li></ul>'
 });
 
+/* ---- screens/OnboardingScreen  (mirrors src/screens/OnboardingScreen.tsx) ---- */
+(function () {
+  var STEPS = [["welcome", "1. Welcome"], ["theme", "2. Theme and colours"], ["text", "3. Text and lists"], ["layout", "4. Your layout"], ["downloads", "5. Downloads"], ["alerts", "6. Alerts"], ["privacy", "7. Privacy"], ["done", "8. All set"]];
+  var DEFAULTS = { theme: "System", accent: null, size: 1, font: 0, rows: 0, start: 0, coursesAs: 0, tabLabels: 0, content: 0, dl: 0, wifi: true, due: true, grades: true, news: true, remind: true, censor: false, hideNotif: true, blur: false };
+  var OPT = { font: ["Phone default", "Serif", "Easy to read"], rows: ["Lines", "Cards", "Soft tiles", "Accent edge"], start: ["Today", "Courses", "Grades", "Inbox"], coursesAs: ["Cards", "Compact list"], tabLabels: ["Always", "Selected only", "Never"], content: ["List", "One at a time", "Sliding strip", "Picker"], dl: ["Ask me later", "In the app only", "Save to my phone"] };
+  var CHECKLIST = [["Appearance", "Theme, colours, text, spacing, dates", "AppearanceScreen", "moon"], ["Downloads", "Where files go when you open them", "DownloadsScreen", "assignment"], ["Notifications", "What can ring, and when", "NotificationSettingsScreen", "bell"], ["Privacy", "Censor mode and hiding grades", "AppearanceScreen", "lock"], ["Your course colours", "Pick a colour for each course", "CoursesScreen", "courses"]];
+  Design.screen({
+    name: "OnboardingScreen", folder: "screens",
+    summary: "A first-time walk-through that sets the app up the way you like. Opened after the first sign-in, and from Profile any time.",
+    states: STEPS.map(function (s) { return { id: s[0], label: s[1] }; }),
+    variants: [{ id: "A", label: "A: guided pages, one at a time" }, { id: "B", label: "B: a checklist of the real settings pages" }],
+    controls: [],
+    ui: function () { return { v: {}, done: {} }; },
+    render: function (c) {
+      var A = Design.ui, ui = c.ui, st = c.state, V = ui.v, b = c.variant === "B";
+      function get(k) { return V[k] !== undefined ? V[k] : DEFAULTS[k]; }
+      function opts(k) { return '<div class="chips ob-chips">' + OPT[k].map(function (o, i) { return '<button class="chip" data-act="pick" data-arg="' + k + ":" + i + '" aria-pressed="' + (get(k) === i) + '">' + o + "</button>"; }).join("") + "</div>"; }
+      function tog(k, label, sub) { return '<div class="p-row"><span class="p-label">' + label + (sub ? '<span class="p-sub">' + sub + "</span>" : "") + "</span>" + A.switchHtml(get(k), "tog", k, label) + "</div>"; }
+      function head(t, sub) { return '<h1 class="ob-h">' + t + '</h1><p class="ob-p">' + sub + "</p>"; }
+      if (b) {
+        var n = CHECKLIST.filter(function (x, i) { return ui.done[i]; }).length;
+        var html = A.topBar({ kind: "pushed", title: "Set up NoPulse", back: "ProfileScreen", action: '<button class="text-btn" data-goto="TodayScreen">Skip</button>' }) + '<div class="content"><div class="ob-intro">' + head("Make it yours", "Open each page, choose what you want, and tick it off. Nothing is required, and everything can be changed later.") + '<div class="gbar"><i style="width:' + (100 * n / CHECKLIST.length) + '%"></i></div><div class="p-note" style="padding:6px 0 0">' + n + " of " + CHECKLIST.length + " done</div></div>";
+        html += CHECKLIST.map(function (x, i) { return '<div class="p-row ob-check"><button class="check' + (ui.done[i] ? " on" : "") + '" data-act="tick" data-arg="' + i + '" aria-label="Mark done"><i>' + (ui.done[i] ? A.icon("check") : "") + '</i></button><button class="ob-row" data-goto="' + x[2] + '"><span class="p-label">' + x[0] + '<span class="p-sub">' + x[1] + "</span></span>" + A.icon("forward") + "</button></div>"; }).join("");
+        return html + '<div style="padding:16px"><button class="primary-btn" style="margin:0;width:100%" data-goto="TodayScreen">' + (n === CHECKLIST.length ? "Open NoPulse" : "Finish later") + "</button></div></div>";
+      }
+      var i = STEPS.map(function (s) { return s[0]; }).indexOf(st), first = i === 0, last = i === STEPS.length - 1;
+      var html2 = '<div class="ob-top"><span class="ob-dots">' + STEPS.map(function (s, k) { return '<i class="' + (k === i ? "on" : k < i ? "past" : "") + '"></i>'; }).join("") + '</span><button class="text-btn small" data-goto="TodayScreen">Skip setup</button></div><div class="content ob-content">';
+      if (st === "welcome") {
+        html2 += '<div class="ob-hero">' + A.appIcon(null, 96) + "</div>" + head("Let's set NoPulse up", "A few quick choices, so the app looks and works the way you like. It takes about two minutes, and you can change any of it later in Profile.");
+      } else if (st === "theme") {
+        var acc = get("accent") === null ? "#FFD400" : "hsl(" + get("accent") + " 62% 42%)", accText = get("accent") === null ? "#242424" : "#fff", dark = get("theme") === "Dark";
+        html2 += head("Theme and colours", "Light, dark, or follow your phone, and a colour for buttons and highlights.") + '<div class="segmented ap-seg">' + ["System", "Light", "Dark"].map(function (t) { return '<button data-act="theme" data-arg="' + t + '" aria-pressed="' + (get("theme") === t) + '">' + t + "</button>"; }).join("") + "</div>" + A.swatches(get("accent"), "accent", "a") +
+          '<div class="ob-prev" style="background:' + (get("theme") === "System" ? "var(--surface)" : dark ? "#232323" : "#fff") + ";color:" + (get("theme") === "System" ? "var(--text)" : dark ? "#f2f2f2" : "#1d1d1d") + '"><b>Today</b><div>Assignment 3 <small>SMPL 3101 · Tomorrow</small></div><span class="ob-btn" style="background:' + acc + ";color:" + accText + '">Mark done</span></div>';
+      } else if (st === "text") {
+        html2 += head("Text and lists", "How big the text is, and how lists look.") + '<div class="group-title">Text size</div><div class="segmented ap-seg">' + ["S", "M", "L", "XL", "XXL"].map(function (t, k) { return '<button data-act="size" data-arg="' + k + '" aria-pressed="' + (get("size") === k) + '" style="font-size:' + (11 + k * 2) + 'px">A</button>'; }).join("") + '</div><div class="group-title">Font</div>' + opts("font") + '<div class="group-title">How lists look</div>' + opts("rows") +
+          '<div class="ob-rows" data-rows="' + ["lines", "cards", "tiles", "accent"][get("rows")] + '"><div class="crow"><span class="ftile" data-t="task">TASK</span><span class="crow-main"><div class="crow-title">Assignment 3</div><div class="crow-sub">SMPL 3101 · Tomorrow</div></span><span class="pill due">Soon</span></div><div class="crow"><span class="ftile" data-t="quiz">QUIZ</span><span class="crow-main"><div class="crow-title">Quiz 4</div><div class="crow-sub">DRHS 2400 · Friday</div></span></div></div>';
+      } else if (st === "layout") {
+        html2 += head("Your layout", "Where the app opens, and how the main things are shown.") + '<div class="group-title">Open the app on</div>' + opts("start") + '<div class="group-title">Courses are shown as</div>' + opts("coursesAs") + '<div class="group-title">Labels under the bottom tabs</div>' + opts("tabLabels") + '<div class="group-title">Course content</div>' + opts("content") + '<div class="p-note">Each course page can also be rearranged later, from its ⋯ menu.</div>';
+      } else if (st === "downloads") {
+        html2 += head("Downloads", "When you open a file from a course, should it stay in the app, or be saved on your phone?") + '<div class="ob-choices">' + OPT.dl.map(function (o, k) { return '<button class="p-row" data-act="pick" data-arg="dl:' + k + '"><span class="p-label">' + o + '<span class="p-sub">' + ["You will be asked the first time you open one", "Kept inside NoPulse. Other apps cannot see them.", "In the Downloads folder, so other apps can open them."][k] + "</span></span>" + (get("dl") === k ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>"; }).join("") + "</div>" + tog("wifi", "Only download on Wi-Fi", "Saves your mobile data");
+      } else if (st === "alerts") {
+        html2 += head("Alerts", "What may ring on your phone. You decide, and they stay on this phone.") + tog("due", "Things due soon") + tog("grades", "New grades") + tog("news", "New announcements") + tog("remind", "My reminders") + '<div style="padding:12px 16px"><button class="seg" data-act="perm">Allow notifications on this phone</button><div class="p-note" style="padding:6px 0 0">Android asks for permission once. You can say no and still use everything else.</div></div>';
+      } else if (st === "privacy") {
+        html2 += head("Privacy", "Grades can be private. Choose how careful the app should be.") + tog("censor", "Start Grades in Censor mode", "Marks stay hidden until you tap them") + tog("hideNotif", "Hide grades in notifications until opened") + tog("blur", "Hide the app in the recent apps view", "Shows a blank card instead");
+      } else {
+        html2 += '<div class="ob-hero ok">' + A.icon("check", { size: 44 }) + "</div>" + head("You're all set", "Here is what you chose. All of it can be changed in Profile.") + '<div class="ob-sum">' + [["Theme", get("theme")], ["Text size", ["Small", "Default", "Large", "Extra large", "Huge"][get("size")]], ["Lists", OPT.rows[get("rows")]], ["Opens on", OPT.start[get("start")]], ["Courses", OPT.coursesAs[get("coursesAs")]], ["Files", OPT.dl[get("dl")]], ["Censor mode", get("censor") ? "On" : "Off"]].map(function (r) { return '<div class="p-row"><span class="p-label">' + r[0] + '</span><span class="p-val">' + r[1] + "</span></div>"; }).join("") + "</div>";
+      }
+      html2 += "</div>" + '<div class="ob-foot">' + (first ? "<span></span>" : '<button class="text-btn" data-act="back">Back</button>') + '<span class="ob-count">' + (i + 1) + " of " + STEPS.length + "</span>" + '<button class="primary-btn" style="margin:0" data-act="' + (last ? "finish" : "next") + '">' + (first ? "Start" : last ? "Open NoPulse" : "Next") + "</button></div>";
+      return html2;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg, ids = STEPS.map(function (s) { return s[0]; });
+      var sess = Design.sessionOf("OnboardingScreen");
+      if (a === "next" || a === "back") { var k = ids.indexOf(sess.state) + (a === "next" ? 1 : -1); Design.setScreenState("OnboardingScreen", ids[Math.max(0, Math.min(ids.length - 1, k))]); }
+      else if (a === "finish") { c.goto("TodayScreen"); }
+      else if (a === "pick") { var p = id.split(":"); ui.v[p[0]] = parseInt(p[1], 10); }
+      else if (a === "tog") { ui.v[id] = !(ui.v[id] !== undefined ? ui.v[id] : DEFAULTS[id]); }
+      else if (a === "theme") { ui.v.theme = id; }
+      else if (a === "size") { ui.v.size = parseInt(id, 10); }
+      else if (a === "accent") { var q = id.split(":"); ui.v.accent = q[1] === "auto" ? null : parseInt(q[1], 10); }
+      else if (a === "tick") { ui.done[id] = !ui.done[id]; }
+      else if (a === "perm") { c.toast("Would show Android's permission question for notifications"); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>A walk-through for a first-time user, so the app is set up the way they like before they use it, and nothing has to be hunted for in Profile. It opens <b>after the first sign-in</b>, and any time from <b>Profile, Set up the app again</b> (decision 0019). It can be skipped at any step, and every choice is the same one the real settings pages have.</p>' +
+      '<h2>Variant A: guided pages</h2><p>Eight short pages with progress dots, Back and Next:</p><ol><li><b>Welcome.</b> What this is and that it takes about two minutes.</li><li><b>Theme and colours.</b> Light, dark or system, and the accent colour, with a live sample.</li><li><b>Text and lists.</b> Text size, font, and <b>how lists look</b> (the row styles in the design system), with a sample.</li><li><b>Your layout.</b> Which screen opens first, Courses as cards or a list, tab labels, and the course content view.</li><li><b>Downloads.</b> Keep files in the app or save them to the phone, and Wi-Fi only.</li><li><b>Alerts.</b> What may ring, with the Android permission question (the app asks only here, and only if the person agrees).</li><li><b>Privacy.</b> Censor mode, hiding grades in notifications, and hiding the app in recents.</li><li><b>All set.</b> A summary of what was chosen.</li></ol>' +
+      '<h2>Variant B: a checklist</h2><p>One page that lists the <b>real settings pages</b> (Appearance, Downloads, Notifications, Privacy, course colours). Tapping a row opens that page, and each can be ticked off. Better for a returning person who only wants to change one thing, and the way <b>Profile, Set up the app again</b> would work.</p>' +
+      '<h2>Open questions</h2><ul><li>Variant A for the first time and B from Profile, or one of them for both?</li><li>Which steps are worth keeping? Anything missing (language, signing in to a calendar)?</li><li>Should the first-time version also say, plainly, that the app is unofficial and where the data goes (the same words as About)?</li></ul>'
+  });
+})();
+
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
   var REPO = "github.com/JaxsonYorke/NoPulse";
@@ -3832,11 +3990,53 @@ Design.screen({
     return out + "</div><h3>Open decisions</h3><ul><li>Which concept?</li><li>Gold square, or a charcoal one with a gold shape?</li><li>These are first drafts for direction. A final icon would be drawn properly in a design tool.</li></ul>";
   }
 
+  // ---- list rows: six ways every row in the app could be drawn, and specific designs for specific uses
+  function rowsSection() {
+    var cur = Design.getRowStyle(), A = Design.ui;
+    var STYLES = [["lines", "Lines", "Full-width rows divided by thin lines. What the app has now."], ["inset", "Inset lines", "No row background, and lines that stop short of the edges. Quieter."], ["cards", "Cards", "Each row is its own rounded card with a thin border."], ["tiles", "Soft tiles", "Each row floats as a soft tile with a faint shadow."], ["accent", "Accent edge", "Rounded rows with a coloured bar on the left."], ["airy", "Airy", "No lines or boxes, only space between rows."]];
+    var sample = '<div class="cbox">' + [["task", "Assignment 3", "SMPL 3101 · Tomorrow, 11:59 PM", '<span class="pill due">Soon</span>'], ["quiz", "Quiz 4", "DRHS 2400 · Friday, 9:00 AM", ""], ["pdf", "Lecture 6 slides.pdf", "Week 3 · 3.1 MB", ""]].map(function (r) { return '<div class="crow">' + Design.fileTile(r[0]) + '<span class="crow-main"><div class="crow-title">' + r[1] + '</div><div class="crow-sub">' + r[2] + "</div></span>" + r[3] + "</div>"; }).join("") + "</div>";
+    var out = '<p class="note">The rows that run from the left of the screen to the right can be drawn many ways. Switch the style below and <b>every list in every screen of this viewer changes</b>, so each can be judged in context. The second half shows other designs for particular uses.</p><div class="lib-grid">';
+    STYLES.forEach(function (st) {
+      out += '<div class="lib-card' + (cur === st[0] ? " current" : "") + '" data-label="List style: ' + st[1] + '"><h4>' + st[1] + (cur === st[0] ? ' <span class="tag template">shown now</span>' : "") + '</h4><div class="ro-demo" data-rows="' + st[0] + '">' + sample + '</div><dl><dt>Idea</dt><dd>' + st[2] + '</dd></dl><p><button class="seg" data-row-style="' + st[0] + '" aria-pressed="' + (cur === st[0]) + '">' + (cur === st[0] ? "Showing" : "Use in the screens") + "</button></p></div>";
+    });
+    out += "</div>";
+    var hue = 0;
+    function use(title, note, alts) { return "<h3>" + title + '</h3><p class="note">' + note + '</p><div class="ro-alts">' + alts.map(function (a) { return '<div class="ro-alt" data-label="' + title + ": " + a[0] + '"><h4>' + a[0] + '</h4><div class="ro-stage">' + a[1] + "</div></div>"; }).join("") + "</div>"; }
+    out += "<h3>Specific uses</h3>";
+    out += use("Due item", "What is due and when. The check circle is the main action.", [
+      ["A: check row (now)", '<div class="todo"><button class="check"><i></i></button><div class="todo-body"><div class="todo-title">Assignment 3</div><div class="todo-meta"><span class="cdot"><i style="background:hsl(0 48% 45%)"></i>SMPL 3101</span><span>Assignment</span></div></div><span class="todo-when soon">Tomorrow</span></div>'],
+      ["B: time block", '<div class="ro-time"><div class="rt-t"><b>11:59</b><small>PM</small></div><span class="rt-bar" style="background:hsl(0 48% 45%)"></span><div class="rt-b"><b>Assignment 3</b><small>SMPL 3101 · Tomorrow</small></div></div>'],
+      ["C: course strip card", '<div class="ro-card"><div class="rc-strip" style="background:hsl(0 48% 38%)"><span>SMPL 3101</span><span>Tomorrow, 11:59 PM</span></div><div class="rc-main"><b>Assignment 3</b><small>Not submitted · 10% of grade</small></div></div>']]);
+    out += use("Announcement", "A message from an instructor. Unread should be obvious.", [
+      ["A: list row (now)", '<div class="news-row unread"><div class="news-main"><div class="news-top"><i class="dot" style="background:hsl(0 48% 45%)"></i><span>SMPL 3101</span><span class="when">2h</span></div><div class="news-title">Midterm room has changed</div><div class="news-prev">The midterm will now be held in the larger lecture hall.</div></div></div>'],
+      ["B: message card", '<div class="ro-msg"><span class="av">PR</span><div><div class="rm-top"><b>Prof. Rivera</b><span>2h</span></div><div class="rm-title">Midterm room has changed</div><div class="rm-prev">The midterm will now be held in the larger lecture hall on the second floor.</div></div></div>'],
+      ["C: headline strip", '<div class="ro-head"><span class="rh-bar" style="background:hsl(0 48% 45%)"></span><div><small>SMPL 3101 · 2h ago</small><b>Midterm room has changed</b></div></div>']]);
+    out += use("File", "A file you may want to open, and whether it is on the phone.", [
+      ["A: row with tile (now)", '<div class="crow">' + Design.fileTile("pdf") + '<span class="crow-main"><div class="crow-title">Syllabus.pdf</div><div class="crow-sub">Week 1 · 420 KB · today</div></span><span class="on-phone">' + A.icon("check") + "</span></div>"],
+      ["B: grid of tiles", '<div class="ro-grid">' + [["pdf", "Syllabus.pdf", "420 KB"], ["sld", "Lecture 1.pptx", "3.1 MB"], ["doc", "Lab 1.docx", "90 KB"], ["xls", "Data set.xlsx", "560 KB"]].map(function (f) { return '<div class="rg-tile">' + Design.fileTile(f[0]).replace("ftile", "ftile big") + "<b>" + f[1] + "</b><small>" + f[2] + "</small></div>"; }).join("") + "</div>"],
+      ["C: compact chips", '<div class="ro-chips">' + ["Syllabus.pdf", "Lecture 1.pptx", "Lab 1.docx", "Data set.xlsx"].map(function (n) { return '<span class="ro-chip">' + n + "</span>"; }).join("") + "</div>"]]);
+    out += use("Grade", "A score, what it counts for, and how you did.", [
+      ["A: row (now)", '<div class="gitem"><span class="gi-name">Assignment 3</span><span class="wchip">10%</span><span class="gi-score">41 / 50</span><span class="gi-sub">82% · A-</span></div>'],
+      ["B: score ring", '<div class="ro-ring"><span class="rr" style="--p:82"><b>82%</b></span><div><b>Assignment 3</b><small>41 / 50 · A- · counts for 10%</small></div></div>'],
+      ["C: bar row", '<div class="ro-bar"><div class="rb2-top"><b>Assignment 3</b><span>41 / 50</span></div><div class="gbar"><i style="width:82%"></i></div><small>10% of grade · A-</small></div>']]);
+    out += use("Course", "One course in the Courses list.", [
+      ["A: banner card (now)", '<div class="course-card" style="margin:0;width:100%"><div class="cc-banner" style="background:hsl(0 48% 38%)"><span>SMPL 3101</span></div><div class="cc-body" style="display:block"><div class="cc-name">Sample Course</div><div class="cc-term">Fall 2026</div></div></div>'],
+      ["B: compact row", '<div class="course-row"><span class="cr-tile" style="background:hsl(0 48% 38%)">SMPL</span><span class="cr-main"><span class="cr-name">Sample Course</span><span class="cr-sub">SMPL 3101 · Fall 2026</span></span><span class="pill due">1 due</span></div>'],
+      ["C: poster tiles", '<div class="ro-posters">' + [[0, "SMPL 3101", "Sample Course"], [150, "EXST 2000", "Example Studies"], [215, "FKSC 3000", "Fake Science"]].map(function (c) { return '<div class="rp" style="background:hsl(' + c[0] + ' 48% 38%)"><b>' + c[1] + "</b><small>" + c[2] + "</small></div>"; }).join("") + "</div>"]]);
+    out += use("Reminder", "Something you asked to be reminded about.", [
+      ["A: row (now)", '<div class="rem"><button class="check"><i></i></button><div class="rem-body"><div class="rem-title">Submit Assignment 3</div><div class="rem-meta"><span>Today, 6:00 PM</span></div></div></div>'],
+      ["B: action card", '<div class="ro-act"><b>Submit Assignment 3</b><small>Today, 6:00 PM · SMPL 3101</small><div class="ra-btns"><button class="seg" aria-pressed="true">Done</button><button class="seg">Snooze 1 hour</button></div></div>']]);
+    out += use("Discussion post", "A message in a thread.", [
+      ["A: post row (now)", '<div class="post"><span class="av">JP</span><div class="post-main"><div class="post-top"><b>Jordan P.</b><span>2h ago</span></div><div class="post-text">Where do I find the template?</div></div></div>'],
+      ["B: chat bubble", '<div class="ro-bubble"><span class="av">JP</span><div class="rb-b"><b>Jordan P.</b><p>Where do I find the template?</p><small>2h · 3 replies</small></div></div>']]);
+    return out + "<h3>Open decisions</h3><ul><li>Which style should be the default, and should it be a setting (it is in the onboarding and the Appearance page)?</li><li>Which of the specific designs should replace the plain row for its use?</li></ul>";
+  }
+
   Design.systemPage = function () {
     return '<div class="ds"><div class="screen-title"><h1>Design system <span class="tag template">DRAFT</span></h1></div>' +
-      '<div class="ds-sec"><p class="note">Everything here is a proposal for you to react to. Press <b>Add comment</b> (left) and click any swatch, icon, type sample or component. Jump to: <a href="#" data-jump="ds-icons">Icons</a> · <a href="#" data-jump="ds-colors">Colors</a> · <a href="#" data-jump="ds-type">Type</a> · <a href="#" data-jump="ds-space">Spacing</a> · <a href="#" data-jump="ds-appicon">App icon</a> · <a href="#" data-jump="ds-comp">Components</a></p></div>' +
+      '<div class="ds-sec"><p class="note">Everything here is a proposal for you to react to. Press <b>Add comment</b> (left) and click any swatch, icon, type sample or component. Jump to: <a href="#" data-jump="ds-icons">Icons</a> · <a href="#" data-jump="ds-colors">Colors</a> · <a href="#" data-jump="ds-type">Type</a> · <a href="#" data-jump="ds-space">Spacing</a> · <a href="#" data-jump="ds-rows">List rows</a> · <a href="#" data-jump="ds-appicon">App icon</a> · <a href="#" data-jump="ds-comp">Components</a></p></div>' +
       section("ds-icons", "Icon library", iconLibrarySection()) + section("ds-colors", "Colors", colorsSection()) + section("ds-type", "Typography", typeSection()) +
-      section("ds-space", "Spacing and shape", spacingSection()) + section("ds-appicon", "App icon", appIconSection()) + section("ds-comp", "Components", componentsSection()) + "</div>";
+      section("ds-space", "Spacing and shape", spacingSection()) + section("ds-rows", "List rows", rowsSection()) + section("ds-appicon", "App icon", appIconSection()) + section("ds-comp", "Components", componentsSection()) + "</div>";
   };
 })();
 
