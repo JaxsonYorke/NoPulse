@@ -46,6 +46,7 @@ Comments are written in the page, on the thing they are about.
 - Each comment records where it was made: screen, view, state, variant, the changed data values, and the
   element (its text and a path to it), so it can be reproduced. Comments can be marked **Done**, reopened,
   deleted, or jumped to with **Go to** (it restores the state, variant and data and outlines the element).
+- The comment controls are at the **top** of the left panel (above State), and the screen's own comments fold under them.
 - **Comments** in the sidebar lists all of them, with open count, and has a box of text to copy.
 
 How Claude reads them (nothing to run or send):

@@ -99,6 +99,8 @@ button { cursor: pointer; }
 @media (min-width: 1500px) { .sv:not(.states) .notes { grid-column: auto; } }
 @media (max-width: 1499px) { .sv:not(.states) { grid-template-columns: 260px minmax(0, 1fr); } }
 @media (max-width: 760px) { .sv, .sv.states, .sv:not(.states) { grid-template-columns: minmax(0, 1fr); } .sv .phone-col { order: -1; } }
+.cm-list summary { cursor: pointer; padding: 8px 0; font-size: var(--text-s); font-weight: 700; color: var(--muted); }
+.panel-rule { border: 0; border-top: 1px solid var(--line); margin: 14px 0 0; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 4px 16px 16px; }
 .panel h3 { font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 8px; }
 .panel .stack { display: grid; gap: 6px; }
@@ -761,7 +763,8 @@ button.group-title .icon { width: 16px; height: 16px; }
     return out;
   }
   function panelHtml(screen, s) {
-    var out = '<div class="panel"><h3>State</h3><div class="stack">';
+    // The comment controls come first, so they are always in reach, then the state, variant and data.
+    var out = '<div class="panel"><div id="cmBox">' + commentBoxInner(screen) + '</div><h3>State</h3><div class="stack">';
     screen.states.forEach(function (st) { out += '<button class="seg" data-set-state="' + st.id + '" aria-pressed="' + (s.state === st.id) + '">' + st.label + '</button>'; });
     out += '</div><h3>Variant</h3><div class="stack">';
     screen.variants.forEach(function (v) { out += '<button class="seg" data-set-variant="' + v.id + '" aria-pressed="' + (s.variant === v.id) + '">' + v.label + '</button>'; });
@@ -783,7 +786,7 @@ button.group-title .icon { width: 16px; height: 16px; }
       out += '<h3>Press and hold</h3><div class="stack"><button class="seg" data-hold-preview>Show a held row</button><button class="seg" data-press-preview aria-pressed="' + pressPreview + '">Show the pressed look</button>' +
         '<div class="ctl-hint">Or hold a row with the mouse for half a second (right-click also works). Tap outside the menu to close it.</div></div>';
     }
-    return out + '<div id="cmBox">' + commentBoxInner(screen) + '</div></div>';
+    return out + '</div>';
   }
   function screenHtml(screen) {
     var s = session(screen);
@@ -850,7 +853,9 @@ button.group-title .icon { width: 16px; height: 16px; }
   // A comment records WHERE it was made (screen, view, state, variant, data values, the element) so it can be
   // reproduced. Sources, merged by id: comments embedded in the file (#design-comments), then this browser's own
   // (localStorage, when allowed). Claude reads them live with Design.comments.json().
-  var cm = { mode: false, pending: null, base: [], local: {} };
+  var cm = { mode: false, pending: null, base: [], local: {}, listOpen: false };
+  // Remember whether the folded list was opened, since the box is redrawn after every comment action.
+  document.addEventListener("toggle", function (event) { if (event.target.classList && event.target.classList.contains("cm-list")) { cm.listOpen = event.target.open; } }, true);
   var CM_KEY = KEY + "-comments";
   try { cm.base = JSON.parse(document.getElementById("design-comments").textContent || "[]"); } catch (e) { cm.base = []; }
   try { cm.local = JSON.parse(localStorage.getItem(CM_KEY) || "{}"); } catch (e) { cm.local = {}; }
@@ -936,8 +941,12 @@ button.group-title .icon { width: 16px; height: 16px; }
       out += '<div class="composer"><div class="ctl-hint">On ' + esc(cm.pending.target ? cm.pending.target.label : "the whole screen") + ' · ' + esc(stateLabel(cm.pending.screen, cm.pending.state)) + ' · ' + cm.pending.variant + '</div>' +
         '<textarea id="cmText" rows="3" placeholder="What should change?"></textarea><div class="row"><button class="seg" data-cm="save" aria-pressed="true">Save</button><button class="seg" data-cm="cancel">Cancel</button></div></div>';
     }
-    all.forEach(function (c, i) { if (c.screen === screen.name) { out += commentItemHtml(c, i + 1, false); } });
-    return out + '<div class="row"><button class="seg reset" data-route="comments">All comments, copy</button></div>';
+    var mine = "";
+    var count = 0;
+    all.forEach(function (c, i) { if (c.screen === screen.name) { mine += commentItemHtml(c, i + 1, false); count += 1; } });
+    // Folded by default so a long list does not push the controls below it out of sight.
+    if (count) { out += '<details class="cm-list"' + (cm.listOpen ? " open" : "") + "><summary>This screen's comments (" + count + ")</summary>" + mine + "</details>"; }
+    return out + '<div class="row"><button class="seg reset" data-route="comments">All comments, copy</button></div><hr class="panel-rule">';
   }
   function commentsPageHtml() {
     var all = allComments();
