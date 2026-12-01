@@ -26,6 +26,10 @@ flowchart LR
   Pushed screens (Profile, Notifications, Course) show a back arrow instead of the profile picture (decision 0011).
   These screens are designed in `docs/design/index.html` and not built yet.
 
+- The course pages live in a sub-folder, `src/screens/course/` (the viewer mirrors it as `screens/course/`): `CourseScreen` is the course home
+  and its tabs open `CourseContentScreen`, `CourseFilesScreen`, `CourseNewsScreen` and `CourseGradesScreen`. The existing
+  `src/screens/CourseScreen.tsx` stub moves into that folder when the course home is built.
+
 - The web view opens pages the app does not support yet (quizzes, discussions, dropbox).
   It reuses the existing login, so the phone browser is never needed.
 - `Login` exists only when no session is found. `Main` and `Course` exist only when signed in. The
