@@ -196,6 +196,7 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .avatar.lg { width: 88px; height: 88px; font-size: 30px; }
 .avatar.lg .icon { width: 44px; height: 44px; }
 .bell-dot { position: absolute; top: 11px; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); border: 2px solid var(--surface); }
+.bell-count.rem { background: var(--accent); color: var(--accent-text); }
 .bell-count { position: absolute; top: 6px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--surface); }
 .tabs { display: flex; flex: none; border-top: 1px solid var(--line); background: var(--surface); }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; background: none; border: 0; font-size: 11px; color: var(--muted); min-height: 56px; }
@@ -419,10 +420,12 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; }
 .swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; padding: 0; }
 .swatch.sel { border-color: var(--text); }
-.pinbtn { background: none; border: 0; padding: 6px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
-.pinbtn.on-colour { color: #fff; }
-.pinbtn:hover { background: var(--surface-2); }
-.pinbtn.on-colour:hover { background: rgba(255, 255, 255, .2); }
+.pinmark { display: inline-flex; color: var(--muted); flex: none; }
+.pinmark.on-colour { color: #fff; }
+.hid-head { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: 0; padding: 18px 16px 8px; color: var(--muted); font-size: var(--text-s); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.hid-row { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); opacity: .8; }
+.hid-row i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.hid-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-m); }
 .item { padding-right: 4px; }
 .item-main { display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
 .item-more { flex: none; width: 40px; height: 40px; background: none; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -548,6 +551,12 @@ button.group-title .icon { width: 16px; height: 16px; }
 .ap-seg { margin: 4px 16px 8px; display: flex; }
 .ap-seg button { flex: 1; padding: 8px 4px; }
 .p-row.stack { padding-bottom: 0; }
+.searchbar { display: flex; align-items: center; gap: 8px; margin: 8px 16px 0; padding: 4px 8px 4px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; flex: none; }
+.searchbar .icon { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.searchbar input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text); font: inherit; padding: 6px 0; outline: none; }
+.secbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
+.secsel { flex: 1; min-width: 0; text-align: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctabs.sub { border-top: 1px solid var(--line); }
 /* ---- course tabs: compact header, content tree, files, grades ---- */
 .course-head.compact { padding: 2px 6px 8px; }
 .course-head.compact .ch-top { margin: 0; }
@@ -578,6 +587,51 @@ button.group-title .icon { width: 16px; height: 16px; }
 .tgt { background: var(--surface); padding: 12px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .tgt-msg { font-size: var(--text-m); }
 .gi-sub { color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+
+/* ---- Today: vertical timeline by the clock ---- */
+.vt-day { padding: 8px 16px 4px; }
+.vt-day h4 { margin: 8px 0 6px; font-size: var(--text-s); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.vt-day.today h4 { color: var(--accent-ink); font-weight: 800; }
+.vt-row, .vt-now { display: flex; gap: 8px; align-items: stretch; }
+.vt-time { flex: none; width: 66px; padding-top: 10px; font-size: var(--text-s); color: var(--muted); text-align: right; font-weight: 600; }
+.vt-time.over { color: var(--danger); }
+.vt-rail { flex: none; width: 14px; position: relative; }
+.vt-rail::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.vt-rail i { position: absolute; left: 2px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--muted); }
+.vt-cards { flex: 1; min-width: 0; padding: 4px 0; display: grid; gap: 6px; }
+.vt-card { display: block; text-align: left; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 10px; padding: 8px 10px; font: inherit; color: inherit; }
+.vt-card b { display: block; font-size: var(--text-m); line-height: 1.3; }
+.vt-card small { color: var(--muted); font-size: var(--text-s); }
+.vt-card.done { opacity: .5; text-decoration: line-through; }
+.vt-now { align-items: center; margin: 2px 0; }
+.vt-now .vt-time { padding-top: 0; color: var(--danger); font-weight: 800; }
+.vt-line { flex: 1; height: 2px; background: var(--danger); border-radius: 1px; }
+.vt-empty { margin-left: 88px; color: var(--muted); font-size: var(--text-s); padding: 2px 0 8px; }
+
+/* ---- reminders, downloads, feedback pill ---- */
+.rem { display: flex; align-items: flex-start; gap: 4px; background: var(--surface); border-bottom: 1px solid var(--line); padding: 2px 4px; }
+.rem.missed .rem-title { color: var(--danger); }
+.rem .check { width: 44px; height: 44px; }
+.rem .check i { width: 20px; height: 20px; border-width: 2px; }
+.rem-body { flex: 1; min-width: 0; padding: 10px 0; }
+.rem-title { font-size: var(--text-l); line-height: 1.3; }
+.rem-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--text-s); color: var(--muted); margin-top: 3px; align-items: center; }
+.rem-meta .icon { width: 13px; height: 13px; vertical-align: -2px; }
+.dl-course { background: var(--surface); border-bottom: 1px solid var(--line); }
+.dl-head { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; padding: 12px 12px 12px 16px; font: inherit; color: inherit; }
+.dl-head .chev.open { transform: rotate(90deg); }
+.dl-sub { flex: 1; min-width: 0; font-size: var(--text-s); color: var(--muted); }
+.dl-file { display: flex; justify-content: space-between; padding: 8px 16px 8px 44px; font-size: var(--text-m); border-top: 1px solid var(--line); }
+.dl-file small { color: var(--muted); }
+.primary-btn.danger { background: var(--danger); color: #fff; }
+.fb-pill { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 8px; background: #242424; color: #fff; border-radius: 999px; padding: 8px 8px 8px 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); max-width: calc(100% - 24px); white-space: nowrap; }
+.fb-text { font-size: var(--text-m); font-weight: 600; }
+.fb-btn { background: rgba(255, 255, 255, .16); color: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: var(--text-s); }
+.fb-btn.go { background: var(--accent); color: var(--accent-text); }
+.pickable { cursor: crosshair; }
+.pickable:hover { outline: 2px dashed var(--accent-ink); outline-offset: -2px; }
+.picked { outline: 3px solid var(--accent-ink); outline-offset: -3px; }
+.fb-steps { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; font-size: var(--text-m); }
 
 /* ---- GradesScreen: weights ---- */
 .wchip { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
@@ -634,7 +688,15 @@ button.group-title .icon { width: 16px; height: 16px; }
 {"id":"c-r4-26","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I honestly think anouncements should be first.","status":"done","reply":"Done. Announcements are the first thing on the Overview by default (and you can move them)."},
 {"id":"c-r4-27","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"you know what, this page should be veryconfigurable. we should be able to place these things how we want.\n\nWhat if, we make a ui configuration system. where you can always move things around at anytime in a config menu.\n\nlets say you want to change the order of the \"overview, Content, Files\", you should be able to go into this MOVE MODE Where you can move things around.\n\nSame with the tabs here in Overview, what if it was like a \"widgets\" place, where you could make your Overview yourself by adding thee lists yourself from a menu that pops up from the bottom.","status":"done","reply":"Done as a design, and written down as decision 0014. The ⋯ menu has Rearrange this page: tabs can be moved left or right, hidden, or brought back with + Tab, and the Overview widgets can be moved up or down, removed, or added from a sheet from the bottom. Done leaves the mode and Reset restores the default. The viewer uses arrows so it works with a mouse; on the phone it would be press and drag. Open: one layout for all courses or one per course, and which screens get it next."},
 {"id":"c-r5-28","at":"2026-12-01T11:00:00.000Z","screen":"FeedbackScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Maybe this could be an \"emailto\" link with the content of this page","status":"done","reply":"Done. The row now says \"No GitHub account? Send an email\". It opens the phone's email app with a message already written (subject, what was typed, and the phone details if switched on). A sheet shows the message first. The address in the design is a placeholder: this file and the app are public, so you choose one you are happy to publish."},
-{"id":"c-r5-29","at":"2026-12-01T11:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I want to be able to pin courses from here. if that cant happen due to the API we should seperate the API's pin and the apps pin.","status":"done","reply":"Done, with the two kinds of pin kept apart. Every card and row has a pin button (and the hold menu has Pin to the top) that adds or removes your own pin, kept on the phone. Brightspace's pin is only read, never changed, and shows a \"Brightspace\" tag, yours shows \"Yours\". Pinned courses of both kinds sit together under Pinned. The ⋯ menu has Show Brightspace's pins to switch theirs off."}
+{"id":"c-r5-29","at":"2026-12-01T11:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I want to be able to pin courses from here. if that cant happen due to the API we should seperate the API's pin and the apps pin.","status":"done","reply":"Done, with the two kinds of pin kept apart. Every card and row has a pin button (and the hold menu has Pin to the top) that adds or removes your own pin, kept on the phone. Brightspace's pin is only read, never changed, and shows a \"Brightspace\" tag, yours shows \"Yours\". Pinned courses of both kinds sit together under Pinned. The ⋯ menu has Show Brightspace's pins to switch theirs off."},
+{"id":"c-r6-30","at":"2026-12-01T13:00:00.000Z","screen":"CourseContentScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I kinda want to break away from the normal list view, though we can keep that as an option, I was thinking about have a selector for sections at the top, or a sliding list just like the \"overview, content,files\" slider. Please make those variants and please add the button to switch between them in the actual app","status":"done","reply":"Done. There are now four views: A list with modules open in place, B list one module at a time, C a sliding strip of sections (like the Overview, Content, Files strip), and D a section picker with previous and next arrows and a sheet to jump. A View button under the tabs switches between them in the app at any time, and the choice is kept on the phone. In the viewer the same four are the variants."},
+{"id":"c-r6-31","at":"2026-12-01T13:00:00.000Z","screen":"CourseFilesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"We should be able to search through the files here too","status":"done","reply":"Done. A search box at the top filters the files as you type, by name, module or kind. The Content tab has search too."},
+{"id":"c-r6-32","at":"2026-12-01T13:00:00.000Z","screen":"TodayScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Lets make a \"reminders\" button in here next to the notifications that opens up the pending reminders.","status":"done","reply":"Done. A clock button sits next to the bell on the main screens, with the number of reminders waiting on it. It opens a new Reminders page (Missed, Today, Tomorrow, Later) where each can be marked done, snoozed, deleted, or added with + New."},
+{"id":"c-r6-33","at":"2026-12-01T13:00:00.000Z","screen":"ProfileScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Lets add a downloads setting. I dont know what we are thinking for downloads, whether you would view them in app or they actually just download to the phone, but actually lets make that an option.\n\nwhen someone goes to download for the first time (Or maybe we make a \"setup process\" popups) we should ask them if they want to only view the documents in the app or not. if we add the view them in app, we also need to have a downlaods part of the settings where they can clear the downloads and view what is downloaded","status":"done","reply":"Done. Profile has a Downloads row. The page lets you choose View in the app only, Save to my phone, or Ask me the first time, plus Wi-Fi only and download new files automatically. It shows what is stored per course (tap to see the files), removes one course, and clears everything. The first time someone downloads or opens a file on the Files tab, a sheet asks the same question and says it can be changed later. A full setup flow is left as an open question."},
+{"id":"c-r6-34","at":"2026-12-01T13:00:00.000Z","screen":"TodayScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"The timeline should be vertical, and should be by time and not what is due like the list","status":"done","reply":"Done. The timeline is now vertical and by the clock: each day has its times down the left and what is due at each time, with a Now line in today. Overdue items sit at the top."},
+{"id":"c-r6-35","at":"2026-12-01T13:00:00.000Z","screen":"TodayScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I have this crazy idea about the feedback. What if when you click the feedback button, we show a popup saying \"Heres how to give feedback\" and then a start button. Then this opens a pill like menu at the bottom floating above the tab switcher. Essentially we will let them select the element they dont like or want to comment on, just like this comment system, and then just like here we will add that to the issue or email. please design this","status":"done","reply":"Designed as FeedbackModeScreen. The bubble opens the how-it-works popup with Start, then a pill floats above the tab bar (\"Tap what you want to comment on\"). Tapping an element opens a sheet to say what is wrong, and the pill then counts the comments with Add another and Send. Send lists them and offers GitHub or email with everything written in. No screenshot by default, because it could show grades. It needs every part of the app to carry a name, noted in the screen's notes."},
+{"id":"c-r6-36","at":"2026-12-01T13:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I want to be able to hide courses in a colapsed thing at the bottom.","status":"done","reply":"Done. Hold a course (or use its own ⋯ menu) and choose Hide. Hidden courses leave the list and fold into a Hidden section at the bottom, where each has an Unhide button."},
+{"id":"c-r6-37","at":"2026-12-01T13:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I dont really like this pin design. I feel that we just shouldnt care about the pins on brightspace","status":"done","reply":"Done. The app now ignores Brightspace's pins completely. The pin buttons and tags are gone: you pin by holding a course (Pin to the top), and a pinned course just shows a small pin and sits under Pinned."}
 ]</script>
 
 <script>
@@ -1112,7 +1174,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     else if (el.dataset.themeSet) { setTheme(el.dataset.themeSet); }
     else if (el.dataset.goto) { gotoScreen(el.dataset.goto); }
     else if (screen && el.dataset.setState) { session(screen).state = el.dataset.setState; save(); renderRoute(); }
-    else if (screen && el.dataset.setVariant) { session(screen).variant = el.dataset.setVariant; save(); renderRoute(); }
+    else if (screen && el.dataset.setVariant) { var sv = session(screen); sv.variant = el.dataset.setVariant; if (screen.onVariantChange) { screen.onVariantChange(sv.ui); } save(); renderRoute(); }
     else if (screen && el.dataset.view) { route.view = el.dataset.view; go(pathOf(route)); }
     else if (screen && el.hasAttribute("data-reset")) { delete sessions[screen.name]; try { var all = saved(); if (all.sessions) { delete all.sessions[screen.name]; localStorage.setItem(KEY, JSON.stringify(all)); } } catch (e) { /* fine */ } renderRoute(); }
   });
@@ -1122,6 +1184,15 @@ button.group-title .icon { width: 16px; height: 16px; }
   var pending = false;
   document.addEventListener("input", function (event) {
     var input = event.target; var id = input.dataset && input.dataset.ctl;
+    // A search box inside a phone: pass what is typed to the screen as it is typed, then put the cursor back.
+    if (input.dataset && input.dataset.live !== undefined && input.closest && input.closest("[data-phone]")) {
+      var ph = input.closest("[data-phone]"), lsc = byName(ph.dataset.screen), ls = session(lsc), name = ph.dataset.screen, pos = input.selectionStart;
+      lsc.act("live", input, { data: ls.data, ui: ls.ui, toast: toast, goto: gotoScreen });
+      refreshPhones();
+      var again = document.querySelector('[data-phone][data-screen="' + name + '"] [data-live]');
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) { /* fine */ } }
+      return;
+    }
     if (!id || !route.name) { return; }
     var screen = byName(route.name); var s = session(screen);
     var def = screen.controls.filter(function (c) { return c.id === id; })[0];
@@ -1151,7 +1222,9 @@ button.group-title .icon { width: 16px; height: 16px; }
     getIconLib: function () { return iconLib; },
     getAppIcon: function () { return appIconChoice; },
     saveState: function () { save(); },
-    sessionOf: function (name) { var sc = byName(name); return sc ? session(sc) : null; },   // lets shared pieces read a component's data
+    sessionOf: function (name) { var sc = byName(name); return sc ? session(sc) : null; },
+    // Lets a screen that is a step-by-step flow move itself to another state (the panel's state buttons follow).
+    setScreenState: function (name, state) { var sc = byName(name); if (sc) { session(sc).state = state; save(); renderRoute(); } },   // lets shared pieces read a component's data
     // For Claude: Design.comments.json() returns every comment as JSON, Design.comments.markdown() the open ones as text.
     comments: { all: allComments, json: function () { return JSON.stringify(allComments(), null, 2); }, markdown: function () { return commentsMarkdown(true); } },
     start: function () {
@@ -1210,12 +1283,17 @@ button.group-title .icon { width: 16px; height: 16px; }
   }
   // The bar at the top of every screen. Main screens: profile left, title centre, notifications right.
   // Pushed screens: back arrow left, title centre, an optional action on the right.
+  // How many reminders are waiting. They live on RemindersScreen, so dismissing one there changes the number here.
+  function reminderBadge() {
+    var rs = Design.sessionOf("RemindersScreen"), n = rs && rs.ui.items ? rs.ui.items.length : 0;
+    return n ? '<span class="bell-count rem">' + n + "</span>" : "";
+  }
   function topBar(o) {
     var left, right;
     if (o.kind === "main") {
       left = '<button class="icon-btn" data-goto="ProfileScreen" aria-label="Profile">' + avatar() + "</button>" +
-        '<button class="icon-btn feedback-btn" data-goto="FeedbackScreen" aria-label="Send feedback">' + icon("forum", { size: 20 }) + "</button>";
-      right = '<button class="icon-btn" data-goto="NotificationsScreen" aria-label="Notifications">' + icon("bell") + bellBadge() + "</button>";
+        '<button class="icon-btn feedback-btn" data-goto="FeedbackModeScreen" aria-label="Send feedback">' + icon("forum", { size: 20 }) + "</button>";
+      right = '<button class="icon-btn" data-goto="RemindersScreen" aria-label="Reminders">' + icon("clock") + reminderBadge() + '</button><button class="icon-btn" data-goto="NotificationsScreen" aria-label="Notifications">' + icon("bell") + bellBadge() + "</button>";
     } else {
       left = '<button class="icon-btn" data-goto="' + (o.back || "TodayScreen") + '" aria-label="Back">' + icon("back") + "</button>";
       right = o.action || "";
@@ -1469,6 +1547,7 @@ Design.screen({
         html += '<div class="group-title">Settings</div>' +
           navRow("bell", "Notifications", onCount + " on", "NotificationSettingsScreen") +
           navRow("moon", "Appearance", appr.ui.theme, "AppearanceScreen") +
+          navRow("assignment", "Downloads", ({ app: "In the app", phone: "On the phone" })[Design.sessionOf("DownloadsScreen").ui.mode] || "Not set", "DownloadsScreen") +
           navRow("forum", "Send feedback", "", "FeedbackScreen") +
           navRow("info", "About", "", "AboutScreen") +
           '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
@@ -1664,26 +1743,21 @@ Design.screen({
       name: base.name + (round ? " " + (ROMAN[round - 1] || round + 1) : "") + (d.longNames ? " and Professional Practice in Contemporary Settings" : ""),
       code: base.prefix + " " + (base.number + round), prefix: base.prefix,
       term: past ? PAST_TERMS[i % PAST_TERMS.length] : "Fall 2026",
-      apiPinned: !past && i < d.pinned, dueCount: due ? 1 + (i % 3) : 0, unreadCount: unread ? 1 + (i % 5) : 0,
+      dueCount: due ? 1 + (i % 3) : 0, unreadCount: unread ? 1 + (i % 5) : 0,
       next: due ? NEXT[i % NEXT.length] + " · " + WHEN[i % WHEN.length] : ""
     };
   }
   function pills(cr) {
     var A = Design.ui, out = "";
-    // Two kinds of pin, kept apart: Brightspace's (read only) and the owner's own (on this phone).
-    if (cr.apiPin) { out += '<span class="pill">' + A.icon("pin") + "Brightspace</span>"; }
-    if (cr.myPin) { out += '<span class="pill new">' + A.icon("pin", { active: true }) + "Yours</span>"; }
     if (cr.dueCount) { out += '<span class="pill due">' + A.icon("clock") + cr.dueCount + " due soon</span>"; }
     if (cr.unreadCount) { out += '<span class="pill new">' + cr.unreadCount + " new</span>"; }
     return out;
   }
-  // Pins or unpins on this phone. Brightspace's own pin is shown by a tag, and the app never changes it.
-  function pinButton(cr, onColour) {
-    return '<button class="pinbtn' + (onColour ? " on-colour" : "") + '" data-act="pin" data-arg="' + cr.id + '" aria-label="' + (cr.myPin ? "Remove your pin" : "Pin to the top") + '">' + Design.ui.icon("pin", { active: cr.pinned, size: 18 }) + "</button>";
-  }
+  // A pinned course just shows a small pin. Pinning and unpinning is done by holding the course (the app ignores Brightspace's pins).
+  function pinMark(cr, onColour) { return cr.pinned ? '<span class="pinmark' + (onColour ? " on-colour" : "") + '" aria-label="Pinned">' + Design.ui.icon("pin", { active: true, size: 16 }) + "</span>" : ""; }
   function card(cr) {
     var A = Design.ui;
-    return '<div class="course-card" data-hold="' + cr.id + '"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span><span style=\"display:flex;gap:6px;align-items:center\">" + pinButton(cr, true) +
+    return '<div class="course-card" data-hold="' + cr.id + '"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span><span style=\"display:flex;gap:6px;align-items:center\">" + pinMark(cr, true) +
       '<button class="cdot" style="color:#fff" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour"><i style="background:#fff"></i>Colour</button></span></div>' +
       '<button class="cc-body" data-act="open" data-arg="' + cr.id + '"><div class="cc-name">' + cr.name + '</div><div class="cc-term">' + cr.term + "</div>" +
       (pills(cr) ? '<div class="cc-meta">' + pills(cr) + "</div>" : "") + (cr.next ? '<div class="cc-next">Next: ' + cr.next + "</div>" : "") + "</button></div>";
@@ -1692,7 +1766,7 @@ Design.screen({
     var A = Design.ui;
     return '<div class="course-row" data-hold="' + cr.id + '"><button class="cr-tile" style="background:hsl(' + cr.hue + ' 48% 38%)" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour">' + cr.prefix + "</button>" +
       '<button class="cr-main" data-act="open" data-arg="' + cr.id + '"><span class="cr-name">' + cr.name + '</span><span class="cr-sub">' + cr.code + " · " + cr.term + "</span>" + (cr.next ? '<span class="cr-next">Next: ' + cr.next + "</span>" : "") + "</button>" +
-      '<span class="cr-badges">' + pinButton(cr, false) + pills(cr) + "</span></div>";
+      '<span class="cr-badges">' + pinMark(cr, false) + pills(cr) + "</span></div>";
   }
 
   Design.screen({
@@ -1706,23 +1780,29 @@ Design.screen({
     controls: [
       { id: "courses", label: "Current courses", type: "number", min: 0, max: 80, value: 11 },
       { id: "past", label: "Past courses", type: "number", min: 0, max: 80, value: 20 },
-      { id: "pinned", label: "Pinned in Brightspace", type: "number", min: 0, max: 10, value: 2 },
+      { id: "pinned", label: "Pinned by you", type: "number", min: 0, max: 10, value: 2 },
+      { id: "hidden", label: "Hidden by you", type: "number", min: 0, max: 10, value: 2 },
       { id: "duePct", label: "With something due soon (%)", type: "number", min: 0, max: 100, value: 35 },
       { id: "unreadPct", label: "With something new (%)", type: "number", min: 0, max: 100, value: 35 },
       { id: "longNames", label: "Long course names", type: "toggle", value: false }
     ],
-    ui: function () { return { filter: "current", layout: "cards", sort: "name", menu: false, colorFor: null, pins: {}, apiPins: true }; },
+    onDataChange: function (ui) { ui.pins = null; ui.hid = null; },
+    ui: function () { return { filter: "current", layout: "cards", sort: "name", menu: false, colorFor: null, pins: null, hid: null, showHidden: false }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, cards = ui.layout === "cards";
       var current = [], past = [], i;
       for (i = 0; i < d.courses; i++) { current.push(makeCourse(i, false, d)); }
       for (i = 0; i < d.past; i++) { past.push(makeCourse(i, true, d)); }
-      current.concat(past).forEach(function (cr) { cr.apiPin = !!cr.apiPinned && ui.apiPins; cr.myPin = !!ui.pins[cr.id]; cr.pinned = cr.apiPin || cr.myPin; });
+      // Your own pins and hidden courses, kept on the phone. The first few are pinned or hidden at the start so the design shows them.
+      if (ui.pins === null) { ui.pins = {}; for (i = 0; i < d.pinned; i++) { ui.pins["c" + i] = true; } }
+      if (ui.hid === null) { ui.hid = {}; for (i = 0; i < d.hidden; i++) { ui.hid["c" + (d.courses - 1 - i)] = true; } }
+      current.concat(past).forEach(function (cr) { cr.pinned = !!ui.pins[cr.id]; cr.hidden = !!ui.hid[cr.id]; });
       var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Courses" });
       html += '<div class="chips"><button class="chip" data-act="filter" data-arg="current" aria-pressed="' + (ui.filter === "current") + '">Current ' + d.courses + '</button>' +
         '<button class="chip" data-act="filter" data-arg="past" aria-pressed="' + (ui.filter === "past") + '">Past ' + d.past + '</button><span class="spacer"></span>' + A.moreBtn("View options") + "</div>";
       html += '<div class="content">';
-      var list = (ui.filter === "current" ? current : past).slice(), make = cards ? card : row;
+      var shownAll = (ui.filter === "current" ? current : past), hiddenList = shownAll.filter(function (x) { return x.hidden; });
+      var list = shownAll.filter(function (x) { return !x.hidden; }), make = cards ? card : row;
       if (ui.sort === "due") { list.sort(function (a, b) { return (b.dueCount ? 1 : 0) - (a.dueCount ? 1 : 0); }); }
       if (st === "loading") {
         if (cards) { for (i = 0; i < 3; i++) { html += A.skel.courseCard(); } }
@@ -1739,16 +1819,21 @@ Design.screen({
         var pinned = list.filter(function (x) { return x.pinned; }), rest = list.filter(function (x) { return !x.pinned; });
         if (pinned.length) { html += '<div class="group-title">Pinned</div>' + pinned.map(make).join(""); }
         if (pinned.length && rest.length) { html += '<div class="group-title">' + (ui.filter === "current" ? "This term" : "Earlier") + "</div>"; }
-        html += rest.map(make).join("") + '<div style="height:12px"></div>';
+        html += rest.map(make).join("");
+        if (hiddenList.length) {
+          html += '<button class="hid-head" data-act="toggleHidden" aria-expanded="' + ui.showHidden + '"><span>Hidden · ' + hiddenList.length + "</span>" + A.icon(ui.showHidden ? "close" : "forward", { size: 16 }) + "</button>";
+          if (ui.showHidden) { html += hiddenList.map(function (cr) { return '<div class="hid-row"><i style="background:hsl(' + cr.hue + ' 48% 45%)"></i><span class="hid-name"><b>' + cr.code + "</b> " + cr.name + '</span><button class="text-btn small" data-act="unhide" data-arg="' + cr.id + '">Unhide</button></div>'; }).join(""); }
+        }
+        html += '<div style="height:12px"></div>';
       }
       html += "</div>" + A.tabBar("courses");
       if (ui.menu) {
         html += A.menu([{ label: "Cards", act: "layout", arg: "cards", check: cards }, { label: "Compact list", act: "layout", arg: "compact", check: !cards },
-          { label: "Sort by name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Sort by what is due next", act: "sort", arg: "due", check: ui.sort === "due" }, { label: "Show Brightspace's pins", act: "apiPins", check: ui.apiPins, icon: "pin" }], { low: true });
+          { label: "Sort by name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Sort by what is due next", act: "sort", arg: "due", check: ui.sort === "due" }], { low: true });
       }
       if (ui.held != null) {
         var hc = A.course(parseInt(ui.held.slice(1), 10));
-        html += A.holdMenu(ui.held, [{ label: ui.pins[ui.held] ? "Remove your pin" : "Pin to the top", act: "holdPin", icon: "pin" }, { label: "Change colour of " + hc.prefix + " " + hc.number, act: "holdColor", icon: "courses" }, { label: "Open course", act: "holdOpen", icon: "forward" }]);
+        html += A.holdMenu(ui.held, [{ label: ui.pins[ui.held] ? "Unpin" : "Pin to the top", act: "holdPin", icon: "pin" }, { label: "Hide this course", act: "holdHide", icon: "close" }, { label: "Change colour of " + hc.prefix + " " + hc.number, act: "holdColor", icon: "courses" }, { label: "Open course", act: "holdOpen", icon: "forward" }]);
       }
       if (ui.colorFor !== null) {
         var cc = A.course(ui.colorFor);
@@ -1760,8 +1845,9 @@ Design.screen({
       var ui = c.ui;
       if (action === "holdColor") { ui.colorFor = courseIndexOf(ui.held); }
       if (action === "holdPin") { if (ui.pins[ui.held]) { delete ui.pins[ui.held]; } else { ui.pins[ui.held] = true; } }
-      if (action === "pin") { var pid = el.dataset.arg; if (ui.pins[pid]) { delete ui.pins[pid]; } else { ui.pins[pid] = true; } }
-      if (action === "apiPins") { ui.apiPins = !ui.apiPins; ui.menu = false; }
+      if (action === "holdHide") { ui.hid[ui.held] = true; delete ui.pins[ui.held]; c.toast("Hidden. It is under Hidden at the bottom of the list."); }
+      if (action === "toggleHidden") { ui.showHidden = !ui.showHidden; }
+      if (action === "unhide") { delete ui.hid[el.dataset.arg]; }
       if (action === "holdOpen") { c.goto("CourseScreen"); }
       if (action === "filter") { ui.filter = el.dataset.arg; }
       if (action === "open") { c.goto("CourseScreen"); }
@@ -1776,7 +1862,7 @@ Design.screen({
     notes:
       '<h2>Purpose</h2><p>The list of the owner\'s courses, so any of them is one tap away, with a hint of what needs attention in each. Bottom tab 2. Tapping a course opens <code>CourseScreen</code>.</p>' +
       '<h2>What changed after review</h2><ul><li>Cards versus a compact list is now a <b>setting in the ⋯ menu</b> (top right of the list), not two variants. The menu also sorts by name or by what is due next. The choice would be remembered on the phone.</li><li>The <b>course colour can be changed</b>: tap Colour on a card, or the coloured tile in the compact list. The colour follows the course on every screen. The code always shows the <b>number</b> (SMPL 3101).</li></ul>' +
-      '<h2>Pinning</h2><p>You can pin a course from the pin on its card or row (or by holding it). There are <b>two kinds of pin, kept apart</b>: <b>Brightspace\'s pin</b> (shown with a "Brightspace" tag) and <b>your own pin</b> (a "Yours" tag, kept on this phone). Pinned courses of either kind sit together under "Pinned". The app only reads Brightspace, so it <b>never changes Brightspace\'s pin</b>: the pin button adds or removes your own. If you do not want Brightspace\'s pins at all, switch <b>Show Brightspace\'s pins</b> off in the ⋯ menu.</p>' +
+      '<h2>Pinning and hiding</h2><p><b>Pin</b> a course by <b>holding it</b> and choosing Pin to the top. A pinned course shows a small pin and sits at the top, under "Pinned". The app <b>ignores Brightspace\'s own pins</b> (decision 0016), so pins are only yours and live on the phone. <b>Hide</b> a course the same way, or from its own ⋯ menu. Hidden courses leave the list and collect in a folded <b>Hidden</b> section at the bottom, where each can be unhidden.</p>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>The courses (name, code, dates)</td><td><code>myenrollments</code> with <code>orgUnitTypeId=3&amp;isActive=true&amp;canAccess=true</code></td><td>Verified on Dal: 11 current courses.</td></tr>' +
       '<tr><td>Past courses</td><td>Same call without <code>isActive</code></td><td>Not tested. 31 offerings exist, 11 active.</td></tr>' +
@@ -1977,13 +2063,31 @@ Design.screen({
     if (rest.length) { html += '<div class="group-title">Coming up · ' + rest.length + "</div>" + rest.map(function (it) { return rowHtml(it, ui); }).join(""); }
     return html;
   }
-  function timelineView(items) {
-    function card(it) { return '<button class="tl-card" style="--c:hsl(' + it.course.hue + ' 48% 45%)" data-act="open" data-arg="' + it.id + '">' + it.title + "<small>" + it.course.code + " · " + it.time + "</small></button>"; }
-    function col(label, arr, today) { return '<div class="tl-day' + (today ? " today" : "") + '"><h4>' + label + "</h4>" + (arr.length ? arr.map(card).join("") : '<div class="tl-empty">Nothing due</div>') + "</div>"; }
-    var cols = "", over = items.filter(function (i) { return i.off < 0; });
-    if (over.length) { cols += col("Overdue", over, false); }
-    for (var off = 0; off < 14; off++) { cols += col(off === 0 ? "Today · " + dayLabel(0).split(", ")[1] : dayLabel(off), items.filter(function (i) { return i.off === off; }), off === 0); }
-    return '<div class="tl">' + cols + "</div>";
+  // A day laid out by the clock: the time on the left, a line down the middle, and what is due at that time.
+  function minutesOf(t) { var m = /(\d+):(\d+) (AM|PM)/.exec(t); return (parseInt(m[1], 10) % 12) * 60 + parseInt(m[2], 10) + (m[3] === "PM" ? 720 : 0); }
+  var NOW = "1:10 PM";
+  function timelineView(items, ui) {
+    var A = Design.ui, html = "";
+    function card(it) { return '<button class="vt-card' + (ui.done[it.id] ? " done" : "") + '" style="--c:hsl(' + it.course.hue + ' 48% 45%)" data-act="open" data-arg="' + it.id + '"><b>' + it.title + "</b><small>" + it.course.code + " · " + TYPE_LABEL[it.type] + "</small></button>"; }
+    var over = items.filter(function (i) { return i.off < 0; });
+    if (over.length) { html += '<div class="vt-day"><h4>Overdue</h4>' + over.map(function (it) { return '<div class="vt-row"><span class="vt-time over">' + it.time.replace(" ago", "") + '</span><span class="vt-rail"><i></i></span><div class="vt-cards">' + card(it) + "</div></div>"; }).join("") + "</div>"; }
+    for (var off = 0; off < 10; off++) {
+      var day = items.filter(function (i) { return i.off === off; }).sort(function (a, b) { return minutesOf(a.time) - minutesOf(b.time); });
+      html += '<div class="vt-day' + (off === 0 ? " today" : "") + '"><h4>' + (off === 0 ? "Today · " : off === 1 ? "Tomorrow · " : "") + dayLabel(off) + "</h4>";
+      if (!day.length && off !== 0) { html += '<div class="vt-empty">Nothing due</div>'; }
+      else {
+        var slots = [], k;
+        for (k = 0; k < day.length; k++) { var t = day[k].time, last = slots[slots.length - 1]; if (last && last.time === t) { last.items.push(day[k]); } else { slots.push({ time: t, items: [day[k]] }); } }
+        var nowDone = off !== 0;
+        slots.forEach(function (sl) {
+          if (!nowDone && minutesOf(sl.time) > minutesOf(NOW)) { html += '<div class="vt-now"><span class="vt-time">Now</span><span class="vt-line"></span></div>'; nowDone = true; }
+          html += '<div class="vt-row"><span class="vt-time">' + sl.time + '</span><span class="vt-rail"><i></i></span><div class="vt-cards">' + sl.items.map(card).join("") + "</div></div>";
+        });
+        if (!nowDone) { html += '<div class="vt-now"><span class="vt-time">Now</span><span class="vt-line"></span></div>'; }
+      }
+      html += "</div>";
+    }
+    return html;
   }
   function calendarView(items, c) {
     var ui = c.ui, cells = "", k;
@@ -2039,7 +2143,7 @@ Design.screen({
         html += '<div class="centered">' + A.icon("check", { size: 40 }) + "<h2>Nothing due</h2><p>Nothing is due in the next two weeks, and nothing is overdue.</p></div>";
       } else if (items.length === 0 && ui.view === "list") {
         html += '<div class="centered"><p>Nothing of this kind.</p></div>';
-      } else if (ui.view === "timeline") { html += timelineView(items); }
+      } else if (ui.view === "timeline") { html += timelineView(items, ui); }
       else if (ui.view === "calendar") { html += calendarView(items, c); }
       else { html += listView(items, c); }
       html += '<div style="height:12px"></div></div>' + A.tabBar("today");
@@ -2076,7 +2180,7 @@ Design.screen({
     },
     notes:
       '<h2>Purpose</h2><p>The screen Pulse does worst and the main reason this app exists: <b>everything due, across every course, soonest first</b>. Bottom tab 1, and the home of the app.</p>' +
-      '<h2>What changed after review</h2><ul><li><b>Three views</b> (the switch at the top): <b>List</b>, a horizontal <b>Timeline</b> of the next 14 days (scroll sideways), and a <b>Calendar</b> of the next five weeks with coloured dots, where tapping a day lists it.</li><li><b>Groups collapse</b>: tap a heading such as "Today".</li><li>The course shows its <b>full code with the number</b> (SMPL 3101), and tapping it lets you <b>choose the course colour</b>, which follows the course everywhere.</li><li>Each row has a <b>⋯</b> for a <b>personal note</b> ("I need X from Y first"), a <b>reminder</b>, mark done, and the course colour.</li><li>The tick circle is smaller (the touch area is still 48 px). A ticked item says <b>when it was done</b>, and the Submitted badge says <b>when it was submitted</b>.</li></ul>' +
+      '<h2>What changed after review</h2><ul><li><b>Three views</b> (the switch at the top): <b>List</b>, a vertical <b>Timeline</b> laid out by the clock: each day has its times down the left and what is due at each time, with a Now line in today, and a <b>Calendar</b> of the next five weeks with coloured dots, where tapping a day lists it.</li><li><b>Groups collapse</b>: tap a heading such as "Today".</li><li>The course shows its <b>full code with the number</b> (SMPL 3101), and tapping it lets you <b>choose the course colour</b>, which follows the course everywhere.</li><li>Each row has a <b>⋯</b> for a <b>personal note</b> ("I need X from Y first"), a <b>reminder</b>, mark done, and the course colour.</li><li>The tick circle is smaller (the touch area is still 48 px). A ticked item says <b>when it was done</b>, and the Submitted badge says <b>when it was submitted</b>.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>What is due</td><td>Dropbox, quizzes and <code>content/myItems/due/</code> merged per course, duplicates removed</td><td>Verified, but no single call is complete.</td></tr>' +
       '<tr><td>"Submitted" and its date</td><td>Dropbox <code>mysubmissions</code> (status and <code>SubmissionDate</code>)</td><td>Docs only, untested.</td></tr>' +
@@ -2322,6 +2426,10 @@ Design.screen({
   // The tile that stands for a kind of file or topic.
   var TILES = { pdf: "PDF", sld: "SLD", doc: "DOC", xls: "XLS", img: "IMG", vid: "VID", quiz: "QUIZ", task: "TASK", chat: "CHAT", list: "LIST", web: "WEB" };
   Design.fileTile = function (t) { return '<span class="ftile" data-t="' + t + '">' + TILES[t] + "</span>"; };
+  // A search box that filters as you type (see the "live" input handling in the engine).
+  Design.searchBar = function (q, placeholder) {
+    return '<div class="searchbar">' + Design.ui.icon("search") + '<input type="search" data-live value="' + Design.esc(q || "") + '" placeholder="' + Design.esc(placeholder) + '" aria-label="' + Design.esc(placeholder) + '">' + (q ? '<button class="mvb" data-act="clearSearch" aria-label="Clear">' + Design.ui.icon("close") + "</button>" : "") + "</div>";
+  };
   Design.courseSk = function (cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; };
   Design.courseMessage = function (st) {
     if (st === "error") { return '<div class="centered"><h2>Could not load this</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
@@ -2450,7 +2558,7 @@ Design.screen({
         else if (!any) { html += '<div class="centered"><p>' + (ui.widgets.length ? "Nothing needs attention in this course." : "Your Overview is empty. Use ⋯ then Rearrange to add things to it.") + "</p></div>"; }
       }
       html += '<div style="height:16px"></div></div>';
-      if (ui.menu) { html += A.menu([{ label: "Rearrange this page", act: "editOpen", icon: "settings" }, { label: "Change colour", act: "colorOpen", icon: "courses" }, { label: "Open in browser", act: "toast", arg: "Would open this course in the phone's browser (not designed yet)", icon: "external" }, { label: "Hide this course", act: "toast", arg: "Would hide it from Courses (not designed yet)", icon: "close" }]); }
+      if (ui.menu) { html += A.menu([{ label: "Rearrange this page", act: "editOpen", icon: "settings" }, { label: "Change colour", act: "colorOpen", icon: "courses" }, { label: "Open in browser", act: "toast", arg: "Would open this course in the phone's browser (not designed yet)", icon: "external" }, { label: "Hide this course", act: "hideCourse", icon: "close" }]); }
       if (ui.colorFor !== null) { html += A.sheet("Colour for " + course.code, A.swatches(A.hues[course.index], "setHue", course.index)); }
       if (ui.sheet === "widget") {
         var free = Object.keys(WIDGETS).filter(function (id) { return ui.widgets.indexOf(id) === -1; });
@@ -2469,6 +2577,12 @@ Design.screen({
       else if (a === "colorOpen") { ui.menu = false; ui.colorFor = Design.ui.course(c.data.course).index; }
       else if (a === "setHue") { var p = id.split(":"); Design.ui.setHue(parseInt(p[0], 10), p[1] === "auto" ? null : parseInt(p[1], 10)); ui.colorFor = null; }
       else if (a === "closeSheet") { ui.colorFor = null; ui.sheet = null; }
+      else if (a === "hideCourse") {
+        // Hidden courses are kept by CoursesScreen, in its folded Hidden section.
+        var cu = Design.sessionOf("CoursesScreen"), dd = cu.data, ci = Design.ui.course(c.data.course).index;
+        if (cu.ui.hid === null) { cu.ui.hid = {}; for (var hk = 0; hk < dd.hidden; hk++) { cu.ui.hid["c" + (dd.courses - 1 - hk)] = true; } }
+        cu.ui.hid["c" + ci] = true; ui.menu = false; c.toast("Hidden. It is under Hidden at the bottom of Courses."); c.goto("CoursesScreen");
+      }
       else if (a === "editOpen") { ui.menu = false; ui.edit = true; }
       else if (a === "editDone") { ui.edit = false; ui.sheet = null; }
       else if (a === "resetLayout") { ui.tabOrder = DEFAULT_TABS.slice(); ui.hiddenTabs = []; ui.widgets = DEFAULT_WIDGETS.slice(); }
@@ -2518,8 +2632,8 @@ Design.screen({
     }
     return out;
   }
-  function topicRow(t) {
-    return '<button class="crow" data-act="topic" data-arg="' + t.kind + '">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + t.label + (t.due ? " · " + t.due : "") + "</div></span>" + (t.isNew ? '<span class="pill new">New</span>' : "") + "</button>";
+  function topicRow(t, moduleName) {
+    return '<button class="crow" data-act="topic" data-arg="' + t.kind + '">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (moduleName ? moduleName + " · " : "") + t.label + (t.due ? " · " + t.due : "") + "</div></span>" + (t.isNew ? '<span class="pill new">New</span>' : "") + "</button>";
   }
   function skeleton(c) {
     var S = Design.courseSk, rows = "";
@@ -2529,34 +2643,47 @@ Design.screen({
 
   Design.screen({
     name: "CourseContentScreen", folder: "screens", sub: "course",
-    summary: "The course's modules and topics, with what is new and what is due.",
+    summary: "The course's modules and topics, shown the way you choose.",
     states: [{ id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "No content yet" }, { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }],
-    variants: [{ id: "A", label: "A: modules open in place" }, { id: "B", label: "B: open one module at a time" }],
+    variants: [{ id: "A", label: "A: list, modules open in place" }, { id: "B", label: "B: list, one module at a time" }, { id: "C", label: "C: sliding strip of sections" }, { id: "D", label: "D: section picker with arrows" }],
     controls: [
       { id: "modules", label: "Modules", type: "number", min: 1, max: 14, value: 6 },
       { id: "topics", label: "Topics in each module", type: "number", min: 1, max: 12, value: 4 },
       { id: "newPct", label: "New topics (%)", type: "number", min: 0, max: 100, value: 15 },
       { id: "longTitles", label: "Long titles", type: "toggle", value: false }
     ],
-    ui: function () { return { filter: "all", open: { 1: true }, allOpen: null, path: null, menu: false }; },
+    // Choosing a variant in the viewer's panel clears the choice made with the in-app View button, so the panel always wins.
+    onVariantChange: function (ui) { ui.view = null; },
+    ui: function () { return { filter: "all", open: { 1: true }, allOpen: null, path: null, menu: false, view: null, sec: 0, searching: false, q: "", sheet: null }; },
     render: function (c) {
-      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = c.variant === "B";
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, view = ui.view || c.variant;
       var mods = make(d), chips = "", body = "";
       var keep = function (t) { return ui.filter === "all" || (ui.filter === "new" && t.isNew) || (ui.filter === "due" && t.due); };
       var live = st === "normal" || st === "offline";
+      var sec = Math.min(ui.sec, mods.length - 1);
+      var query = ui.q.trim().toLowerCase();
       if (live) {
-        chips = '<div class="chips">' + [["all", "All"], ["new", "New"], ["due", "Has a due date"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn small" data-act="search">' + A.icon("search") + " Search</button></div>";
+        chips = '<div class="chips">' + [["all", "All"], ["new", "New"], ["due", "Has a due date"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn small" data-act="searchToggle">' + A.icon("search") + '</button><button class="text-btn small" data-act="viewMenu">View ▾</button></div>';
+        if (ui.searching) { chips += Design.searchBar(ui.q, "Search this course"); }
+        if (view === "C" && !query) { chips += '<div class="ctabs sub" role="tablist">' + mods.map(function (m, i) { return '<button class="ctab" role="tab" aria-selected="' + (i === sec) + '" data-act="sec" data-arg="' + i + '">' + m.name.split(":")[0] + "</button>"; }).join("") + "</div>"; }
+        if (view === "D" && !query) { chips += '<div class="secbar"><button class="mvb" data-act="secPrev"' + (sec === 0 ? " disabled" : "") + ' aria-label="Previous section">' + A.icon("back") + '</button><button class="secsel" data-act="secPick">' + mods[sec].name + ' <small>▾</small></button><button class="mvb" data-act="secNext"' + (sec === mods.length - 1 ? " disabled" : "") + ' aria-label="Next section">' + A.icon("forward") + "</button></div>"; }
       }
+      var secBody = function (m) { var shown = m.topics.filter(keep); return shown.length ? '<div class="cbox">' + shown.map(topicRow).join("") + "</div>" : '<div class="centered"><p>Nothing in this section matches the filter.</p></div>'; };
       if (st === "loading") { body = skeleton(c); }
       else if (st === "error" || st === "signedout") { body = Design.courseMessage(st); }
       else if (st === "empty") { body = '<div class="centered">' + A.icon("courses", { size: 40 }) + "<h2>No content yet</h2><p>Your instructor has not added anything to this course. Check back later.</p></div>"; }
-      else if (b && ui.path === null) {
+      else if (query) {
+        var hits = []; mods.forEach(function (m) { m.topics.forEach(function (t) { if (keep(t) && (t.title + " " + t.label + " " + m.name).toLowerCase().indexOf(query) !== -1) { hits.push([m, t]); } }); });
+        body = hits.length ? '<div class="group-title">' + hits.length + " result" + (hits.length === 1 ? "" : "s") + '</div><div class="cbox">' + hits.map(function (h) { return topicRow(h[1], h[0].name); }).join("") + "</div>" : '<div class="centered"><p>Nothing in this course matches "' + Design.esc(ui.q) + '".</p></div>';
+      }
+      else if (view === "B" && ui.path === null) {
         body = mods.map(function (m) { var shown = m.topics.filter(keep); if (!shown.length) { return ""; } var nn = shown.filter(function (t) { return t.isNew; }).length;
           return '<button class="mod-head" data-act="enter" data-arg="' + m.id + '"><span class="mod-name">' + m.name + '<small>' + shown.length + " topic" + (shown.length === 1 ? "" : "s") + (nn ? " · " + nn + " new" : "") + "</small></span>" + (nn ? '<span class="pill new">' + nn + " new</span>" : "") + '<span class="chev">' + A.icon("forward") + "</span></button>"; }).join("");
-      } else if (b) {
+      } else if (view === "B") {
         var mod = mods.filter(function (m) { return m.id === ui.path; })[0];
-        body = '<button class="crumb-up" data-act="up">' + A.icon("back") + " Content</button><div class=\"mod-title\">" + mod.name + "</div>" + '<div class="cbox">' + mod.topics.filter(keep).map(topicRow).join("") + "</div>";
-      } else {
+        body = '<button class="crumb-up" data-act="up">' + A.icon("back") + " Content</button><div class=\"mod-title\">" + mod.name + "</div>" + secBody(mod);
+      } else if (view === "C" || view === "D") { body = '<div class="mod-title">' + mods[sec].name + "</div>" + secBody(mods[sec]); }
+      else {
         body = mods.map(function (m) {
           var shown = m.topics.filter(keep); if (!shown.length) { return ""; }
           var open = ui.allOpen !== null ? ui.allOpen : !!ui.open[m.id], nn = shown.filter(function (t) { return t.isNew; }).length;
@@ -2565,29 +2692,41 @@ Design.screen({
         if (!body) { body = '<div class="centered"><p>Nothing matches this filter.</p></div>'; }
       }
       var html = Design.courseShell({ tab: "content", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
-      if (ui.menu) { html += A.menu((b ? [] : [{ label: "Expand all modules", act: "expand", icon: "forward" }, { label: "Collapse all modules", act: "collapse", icon: "back" }]).concat([{ label: "Open in browser", act: "toast", arg: "Would open the course content in the phone's browser (not designed yet)", icon: "external" }]), { low: true }); }
+      if (ui.menu === "view") {
+        html += A.menu([["A", "List, modules open in place"], ["B", "List, one module at a time"], ["C", "Sliding strip of sections"], ["D", "Section picker with arrows"]].map(function (v) { return { label: v[1], act: "setView", arg: v[0], check: view === v[0] }; }), { low: true });
+      } else if (ui.menu) { html += A.menu((view === "A" ? [{ label: "Expand all modules", act: "expand", icon: "forward" }, { label: "Collapse all modules", act: "collapse", icon: "back" }] : []).concat([{ label: "Open in browser", act: "toast", arg: "Would open the course content in the phone's browser (not designed yet)", icon: "external" }]), { low: true }); }
+      if (ui.sheet === "sections") { html += A.sheet("Go to a section", mods.map(function (m, i) { var nn = m.topics.filter(function (t) { return t.isNew; }).length; return A.sheetRow(null, m.name + (nn ? " · " + nn + " new" : ""), "sec", String(i), i === sec); }).join("")); }
       return html;
     },
     act: function (a, el, c) {
       var ui = c.ui, id = el.dataset.arg;
+      if (a === "live") { ui.q = el.value; return; }
       if (a === "filter") { ui.filter = id; }
       else if (a === "mod") { var was = ui.allOpen !== null ? ui.allOpen : !!ui.open[id]; if (ui.allOpen !== null) { var all = {}; make(c.data).forEach(function (m) { all[m.id] = ui.allOpen; }); ui.open = all; ui.allOpen = null; } ui.open[id] = !was; }
       else if (a === "enter") { ui.path = id; }
       else if (a === "up") { ui.path = null; }
       else if (a === "expand") { ui.allOpen = true; ui.menu = false; }
       else if (a === "collapse") { ui.allOpen = false; ui.menu = false; }
-      else if (a === "menu") { ui.menu = !ui.menu; }
+      else if (a === "menu") { ui.menu = ui.menu ? false : true; }
+      else if (a === "viewMenu") { ui.menu = ui.menu === "view" ? false : "view"; }
       else if (a === "closeMenu") { ui.menu = false; }
+      else if (a === "setView") { ui.view = id; ui.menu = false; ui.path = null; }
+      else if (a === "sec") { ui.sec = parseInt(id, 10); ui.sheet = null; }
+      else if (a === "secPrev") { ui.sec = Math.max(0, ui.sec - 1); }
+      else if (a === "secNext") { ui.sec = ui.sec + 1; }
+      else if (a === "secPick") { ui.sheet = "sections"; }
+      else if (a === "closeSheet") { ui.sheet = null; }
+      else if (a === "searchToggle") { ui.searching = !ui.searching; if (!ui.searching) { ui.q = ""; } }
+      else if (a === "clearSearch") { ui.q = ""; }
       else if (a === "topic") { c.toast(OPENS[id]); }
-      else if (a === "search") { c.toast("Would search this course's content and files (not designed yet)"); }
       else if (a === "toast") { ui.menu = false; c.toast(id); }
     },
     notes:
       '<h2>Purpose</h2><p>The course\'s content as Brightspace organizes it: <b>modules</b> that hold <b>topics</b> (files, pages, videos, quizzes, assignments, discussions). It is the <b>Content tab</b> of the course, and one of the places the web view fallback is needed, because quizzes, assignments and discussions are not built in the app yet.</p>' +
-      '<h2>What is on it</h2><ul><li>Each topic has a coloured tile for its kind (PDF, slides, video, quiz, task, chat, list, web), its title, a due date when it has one, and a <b>New</b> tag.</li><li>Filters: <b>All</b>, <b>New</b> (since you last looked) and <b>Has a due date</b>. A search button is planned (it would search content and files together).</li><li>Tapping a topic opens it: a <b>file</b> downloads and opens in the phone\'s viewer, everything else opens in the <b>web view</b> for now.</li></ul>' +
-      '<h2>Variants</h2><ul><li><b>A: modules open in place.</b> Tap a module to fold it open or shut, and the ⋯ menu has Expand all and Collapse all. Quick to scan a lot.</li><li><b>B: one module at a time.</b> Like Brightspace itself: a list of modules, and tapping one shows only its topics. Cleaner on a small screen, one more tap.</li></ul>' +
-      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Modules and topics</td><td><code>le/1.100/{orgUnitId}/content/toc</code></td><td>Called in the first round. 0 topics had due dates in the owner\'s courses.</td></tr><tr><td>Topic kind (file, page, quiz...)</td><td>The <code>TopicType</code> and <code>ActivityType</code> fields of each topic</td><td>Docs only. What the numbers mean is still open.</td></tr><tr><td>Due dates</td><td>The dropbox folders and quizzes (see Today), matched to the topics</td><td>Verified per course, matching to topics is untested.</td></tr><tr><td>New</td><td>Compared with what was last seen, kept on the phone</td><td>Brightspace has no "new" flag for topics, like announcements.</td></tr></table>' +
-      '<h2>Open questions</h2><ul><li>Variant A or B?</li><li>Should the app remember which topics you have opened (a checkmark, kept on the phone)?</li><li>Should the open or closed state of each module be remembered between visits?</li></ul>'
+      '<h2>Four ways to look at it, and a button to switch (decision 0016)</h2><p>The plain list is only one option. The <b>View ▾</b> button in the app (under the tabs, on the right) switches between all four at any time, and the choice is kept on the phone. In the viewer the same four are the variants in the panel.</p><ul><li><b>A: list, modules open in place.</b> Tap a module to fold it open or shut. The ⋯ menu has Expand all and Collapse all.</li><li><b>B: list, one module at a time.</b> Like Brightspace: a list of modules, and tapping one shows only its topics.</li><li><b>C: sliding strip of sections.</b> A strip of section names that slides sideways, just like the Overview, Content, Files strip above it. The topics of the chosen section are below.</li><li><b>D: section picker with arrows.</b> One bar with the section name, arrows for the previous and next section, and a sheet to jump to any section.</li></ul>' +
+      '<h2>What else is on it</h2><ul><li>Each topic has a coloured tile for its kind, its title, a due date when it has one, and a <b>New</b> tag.</li><li>Filters: <b>All</b>, <b>New</b> (since you last looked) and <b>Has a due date</b>.</li><li><b>Search</b> (the magnifier): type and the list becomes the topics across every module that match, each showing its module.</li><li>Tapping a topic opens it: a <b>file</b> downloads and opens in the phone\'s viewer, everything else opens in the <b>web view</b> for now.</li></ul>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Modules and topics</td><td><code>le/1.100/{orgUnitId}/content/toc</code></td><td>Called in the first round. 0 topics had due dates in the owner\'s courses.</td></tr><tr><td>Topic kind (file, page, quiz...)</td><td>The <code>TopicType</code> and <code>ActivityType</code> fields of each topic</td><td>Docs only. What the numbers mean is still open.</td></tr><tr><td>Due dates</td><td>The dropbox folders and quizzes (see Today), matched to the topics</td><td>Verified per course, matching to topics is untested.</td></tr><tr><td>New</td><td>Compared with what was last seen, kept on the phone</td><td>Brightspace has no "new" flag for topics, like announcements.</td></tr><tr><td>The chosen view</td><td>Local database on this phone</td><td>Design only.</td></tr></table>' +
+      '<h2>Open questions</h2><ul><li>Which view should be the default?</li><li>Should the view be one setting for every course, or per course?</li><li>Should the app remember which topics you have opened (a checkmark, kept on the phone)?</li></ul>'
   });
 })();
 
@@ -2631,21 +2770,22 @@ Design.screen({
       { id: "longNames", label: "Long file names", type: "toggle", value: false }
     ],
     onDataChange: function (ui) { ui.dl = {}; },
-    ui: function () { return { filter: "all", sort: "newest", menu: false, dl: {}, held: null }; },
+    ui: function () { return { filter: "all", sort: "newest", menu: false, dl: {}, held: null, q: "", ask: null }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = c.variant === "B";
       var all = make(d, ui), live = st === "normal" || st === "offline";
       // The chips are built from what is in the course: the kinds of file present, then the ones already on the phone.
       var types = []; all.forEach(function (f) { if (types.indexOf(f.type) === -1) { types.push(f.type); } });
-      var list = all.filter(function (f) { return ui.filter === "all" || (ui.filter === "phone" ? f.on : f.type === ui.filter); });
+      var query = ui.q.trim().toLowerCase();
+      var list = all.filter(function (f) { return (ui.filter === "all" || (ui.filter === "phone" ? f.on : f.type === ui.filter)) && (!query || (f.name + " " + f.module + " " + f.type).toLowerCase().indexOf(query) !== -1); });
       if (ui.sort === "name") { list.sort(function (a, b2) { return a.name < b2.name ? -1 : 1; }); } else if (ui.sort === "size") { list.sort(function (a, b2) { return b2.kb - a.kb; }); } else { list.sort(function (a, b2) { return a.age - b2.age; }); }
-      var chips = live ? '<div class="chips">' + [["all", "All"]].concat(types.map(function (t) { return [t, t]; })).concat([["phone", "On this phone"]]).map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") : "";
+      var chips = live ? Design.searchBar(ui.q, "Search files") + '<div class="chips">' + [["all", "All"]].concat(types.map(function (t) { return [t, t]; })).concat([["phone", "On this phone"]]).map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") : "";
       if (live) { chips += "</div>"; }
       var body;
       if (st === "loading") { body = skeleton(); }
       else if (st === "error" || st === "signedout") { body = Design.courseMessage(st); }
       else if (st === "empty" || all.length === 0) { body = '<div class="centered">' + A.icon("assignment", { size: 40 }) + "<h2>No files</h2><p>Files your instructor adds to the course will be listed here.</p></div>"; }
-      else if (list.length === 0) { body = '<div class="centered"><p>No files of this kind.</p></div>'; }
+      else if (list.length === 0) { body = '<div class="centered"><p>' + (query ? 'No files match "' + Design.esc(ui.q) + '".' : "No files of this kind.") + "</p></div>"; }
       else if (b) {
         var groups = {}, order = []; list.forEach(function (f) { if (!groups[f.module]) { groups[f.module] = []; order.push(f.module); } groups[f.module].push(f); });
         body = order.map(function (m) { return '<div class="group-title">' + m + " · " + groups[m].length + '</div><div class="cbox">' + groups[m].map(row).join("") + "</div>"; }).join("");
@@ -2653,6 +2793,9 @@ Design.screen({
       if (live && all.length) { var on = all.filter(function (f) { return f.on; }), mb = on.reduce(function (s2, f) { return s2 + f.kb; }, 0) / 1000; body += '<div class="storage">' + on.length + " file" + (on.length === 1 ? "" : "s") + " on this phone · " + mb.toFixed(1) + ' MB' + (on.length ? ' <button class="text-btn small" data-act="removeAll">Remove downloads</button>' : "") + "</div>"; }
       var html = Design.courseShell({ tab: "files", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
       if (ui.menu) { html += A.menu([{ label: "Newest first", act: "sort", arg: "newest", check: ui.sort === "newest" }, { label: "Name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Biggest first", act: "sort", arg: "size", check: ui.sort === "size" }, { label: "Download everything", act: "dlAll", icon: "forward" }, { label: "Open in browser", act: "toast", arg: "Would open the course files in the phone's browser (not designed yet)", icon: "external" }], { low: true }); }
+      if (ui.ask) {
+        html += A.sheet("How do you want to open files?", '<div class="cnote muted" style="padding-bottom:0">This is asked once. You can change it later in Profile, Downloads.</div><button class="p-row" data-act="chooseMode" data-arg="app"><span class="p-label">View them in the app only<span class="p-sub">Kept inside NoPulse. Other apps cannot see them.</span></span></button><button class="p-row" data-act="chooseMode" data-arg="phone"><span class="p-label">Save them to my phone<span class="p-sub">In the Downloads folder, so other apps can open them.</span></span></button><div class="actions"><button class="text-btn" data-act="askLater">Not now</button></div>');
+      }
       if (ui.held != null) {
         var hf = all.filter(function (x) { return x.id === ui.held; })[0];
         if (hf) { html += A.holdMenu(ui.held, [{ label: hf.on ? "Remove from this phone" : "Download", act: "holdDl", icon: "forward" }, { label: "Share", act: "toast", icon: "external" }, { label: "Open in browser", act: "toast", icon: "external" }]); }
@@ -2660,8 +2803,14 @@ Design.screen({
       return html;
     },
     act: function (a, el, c) {
-      var ui = c.ui, id = el.dataset.arg;
+      var ui = c.ui, id = el.dataset.arg, dm = Design.sessionOf("DownloadsScreen").ui;
+      if (a === "live") { ui.q = el.value; return; }
+      // The first time a file is downloaded or opened, ask where files should go (it is set in Profile, Downloads).
+      if ((a === "dl" || a === "open" || a === "holdDl" || a === "dlAll") && dm.mode === null) { ui.ask = { a: a, id: id }; ui.menu = false; return; }
+      if (a === "chooseMode") { dm.mode = id; var pend = ui.ask; ui.ask = null; if (pend) { return this.act(pend.a, { dataset: { arg: pend.id } }, c); } return; }
+      if (a === "askLater") { ui.ask = null; return; }
       if (a === "filter") { ui.filter = id; }
+      else if (a === "clearSearch") { ui.q = ""; }
       else if (a === "sort") { ui.sort = id; ui.menu = false; }
       else if (a === "menu") { ui.menu = !ui.menu; }
       else if (a === "closeMenu") { ui.menu = false; }
@@ -2674,7 +2823,7 @@ Design.screen({
     },
     notes:
       '<h2>Purpose</h2><p>Every file in the course in one list, so slides and readings are found in seconds instead of digging through modules. It is the <b>Files tab</b>. A file can be kept on the phone, so it still opens with no signal.</p>' +
-      '<h2>What is on it</h2><ul><li>Each file has a tile for its kind (PDF, slides, document, spreadsheet, image, video), its name, the module it sits in, its size and when it was added.</li><li><b>On this phone</b> files show a tick, the others a download button. Tapping a file downloads it if needed and opens it in the phone\'s viewer.</li><li>Press and hold a file for: download or remove, share, open in browser.</li><li>The chips are built from the kinds of file the course has, plus <b>On this phone</b>. The ⋯ menu sorts (newest, name, biggest), downloads everything, or opens the course files in the browser.</li><li>The footer says how much the course is using on the phone, with one button to remove the downloads.</li></ul>' +
+      '<h2>What is on it</h2><ul><li>Each file has a tile for its kind (PDF, slides, document, spreadsheet, image, video), its name, the module it sits in, its size and when it was added.</li><li><b>On this phone</b> files show a tick, the others a download button. Tapping a file downloads it if needed and opens it in the phone\'s viewer.</li><li>Press and hold a file for: download or remove, share, open in browser.</li><li><b>Search</b> at the top filters as you type, by file name, module or kind.</li><li>The chips are built from the kinds of file the course has, plus <b>On this phone</b>. The ⋯ menu sorts (newest, name, biggest), downloads everything, or opens the course files in the browser.</li><li>The footer says how much the course is using on the phone, with one button to remove the downloads.</li></ul>' +
       '<h2>Variants</h2><ul><li><b>A: one list, newest first.</b> What changed recently is on top.</li><li><b>B: grouped by module.</b> Matches how the instructor organized the course.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>The files</td><td>The file topics found in <code>content/toc</code> (each one points to a file)</td><td>Docs only, not tested.</td></tr><tr><td>Size, kind, date</td><td>The topic and file fields, and the file\'s own headers</td><td>Docs only.</td></tr><tr><td>Downloads</td><td>The file is fetched with the same session, saved in the app\'s own storage</td><td>Untested: a download is a read-only <code>GET</code>. Needs a device test.</td></tr></table>' +
       '<h2>Open questions</h2><ul><li>Variant A or B?</li><li>Should new files download by themselves (on Wi-Fi only)?</li><li>Is a "Files" page across all courses wanted, for example search?</li><li>Where do downloaded files live, and can they be opened by other apps?</li></ul>'
@@ -2843,6 +2992,183 @@ Design.screen({
       '<h2>Open questions</h2><ul><li>Variant A or B?</li><li>Dropped lowest marks and bonus marks are not handled. How common are they at Dal, and can the app know?</li><li>Should the target also be a goal you set once for the course (kept on the phone)?</li></ul>'
   });
 })();
+
+/* ---- screens/RemindersScreen  (mirrors src/screens/RemindersScreen.tsx) ---- */
+Design.screen({
+  name: "RemindersScreen", folder: "screens",
+  summary: "Everything you asked the app to remind you about, soonest first.",
+  states: [{ id: "normal", label: "Normal" }, { id: "empty", label: "No reminders" }],
+  variants: [{ id: "A", label: "A: grouped by day" }],
+  ui: function () {
+    return { sheet: null, forId: null, adding: false, nextId: 10, items: [
+      { id: "1", title: "Missed: email the TA about the lab", course: 1, when: "Yesterday, 5:00 PM", group: "Missed" },
+      { id: "2", title: "Submit Assignment 3", course: 0, when: "Today, 6:00 PM", group: "Today" },
+      { id: "3", title: "I need the notes from Sam first", course: 3, when: "Tomorrow, 9:00 AM", group: "Tomorrow" },
+      { id: "4", title: "Quiz 4 opens", course: 5, when: "Friday, 9:00 AM", group: "Later" }
+    ] };
+  },
+  render: function (c) {
+    var A = Design.ui, ui = c.ui, st = c.state, items = st === "empty" ? [] : ui.items;
+    var html = A.topBar({ kind: "pushed", title: "Reminders", back: "TodayScreen", action: '<button class="text-btn" data-act="addOpen">+ New</button>' }) + '<div class="content">';
+    if (!items.length) {
+      html += '<div class="centered">' + A.icon("clock", { size: 40 }) + "<h2>No reminders</h2><p>Add one from the ⋯ on any row (Today, Notifications, Inbox), or with + New. They live on this phone.</p></div>";
+    } else {
+      ["Missed", "Today", "Tomorrow", "Later"].forEach(function (g) {
+        var rows = items.filter(function (r) { return r.group === g; });
+        if (!rows.length) { return; }
+        html += '<div class="group-title">' + g + " · " + rows.length + "</div>" + rows.map(function (r) {
+          var co = A.course(r.course);
+          return '<div class="rem' + (g === "Missed" ? " missed" : "") + '"><button class="check" data-act="done" data-arg="' + r.id + '" aria-label="Done"><i></i></button><div class="rem-body"><div class="rem-title">' + Design.esc(r.title) + '</div><div class="rem-meta"><span class="cdot"><i style="background:hsl(' + co.hue + ' 48% 45%)"></i>' + co.code + "</span><span>" + A.icon("clock", { size: 13 }) + " " + r.when + '</span></div></div><button class="item-more" data-act="more" data-arg="' + r.id + '" aria-label="More">' + A.icon("more") + "</button></div>";
+        }).join("");
+      });
+    }
+    html += "</div>";
+    if (ui.sheet === "more") {
+      var r0 = ui.items.filter(function (x) { return x.id === ui.forId; })[0];
+      html += A.sheet(r0 ? r0.title : "Reminder", A.sheetRow("clock", "Snooze for an hour", "snooze", "1h") + A.sheetRow("clock", "Snooze until tomorrow, 9:00 AM", "snooze", "tomorrow") + A.sheetRow("forward", "Open what it is about", "open") + A.sheetRow("close", "Delete this reminder", "remove"));
+    }
+    if (ui.adding) {
+      html += A.sheet("New reminder", '<div class="sheet-sub">What should I remind you about?</div><input class="note-input" type="text" placeholder="For example: ask about the extension"><div class="sheet-sub">When</div>' + A.REMIND.map(function (w, i) { return A.sheetRow("clock", w, "add", String(i)); }).join(""));
+    }
+    return html;
+  },
+  act: function (a, el, c) {
+    var ui = c.ui, id = el.dataset.arg;
+    if (a === "done") { ui.items = ui.items.filter(function (r) { return r.id !== id; }); }
+    else if (a === "more") { ui.sheet = "more"; ui.forId = id; }
+    else if (a === "closeSheet") { ui.sheet = null; ui.adding = false; }
+    else if (a === "snooze") { var r = ui.items.filter(function (x) { return x.id === ui.forId; })[0]; if (r) { r.when = id === "1h" ? "Today, in an hour" : "Tomorrow, 9:00 AM"; r.group = id === "1h" ? "Today" : "Tomorrow"; } ui.sheet = null; }
+    else if (a === "remove") { ui.items = ui.items.filter(function (r2) { return r2.id !== ui.forId; }); ui.sheet = null; }
+    else if (a === "open") { ui.sheet = null; c.toast("Would open what the reminder is about (not designed yet)"); }
+    else if (a === "addOpen") { ui.adding = true; }
+    else if (a === "add") {
+      var input = el.closest(".phone-body").querySelector(".note-input"), text = input && input.value.trim();
+      var when = Design.ui.REMIND[parseInt(id, 10)];
+      ui.items.push({ id: String(ui.nextId++), title: text || "Reminder", course: 2, when: when, group: /Later today/.test(when) ? "Today" : /Tomorrow/.test(when) ? "Tomorrow" : "Later" });
+      ui.adding = false;
+    }
+  },
+  notes:
+    '<h2>Purpose</h2><p>The place for everything you asked the app to remind you about. Reminders are made with <b>Remind me</b> on a row (Today, Notifications, Inbox) or with <b>+ New</b> here. The <b>clock button</b> next to the bell opens this page, and shows how many are waiting (decision 0016).</p>' +
+    '<h2>What is on it</h2><ul><li>Grouped as <b>Missed</b> (the time passed), <b>Today</b>, <b>Tomorrow</b> and <b>Later</b>. Each shows what it is, the course and when.</li><li>The circle marks it done and removes it. The ⋯ snoozes (an hour, or until tomorrow morning), opens what it is about, or deletes it.</li><li>The badge on the clock in the top bar is the number waiting, so dismissing one here changes it.</li></ul>' +
+    '<h2>What it would take</h2><ul><li>Reminders are kept <b>only on the phone</b> (local database). Nothing is written to Brightspace.</li><li>To <b>ring at the right time</b> the app needs scheduled local notifications. That is the Expo notifications module, which is <b>not added yet</b>, and Android 13 and later asks the person for permission to show notifications.</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Should a reminder be allowed to repeat (every week)?</li><li>Should Missed reminders stay until dismissed, or fade after a day?</li><li>Should the badge be the number waiting, or only the ones due today?</li></ul>'
+});
+
+/* ---- screens/DownloadsScreen  (mirrors src/screens/DownloadsScreen.tsx) ---- */
+(function () {
+  var COURSES = [[0, 5, 18.2], [3, 3, 9.6], [5, 2, 12.1], [1, 1, 2.4]];
+  var FILE_NAMES = ["Lecture slides.pptx", "Reading.pdf", "Lab handout.docx", "Study guide.pdf", "Data set.xlsx"];
+  Design.screen({
+    name: "DownloadsScreen", folder: "screens",
+    summary: "Where files go when you open them, and what is stored on the phone.",
+    states: [{ id: "normal", label: "Normal" }, { id: "empty", label: "Nothing downloaded" }],
+    variants: [{ id: "A", label: "A: settings, then what is stored" }],
+    ui: function () { return { mode: null, wifi: true, auto: false, open: {}, removed: {}, sheet: null }; },
+    render: function (c) {
+      var A = Design.ui, ui = c.ui, st = c.state;
+      var list = st === "empty" ? [] : COURSES.filter(function (x) { return !ui.removed[x[0]]; });
+      var total = list.reduce(function (s, x) { return s + x[2]; }, 0), files = list.reduce(function (s, x) { return s + x[1]; }, 0);
+      var html = A.topBar({ kind: "pushed", title: "Downloads", back: "ProfileScreen" }) + '<div class="content">';
+      html += '<div class="group-title">When I open a file</div>';
+      [[null, "Ask me the first time", "A question appears when you first download or open a file."], ["app", "View in the app only", "Files stay inside NoPulse. Other apps cannot see them, and removing the app removes them."], ["phone", "Save to my phone", "Files go to the phone's Downloads folder, so other apps can open them."]].forEach(function (m) {
+        html += '<button class="p-row" data-act="mode" data-arg="' + (m[0] || "ask") + '"><span class="p-label">' + m[1] + '<span class="p-sub">' + m[2] + "</span></span>" + (ui.mode === m[0] ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>";
+      });
+      html += '<div class="group-title">Downloading</div><div class="p-row"><span class="p-label">Only on Wi-Fi<span class="p-sub">Saves your mobile data</span></span>' + A.switchHtml(ui.wifi, "toggle", "wifi", "Only on Wi-Fi") + '</div><div class="p-row"><span class="p-label">Download new files by themselves<span class="p-sub">Slides and readings are ready before class</span></span>' + A.switchHtml(ui.auto, "toggle", "auto", "Download new files by themselves") + "</div>";
+      html += '<div class="group-title">On this phone</div>';
+      if (!list.length) { html += '<div class="centered" style="padding:24px"><p>Nothing is downloaded. Files you open from a course appear here.</p></div>'; }
+      else {
+        html += '<div class="p-row"><span class="p-label">Used by NoPulse<span class="p-sub">' + files + " files · " + total.toFixed(1) + ' MB</span></span></div>';
+        list.forEach(function (x) {
+          var co = A.course(x[0]), open = !!ui.open[x[0]];
+          html += '<div class="dl-course"><button class="dl-head" data-act="expand" data-arg="' + x[0] + '" aria-expanded="' + open + '"><span class="chev' + (open ? " open" : "") + '">' + A.icon("forward") + '</span><span class="cdot"><i style="background:hsl(' + co.hue + ' 48% 45%)"></i><b>' + co.code + '</b></span><span class="dl-sub">' + x[1] + " files · " + x[2].toFixed(1) + ' MB</span><span class="text-btn small" data-act="removeCourse" data-arg="' + x[0] + '" role="button">Remove</span></button>';
+          if (open) { for (var i = 0; i < x[1]; i++) { html += ""; } html += FILE_NAMES.slice(0, x[1]).map(function (n, k) { return '<div class="dl-file"><span>' + n + "</span><small>" + (1.2 + k * 0.7).toFixed(1) + " MB</small></div>"; }).join(""); }
+          html += "</div>";
+        });
+        html += '<div style="padding:16px"><button class="danger-btn" data-act="clearOpen" style="width:100%">Clear all downloads</button></div>';
+      }
+      if (ui.mode === "phone") { html += '<div class="p-note">Files saved to your phone\'s Downloads folder stay there if you clear them here. This list only shows what the app downloaded.</div>'; }
+      html += "</div>";
+      if (ui.sheet === "clear") { html += A.sheet("Clear all downloads?", '<div class="cnote">This removes ' + files + " files (" + total.toFixed(1) + ' MB) from NoPulse. They can be downloaded again from the courses.</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn danger" data-act="clearAll" style="margin:0">Clear all</button></div>'); }
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg;
+      if (a === "mode") { ui.mode = id === "ask" ? null : id; }
+      else if (a === "toggle") { ui[id] = !ui[id]; }
+      else if (a === "expand") { ui.open[id] = !ui.open[id]; }
+      else if (a === "removeCourse") { ui.removed[id] = true; }
+      else if (a === "clearOpen") { ui.sheet = "clear"; }
+      else if (a === "clearAll") { COURSES.forEach(function (x) { ui.removed[x[0]] = true; }); ui.sheet = null; c.toast("Downloads cleared"); }
+      else if (a === "closeSheet") { ui.sheet = null; }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Files from a course (slides, readings) can be opened right in the app, or saved on the phone. This page is where the owner chooses which, and where the downloads are seen and cleared. Opened from <b>Profile, Downloads</b> (decision 0016).</p>' +
+      '<h2>The choice</h2><ul><li><b>View in the app only:</b> files are kept in the app\'s private storage. Other apps cannot see them, nothing clutters the phone, and removing the app removes them.</li><li><b>Save to my phone:</b> files go to the phone\'s Downloads folder, so other apps can open and share them.</li><li><b>Ask me the first time</b> is the starting point: the first time someone downloads or opens a file, a short sheet asks (see <code>CourseFilesScreen</code>), and says it can be changed here later.</li></ul>' +
+      '<h2>What is on it</h2><ul><li>Wi-Fi only, and downloading new files by themselves.</li><li>What is stored: how much the app uses, then each course with its files and size. Tap a course to see its files, or <b>Remove</b> it. <b>Clear all downloads</b> asks before it does it.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Is the first-time question enough, or should there be a short setup flow when the app is first installed (sign-in, downloads, notifications)?</li><li>When the files are saved to the phone, should the app also be able to clear them?</li><li>Should old files go by themselves after a term ends?</li></ul>'
+  });
+})();
+
+/* ---- screens/FeedbackModeScreen  (mirrors src/screens/FeedbackModeScreen.tsx) ---- */
+Design.screen({
+  name: "FeedbackModeScreen", folder: "screens",
+  summary: "Point at the thing you do not like, say why, and send it all at once.",
+  states: [{ id: "intro", label: "1. How it works" }, { id: "pick", label: "2. Pick something" }, { id: "comment", label: "3. Say what is wrong" }, { id: "ready", label: "4. Ready to send" }],
+  variants: [{ id: "A", label: "A: pill above the tab bar" }],
+  controls: [],
+  // The state buttons in the panel jump to a step. ui.comments keeps what has been added.
+  ui: function () { return { comments: [], picked: null, sheet: null, shot: false }; },
+  render: function (c) {
+    var A = Design.ui, ui = c.ui, st = c.state, picking = st === "pick";
+    function pick(label, inner, cls) { return '<div class="' + cls + (picking ? " pickable" : "") + (ui.picked === label ? " picked" : "") + '"' + (picking ? ' data-act="pick" data-arg="' + label + '"' : "") + ">" + inner + "</div>"; }
+    var html = A.topBar({ kind: "main", title: "Today" });
+    html += pick("The List, Timeline, Calendar switch", '<span>Monday, December 1</span><span class="segmented"><button aria-pressed="true">List</button><button>Timeline</button><button>Calendar</button></span>', "date-line");
+    html += '<div class="content">';
+    [["Assignment 3", "SMPL 3101", "1:30 PM"], ["Reply to two classmates", "DMAR 1500", "9:00 AM"], ["Quiz 4", "DRHS 2400", "11:59 PM"]].forEach(function (r) {
+      html += pick("The row for " + r[0], '<span class="check"><i></i></span><div class="todo-body"><div class="todo-title">' + r[0] + '</div><div class="todo-meta"><span class="cdot"><i style="background:hsl(40 48% 45%)"></i>' + r[1] + '</span></div></div><span class="todo-when">' + r[2] + "</span>", "todo");
+    });
+    html += "</div>" + A.tabBar("today");
+    // the floating pill above the tab bar
+    if (st === "pick" || st === "ready") {
+      var n = ui.comments.length;
+      html += '<div class="fb-pill">' + (st === "pick" ? '<span class="fb-text">Tap what you want to comment on</span>' + (n ? '<button class="fb-btn go" data-act="ready">Send ' + n + "</button>" : "") + '<button class="fb-btn" data-act="cancel">' + (n ? "Done" : "Cancel") + "</button>" : '<span class="fb-text">' + n + " comment" + (n === 1 ? "" : "s") + '</span><button class="fb-btn" data-act="more">Add another</button><button class="fb-btn go" data-act="send">Send</button>') + "</div>";
+    }
+    if (st === "intro") {
+      html += '<div class="scrim"><div class="backdrop"></div><div class="dialog"><h2 style="margin:0 0 8px">Here\'s how to give feedback</h2><ol class="fb-steps"><li>Press <b>Start</b>.</li><li><b>Tap anything</b> in the app that you want to comment on.</li><li>Say what is wrong, or what you would like instead.</li><li>Add as many as you like, then <b>send them all at once</b>.</li></ol><div class="actions"><button class="text-btn" data-goto="FeedbackScreen">Write it myself</button><button class="text-btn" data-act="cancel">Not now</button><button class="primary-btn" data-act="start" style="margin:0">Start</button></div></div></div>';
+    }
+    if (st === "comment") {
+      html += A.sheet("About: " + ui.picked, '<input class="note-input" type="text" placeholder="What is wrong, or what would you like instead?"><div class="p-note" style="padding:0 16px 8px">The app records the screen and what you tapped, never your grades or names.</div><div class="actions"><button class="text-btn" data-act="skip">Cancel</button><button class="primary-btn" data-act="add" style="margin:0">Add comment</button></div>');
+    }
+    if (ui.sheet === "send" && st === "ready") {
+      html += A.sheet("Send " + ui.comments.length + " comment" + (ui.comments.length === 1 ? "" : "s"), ui.comments.map(function (x) { return '<div class="cnote"><b>' + Design.esc(x.label) + "</b><br>" + Design.esc(x.text) + "</div>"; }).join("") +
+        '<div class="p-row"><span class="p-label">Include a screenshot<span class="p-sub">Off. A screenshot can show your grades or course names, and this page is public.</span></span>' + A.switchHtml(ui.shot, "shot", "", "Include a screenshot") + '</div><div class="actions"><button class="text-btn" data-act="mail">Send by email</button><button class="primary-btn" data-act="github" style="margin:0">Open GitHub</button></div>');
+    }
+    return html;
+  },
+  act: function (a, el, c) {
+    var ui = c.ui;
+    function go(state) { ui.sheet = null; Design.setScreenState("FeedbackModeScreen", state); }
+    if (a === "start") { go("pick"); }
+    else if (a === "cancel") { go("intro"); }
+    else if (a === "pick") { ui.picked = el.dataset.arg; go("comment"); }
+    else if (a === "skip") { ui.picked = null; go("pick"); }
+    else if (a === "add") { var input = el.closest(".phone-body").querySelector(".note-input"); ui.comments.push({ label: ui.picked, text: (input && input.value.trim()) || "(no text)" }); ui.picked = null; go("ready"); }
+    else if (a === "more") { go("pick"); }
+    else if (a === "ready") { go("ready"); }
+    else if (a === "send") { ui.sheet = "send"; }
+    else if (a === "shot") { ui.shot = !ui.shot; }
+    else if (a === "closeSheet") { ui.sheet = null; }
+    else if (a === "github") { ui.sheet = null; c.toast("Would open GitHub with these comments filled into the form"); ui.comments = []; go("intro"); }
+    else if (a === "mail") { ui.sheet = null; c.toast("Would open the email app with these comments written in"); ui.comments = []; go("intro"); }
+  },
+  notes:
+    '<h2>Purpose</h2><p>Make giving feedback as easy as it is to leave a comment in this design viewer. The <b>speech bubble</b> in the top bar starts it (decision 0016), and the person points at the exact thing they mean.</p>' +
+    '<h2>The flow</h2><ol><li><b>How it works.</b> A short popup: "Here\'s how to give feedback", with <b>Start</b>, Not now, and "Write it myself" (the <code>FeedbackScreen</code> form).</li><li><b>Pick something.</b> A <b>pill floats above the bottom tabs</b> saying "Tap what you want to comment on". Things that can be picked get a dashed outline as the finger moves over them.</li><li><b>Say what is wrong.</b> A sheet names what was tapped ("The row for Assignment 3") and asks for a line.</li><li><b>Ready to send.</b> The pill now says how many comments there are, with <b>Add another</b> and <b>Send</b>. Send lists them and offers <b>Open GitHub</b> or <b>Send by email</b>, with every comment written into the issue or the email.</li></ol>' +
+    '<h2>What is recorded</h2><ul><li>The <b>screen</b>, a <b>name for the thing tapped</b> (the same idea as the "describe" this viewer\'s comments use), the <b>comment</b>, the app and Android version.</li><li><b>No screenshot by default.</b> A screenshot can show grades and course names, and issues are public, so it is off and explains why.</li></ul>' +
+    '<h2>What it would take</h2><p>Every part of the app that can be picked needs a name, an <code>accessibilityLabel</code> or <code>testID</code>. That is good practice anyway, and it is what the pill reads. A pick mode flag turns taps into "pick this" instead of using the screen.</p>' +
+    '<h2>Open questions</h2><ul><li>Should the viewer-like outline also let a person pick a whole screen (not only a row)?</li><li>Is "Send by email" or the GitHub issue the default, if the person has no GitHub account?</li><li>Should comments be kept on the phone as a draft if the person leaves before sending?</li></ul>'
+});
 
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {

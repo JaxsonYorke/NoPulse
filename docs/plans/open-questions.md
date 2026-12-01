@@ -43,5 +43,7 @@ Still open:
 - Feedback: friends without a GitHub account can send an email instead. Which address? The design uses a placeholder, and the
   address will be public (the repo and the app are), so choose one you are happy to publish. Issues are public too, so the page warns
   not to include names, grades or course names.
-- Courses pins: Brightspace may carry a pin date on each enrolment (`PinDate`, docs only, untested). The app only reads it, and the
+- Reminders ring at the right time only with scheduled local notifications (the Expo notifications module, not added yet), and Android 13 and
+  later asks for permission.
+- Downloads: whether to add a first-run setup flow (sign-in, downloads, notifications) on top of the first-download question.
   owner's own pins are kept on the phone.

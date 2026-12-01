@@ -129,7 +129,8 @@ All are drafts for the owner to react to.
   `CourseScreen` itself: The heading is the top of the screen, the tabs (Overview,
   Content, Files, News, Grades) can be moved or hidden, and the Overview is built from widgets the owner adds and orders
   (Rearrange mode, decision 0014).
-- **Feedback:** `FeedbackScreen` (opened from Profile and About): report a problem or an idea. It opens the project's GitHub Issues
+- **Reminders and downloads:** `RemindersScreen` (opened by the clock button in the top bar) and `DownloadsScreen` (Profile, Downloads).
+- **Feedback:** `FeedbackModeScreen` (the bubble: point at something, comment, send) and `FeedbackScreen` (opened from Profile and About): report a problem or an idea. It opens the project's GitHub Issues
   on a ready-made form (`.github/ISSUE_TEMPLATE/`), with the app and Android version filled in. Without a GitHub account, a row opens an email with the message already written.
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
 - **Not designed yet:** a calendar view, the full announcement page, a topic or file viewer, the web view fallback, and how
@@ -162,8 +163,10 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - An app icon, drawn as SVG, but not copied from Brightspace's (trademarks): four drafts on the design system page, all "Dal" lettering with a rising sun (the owner chose "Half sun": a half sun rising from behind the same simple open book as the fan of rays). Dal's own crest or logo needs Dal's permission first (trademark), so it is not drawn.
 - Courses: cards or a compact list is a setting in a ⋯ menu, not two variants.
 - Profile: settings are rows that open their own pages (not switches on the page), under the big header.
-- Courses can be pinned from a button on each course. Brightspace's pin and the app's own pin are kept apart (decision 0014's idea
-  of choosing what you see). Appearance is a long, configurable page with a live preview: theme, colours, text size and font, density,
+- Courses are pinned or hidden by holding them (the app ignores Brightspace's pins), and hidden ones fold into a section at the bottom.
+- Course content can be shown four ways, with a View button to switch. Files and Content have search. Today's timeline is vertical.
+- A reminders button sits next to the bell, downloads are a choice (Profile, Downloads), and the feedback bubble starts a point-at-it flow
+  (decision 0016). Appearance is a long, configurable page with a live preview: theme, colours, text size and font, density,
   dates, motion, privacy and the app icon.
 - Not a black bar for offline: a shared notice with options. Loading skeletons have the same shapes as the real
   screen (done on every screen).
