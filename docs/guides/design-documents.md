@@ -123,13 +123,16 @@ All are drafts for the owner to react to.
 - **Main screens:** `TodayScreen`, `CoursesScreen`, `GradesScreen`, `InboxScreen`.
 - **Pushed screens:** `NotificationsScreen`, `ProfileScreen`, and the three pages Profile opens:
   `NotificationSettingsScreen`, `AppearanceScreen`, `AboutScreen`.
-- **Course pages** (`screens/course/`): `CourseScreen`, the course home. The heading is the top of the screen, the tabs (Overview,
+- **Course pages** (`screens/course/`): `CourseScreen`, the course home, and its four tab pages: `CourseContentScreen` (modules and topics),
+  `CourseFilesScreen` (every file, with downloads), `CourseNewsScreen` (this course's announcements) and `CourseGradesScreen` (items, weights,
+  standing and a "what do I need" target). The tabs share one course header and tab strip, and all show the course picked on `CourseScreen`.
+  `CourseScreen` itself: The heading is the top of the screen, the tabs (Overview,
   Content, Files, News, Grades) can be moved or hidden, and the Overview is built from widgets the owner adds and orders
   (Rearrange mode, decision 0014).
 - **Feedback:** `FeedbackScreen` (opened from Profile and About): report a problem or an idea. It opens the project's GitHub Issues
   on a ready-made form (`.github/ISSUE_TEMPLATE/`), with the app and Android version filled in. Without a GitHub account, a row opens an email with the message already written.
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
-- **Not designed yet:** the course tabs (`CourseContentScreen`, `CourseFilesScreen`, `CourseNewsScreen`, `CourseGradesScreen`), a calendar view, the web view fallback, and how
+- **Not designed yet:** a calendar view, the full announcement page, a topic or file viewer, the web view fallback, and how
   a single Android system notification looks.
 
 The calendar is not in `architecture/navigation.md` yet, so it needs to be placed in the screen map if it is wanted.
