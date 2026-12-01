@@ -46,7 +46,8 @@ Comments are written in the page, on the thing they are about.
 - Each comment records where it was made: screen, view, state, variant, the changed data values, and the
   element (its text and a path to it), so it can be reproduced. Comments can be marked **Done**, reopened,
   deleted, or jumped to with **Go to** (it restores the state, variant and data and outlines the element).
-- The comment controls are at the **top** of the left panel (above State), and the screen's own comments fold under them.
+- The comment controls are a **bar across the top** of the page (above the phone). The screen's own comments open in a dropdown
+  from that bar, so they never push the screen down.
 - **Comments** in the sidebar lists all of them, with open count, and has a box of text to copy.
 
 How Claude reads them (nothing to run or send):
@@ -125,6 +126,8 @@ All are drafts for the owner to react to.
 - **Course pages** (`screens/course/`): `CourseScreen`, the course home. The heading is the top of the screen, the tabs (Overview,
   Content, Files, News, Grades) can be moved or hidden, and the Overview is built from widgets the owner adds and orders
   (Rearrange mode, decision 0014).
+- **Feedback:** `FeedbackScreen` (opened from Profile and About): report a problem or an idea. It opens the project's GitHub Issues
+  on a ready-made form (`.github/ISSUE_TEMPLATE/`), with the app and Android version filled in.
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
 - **Not designed yet:** the course tabs (`CourseContentScreen`, `CourseFilesScreen`, `CourseNewsScreen`, `CourseGradesScreen`), a calendar view, the web view fallback, and how
   a single Android system notification looks.
@@ -164,4 +167,5 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
   (Today, Notifications, Inbox, Courses). Panel buttons show both looks; right-click also opens it.
 - Configurability is a major idea of the app (decision 0014): the owner chooses what is shown and in what order. Pages should not
   have a plain bar with just a title when the heading itself can be the top.
+- Feedback should be very easy for friends to give, so it goes to GitHub Issues from a page in the app.
 - Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.

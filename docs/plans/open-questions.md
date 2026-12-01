@@ -40,3 +40,5 @@ Still open:
   (today it only checks on open and during sign-in)
 - Which call returns upcoming work across all courses in one request (the cross-course calendar call returned 400)
 - Dal's acceptable use policy was only partly read; nothing found about automated access
+- Feedback: a GitHub account is needed to post an issue. Is "copy the text and send it to the developer" enough for friends without
+  one, or should there be an email address? Issues are public, so the page warns not to include names, grades or course names.

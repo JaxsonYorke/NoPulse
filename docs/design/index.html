@@ -99,8 +99,15 @@ button { cursor: pointer; }
 @media (min-width: 1500px) { .sv:not(.states) .notes { grid-column: auto; } }
 @media (max-width: 1499px) { .sv:not(.states) { grid-template-columns: 260px minmax(0, 1fr); } }
 @media (max-width: 760px) { .sv, .sv.states, .sv:not(.states) { grid-template-columns: minmax(0, 1fr); } .sv .phone-col { order: -1; } }
-.cm-list summary { cursor: pointer; padding: 8px 0; font-size: var(--text-s); font-weight: 700; color: var(--muted); }
-.panel-rule { border: 0; border-top: 1px solid var(--line); margin: 14px 0 0; }
+.cm-bar { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 8px 12px; margin-bottom: 16px; }
+.cm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cm-row .spacer { flex: 1; }
+.cm-title { font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 4px; }
+.cm-bar .ctl-hint { margin: 6px 0 0; }
+.cm-bar .composer { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.cm-bar .composer .ctl-hint { flex-basis: 100%; margin: 0; }
+.cm-bar .composer textarea { flex: 1; min-width: 240px; margin: 0; }
+.cm-pop { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; z-index: 30; max-height: 60vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); box-shadow: 0 12px 32px rgba(0, 0, 0, .25); padding: 4px 16px 12px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 4px 16px 16px; }
 .panel h3 { font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 8px; }
 .panel .stack { display: grid; gap: 6px; }
@@ -684,7 +691,7 @@ button.group-title .icon { width: 16px; height: 16px; }
   }
   function pathOf(r) { if (r.page === "comments") { return "comments"; } if (r.page === "system") { return "design-system"; } return (r.folder ? r.folder + (r.sub ? "/" + r.sub : "") + (r.name ? "/" + r.name : "") : "") + (r.name && r.view === "states" ? "?view=states" : ""); }
   function go(path) {
-    cm.mode = false; cm.pending = null; document.body.classList.remove("comment-mode");
+    cm.mode = false; cm.pending = null; cm.listOpen = false; document.body.classList.remove("comment-mode");
     route = parse(path);
     // pushState (not location.hash) so previews that block navigation stay quiet; back/forward still work elsewhere.
     try { var h = "#/" + pathOf(route); if (location.hash !== h) { history.pushState(null, "", h); } } catch (e) { /* fine */ }
@@ -763,8 +770,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     return out;
   }
   function panelHtml(screen, s) {
-    // The comment controls come first, so they are always in reach, then the state, variant and data.
-    var out = '<div class="panel"><div id="cmBox">' + commentBoxInner(screen) + '</div><h3>State</h3><div class="stack">';
+    var out = '<div class="panel"><h3>State</h3><div class="stack">';
     screen.states.forEach(function (st) { out += '<button class="seg" data-set-state="' + st.id + '" aria-pressed="' + (s.state === st.id) + '">' + st.label + '</button>'; });
     out += '</div><h3>Variant</h3><div class="stack">';
     screen.variants.forEach(function (v) { out += '<button class="seg" data-set-variant="' + v.id + '" aria-pressed="' + (s.variant === v.id) + '">' + v.label + '</button>'; });
@@ -793,6 +799,8 @@ button.group-title .icon { width: 16px; height: 16px; }
     var out = '<div class="screen-title"><h1>' + screen.name + (screen.template ? ' <span class="tag template">TEMPLATE</span>' : "") + '</h1>' +
       '<div class="row"><span>View</span><button class="seg" data-view="interactive" aria-pressed="' + (route.view !== "states") + '">Interactive</button>' +
       '<button class="seg" data-view="states" aria-pressed="' + (route.view === "states") + '">All states</button></div></div>';
+    // The comment controls are a bar across the top, with the list in a dropdown of its own.
+    out += '<div id="cmBox" class="cm-bar">' + commentBoxInner(screen) + '</div>';
     if (route.view === "states") {
       // Every state of the variant chosen in the panel. Switch variants with the panel buttons.
       out += '<div class="sv states">' + panelHtml(screen, s) + '<div class="matrix">';
@@ -830,7 +838,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     return out;
   }
   function systemPageHtml() {
-    return '<div class="sv states"><div class="panel"><div id="cmBox">' + commentBoxInner(systemScreen) + '</div></div>' + (Design.systemPage ? Design.systemPage() : "") + '</div>';
+    return '<div id="cmBox" class="cm-bar">' + commentBoxInner(systemScreen) + '</div>' + (Design.systemPage ? Design.systemPage() : "");
   }
   function renderRoute() {
     applyTheme();   // before the page is built, because the design system page reads the theme values
@@ -854,8 +862,6 @@ button.group-title .icon { width: 16px; height: 16px; }
   // reproduced. Sources, merged by id: comments embedded in the file (#design-comments), then this browser's own
   // (localStorage, when allowed). Claude reads them live with Design.comments.json().
   var cm = { mode: false, pending: null, base: [], local: {}, listOpen: false };
-  // Remember whether the folded list was opened, since the box is redrawn after every comment action.
-  document.addEventListener("toggle", function (event) { if (event.target.classList && event.target.classList.contains("cm-list")) { cm.listOpen = event.target.open; } }, true);
   var CM_KEY = KEY + "-comments";
   try { cm.base = JSON.parse(document.getElementById("design-comments").textContent || "[]"); } catch (e) { cm.base = []; }
   try { cm.local = JSON.parse(localStorage.getItem(CM_KEY) || "{}"); } catch (e) { cm.local = {}; }
@@ -932,21 +938,21 @@ button.group-title .icon { width: 16px; height: 16px; }
       '</button><button class="seg" data-cm="delete" data-id="' + c.id + '">Delete</button></div></div>';
   }
   function commentBoxInner(screen) {
-    var all = allComments();
-    var out = '<h3>Comments (<span class="cm-count">' + openCount() + '</span> open)</h3><div class="row">' +
+    var all = allComments(), mine = "", count = 0;
+    all.forEach(function (c, i) { if (c.screen === screen.name) { mine += commentItemHtml(c, i + 1, false); count += 1; } });
+    var out = '<div class="cm-row"><b class="cm-title">Comments (<span class="cm-count">' + openCount() + '</span> open)</b>' +
       '<button class="seg" data-cm="mode" aria-pressed="' + cm.mode + '">' + (cm.mode ? "Comment mode: ON" : "Add comment") + '</button>' +
-      '<button class="seg" data-cm="screen">Whole screen</button></div>';
+      '<button class="seg" data-cm="screen">Whole screen</button>' +
+      (count ? '<button class="seg" data-cm="list" aria-expanded="' + cm.listOpen + '">This screen\'s comments (' + count + ") " + (cm.listOpen ? "▴" : "▾") + "</button>" : "") +
+      '<span class="spacer"></span><button class="seg" data-route="comments">All comments, copy</button></div>';
     if (cm.mode && !cm.pending) { out += '<div class="ctl-hint">Click something in the phone. Esc to stop.</div>'; }
     if (cm.pending) {
       out += '<div class="composer"><div class="ctl-hint">On ' + esc(cm.pending.target ? cm.pending.target.label : "the whole screen") + ' · ' + esc(stateLabel(cm.pending.screen, cm.pending.state)) + ' · ' + cm.pending.variant + '</div>' +
-        '<textarea id="cmText" rows="3" placeholder="What should change?"></textarea><div class="row"><button class="seg" data-cm="save" aria-pressed="true">Save</button><button class="seg" data-cm="cancel">Cancel</button></div></div>';
+        '<textarea id="cmText" rows="2" placeholder="What should change?"></textarea><div class="row"><button class="seg" data-cm="save" aria-pressed="true">Save</button><button class="seg" data-cm="cancel">Cancel</button></div></div>';
     }
-    var mine = "";
-    var count = 0;
-    all.forEach(function (c, i) { if (c.screen === screen.name) { mine += commentItemHtml(c, i + 1, false); count += 1; } });
-    // Folded by default so a long list does not push the controls below it out of sight.
-    if (count) { out += '<details class="cm-list"' + (cm.listOpen ? " open" : "") + "><summary>This screen's comments (" + count + ")</summary>" + mine + "</details>"; }
-    return out + '<div class="row"><button class="seg reset" data-route="comments">All comments, copy</button></div><hr class="panel-rule">';
+    // The list is a dropdown under the bar, so it never pushes the screen down.
+    if (cm.listOpen && count) { out += '<div class="cm-pop">' + mine + "</div>"; }
+    return out;
   }
   function commentsPageHtml() {
     var all = allComments();
@@ -970,6 +976,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (action === "mode") { setCommentMode(!cm.mode); refreshComments(); }
     else if (action === "screen" && screen) { var s = session(screen); startComment(screen, s.state, s.variant, null); }
     else if (action === "cancel") { cm.pending = null; refreshComments(); }
+    else if (action === "list") { cm.listOpen = !cm.listOpen; refreshComments(); }
     else if (action === "save") {
       var text = (document.getElementById("cmText").value || "").trim();
       if (!text) { toast("Type a comment first"); return; }
@@ -1418,6 +1425,7 @@ Design.screen({
         html += '<div class="group-title">Settings</div>' +
           navRow("bell", "Notifications", onCount + " on", "NotificationSettingsScreen") +
           navRow("moon", "Appearance", appr.ui.theme, "AppearanceScreen") +
+          navRow("forum", "Send feedback", "", "FeedbackScreen") +
           navRow("info", "About", "", "AboutScreen") +
           '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
       }
@@ -1524,14 +1532,16 @@ Design.screen({
       '<div class="group-title">More</div>' +
       '<div class="p-row"><span class="p-label">Signed in as</span><span class="p-val">astudent</span></div>' +
       '<button class="p-row" data-act="toast" data-arg="Dal Brightspace in the browser"><span class="p-label">Open Brightspace in the browser</span>' + A.icon("external") + "</button>" +
+      '<button class="p-row" data-act="nav" data-arg="FeedbackScreen">' + A.icon("forum") + '<span class="p-label">Send feedback</span><span class="p-val">' + A.icon("forward") + "</span></button>" +
+      '<button class="p-row" data-act="toast" data-arg="the project on GitHub"><span class="p-label">The project on GitHub</span>' + A.icon("external") + "</button>" +
       '<button class="p-row" data-act="toast" data-arg="Open source licenses"><span class="p-label">Open source licenses</span><span class="p-val">' + A.icon("forward") + "</span></button></div>";
   },
-  act: function (action, el, c) { if (action === "toast") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); } },
+  act: function (action, el, c) { if (action === "toast") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); } else if (action === "nav") { c.goto(el.dataset.arg); } },
   notes:
     '<h2>Purpose</h2><p>Says what the app is and is not. Opened from Profile, About.</p>' +
     '<h2>The app icon</h2><p>The icon shown is one of four concepts on the <b>Design system</b> page (App icon), chosen there. They use Dal\'s gold and charcoal but <b>do not copy D2L or Brightspace artwork</b>: those logos are trademarks, and an icon that looks like them could pass this app off as official.</p>' +
     '<h2>Content</h2><ul><li>"Unofficial" is deliberate.</li><li>The data statement matches <code>AGENTS.md</code> and decision 0009.</li><li>Open source licenses are needed once the app is shared.</li></ul>' +
-    '<h2>Open questions</h2><ul><li>Link to the project\'s GitHub page, for friends?</li><li>Say which school it works with (Dal)?</li></ul>'
+    '<h2>Open questions</h2><ul><li>Is a link to the project\'s GitHub page enough, or should it say more about the project?</li><li>Say which school it works with (Dal)?</li></ul>'
 });
 
 /* ---- screens/CoursesScreen  (mirrors src/screens/CoursesScreen.tsx) ---- */
@@ -2342,6 +2352,65 @@ Design.screen({
       '<tr><td>Recent files</td><td>The files in <code>content/toc</code>, newest first</td><td>Docs only.</td></tr>' +
       '<tr><td>The layout (tab order, widgets), colour, hidden</td><td>Local database on this phone</td><td>Design only.</td></tr></table>' +
       '<h2>Open questions</h2><ul><li>Is the layout the same for every course, or set per course (with "use for all my courses")?</li><li>Where else should "rearrange" exist? Today, Courses, Grades and Inbox are the obvious next ones.</li><li>Should a widget have sizes or settings of its own (for example how many announcements)?</li><li>How is move mode started on the phone: the ⋯ menu only, or also a long press on a tab or widget?</li></ul>'
+  });
+})();
+
+/* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
+(function () {
+  var REPO = "github.com/JaxsonYorke/NoPulse";
+  var KINDS = { bug: { label: "Something is broken", about: "Crashes, wrong information, things that do not work", icon: "info", template: "bug_report.yml", word: "bug" }, idea: { label: "I have an idea", about: "A feature or a change you would like", icon: "news", template: "idea.yml", word: "idea" } };
+  function urlFor(kind) { return REPO + "/issues/new?template=" + KINDS[kind].template; }
+
+  Design.screen({
+    name: "FeedbackScreen", folder: "screens",
+    summary: "Report a problem or suggest something. It opens the project's GitHub Issues.",
+    states: [{ id: "normal", label: "Normal" }, { id: "offline", label: "Offline" }],
+    variants: [{ id: "A", label: "A: pick a kind" }, { id: "B", label: "B: write it here first" }],
+    controls: [],
+    ui: function () { return { sheet: null, details: true, kind: "bug", text: "" }; },
+    render: function (c) {
+      var A = Design.ui, ui = c.ui, b = c.variant === "B";
+      var html = (c.state === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Send feedback", back: "ProfileScreen" }) + '<div class="content">';
+      html += '<div class="notice-card"><b>Tell me what to fix or add</b>Your feedback goes to this project\'s page on GitHub, where it can be tracked and answered. You need a free GitHub account to post.</div>';
+      if (!b) {
+        html += '<div class="group-title">What do you want to tell me?</div>' + Object.keys(KINDS).map(function (k) {
+          return '<button class="p-row" data-act="ask" data-arg="' + k + '">' + A.icon(KINDS[k].icon) + '<span class="p-label">' + KINDS[k].label + '<span class="p-sub">' + KINDS[k].about + '</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
+        }).join("");
+      } else {
+        html += '<div class="group-title">What kind?</div><div class="chips" style="border:0">' + Object.keys(KINDS).map(function (k) { return '<button class="chip" data-act="kind" data-arg="' + k + '" aria-pressed="' + (ui.kind === k) + '">' + KINDS[k].label + "</button>"; }).join("") + "</div>" +
+          '<div class="group-title">Describe it</div><textarea class="note-input fb-text" rows="6" placeholder="' + (ui.kind === "bug" ? "What happened, and what did you expect? Which screen were you on?" : "What would you like the app to do?") + '">' + Design.esc(ui.text) + "</textarea>" +
+          '<div class="p-note" style="padding:0 16px">This text is copied into the form on GitHub, so you can still change it there.</div>';
+      }
+      html += '<div class="group-title">What is included</div><div class="p-row"><span class="p-label">Phone details<span class="p-sub">App version 1.0.0 · Android 15 · the screen you came from. Never your name, courses or grades.</span></span>' + A.switchHtml(ui.details, "details", "", "Include phone details") + "</div>";
+      if (b) { html += '<div style="padding:8px 16px 0"><button class="primary-btn" style="margin:0;width:100%" data-act="ask" data-arg="' + ui.kind + '">Continue on GitHub</button></div>'; }
+      html += '<div class="notice-card" style="margin-top:16px"><b>Issues are public</b>Anyone can read them. Do not include your name, your grades, your course names or screenshots of Brightspace.</div>';
+      html += '<div class="group-title">Other ways</div>' +
+        '<button class="p-row" data-act="ask" data-arg="list">' + A.icon("search") + '<span class="p-label">See what others reported<span class="p-sub">Check before you post, in case it is already there</span></span><span class="p-val">' + A.icon("external") + "</span></button>" +
+        '<button class="p-row" data-act="copy">' + A.icon("forum") + '<span class="p-label">No GitHub account? Copy the text<span class="p-sub">Paste it into a message to the developer</span></span></button>';
+      html += '<div style="height:16px"></div></div>';
+      if (ui.sheet) {
+        var isList = ui.sheet === "list", target = isList ? REPO + "/issues" : urlFor(ui.sheet);
+        html += A.sheet(isList ? "Open the reports on GitHub?" : "Open GitHub to send this?", '<div class="cnote">This opens GitHub in your browser' + (isList ? "." : ", on a form for " + (ui.sheet === "bug" ? "a bug" : "an idea") + ", with the app version and Android version filled in" + (ui.details ? "" : " (switched off, so left out)") + ". Nothing is sent until you press the green button there.</div>") +
+          '<div class="cnote muted" style="padding-top:0;word-break:break-all">' + target + '</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="open" data-arg="' + target + '" style="margin:0">Open GitHub</button></div>');
+      }
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, t = el.closest(".phone-body").querySelector(".fb-text"); if (t) { ui.text = t.value; }   // the box is redrawn after every tap, so keep what was typed
+      if (a === "ask") { ui.sheet = el.dataset.arg; }
+      else if (a === "closeSheet") { ui.sheet = null; }
+      else if (a === "kind") { ui.kind = el.dataset.arg; }
+      else if (a === "details") { ui.details = !ui.details; }
+      else if (a === "open") { ui.sheet = null; c.toast("Would open " + el.dataset.arg + " in the browser"); }
+      else if (a === "copy") { c.toast("Copied the feedback text. Paste it into a message."); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Make it very easy for friends to tell the owner what is wrong or what they want. The feedback goes to the project\'s <b>GitHub Issues</b> (the repo is public), so nothing needs a server, and every report can be tracked, answered and closed. Opened from <b>Profile, Send feedback</b>, and from About.</p>' +
+      '<h2>How it works</h2><ul><li>The app opens the browser on a <b>ready-made issue form</b> (<code>issues/new?template=...</code>). Two forms exist in <code>.github/ISSUE_TEMPLATE/</code>: bug report and idea, so the questions are always the same and the reports are useful.</li><li>The app can fill in the <b>app version and Android version</b> through the link, so a person does not have to look them up. They can switch that off.</li><li>A short sheet says where it is going before the browser opens, and that nothing is posted until they press the button on GitHub.</li><li><b>See what others reported</b> opens the Issues list, so duplicates are less likely.</li></ul>' +
+      '<h2>Variants</h2><ul><li><b>A: pick a kind.</b> Two rows. Quickest, and the form on GitHub is where they write.</li><li><b>B: write it here first.</b> Type it in the app, then Continue on GitHub puts it into the form. Nicer on a phone, but the text has to travel in the link, which has a length limit.</li></ul>' +
+      '<h2>Privacy</h2><p>Issues on a public repo are <b>public</b>, so the page says so, in plain words, in a box of its own: no names, grades, course names or Brightspace screenshots. The link carries only the app and Android versions and the screen the person came from.</p>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>App and Android version</td><td>The app itself (Expo constants and the device), put in the link</td></tr><tr><td>The forms</td><td><code>.github/ISSUE_TEMPLATE/</code> in the repo</td></tr><tr><td>The list of reports</td><td>GitHub, shown in the browser</td></tr></table>' +
+      '<h2>Open questions</h2><ul><li>A GitHub account is needed to post. Is "copy the text and send it to me" enough for friends without one, or should there be an email address?</li><li>Variant A or B?</li><li>Should a shake of the phone, or a button on the error screens, open this page?</li><li>Should the owner see the reports inside the app (no, GitHub is the place), or get a notification (GitHub already emails)?</li></ul>'
   });
 })();
 
