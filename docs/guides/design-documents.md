@@ -167,5 +167,6 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
   (Today, Notifications, Inbox, Courses). Panel buttons show both looks; right-click also opens it.
 - Configurability is a major idea of the app (decision 0014): the owner chooses what is shown and in what order. Pages should not
   have a plain bar with just a title when the heading itself can be the top.
-- Feedback should be very easy for friends to give, so it goes to GitHub Issues from a page in the app.
+- Feedback should be very easy for friends to give, so it goes to GitHub Issues from a page in the app, and a speech bubble next to
+  the profile picture on every main screen opens it (decision 0015).
 - Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.

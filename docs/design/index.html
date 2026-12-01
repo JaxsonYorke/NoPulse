@@ -150,6 +150,7 @@ button { cursor: pointer; }
 /* shared screen pieces (used inside phones) */
 .icon-btn { background: none; border: 0; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; position: relative; color: var(--text); }
 .icon-btn:hover { background: var(--surface-2); }
+.icon-btn.feedback-btn { width: 38px; height: 38px; margin-left: 2px; background: var(--surface-2); color: var(--accent-ink); }
 .text-btn { background: none; border: 0; color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius-s); font-weight: 600; font-size: var(--text-m); }
 .text-btn:hover { background: var(--surface-2); }
 .content { flex: 1; overflow-y: auto; background: var(--bg); min-height: 0; }
@@ -1170,7 +1171,8 @@ button.group-title .icon { width: 16px; height: 16px; }
   function topBar(o) {
     var left, right;
     if (o.kind === "main") {
-      left = '<button class="icon-btn" data-goto="ProfileScreen" aria-label="Profile">' + avatar() + "</button>";
+      left = '<button class="icon-btn" data-goto="ProfileScreen" aria-label="Profile">' + avatar() + "</button>" +
+        '<button class="icon-btn feedback-btn" data-goto="FeedbackScreen" aria-label="Send feedback">' + icon("forum", { size: 20 }) + "</button>";
       right = '<button class="icon-btn" data-goto="NotificationsScreen" aria-label="Notifications">' + icon("bell") + bellBadge() + "</button>";
     } else {
       left = '<button class="icon-btn" data-goto="' + (o.back || "TodayScreen") + '" aria-label="Back">' + icon("back") + "</button>";
@@ -1324,7 +1326,7 @@ button.group-title .icon { width: 16px; height: 16px; }
 /* ---- components/MainTopBar  (mirrors src/components/MainTopBar.tsx) ---- */
 Design.screen({
   name: "MainTopBar", folder: "components", defaultVariant: "B",
-  summary: "Profile picture left, page title centre, notifications button right.",
+  summary: "Profile picture and feedback bubble left, page title centre, notifications button right.",
   states: [{ id: "main", label: "Main screen" }, { id: "pushed", label: "Pushed screen (back arrow)" }],
   variants: [{ id: "A", label: "A: dot on the bell" }, { id: "B", label: "B: count on the bell" }],
   controls: [
@@ -1343,7 +1345,7 @@ Design.screen({
   },
   notes:
     '<h2>Purpose</h2><p>The bar at the top of every screen. On the four main screens (Today, Courses, Grades, Inbox) it has the <b>profile picture</b> on the left, the <b>page title</b> in the middle and the <b>notifications button</b> on the right. This layout was decided by the owner on 2026-11-30.</p>' +
-    '<h2>Behaviour</h2><ul><li>Profile picture: opens <code>ProfileScreen</code>. If there is no picture, initials are shown.</li><li>Notifications button: opens <code>NotificationsScreen</code>, and shows that there is something unread.</li><li>Pushed screens (Profile, Notifications, a course) swap the profile picture for a <b>back arrow</b> and may have one action on the right. The title stays centred.</li><li>Long titles are cut off with an ellipsis. Both buttons are 48 px wide, the Android touch target size.</li></ul>' +
+    '<h2>Behaviour</h2><ul><li>Profile picture: opens <code>ProfileScreen</code>. If there is no picture, initials are shown.</li><li><b>Feedback bubble</b> (next to the picture): opens <code>FeedbackScreen</code>, so giving feedback is always one tap away (decision 0015). Main screens only.</li><li>Notifications button: opens <code>NotificationsScreen</code>, and shows that there is something unread.</li><li>Pushed screens (Profile, Notifications, a course) swap the profile picture for a <b>back arrow</b> and may have one action on the right. The title stays centred.</li><li>Long titles are cut off with an ellipsis. Both buttons are 48 px wide, the Android touch target size.</li></ul>' +
     '<h2>Variants</h2><ul><li><b>A: dot.</b> A small red dot when anything is unread. Quiet.</li><li><b>B: count.</b> The number of unread items, capped at 99+. More informative, noisier.</li></ul><p>The variant chosen here is used by every screen in this viewer, so changing it shows the effect everywhere.</p>' +
     '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>Name and initials</td><td><code>whoami</code> (verified on Dal)</td></tr><tr><td>Picture</td><td><code>profile/myProfile/image</code> (in the docs, <b>not tested on Dal</b>; 404 when there is none)</td></tr><tr><td>Unread count</td><td>Worked out by the app (new grades, announcements, due soon) and the read marks in the local database (phase 3)</td></tr></table>' +
     '<h2>Open questions</h2><ul><li><b>Decided: the bell shows the number</b> (variant B). The dot stays here for comparison.</li><li>Does the picture load with the session, the way the data calls do? Needs a device test. Until then, initials.</li><li>Should the bar also carry a search or filter action on some screens?</li></ul>'
