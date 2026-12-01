@@ -14,8 +14,8 @@ Double-click it, or open it from any preview (previews that load a single file a
 file). It is a design viewer, not the app. A screen design is kept as reference once the real screen exists.
 
 ## What the viewer does
-- **Sidebar and path** mirror `src/`: `screens/`, `components/`, `navigation/`. Every part of the path
-  (`Design > screens > NotificationsScreen`) is clickable.
+- **Sidebar and path** mirror `src/`: `screens/`, `components/`, `navigation/`, and one level of sub-folder (`screens/course/`,
+  for the course pages). Every part of the path (`Design > screens > course > CourseScreen`) is clickable.
 - **Design (all)** and each folder show every screen at once as small live phones, with no clicking
   through. Planned screens show as dashed placeholders.
 - **Screen view** has the phone in the middle, notes below or beside it, and a vertical panel on the left:
@@ -90,7 +90,7 @@ The icon data (about 40 KB) is real shape data from the three libraries, trimmed
 generated from the npm packages `ionicons`, `lucide-static` and `@material-design-icons/svg`, which are licensed MIT,
 ISC and Apache-2.0 (the license texts are in `docs/design/ICON-LICENSES.md`). The viewer is not shipped in the app.
 
-A screen is registered with `Design.screen({ name, folder, summary, states, variants, controls, ui,
+A screen in a sub-folder adds `sub: "course"` (and is routed as `screens/course/CourseScreen`). A screen is registered with `Design.screen({ name, folder, summary, states, variants, controls, ui,
 render, act, notes })`. `render(c)` returns the screen's HTML from `c.state`, `c.variant`, `c.data` (the
 data panel values) and `c.ui` (taps made inside the screen). If the file becomes too long to work in
 (roughly 2,000 lines), split section 4 into one file per screen under `docs/design/screens/` and add a
@@ -121,8 +121,9 @@ All are drafts for the owner to react to.
 - **Main screens:** `TodayScreen`, `CoursesScreen`, `GradesScreen`, `InboxScreen`.
 - **Pushed screens:** `NotificationsScreen`, `ProfileScreen`, and the three pages Profile opens:
   `NotificationSettingsScreen`, `AppearanceScreen`, `AboutScreen`.
+- **Course pages** (`screens/course/`): `CourseScreen`, the course home with top tabs (Overview, Content, Files, News, Grades).
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
-- **Not designed yet:** `CourseScreen` (content, files, news, grades), a calendar view, the web view fallback, and how
+- **Not designed yet:** the course tabs (`CourseContentScreen`, `CourseFilesScreen`, `CourseNewsScreen`, `CourseGradesScreen`), a calendar view, the web view fallback, and how
   a single Android system notification looks.
 
 The calendar is not in `architecture/navigation.md` yet, so it needs to be placed in the screen map if it is wanted.

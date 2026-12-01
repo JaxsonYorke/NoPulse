@@ -64,6 +64,7 @@ button { cursor: pointer; }
 .sidebar .leaf { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 7px 10px 7px 22px; border-radius: 6px; }
 .sidebar button:hover:not(.todo) { background: var(--surface-2); }
 .sidebar .current { background: var(--surface-2); font-weight: 700; }
+.sidebar .folder.sub { padding-left: 22px; margin-top: 4px; font-size: 11px; }
 .sidebar .todo { color: var(--muted); opacity: .6; cursor: default; }
 .main { padding: 20px; min-width: 0; }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); align-content: start; } .sidebar { border-right: 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 4px; } .sidebar .folder { width: auto; margin-top: 0; } .sidebar .leaf { width: auto; padding-left: 10px; } }
@@ -475,6 +476,38 @@ button.group-title .icon { width: 16px; height: 16px; }
 [data-hold].held { position: relative; z-index: 6; background: var(--surface); transform: scale(1.02); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); }
 .ctx-hint { padding: 8px 16px 2px; font-size: 11px; color: var(--muted); }
 
+/* ---- CourseScreen: header, top tabs, overview sections ---- */
+.course-head { padding: 14px 16px 16px; color: #fff; flex: none; }
+.ch-code { font-size: 12px; font-weight: 700; letter-spacing: .04em; opacity: .92; }
+.course-head h2 { margin: 2px 0 4px; font-size: 22px; line-height: 1.2; }
+.ch-sub { font-size: 13px; opacity: .92; }
+.ctabs { display: flex; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
+.ctab { flex: none; padding: 11px 16px; background: none; border: 0; border-bottom: 3px solid transparent; font-size: var(--text-m); color: var(--muted); font-weight: 600; }
+.ctab[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent); }
+.csec { margin-top: 14px; }
+.csec-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 4px; min-height: 28px; }
+.csec-head h3 { margin: 0; font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.text-btn.small { padding: 2px 8px; font-size: var(--text-s); }
+.cbox { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.crow { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; font: inherit; color: inherit; }
+.crow:last-child { border-bottom: 0; }
+.crow .ci { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); flex: none; }
+.crow .ci .icon { width: 18px; height: 18px; }
+.crow-main { flex: 1; min-width: 0; }
+.crow-title { font-size: var(--text-l); line-height: 1.3; }
+.crow-sub { font-size: var(--text-s); color: var(--muted); margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.crow-time { font-size: var(--text-s); color: var(--muted); white-space: nowrap; align-self: flex-start; margin-top: 3px; }
+.crow.unread .crow-title { font-weight: 700; }
+.crow.unread::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); }
+.gsum .gs-big { font-size: 26px; font-weight: 800; }
+.gsum .gs-big small { font-size: var(--text-s); font-weight: 500; color: var(--muted); }
+.gsum .gbar { margin: 8px 0 2px; }
+.cnote { padding: 12px 16px; font-size: var(--text-m); }
+.cnote.muted { color: var(--muted); }
+.tab-soon { margin: 24px 16px; padding: 20px 16px; border: 2px dashed var(--line); border-radius: var(--radius-m); text-align: center; color: var(--muted); }
+.tab-soon h3 { margin: 0 0 6px; color: var(--text); }
+.tab-soon p { margin: 0 0 10px; }
+
 /* ---- GradesScreen: weights ---- */
 .wchip { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 .wchip.add { color: var(--accent-ink); font-weight: 700; }
@@ -536,11 +569,14 @@ button.group-title .icon { width: 16px; height: 16px; }
   var PLANNED = {
     screens: [
       ["LoginScreen", ""], ["TodayScreen", "Bottom tab 1"], ["CoursesScreen", "Bottom tab 2"], ["GradesScreen", "Bottom tab 3"],
-      ["InboxScreen", "Bottom tab 4"], ["CourseScreen", "Content, Files, News, Grades"], ["CalendarScreen", "Proposed, not in the screen map yet"]
+      ["InboxScreen", "Bottom tab 4"], ["CalendarScreen", "Proposed, not in the screen map yet"]
     ],
+    "screens/course": [["CourseContentScreen", "Tab: modules and topics"], ["CourseFilesScreen", "Tab: every file"], ["CourseNewsScreen", "Tab: announcements"], ["CourseGradesScreen", "Tab: grade items and weights"]],
     components: [["(none yet)", "Reusable pieces get a page here when a second screen needs them"]],
     navigation: [["(none yet)", "A clickable map of how screens connect"]]
   };
+  var SUBS = { screens: ["course"] };   // one level of sub-folders, mirroring src/screens/course/
+  function dirOf(s) { return s.folder + (s.sub ? "/" + s.sub : ""); }
   var KEY = "nopulse-design-v1";
   var BOARD_SCALE = 0.45;
 
@@ -601,7 +637,7 @@ button.group-title .icon { width: 16px; height: 16px; }
   }
   function gotoScreen(name) {
     var sc = byName(name);
-    if (sc && sc !== systemScreen) { go(sc.folder + "/" + sc.name); } else { toast("Would open " + name + " (not designed yet)"); }
+    if (sc && sc !== systemScreen) { go(dirOf(sc) + "/" + sc.name); } else { toast("Would open " + name + " (not designed yet)"); }
   }
 
   // ---- routes look like  screens/NotificationsScreen?view=states
@@ -611,12 +647,15 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (seg[0] === "comments") { return { folder: null, name: null, view: "interactive", page: "comments" }; }
     if (seg[0] === "design-system") { return { folder: null, name: null, view: "interactive", page: "system" }; }
     var view = /view=states/.test(parts[1] || "") ? "states" : "interactive";
-    var r = { folder: seg[0] || null, name: seg[1] || null, view: view };
+    var sub = null, name = null;
+    if (seg.length >= 3) { sub = seg[1]; name = seg[2]; }
+    else if (seg.length === 2) { if ((SUBS[seg[0]] || []).indexOf(seg[1]) !== -1) { sub = seg[1]; } else { name = seg[1]; } }
+    var r = { folder: seg[0] || null, sub: sub, name: name, view: view };
     if (r.folder && FOLDERS.indexOf(r.folder) === -1) { r = { folder: null, name: null, view: "interactive" }; }
     if (r.name && (r.name === "DesignSystem" || !byName(r.name))) { r.name = null; }
     return r;
   }
-  function pathOf(r) { if (r.page === "comments") { return "comments"; } if (r.page === "system") { return "design-system"; } return (r.folder ? r.folder + (r.name ? "/" + r.name : "") : "") + (r.name && r.view === "states" ? "?view=states" : ""); }
+  function pathOf(r) { if (r.page === "comments") { return "comments"; } if (r.page === "system") { return "design-system"; } return (r.folder ? r.folder + (r.sub ? "/" + r.sub : "") + (r.name ? "/" + r.name : "") : "") + (r.name && r.view === "states" ? "?view=states" : ""); }
   function go(path) {
     cm.mode = false; cm.pending = null; document.body.classList.remove("comment-mode");
     route = parse(path);
@@ -670,19 +709,23 @@ button.group-title .icon { width: 16px; height: 16px; }
   // ---- pages
   function cardHtml(screen, scale) {
     var s = session(screen);
-    return '<div class="item-card" data-route="' + screen.folder + '/' + screen.name + '" role="link" tabindex="0">' +
+    return '<div class="item-card" data-route="' + dirOf(screen) + '/' + screen.name + '" role="link" tabindex="0">' +
       phoneHtml(screen, s.state, s.variant, scale, false) +
       '<div class="cap"><b>' + screen.name + (screen.template ? ' <span class="tag template">TEMPLATE</span>' : "") + '</b>' + esc(screen.summary) + '</div></div>';
   }
-  function folderHtml(folder, scale) {
-    var out = '<div class="folder-head"><button data-route="' + folder + '">' + folder + '/</button><small>mirrors src/' + folder + '/</small></div><div class="board">';
-    screens.filter(function (s) { return s.folder === folder; }).forEach(function (s) { out += cardHtml(s, scale); });
-    var hasAny = screens.some(function (s) { return s.folder === folder; });
-    (PLANNED[folder] || []).forEach(function (p) {
+  function folderHtml(folder, scale, sub) {
+    var here = function (s) { return s.folder === folder && (s.sub || null) === (sub || null); };
+    var label = folder + (sub ? "/" + sub : "");
+    var out = '<div class="folder-head"><button data-route="' + label + '">' + label + '/</button><small>mirrors src/' + label + '/</small></div><div class="board">';
+    screens.filter(here).forEach(function (s) { out += cardHtml(s, scale); });
+    var hasAny = screens.some(here);
+    (PLANNED[label] || []).forEach(function (p) {
       if (byName(p[0]) || (hasAny && p[0].charAt(0) === "(")) { return; }   // a "(none yet)" note goes away once the folder has something
       out += '<div class="placeholder-card"><b>' + p[0] + '</b>' + (p[1] || "Not started") + '</div>';
     });
-    return out + "</div>";
+    out += "</div>";
+    if (!sub) { (SUBS[folder] || []).forEach(function (sf) { out += folderHtml(folder, scale, sf); }); }
+    return out;
   }
   function homeHtml() {
     var out = "";
@@ -736,12 +779,16 @@ button.group-title .icon { width: 16px; height: 16px; }
   }
   function sidebarHtml() {
     var out = '<button class="folder" data-route="">Design (all)</button><button class="folder" data-route="design-system">Design system</button>';
+    function leaves(label, f, sub) {
+      screens.filter(function (s) { return s.folder === f && (s.sub || null) === (sub || null); }).forEach(function (s) {
+        out += '<button class="leaf' + (route.name === s.name ? " current" : "") + '" data-route="' + label + "/" + s.name + '">' + s.name + '</button>';
+      });
+      (PLANNED[label] || []).forEach(function (p) { if (!byName(p[0]) && p[0].charAt(0) !== "(") { out += '<button class="leaf todo" tabindex="-1">' + p[0] + '</button>'; } });
+    }
     FOLDERS.forEach(function (f) {
       out += '<button class="folder" data-route="' + f + '">' + f + '/</button>';
-      screens.filter(function (s) { return s.folder === f; }).forEach(function (s) {
-        out += '<button class="leaf' + (route.name === s.name ? " current" : "") + '" data-route="' + f + "/" + s.name + '">' + s.name + '</button>';
-      });
-      (PLANNED[f] || []).forEach(function (p) { if (!byName(p[0]) && p[0].charAt(0) !== "(") { out += '<button class="leaf todo" tabindex="-1">' + p[0] + '</button>'; } });
+      leaves(f, f, null);
+      (SUBS[f] || []).forEach(function (sf) { out += '<button class="folder sub" data-route="' + f + "/" + sf + '">' + sf + '/</button>'; leaves(f + "/" + sf, f, sf); });
     });
     return out + '<button class="folder" data-route="comments">Comments (<span class="cm-count">' + openCount() + '</span>)</button>';
   }
@@ -749,7 +796,8 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (route.page === "comments") { return '<button data-route="">Design</button><span class="sep">›</span><span class="here">Comments</span>'; }
     if (route.page === "system") { return '<button data-route="">Design</button><span class="sep">›</span><span class="here">Design system</span>'; }
     var out = '<button data-route="">Design</button>';
-    if (route.folder) { out += '<span class="sep">›</span>' + (route.name ? '<button data-route="' + route.folder + '">' + route.folder + '</button>' : '<span class="here">' + route.folder + '</span>'); }
+    if (route.folder) { out += '<span class="sep">›</span>' + (route.name || route.sub ? '<button data-route="' + route.folder + '">' + route.folder + '</button>' : '<span class="here">' + route.folder + '</span>'); }
+    if (route.sub) { out += '<span class="sep">›</span>' + (route.name ? '<button data-route="' + route.folder + "/" + route.sub + '">' + route.sub + '</button>' : '<span class="here">' + route.sub + '</span>'); }
     if (route.name) { out += '<span class="sep">›</span><span class="here">' + route.name + '</span>'; }
     return out;
   }
@@ -762,7 +810,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (route.page === "comments") { main = commentsPageHtml(); }
     else if (route.page === "system") { main = systemPageHtml(); }
     else if (route.name) { main = screenHtml(byName(route.name)); }
-    else if (route.folder) { main = folderHtml(route.folder, 0.55); }
+    else if (route.folder) { main = folderHtml(route.folder, 0.55, route.sub); }
     else { main = homeHtml(); }
     app.innerHTML =
       '<div class="topbar"><div class="crumbs">' + crumbsHtml() + '</div>' +
@@ -900,7 +948,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     else if (action === "goto" && (c = commentById(id)) && byName(c.screen)) {
       var target = byName(c.screen), st = session(target), isSystem = target === systemScreen;
       st.state = c.state; st.variant = c.variant; st.data = Object.assign(st.data, c.data || {});
-      go(isSystem ? "design-system" : target.folder + "/" + c.screen + (c.view === "states" ? "?view=states" : ""));
+      go(isSystem ? "design-system" : dirOf(target) + "/" + c.screen + (c.view === "states" ? "?view=states" : ""));
       setTimeout(function () {   // outline the element for a moment, if it still exists
         var scope = isSystem ? document.querySelector(".ds") : document.querySelector('[data-phone][data-state="' + c.state + '"]'); var found = null;
         try { found = c.target && scope ? scope.querySelector((isSystem ? ".ds > " : ".phone-body > ") + c.target.selector) : null; } catch (e) { found = null; }
@@ -1556,9 +1604,9 @@ Design.screen({
     act: function (action, el, c) {
       var ui = c.ui;
       if (action === "holdColor") { ui.colorFor = courseIndexOf(ui.held); }
-      if (action === "holdOpen") { c.toast("Would open CourseScreen (not designed yet)"); }
+      if (action === "holdOpen") { c.goto("CourseScreen"); }
       if (action === "filter") { ui.filter = el.dataset.arg; }
-      if (action === "open") { c.toast("Would open CourseScreen (not designed yet)"); }
+      if (action === "open") { c.goto("CourseScreen"); }
       if (action === "menu") { ui.menu = !ui.menu; }
       if (action === "closeMenu") { ui.menu = false; }
       if (action === "layout") { ui.layout = el.dataset.arg; ui.menu = false; }
@@ -1857,7 +1905,7 @@ Design.screen({
       else if (a === "collapse") { ui.collapsed[id] = !ui.collapsed[id]; }
       else if (a === "selDay") { ui.selDay = parseInt(id, 10); }
       else if (a === "done") { if (ui.done[id]) { delete ui.done[id]; } else { ui.done[id] = "Nov 30"; } ui.sheet = null; }
-      else if (a === "open") { c.toast("Would open CourseScreen (not designed yet)"); }
+      else if (a === "open") { c.goto("CourseScreen"); }
       else if (a === "more") { ui.sheet = id; ui.noteMode = false; }
       else if (a === "holdDone") { if (ui.done[ui.held]) { delete ui.done[ui.held]; } else { ui.done[ui.held] = "Nov 30"; } }
       else if (a === "holdColor") { ui.colorFor = makeItems(c.data).filter(function (x) { return x.id === ui.held; })[0].course.index; }
@@ -2090,6 +2138,126 @@ Design.screen({
       '<h2>What changed after review</h2><ul><li>Each row has a <b>⋯</b> with <b>mark as unread</b>, <b>pin</b>, <b>add a note</b> and <b>remind me</b>. Notes and reminders show under the row.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>Announcements</td><td><code>news/</code> per course (verified: 31 across 11 courses)</td></tr><tr><td>Unread, your pins, notes, reminders</td><td><b>Brightspace has no read flag for announcements</b>, so these live in the local database (phase 3).</td></tr><tr><td>Instructor pin</td><td><code>IsPinned</code></td></tr></table>' +
       '<h2>Open questions</h2><ul><li>Is "Inbox" the right name, or "News"?</li><li>Should unread announcements raise the bell count?</li><li>Filter by course? Archive old ones?</li></ul>'
+  });
+})();
+
+/* ---- screens/course/CourseScreen  (mirrors src/screens/course/CourseScreen.tsx) ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var DUE = [["Assignment 3", "assignment", "Tomorrow, 11:59 PM", "soon"], ["Quiz 4", "quiz", "Friday, 9:00 AM", ""], ["Lab report 2", "assignment", "Monday, 11:59 PM", ""], ["Week 6 discussion post", "forum", "Wednesday, 2:30 PM", ""],
+    ["Essay draft", "assignment", "Dec 12, 11:59 PM", ""], ["Reading checklist", "check", "Dec 14, 5:00 PM", ""], ["Final quiz", "quiz", "Dec 16, 9:00 AM", ""], ["Group milestone", "assignment", "Dec 17, 11:59 PM", ""]];
+  var NEWS = [["Midterm room has changed", "The midterm will now be held in the larger lecture hall on the second floor.", "2h"], ["Reading list updated", "I added three readings for next week and moved one to the following week.", "1d"],
+    ["Office hours moved", "Office hours this week move to Thursday afternoon because of a faculty meeting.", "2d"], ["Class cancelled on Monday", "Because of the storm warning, Monday's class is cancelled.", "4d"],
+    ["Study guide posted", "The study guide for the final is in Content under Week 12.", "6d"], ["Welcome to the course", "Welcome everyone. The syllabus is in Content under Start here.", "3 wk"]];
+  var TABS = [["overview", "Overview"], ["content", "Content"], ["files", "Files"], ["news", "News"], ["grades", "Grades"]];
+  var SOON = {
+    content: ["Content", "The course's modules and topics as a tree you can open, with due dates on the topics and a dot on what is new.", "CourseContentScreen"],
+    files: ["Files", "Every file in the course in one list (slides, readings), with search and a filter by type.", "CourseFilesScreen"],
+    news: ["News", "This course's announcements only, the same rows as the Inbox tab.", "CourseNewsScreen"],
+    grades: ["Grades", "This course's grade items and weights, the same rows as the Grades tab.", "CourseGradesScreen"]
+  };
+  function sk(cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; }
+
+  function sec(title, action, body) {
+    return '<section class="csec"><div class="csec-head"><h3>' + title + "</h3>" + (action || "") + '</div><div class="cbox">' + body + "</div></section>";
+  }
+  function seeAll(tab) { return '<button class="text-btn small" data-act="tab" data-arg="' + tab + '">See all</button>'; }
+  function row(icon, title, sub, o) {
+    o = o || {};
+    return '<button class="crow' + (o.unread ? " unread" : "") + '" data-act="toast" data-arg="' + Design.esc(o.toast || "Would open it (not designed yet)") + '"><span class="ci">' + Design.ui.icon(icon) + '</span><span class="crow-main"><div class="crow-title">' + title + '</div><div class="crow-sub">' + sub + "</div></span>" + (o.right || "") + "</button>";
+  }
+  function skeleton() {
+    var cards = "";
+    for (var i = 0; i < 3; i++) { cards += '<div style="display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + sk("sk-circle", "width:32px;height:32px") + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' + sk("sk-line", "width:" + (60 + i * 10) + "%;height:14px") + sk("sk-line", "width:35%") + "</div></div>"; }
+    return '<div style="height:104px">' + sk("", "height:100%;border-radius:0") + "</div>" + '<div class="ctabs">' + [60, 70, 40, 50, 60].map(function (w) { return '<div style="padding:15px 16px">' + sk("sk-line", "width:" + w + "px") + "</div>"; }).join("") + "</div>" +
+      '<div class="content">' + '<div class="skeleton-title"></div>' + cards + '<div class="skeleton-title"></div>' + cards + "</div>";
+  }
+
+  Design.screen({
+    name: "CourseScreen", folder: "screens", sub: "course",
+    summary: "One course: its header, top tabs, and an overview of what needs attention.",
+    states: [
+      { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "New course (empty)" },
+      { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
+    ],
+    variants: [{ id: "A", label: "A: Overview tab first" }, { id: "B", label: "B: straight to Content (no Overview)" }],
+    controls: [
+      { id: "course", label: "Which course (colour and code)", type: "number", min: 0, max: 11, value: 0 },
+      { id: "due", label: "Items due soon", type: "number", min: 0, max: 8, value: 4 },
+      { id: "news", label: "Announcements", type: "number", min: 0, max: 6, value: 3 },
+      { id: "fresh", label: "New items in Content", type: "number", min: 0, max: 30, value: 3 },
+      { id: "graded", label: "Has grades", type: "toggle", value: true },
+      { id: "longName", label: "Long course name", type: "toggle", value: false }
+    ],
+    ui: function () { return { tab: null, menu: false, colorFor: null, note: "", noteMode: false }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = c.variant === "B";
+      var course = A.course(d.course), tabs = TABS.filter(function (t) { return !(b && t[0] === "overview"); });
+      var tab = ui.tab && tabs.some(function (t) { return t[0] === ui.tab; }) ? ui.tab : tabs[0][0];
+      var name = course.name + (d.longName ? " and Professional Practice in Contemporary Settings" : "");
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Course", back: "CoursesScreen", action: st === "normal" || st === "offline" || st === "empty" ? A.moreBtn("Course options") : "" });
+      if (st === "loading") { return html + skeleton(); }
+      if (st === "error") { return html + '<div class="centered"><h2>Could not load this course</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
+      if (st === "signedout") { return html + '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see this course.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
+      html += '<div class="course-head" style="background:hsl(' + course.hue + ' 48% 38%)"><div class="ch-code">' + course.code + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026 · ends Dec 18</div></div>';
+      html += '<div class="ctabs" role="tablist">' + tabs.map(function (t) { return '<button class="ctab" role="tab" aria-selected="' + (tab === t[0]) + '" data-act="tab" data-arg="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>";
+      html += '<div class="content">';
+      if (tab !== "overview") {
+        var soon = SOON[tab];
+        html += '<div class="tab-soon"><h3>' + soon[0] + ' tab</h3><p>' + soon[1] + '</p><small>Not designed yet: <code>' + soon[2] + "</code></small></div>";
+      } else if (st === "empty") {
+        html += '<div class="centered">' + A.icon("courses", { size: 40 }) + "<h2>Nothing here yet</h2><p>This course has no content, due dates or announcements so far. Check back when your instructor adds something.</p></div>";
+      } else {
+        var due = DUE.slice(0, d.due), news = NEWS.slice(0, d.news);
+        if (due.length) {
+          html += sec("Due soon", seeAll("content"), due.map(function (x) { return row(x[1], x[0], x[2], { right: x[3] ? '<span class="pill due">' + A.icon("clock") + "Soon</span>" : "", toast: "Would open " + x[0] + " (not designed yet)" }); }).join(""));
+        }
+        if (d.fresh > 0) {
+          html += sec("New in Content", seeAll("content"), row("news", d.fresh + " new item" + (d.fresh === 1 ? "" : "s") + " since your last visit", "Week 6: Lecture slides, Reading 4, Practice problems", { unread: true, toast: "Would open Content (not designed yet)" }));
+        }
+        if (news.length) {
+          html += sec("Announcements", seeAll("news"), news.map(function (x, i) { return row("inbox", x[0], x[1], { unread: i === 0, right: '<span class="crow-time">' + x[2] + "</span>", toast: "Would open the announcement (not designed yet)" }); }).join(""));
+        }
+        if (d.graded) {
+          html += sec("Grades", seeAll("grades"), '<button class="crow gsum" data-act="tab" data-arg="grades"><span class="crow-main"><div class="gs-big">83%<small> weighted</small></div><div class="crow-sub">4 of 9 items graded · 1 new</div><div class="gbar"><i style="width:83%"></i></div></span></button>');
+        }
+        html += sec("Your note", '<button class="text-btn small" data-act="noteOpen">' + (ui.note ? "Edit" : "Add") + "</button>", ui.note ? '<div class="cnote">' + Design.esc(ui.note) + "</div>" : '<div class="cnote muted">A note only you can see, for example the exam date or where the TA\'s office is.</div>');
+        if (!due.length && !news.length && d.fresh === 0 && !d.graded) { html += '<div class="centered"><p>Nothing needs attention in this course.</p></div>'; }
+      }
+      html += '<div style="height:16px"></div></div>';
+      if (ui.menu) { html += A.menu([{ label: "Change colour", act: "colorOpen", icon: "courses" }, { label: "Open in Brightspace", act: "toast", arg: "Would open the course in the web view (not designed yet)", icon: "external" }, { label: "Hide this course", act: "toast", arg: "Would hide it from Courses (not designed yet)", icon: "close" }]); }
+      if (ui.colorFor !== null) { html += A.sheet("Colour for " + course.code, A.swatches(A.hues[course.index], "setHue", course.index)); }
+      if (ui.noteMode) {
+        html += A.sheet("Note about " + course.code, '<input class="note-input" type="text" value="' + Design.esc(ui.note) + '" placeholder="For example: midterm is in the big hall"><div class="actions"><button class="text-btn" data-act="noteCancel">Cancel</button>' + (ui.note ? '<button class="text-btn" data-act="noteRemove">Remove</button>' : "") + '<button class="primary-btn" data-act="noteSave" style="margin:0">Save note</button></div>');
+      }
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui;
+      if (a === "tab") { ui.tab = el.dataset.arg; }
+      else if (a === "menu") { ui.menu = !ui.menu; }
+      else if (a === "closeMenu") { ui.menu = false; }
+      else if (a === "colorOpen") { ui.menu = false; ui.colorFor = Design.ui.course(c.data.course).index; }
+      else if (a === "setHue") { var p = el.dataset.arg.split(":"); Design.ui.setHue(parseInt(p[0], 10), p[1] === "auto" ? null : parseInt(p[1], 10)); ui.colorFor = null; }
+      else if (a === "closeSheet") { ui.colorFor = null; ui.noteMode = false; }
+      else if (a === "noteOpen") { ui.noteMode = true; }
+      else if (a === "noteCancel") { ui.noteMode = false; }
+      else if (a === "noteRemove") { ui.note = ""; ui.noteMode = false; }
+      else if (a === "noteSave") { var input = el.closest(".phone-body").querySelector(".note-input"); ui.note = input ? input.value.trim() : ""; ui.noteMode = false; }
+      else if (a === "toast") { ui.menu = false; c.toast(el.dataset.arg); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>One course on one screen. It opens from a course in <code>CoursesScreen</code> (or from a due item, an announcement or a grade) and is a pushed screen with a back arrow (decision 0011). It lives in <code>src/screens/course/</code> with the pages that its tabs open.</p>' +
+      '<h2>What is on it</h2><ul><li><b>Header</b> in the course colour, with the full code (SMPL 3101), the name, the term and when it ends. The colour can be changed from the ⋯ menu.</li><li><b>Top tabs</b> (scroll sideways): Overview, Content, Files, News, Grades. Each tab is its own page in the <code>course/</code> folder, designed next.</li><li><b>Overview</b> answers "what needs me in this course": what is due soon, what is new in Content, the latest announcements, the standing, and your own note about the course (kept on the phone).</li><li><b>⋯ menu:</b> change colour, open in Brightspace (the web view fallback), hide this course.</li></ul>' +
+      '<h2>Variants</h2><ul><li><b>A: Overview first.</b> The course opens on a summary and the other tabs are one tap away.</li><li><b>B: straight to Content.</b> No Overview tab. Simpler, but the "what is due" answer already lives on Today.</li></ul>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
+      '<tr><td>Name, code, term, end date</td><td><code>myenrollments</code> and <code>courses/parents</code></td><td>Name and code verified. Term docs only.</td></tr>' +
+      '<tr><td>Due soon</td><td>Dropbox folders, quizzes and <code>content/myItems/due/</code>, filtered to this course</td><td>Verified per course.</td></tr>' +
+      '<tr><td>New in Content</td><td><code>content/toc</code> compared with what was last seen (kept locally)</td><td>Docs only. Whether Brightspace marks topics as new is untested.</td></tr>' +
+      '<tr><td>Announcements</td><td><code>news/</code> for this course</td><td>Verified.</td></tr>' +
+      '<tr><td>Standing</td><td><code>grades/</code> items and weights (see the Grades screen)</td><td>Weights verified readable.</td></tr>' +
+      '<tr><td>Your note, colour, hidden</td><td>Local database on this phone</td><td>Design only.</td></tr></table>' +
+      '<h2>Open questions</h2><ul><li>Overview first, or straight to Content?</li><li>Should the instructor\'s name and office hours show in the header (needs the class list, untested)?</li><li>Hide this course: where do hidden courses go (a filter in Courses)?</li><li>Which tabs matter most? Content and Files are used a lot, and a course may not use Grades at all.</li></ul>'
   });
 })();
 
