@@ -123,7 +123,8 @@ All are drafts for the owner to react to.
 - **Main screens:** `TodayScreen`, `CoursesScreen`, `GradesScreen`, `InboxScreen`.
 - **Pushed screens:** `NotificationsScreen`, `ProfileScreen`, and the three pages Profile opens:
   `NotificationSettingsScreen`, `AppearanceScreen`, `AboutScreen`.
-- **Course pages** (`screens/course/`): `CourseScreen`, the course home, and its four tab pages: `CourseContentScreen` (modules and topics),
+- **Course pages** (`screens/course/`): `CourseScreen`, the course home, with tabs Overview, Content, Work, Discussions, Files, News and Grades. Also
+  `AssignmentDetailScreen`, `QuizDetailScreen`, `DiscussionTopicScreen` and `AnnouncementScreen` (detail pages, decision 0017). The older tab pages: `CourseContentScreen` (modules and topics),
   `CourseFilesScreen` (every file, with downloads), `CourseNewsScreen` (this course's announcements) and `CourseGradesScreen` (items, weights,
   standing and a "what do I need" target). The tabs share one course header and tab strip, and all show the course picked on `CourseScreen`.
   `CourseScreen` itself: The heading is the top of the screen, the tabs (Overview,

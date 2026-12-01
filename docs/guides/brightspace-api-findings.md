@@ -89,4 +89,5 @@ What this changes:
 - **Brightspace does flag new content topics** (`Unread`), so "New in Content" does not have to be worked out from what was last seen.
 - **The course end date is rarely there**, and the term has to be read out of the course name. Courses can be combined (two course codes in one name).
 - **Grade feedback and assignment status and feedback are readable**, so the app can show them.
-- Some enrolments may not be as a student (`ClasslistRoleName`), and those courses have different tools.
+- Some enrolments may not be as a student (`ClasslistRoleName`). The app is for students only, so it keeps the enrolments where the role is a
+  student and leaves the rest out (decision 0017).

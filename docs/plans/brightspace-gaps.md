@@ -7,6 +7,12 @@ that the designs do not cover yet. It is a list to choose from, not a plan.
 Today (due items), Courses, the course pages (overview, content, files, news, grades), Grades, Inbox (announcements), notifications,
 reminders, downloads, profile, settings, feedback.
 
+## Status after the owner's replies (2026-12-01)
+Assignment, quiz, discussion and announcement pages, the Work and Discussions tabs, feedback badges, locked content, course links, a syllabus
+button and a From Dal card in the Inbox are designed (decision 0017). The calendar is the calendar view on Today. The app is for students
+only. The header data gap is fixed in the design: the term comes from the name and the end date is optional. Still open below: attendance
+and class progress, bookmarks and completion, the banner image.
+
 ## Gaps, most useful first
 1. **Assignment detail.** Instructions, attachments, due date, the student's own **submission status**, the instructor's **feedback** and the
    rubric are all readable. Today only opens the web view. A new-feedback notification would come from this.
