@@ -127,7 +127,7 @@ All are drafts for the owner to react to.
   Content, Files, News, Grades) can be moved or hidden, and the Overview is built from widgets the owner adds and orders
   (Rearrange mode, decision 0014).
 - **Feedback:** `FeedbackScreen` (opened from Profile and About): report a problem or an idea. It opens the project's GitHub Issues
-  on a ready-made form (`.github/ISSUE_TEMPLATE/`), with the app and Android version filled in.
+  on a ready-made form (`.github/ISSUE_TEMPLATE/`), with the app and Android version filled in. Without a GitHub account, a row opens an email with the message already written.
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
 - **Not designed yet:** the course tabs (`CourseContentScreen`, `CourseFilesScreen`, `CourseNewsScreen`, `CourseGradesScreen`), a calendar view, the web view fallback, and how
   a single Android system notification looks.
@@ -159,6 +159,9 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - An app icon, drawn as SVG, but not copied from Brightspace's (trademarks): four drafts on the design system page, all "Dal" lettering with a rising sun (the owner chose "Half sun": a half sun rising from behind the same simple open book as the fan of rays). Dal's own crest or logo needs Dal's permission first (trademark), so it is not drawn.
 - Courses: cards or a compact list is a setting in a ⋯ menu, not two variants.
 - Profile: settings are rows that open their own pages (not switches on the page), under the big header.
+- Courses can be pinned from a button on each course. Brightspace's pin and the app's own pin are kept apart (decision 0014's idea
+  of choosing what you see). Appearance is a long, configurable page with a live preview: theme, colours, text size and font, density,
+  dates, motion, privacy and the app icon.
 - Not a black bar for offline: a shared notice with options. Loading skeletons have the same shapes as the real
   screen (done on every screen).
 - Use Dal's colours a bit (gold and charcoal, from Dal's brand page), and make dark mode softer than black. Done as a

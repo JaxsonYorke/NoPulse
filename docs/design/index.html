@@ -419,6 +419,10 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; }
 .swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; padding: 0; }
 .swatch.sel { border-color: var(--text); }
+.pinbtn { background: none; border: 0; padding: 6px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
+.pinbtn.on-colour { color: #fff; }
+.pinbtn:hover { background: var(--surface-2); }
+.pinbtn.on-colour:hover { background: rgba(255, 255, 255, .2); }
 .item { padding-right: 4px; }
 .item-main { display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
 .item-more { flex: none; width: 40px; height: 40px; background: none; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -539,6 +543,11 @@ button.group-title .icon { width: 16px; height: 16px; }
 .tab-soon h3 { margin: 0 0 6px; color: var(--text); }
 .tab-soon p { margin: 0 0 10px; }
 
+.ap-wrap { padding: 12px 16px 4px; }
+.ap-prev { border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; padding-bottom: 2px; }
+.ap-seg { margin: 4px 16px 8px; display: flex; }
+.ap-seg button { flex: 1; padding: 8px 4px; }
+.p-row.stack { padding-bottom: 0; }
 /* ---- GradesScreen: weights ---- */
 .wchip { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 .wchip.add { color: var(--accent-ink); font-weight: 700; }
@@ -592,7 +601,9 @@ button.group-title .icon { width: 16px; height: 16px; }
 {"id":"c-r4-24","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"in alot of these pages im not the greatest fan of this top bar, it just seems so plain. so for example here I think that bar shouldnt really even exist, and instead it should just be the heading of the course. I dont know where you would put the back button but think about that","status":"done","reply":"Done on the course page. The bar is gone and the heading is the top of the screen: the back arrow (top left) and the menu (top right) sit on the course colour, above the code and name. The same approach can be applied to the other pages next."},
 {"id":"c-r4-25","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Notes are not needed here, however it could be nice to have a link to the online course that opens in the default browser, maybe in the triple dot menu.","status":"done","reply":"Done. Notes are removed. The ⋯ menu now has Open in browser, which opens the real course page in the phone's default browser."},
 {"id":"c-r4-26","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I honestly think anouncements should be first.","status":"done","reply":"Done. Announcements are the first thing on the Overview by default (and you can move them)."},
-{"id":"c-r4-27","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"you know what, this page should be veryconfigurable. we should be able to place these things how we want.\n\nWhat if, we make a ui configuration system. where you can always move things around at anytime in a config menu.\n\nlets say you want to change the order of the \"overview, Content, Files\", you should be able to go into this MOVE MODE Where you can move things around.\n\nSame with the tabs here in Overview, what if it was like a \"widgets\" place, where you could make your Overview yourself by adding thee lists yourself from a menu that pops up from the bottom.","status":"done","reply":"Done as a design, and written down as decision 0014. The ⋯ menu has Rearrange this page: tabs can be moved left or right, hidden, or brought back with + Tab, and the Overview widgets can be moved up or down, removed, or added from a sheet from the bottom. Done leaves the mode and Reset restores the default. The viewer uses arrows so it works with a mouse; on the phone it would be press and drag. Open: one layout for all courses or one per course, and which screens get it next."}
+{"id":"c-r4-27","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"you know what, this page should be veryconfigurable. we should be able to place these things how we want.\n\nWhat if, we make a ui configuration system. where you can always move things around at anytime in a config menu.\n\nlets say you want to change the order of the \"overview, Content, Files\", you should be able to go into this MOVE MODE Where you can move things around.\n\nSame with the tabs here in Overview, what if it was like a \"widgets\" place, where you could make your Overview yourself by adding thee lists yourself from a menu that pops up from the bottom.","status":"done","reply":"Done as a design, and written down as decision 0014. The ⋯ menu has Rearrange this page: tabs can be moved left or right, hidden, or brought back with + Tab, and the Overview widgets can be moved up or down, removed, or added from a sheet from the bottom. Done leaves the mode and Reset restores the default. The viewer uses arrows so it works with a mouse; on the phone it would be press and drag. Open: one layout for all courses or one per course, and which screens get it next."},
+{"id":"c-r5-28","at":"2026-12-01T11:00:00.000Z","screen":"FeedbackScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Maybe this could be an \"emailto\" link with the content of this page","status":"done","reply":"Done. The row now says \"No GitHub account? Send an email\". It opens the phone's email app with a message already written (subject, what was typed, and the phone details if switched on). A sheet shows the message first. The address in the design is a placeholder: this file and the app are public, so you choose one you are happy to publish."},
+{"id":"c-r5-29","at":"2026-12-01T11:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I want to be able to pin courses from here. if that cant happen due to the API we should seperate the API's pin and the apps pin.","status":"done","reply":"Done, with the two kinds of pin kept apart. Every card and row has a pin button (and the hold menu has Pin to the top) that adds or removes your own pin, kept on the phone. Brightspace's pin is only read, never changed, and shows a \"Brightspace\" tag, yours shows \"Yours\". Pinned courses of both kinds sit together under Pinned. The ⋯ menu has Show Brightspace's pins to switch theirs off."}
 ]</script>
 
 <script>
@@ -1501,23 +1512,82 @@ Design.screen({
 /* ---- screens/AppearanceScreen  (mirrors src/screens/AppearanceScreen.tsx) ---- */
 Design.screen({
   name: "AppearanceScreen", folder: "screens",
-  summary: "Light, dark, or follow the phone.",
+  summary: "How the whole app looks and feels: theme, colours, text, density, dates, motion and more.",
   states: [{ id: "normal", label: "Normal" }],
-  variants: [{ id: "A", label: "A: three choices" }],
-  ui: function () { return { theme: "System" }; },
+  variants: [{ id: "A", label: "A: one long page with a live preview" }],
+  ui: function () { return { theme: "System", sheet: null, accent: null, fontSize: 1, v: {} }; },
   render: function (c) {
-    var A = Design.ui, ui = c.ui;
-    var html = A.topBar({ kind: "pushed", title: "Appearance", back: "ProfileScreen" }) + '<div class="content"><div class="group-title">Theme</div>';
-    [["System", "Follows your phone's light or dark setting"], ["Light", ""], ["Dark", "Soft charcoal, not black"]].forEach(function (t) {
-      html += '<button class="p-row" data-act="theme" data-arg="' + t[0] + '"><span class="p-label">' + t[0] + (t[1] ? '<span class="p-sub">' + t[1] + "</span>" : "") + "</span>" + (ui.theme === t[0] ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>";
-    });
-    return html + '<div class="p-note">Text size follows the font size you set in your phone\'s settings.</div></div>';
+    var A = Design.ui, ui = c.ui, V = ui.v;
+    // Every choice with its options. The first option is the default.
+    var OPT = {
+      schedule: ["Off", "Sunset to sunrise", "Set my own hours"],
+      courseColour: ["Everywhere", "Only on course pages", "Off"], fontFamily: ["Phone default", "Serif", "Rounded", "Easy to read"], lineSpacing: ["Normal", "Tight", "Relaxed"],
+      density: ["Comfortable", "Compact", "Spacious"], corners: ["Soft", "Square", "Round"], tabLabels: ["Always", "Selected tab only", "Never"],
+      startScreen: ["Today", "Courses", "Grades", "Inbox", "Last one I used"], coursesLayout: ["Cards", "Compact list"],
+      bell: ["Count", "Dot", "Off"], picture: ["Initials", "Photo"], timeFormat: ["Follow my phone", "12-hour (9:00 PM)", "24-hour (21:00)"],
+      dateFormat: ["Mon, Nov 30", "30 Nov 2026", "2026-11-30"], weekStart: ["Sunday", "Monday"], motion: ["Full", "Reduced", "Off"], gradeAnim: ["Pop", "Fade", "Confetti", "None"],
+      appIcon: ["Half sun", "Fan of rays", "Sunrise on the horizon", "Dal is the sun"]
+    };
+    var TOGGLE_DEFAULT = { black: false, contrast: false, colourBlind: false, followFont: true, bold: false, dividers: true, shadows: false, feedbackBubble: true, relative: true, haptics: true, censor: false, hideNotif: true, blurSwitcher: false };
+    function get(k) { return V[k] !== undefined ? V[k] : (TOGGLE_DEFAULT[k] !== undefined ? TOGGLE_DEFAULT[k] : 0); }
+    function opt(k) { return OPT[k][get(k)]; }
+    function toggle(k, label, sub) { return '<div class="p-row"><span class="p-label">' + label + (sub ? '<span class="p-sub">' + sub + "</span>" : "") + "</span>" + A.switchHtml(get(k), "toggle", k, label) + "</div>"; }
+    function choice(k, label, sub) { return '<button class="p-row" data-act="pick" data-arg="' + k + '"><span class="p-label">' + label + (sub ? '<span class="p-sub">' + sub + "</span>" : "") + '</span><span class="p-val">' + opt(k) + A.icon("forward") + "</span></button>"; }
+    function group(t) { return '<div class="group-title">' + t + "</div>"; }
+
+    // ---- live preview: a small piece of the app that follows the choices below
+    var scale = [0.85, 1, 1.15, 1.3, 1.5][ui.fontSize], fam = ["inherit", "Georgia, serif", "'Trebuchet MS', sans-serif", "Verdana, sans-serif"][get("fontFamily")];
+    var lh = [1.35, 1.2, 1.6][get("lineSpacing")], pad = [10, 5, 16][get("density")], rad = [10, 2, 22][get("corners")];
+    var acc = ui.accent === null ? "#FFD400" : "hsl(" + ui.accent + " 62% 42%)", accText = ui.accent === null ? "#242424" : "#fff";
+    var dark = ui.theme === "Dark", bg = ui.theme === "System" ? "var(--surface)" : (dark ? (get("black") ? "#000" : "#232323") : "#ffffff"), fg = ui.theme === "System" ? "var(--text)" : (dark ? "#f2f2f2" : "#1d1d1d");
+    var line = get("dividers") ? "1px solid rgba(128,128,128,.35)" : "0";
+    var due = get("colourBlind") ? "#c2570c" : "#c0392b";
+    var prev = '<div class="ap-prev" style="background:' + bg + ";color:" + fg + ";font-family:" + fam + ";font-size:" + (14 * scale) + "px;line-height:" + lh + ";font-weight:" + (get("bold") ? 700 : 400) + (get("contrast") ? ";outline:2px solid " + fg : "") + '">' +
+      '<div style="font-weight:800;font-size:1.25em;padding:' + pad + 'px 14px 4px">Today</div>' +
+      [["Assignment 3", "SMPL 3101 · " + (get("relative") ? "Tomorrow" : "Dec 1") + ", " + (get("timeFormat") === 2 ? "23:59" : "11:59 PM"), 1], ["Quiz 4", "DRHS 2400 · " + (get("relative") ? "in 3 days" : "Dec 3") + ", " + (get("timeFormat") === 2 ? "09:00" : "9:00 AM"), 0]].map(function (r) {
+        return '<div style="display:flex;gap:10px;align-items:center;padding:' + pad + "px 14px;border-top:" + line + '"><span style="width:1.3em;height:1.3em;border:2px solid ' + fg + ';border-radius:50%;flex:none;opacity:.7"></span><span style="flex:1;min-width:0"><div>' + r[0] + '</div><div style="opacity:.7;font-size:.85em">' + r[1] + "</div></span>" + (r[2] ? '<span style="color:' + due + ';font-weight:700;font-size:.85em">' + (get("colourBlind") ? "▲ " : "") + "Soon</span>" : "") + "</div>";
+      }).join("") +
+      '<div style="padding:' + pad + 'px 14px"><span style="display:inline-block;background:' + acc + ";color:" + accText + ";border-radius:" + rad + "px;padding:.45em 1.1em;font-weight:700" + (get("shadows") ? ";box-shadow:0 3px 8px rgba(0,0,0,.35)" : "") + '">Mark done</span></div></div>';
+
+    var html = A.topBar({ kind: "pushed", title: "Appearance", back: "ProfileScreen" }) + '<div class="content">' + '<div class="ap-wrap">' + prev + "</div>";
+    html += group("Theme") + '<div class="segmented ap-seg">' + ["System", "Light", "Dark"].map(function (t) { return '<button data-act="theme" data-arg="' + t + '" aria-pressed="' + (ui.theme === t) + '">' + t + "</button>"; }).join("") + "</div>" +
+      toggle("black", "Pure black in dark mode", "Saves battery on OLED screens. Off is the softer charcoal.") + choice("schedule", "Dark mode schedule", "Switch automatically");
+    html += group("Colours") + '<div class="p-row stack"><span class="p-label">Accent colour<span class="p-sub">' + (ui.accent === null ? "Dal gold (default)" : "Your colour") + "</span></span></div>" + A.swatches(ui.accent, "accent", "a") +
+      toggle("contrast", "High contrast", "Stronger text and borders") + toggle("colourBlind", "Colour-blind friendly colours", "Blue and orange, and shapes, instead of red and green") + choice("courseColour", "Course colours", "Where a course\'s own colour is used");
+    html += group("Text") + '<div class="p-row stack"><span class="p-label">Text size<span class="p-sub">' + ["Small", "Default", "Large", "Extra large", "Huge"][ui.fontSize] + "</span></span></div>" +
+      '<div class="segmented ap-seg">' + ["S", "M", "L", "XL", "XXL"].map(function (t, i) { return '<button data-act="size" data-arg="' + i + '" aria-pressed="' + (ui.fontSize === i) + '" style="font-size:' + (11 + i * 2) + 'px">A</button>'; }).join("") + "</div>" +
+      toggle("followFont", "Also follow my phone\'s font size", "Both multiply together") + choice("fontFamily", "Font") + toggle("bold", "Bold text") + choice("lineSpacing", "Line spacing");
+    html += group("Layout and density") + choice("density", "Row spacing") + choice("corners", "Corners") + toggle("dividers", "Lines between rows") + toggle("shadows", "Shadows on buttons and cards") +
+      choice("tabLabels", "Labels under the bottom tabs") + choice("startScreen", "Open the app on") + choice("coursesLayout", "Courses are shown as");
+    html += group("Top bar and badges") + choice("bell", "Notification badge", "On the bell") + toggle("feedbackBubble", "Show the feedback bubble", "Next to your picture") + choice("picture", "Profile picture");
+    html += group("Dates and times") + choice("timeFormat", "Time") + choice("dateFormat", "Date") + choice("weekStart", "The week starts on") + toggle("relative", "Say \"tomorrow\" and \"in 3 days\"", "Instead of dates");
+    html += group("Motion and feel") + choice("motion", "Animations") + toggle("haptics", "Small vibrations", "When you tick something off or press and hold") + choice("gradeAnim", "When you open a new grade");
+    html += group("Privacy") + toggle("censor", "Start Grades in Censor mode", "Marks stay hidden until you tap them") + toggle("hideNotif", "Hide grades in notifications until opened") + toggle("blurSwitcher", "Hide the app in the recent apps view", "Shows a blank card instead");
+    html += group("App icon") + '<button class="p-row" data-act="pick" data-arg="appIcon"><span class="p-label">Icon on the home screen</span><span class="p-val">' + opt("appIcon") + A.icon("forward") + "</span></button>";
+    html += '<div style="padding:20px 16px"><button class="danger-btn" data-act="reset" style="width:100%">Reset all appearance settings</button></div></div>';
+    if (ui.sheet) {
+      var k = ui.sheet;
+      html += A.sheet(k === "appIcon" ? "App icon" : "Choose", OPT[k].map(function (o, i) { return A.sheetRow(null, o, "set", k + ":" + i, get(k) === i); }).join("") + (k === "schedule" ? '<div class="cnote muted">Dark from sunset to sunrise, using your phone\'s location setting (none stored).</div>' : "") + (k === "fontFamily" ? '<div class="cnote muted">Easy to read is a font made for low vision and dyslexia.</div>' : ""));
+    }
+    return html;
   },
-  act: function (action, el, c) { if (action === "theme") { c.ui.theme = el.dataset.arg; } },
+  act: function (a, el, c) {
+    var ui = c.ui, id = el.dataset.arg;
+    if (a === "theme") { ui.theme = id; }
+    else if (a === "size") { ui.fontSize = parseInt(id, 10); }
+    else if (a === "toggle") { var cur = ui.v[id] !== undefined ? ui.v[id] : { black: false, contrast: false, colourBlind: false, followFont: true, bold: false, dividers: true, shadows: false, feedbackBubble: true, relative: true, haptics: true, censor: false, hideNotif: true, blurSwitcher: false }[id]; ui.v[id] = !cur; }
+    else if (a === "pick") { ui.sheet = id; }
+    else if (a === "set") { var p = id.split(":"); ui.v[p[0]] = parseInt(p[1], 10); ui.sheet = null; }
+    else if (a === "closeSheet") { ui.sheet = null; }
+    else if (a === "accent") { var q = id.split(":"); ui.accent = q[1] === "auto" ? null : parseInt(q[1], 10); }
+    else if (a === "reset") { ui.theme = "System"; ui.accent = null; ui.fontSize = 1; ui.v = {}; ui.sheet = null; c.toast("Appearance settings reset"); }
+  },
   notes:
-    '<h2>Purpose</h2><p>Lets the owner pick light, dark, or follow the phone. Opened from Profile, Appearance.</p>' +
-    '<h2>Data</h2><p>The choice is kept in the local database (phase 3). The default is System. Nothing comes from Brightspace.</p>' +
-    '<h2>Open questions</h2><ul><li>Is a theme choice worth a page at all, or should the app just follow the phone? Other settings could join it later (for example list density).</li><li>A preview of the colours here?</li></ul>'
+    '<h2>Purpose</h2><p>Where the owner changes <b>how the whole app looks and feels</b>. It follows decision 0014: the app is configurable, and Pulse\'s lack of options is the reason this app exists. Opened from Profile, Appearance. Everything is kept on the phone, and the defaults are sensible, so nothing has to be set.</p>' +
+    '<h2>What can be changed</h2><ul><li><b>Theme:</b> system, light or dark; pure black for OLED screens; an automatic dark schedule.</li><li><b>Colours:</b> the accent colour (Dal gold by default, or any of ten), high contrast, colour-blind friendly colours (blue and orange plus shapes instead of red and green), and where course colours are used.</li><li><b>Text:</b> five sizes, also following the phone\'s font size, the font (phone default, serif, rounded, easy to read), bold, and line spacing.</li><li><b>Layout and density:</b> row spacing, corner roundness, lines between rows, shadows, bottom tab labels, which screen opens first, and cards or a list for Courses.</li><li><b>Top bar and badges:</b> the bell badge (count, dot, off), the feedback bubble, and picture or initials.</li><li><b>Dates and times:</b> 12 or 24 hour, the date format, the first day of the week, and "tomorrow" versus a date.</li><li><b>Motion and feel:</b> animations (full, reduced, off), small vibrations, and what happens when a new grade opens (the brainstorm from the notifications comments).</li><li><b>Privacy:</b> start Grades in Censor mode, hide grades in notifications, and hide the app in the recent apps view.</li><li><b>App icon:</b> the four drafts, if more than one is shipped.</li></ul>' +
+    '<h2>The live preview</h2><p>The card at the top follows every choice (theme, accent, text size, font, spacing, corners, shadows, dates), so the effect is seen before leaving the page.</p>' +
+    '<h2>What it would take</h2><ul><li>One <b>settings value for each row</b> in the local database, read by a single theme hook, so every screen follows without being touched one by one.</li><li><b>Fonts:</b> "Easy to read" needs a font file shipped with the app (an open-licence one such as Atkinson Hyperlegible). The others are on every phone.</li><li><b>Accent colours:</b> the text on the accent is chosen automatically so contrast stays readable.</li><li><b>Alternate app icons</b> on Android need extra native setup, so that row may come later.</li><li>The dark schedule needs the phone\'s sunrise and sunset (or just fixed hours).</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Is this one long page right, or should it split into sub-pages (Colours, Text, Layout)?</li><li>Which of these matter, and which are noise? Anything to add (sounds, per-screen settings)?</li><li>Should some settings (Courses layout, Censor mode) live here and in the screen\'s own ⋯ menu?</li><li>Should the whole set be shareable, as an export to a friend?</li></ul>'
 });
 
 /* ---- screens/AboutScreen  (mirrors src/screens/AboutScreen.tsx) ---- */
@@ -1563,19 +1633,26 @@ Design.screen({
       name: base.name + (round ? " " + (ROMAN[round - 1] || round + 1) : "") + (d.longNames ? " and Professional Practice in Contemporary Settings" : ""),
       code: base.prefix + " " + (base.number + round), prefix: base.prefix,
       term: past ? PAST_TERMS[i % PAST_TERMS.length] : "Fall 2026",
-      pinned: !past && i < d.pinned, dueCount: due ? 1 + (i % 3) : 0, unreadCount: unread ? 1 + (i % 5) : 0,
+      apiPinned: !past && i < d.pinned, dueCount: due ? 1 + (i % 3) : 0, unreadCount: unread ? 1 + (i % 5) : 0,
       next: due ? NEXT[i % NEXT.length] + " · " + WHEN[i % WHEN.length] : ""
     };
   }
   function pills(cr) {
     var A = Design.ui, out = "";
+    // Two kinds of pin, kept apart: Brightspace's (read only) and the owner's own (on this phone).
+    if (cr.apiPin) { out += '<span class="pill">' + A.icon("pin") + "Brightspace</span>"; }
+    if (cr.myPin) { out += '<span class="pill new">' + A.icon("pin", { active: true }) + "Yours</span>"; }
     if (cr.dueCount) { out += '<span class="pill due">' + A.icon("clock") + cr.dueCount + " due soon</span>"; }
     if (cr.unreadCount) { out += '<span class="pill new">' + cr.unreadCount + " new</span>"; }
     return out;
   }
+  // Pins or unpins on this phone. Brightspace's own pin is shown by a tag, and the app never changes it.
+  function pinButton(cr, onColour) {
+    return '<button class="pinbtn' + (onColour ? " on-colour" : "") + '" data-act="pin" data-arg="' + cr.id + '" aria-label="' + (cr.myPin ? "Remove your pin" : "Pin to the top") + '">' + Design.ui.icon("pin", { active: cr.pinned, size: 18 }) + "</button>";
+  }
   function card(cr) {
     var A = Design.ui;
-    return '<div class="course-card" data-hold="' + cr.id + '"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span><span style=\"display:flex;gap:10px;align-items:center\">" + (cr.pinned ? A.icon("pin", { active: true }) : "") +
+    return '<div class="course-card" data-hold="' + cr.id + '"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span><span style=\"display:flex;gap:6px;align-items:center\">" + pinButton(cr, true) +
       '<button class="cdot" style="color:#fff" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour"><i style="background:#fff"></i>Colour</button></span></div>' +
       '<button class="cc-body" data-act="open" data-arg="' + cr.id + '"><div class="cc-name">' + cr.name + '</div><div class="cc-term">' + cr.term + "</div>" +
       (pills(cr) ? '<div class="cc-meta">' + pills(cr) + "</div>" : "") + (cr.next ? '<div class="cc-next">Next: ' + cr.next + "</div>" : "") + "</button></div>";
@@ -1584,7 +1661,7 @@ Design.screen({
     var A = Design.ui;
     return '<div class="course-row" data-hold="' + cr.id + '"><button class="cr-tile" style="background:hsl(' + cr.hue + ' 48% 38%)" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour">' + cr.prefix + "</button>" +
       '<button class="cr-main" data-act="open" data-arg="' + cr.id + '"><span class="cr-name">' + cr.name + '</span><span class="cr-sub">' + cr.code + " · " + cr.term + "</span>" + (cr.next ? '<span class="cr-next">Next: ' + cr.next + "</span>" : "") + "</button>" +
-      '<span class="cr-badges">' + (cr.pinned ? A.icon("pin", { active: true, size: 16 }) : "") + pills(cr) + "</span></div>";
+      '<span class="cr-badges">' + pinButton(cr, false) + pills(cr) + "</span></div>";
   }
 
   Design.screen({
@@ -1598,17 +1675,18 @@ Design.screen({
     controls: [
       { id: "courses", label: "Current courses", type: "number", min: 0, max: 80, value: 11 },
       { id: "past", label: "Past courses", type: "number", min: 0, max: 80, value: 20 },
-      { id: "pinned", label: "Pinned (on this phone)", type: "number", min: 0, max: 10, value: 2 },
+      { id: "pinned", label: "Pinned in Brightspace", type: "number", min: 0, max: 10, value: 2 },
       { id: "duePct", label: "With something due soon (%)", type: "number", min: 0, max: 100, value: 35 },
       { id: "unreadPct", label: "With something new (%)", type: "number", min: 0, max: 100, value: 35 },
       { id: "longNames", label: "Long course names", type: "toggle", value: false }
     ],
-    ui: function () { return { filter: "current", layout: "cards", sort: "name", menu: false, colorFor: null }; },
+    ui: function () { return { filter: "current", layout: "cards", sort: "name", menu: false, colorFor: null, pins: {}, apiPins: true }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, cards = ui.layout === "cards";
       var current = [], past = [], i;
       for (i = 0; i < d.courses; i++) { current.push(makeCourse(i, false, d)); }
       for (i = 0; i < d.past; i++) { past.push(makeCourse(i, true, d)); }
+      current.concat(past).forEach(function (cr) { cr.apiPin = !!cr.apiPinned && ui.apiPins; cr.myPin = !!ui.pins[cr.id]; cr.pinned = cr.apiPin || cr.myPin; });
       var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Courses" });
       html += '<div class="chips"><button class="chip" data-act="filter" data-arg="current" aria-pressed="' + (ui.filter === "current") + '">Current ' + d.courses + '</button>' +
         '<button class="chip" data-act="filter" data-arg="past" aria-pressed="' + (ui.filter === "past") + '">Past ' + d.past + '</button><span class="spacer"></span>' + A.moreBtn("View options") + "</div>";
@@ -1635,11 +1713,11 @@ Design.screen({
       html += "</div>" + A.tabBar("courses");
       if (ui.menu) {
         html += A.menu([{ label: "Cards", act: "layout", arg: "cards", check: cards }, { label: "Compact list", act: "layout", arg: "compact", check: !cards },
-          { label: "Sort by name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Sort by what is due next", act: "sort", arg: "due", check: ui.sort === "due" }], { low: true });
+          { label: "Sort by name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Sort by what is due next", act: "sort", arg: "due", check: ui.sort === "due" }, { label: "Show Brightspace's pins", act: "apiPins", check: ui.apiPins, icon: "pin" }], { low: true });
       }
       if (ui.held != null) {
         var hc = A.course(parseInt(ui.held.slice(1), 10));
-        html += A.holdMenu(ui.held, [{ label: "Change colour of " + hc.prefix + " " + hc.number, act: "holdColor", icon: "courses" }, { label: "Open course", act: "holdOpen", icon: "forward" }]);
+        html += A.holdMenu(ui.held, [{ label: ui.pins[ui.held] ? "Remove your pin" : "Pin to the top", act: "holdPin", icon: "pin" }, { label: "Change colour of " + hc.prefix + " " + hc.number, act: "holdColor", icon: "courses" }, { label: "Open course", act: "holdOpen", icon: "forward" }]);
       }
       if (ui.colorFor !== null) {
         var cc = A.course(ui.colorFor);
@@ -1650,6 +1728,9 @@ Design.screen({
     act: function (action, el, c) {
       var ui = c.ui;
       if (action === "holdColor") { ui.colorFor = courseIndexOf(ui.held); }
+      if (action === "holdPin") { if (ui.pins[ui.held]) { delete ui.pins[ui.held]; } else { ui.pins[ui.held] = true; } }
+      if (action === "pin") { var pid = el.dataset.arg; if (ui.pins[pid]) { delete ui.pins[pid]; } else { ui.pins[pid] = true; } }
+      if (action === "apiPins") { ui.apiPins = !ui.apiPins; ui.menu = false; }
       if (action === "holdOpen") { c.goto("CourseScreen"); }
       if (action === "filter") { ui.filter = el.dataset.arg; }
       if (action === "open") { c.goto("CourseScreen"); }
@@ -1664,6 +1745,7 @@ Design.screen({
     notes:
       '<h2>Purpose</h2><p>The list of the owner\'s courses, so any of them is one tap away, with a hint of what needs attention in each. Bottom tab 2. Tapping a course opens <code>CourseScreen</code>.</p>' +
       '<h2>What changed after review</h2><ul><li>Cards versus a compact list is now a <b>setting in the ⋯ menu</b> (top right of the list), not two variants. The menu also sorts by name or by what is due next. The choice would be remembered on the phone.</li><li>The <b>course colour can be changed</b>: tap Colour on a card, or the coloured tile in the compact list. The colour follows the course on every screen. The code always shows the <b>number</b> (SMPL 3101).</li></ul>' +
+      '<h2>Pinning</h2><p>You can pin a course from the pin on its card or row (or by holding it). There are <b>two kinds of pin, kept apart</b>: <b>Brightspace\'s pin</b> (shown with a "Brightspace" tag) and <b>your own pin</b> (a "Yours" tag, kept on this phone). Pinned courses of either kind sit together under "Pinned". The app only reads Brightspace, so it <b>never changes Brightspace\'s pin</b>: the pin button adds or removes your own. If you do not want Brightspace\'s pins at all, switch <b>Show Brightspace\'s pins</b> off in the ⋯ menu.</p>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>The courses (name, code, dates)</td><td><code>myenrollments</code> with <code>orgUnitTypeId=3&amp;isActive=true&amp;canAccess=true</code></td><td>Verified on Dal: 11 current courses.</td></tr>' +
       '<tr><td>Past courses</td><td>Same call without <code>isActive</code></td><td>Not tested. 31 offerings exist, 11 active.</td></tr>' +
@@ -2360,6 +2442,7 @@ Design.screen({
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
   var REPO = "github.com/JaxsonYorke/NoPulse";
+  var EMAIL = "feedback@example.com";   // PLACEHOLDER. This file is public, so the owner chooses an address they are happy to publish.
   var KINDS = { bug: { label: "Something is broken", about: "Crashes, wrong information, things that do not work", icon: "info", template: "bug_report.yml", word: "bug" }, idea: { label: "I have an idea", about: "A feature or a change you would like", icon: "news", template: "idea.yml", word: "idea" } };
   function urlFor(kind) { return REPO + "/issues/new?template=" + KINDS[kind].template; }
 
@@ -2388,9 +2471,12 @@ Design.screen({
       html += '<div class="notice-card" style="margin-top:16px"><b>Issues are public</b>Anyone can read them. Do not include your name, your grades, your course names or screenshots of Brightspace.</div>';
       html += '<div class="group-title">Other ways</div>' +
         '<button class="p-row" data-act="ask" data-arg="list">' + A.icon("search") + '<span class="p-label">See what others reported<span class="p-sub">Check before you post, in case it is already there</span></span><span class="p-val">' + A.icon("external") + "</span></button>" +
-        '<button class="p-row" data-act="copy">' + A.icon("forum") + '<span class="p-label">No GitHub account? Copy the text<span class="p-sub">Paste it into a message to the developer</span></span></button>';
+        '<button class="p-row" data-act="ask" data-arg="email">' + A.icon("inbox") + '<span class="p-label">No GitHub account? Send an email<span class="p-sub">Opens your email app with your message already written</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
       html += '<div style="height:16px"></div></div>';
-      if (ui.sheet) {
+      if (ui.sheet === "email") {
+        var body = (b && ui.text ? ui.text : "(write what happened, or what you would like, here)") + "\n\n" + (ui.details ? "NoPulse 1.0.0 · Android 15 · from the Feedback screen" : "");
+        html += A.sheet("Open your email app?", '<div class="cnote">This opens your email app with a message to <b>' + EMAIL + '</b> already written. Nothing is sent until you press send there.</div><div class="sheet-sub">The message</div><div class="cnote muted" style="padding-top:2px;white-space:pre-wrap">' + Design.esc("Subject: NoPulse feedback\n\n" + body) + '</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="open" data-arg="mailto:' + EMAIL + '?subject=NoPulse%20feedback&body=..." style="margin:0">Open email</button></div>');
+      } else if (ui.sheet) {
         var isList = ui.sheet === "list", target = isList ? REPO + "/issues" : urlFor(ui.sheet);
         html += A.sheet(isList ? "Open the reports on GitHub?" : "Open GitHub to send this?", '<div class="cnote">This opens GitHub in your browser' + (isList ? "." : ", on a form for " + (ui.sheet === "bug" ? "a bug" : "an idea") + ", with the app version and Android version filled in" + (ui.details ? "" : " (switched off, so left out)") + ". Nothing is sent until you press the green button there.</div>") +
           '<div class="cnote muted" style="padding-top:0;word-break:break-all">' + target + '</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="open" data-arg="' + target + '" style="margin:0">Open GitHub</button></div>');
@@ -2404,15 +2490,14 @@ Design.screen({
       else if (a === "kind") { ui.kind = el.dataset.arg; }
       else if (a === "details") { ui.details = !ui.details; }
       else if (a === "open") { ui.sheet = null; c.toast("Would open " + el.dataset.arg + " in the browser"); }
-      else if (a === "copy") { c.toast("Copied the feedback text. Paste it into a message."); }
     },
     notes:
       '<h2>Purpose</h2><p>Make it very easy for friends to tell the owner what is wrong or what they want. The feedback goes to the project\'s <b>GitHub Issues</b> (the repo is public), so nothing needs a server, and every report can be tracked, answered and closed. Opened from <b>Profile, Send feedback</b>, and from About.</p>' +
-      '<h2>How it works</h2><ul><li>The app opens the browser on a <b>ready-made issue form</b> (<code>issues/new?template=...</code>). Two forms exist in <code>.github/ISSUE_TEMPLATE/</code>: bug report and idea, so the questions are always the same and the reports are useful.</li><li>The app can fill in the <b>app version and Android version</b> through the link, so a person does not have to look them up. They can switch that off.</li><li>A short sheet says where it is going before the browser opens, and that nothing is posted until they press the button on GitHub.</li><li><b>See what others reported</b> opens the Issues list, so duplicates are less likely.</li></ul>' +
+      '<h2>How it works</h2><ul><li>The app opens the browser on a <b>ready-made issue form</b> (<code>issues/new?template=...</code>). Two forms exist in <code>.github/ISSUE_TEMPLATE/</code>: bug report and idea, so the questions are always the same and the reports are useful.</li><li>The app can fill in the <b>app version and Android version</b> through the link, so a person does not have to look them up. They can switch that off.</li><li>A short sheet says where it is going before the browser opens, and that nothing is posted until they press the button on GitHub.</li><li><b>See what others reported</b> opens the Issues list, so duplicates are less likely.</li><li><b>No GitHub account?</b> A row opens the phone\'s email app with the message already written (an <code>mailto:</code> link, with what was typed and the phone details in the body). Nothing is sent until they press send.</li></ul>' +
       '<h2>Variants</h2><ul><li><b>A: pick a kind.</b> Two rows. Quickest, and the form on GitHub is where they write.</li><li><b>B: write it here first.</b> Type it in the app, then Continue on GitHub puts it into the form. Nicer on a phone, but the text has to travel in the link, which has a length limit.</li></ul>' +
       '<h2>Privacy</h2><p>Issues on a public repo are <b>public</b>, so the page says so, in plain words, in a box of its own: no names, grades, course names or Brightspace screenshots. The link carries only the app and Android versions and the screen the person came from.</p>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>App and Android version</td><td>The app itself (Expo constants and the device), put in the link</td></tr><tr><td>The forms</td><td><code>.github/ISSUE_TEMPLATE/</code> in the repo</td></tr><tr><td>The list of reports</td><td>GitHub, shown in the browser</td></tr></table>' +
-      '<h2>Open questions</h2><ul><li>A GitHub account is needed to post. Is "copy the text and send it to me" enough for friends without one, or should there be an email address?</li><li>Variant A or B?</li><li>Should a shake of the phone, or a button on the error screens, open this page?</li><li>Should the owner see the reports inside the app (no, GitHub is the place), or get a notification (GitHub already emails)?</li></ul>'
+      '<h2>Open questions</h2><ul><li><b>Which email address?</b> The one shown is a placeholder. This file and the app are public, so pick an address you are happy to publish (a separate one for the project is safest).</li><li>Variant A or B?</li><li>Should a shake of the phone, or a button on the error screens, open this page?</li><li>Should the owner see the reports inside the app (no, GitHub is the place), or get a notification (GitHub already emails)?</li></ul>'
   });
 })();
 
