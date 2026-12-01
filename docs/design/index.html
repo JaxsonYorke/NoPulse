@@ -150,6 +150,7 @@ button { cursor: pointer; }
 /* shared screen pieces (used inside phones) */
 .icon-btn { background: none; border: 0; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; position: relative; color: var(--text); }
 .icon-btn:hover { background: var(--surface-2); }
+.course-head .icon-btn.feedback-btn { background: rgba(255, 255, 255, .22); color: #fff; width: 38px; height: 38px; }
 .icon-btn.feedback-btn { width: 38px; height: 38px; margin-left: 2px; background: var(--surface-2); color: var(--accent-ink); }
 .text-btn { background: none; border: 0; color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius-s); font-weight: 600; font-size: var(--text-m); }
 .text-btn:hover { background: var(--surface-2); }
@@ -745,7 +746,11 @@ button.group-title .icon { width: 16px; height: 16px; }
 {"id":"c-r6-34","at":"2026-12-01T13:00:00.000Z","screen":"TodayScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"The timeline should be vertical, and should be by time and not what is due like the list","status":"done","reply":"Done. The timeline is now vertical and by the clock: each day has its times down the left and what is due at each time, with a Now line in today. Overdue items sit at the top."},
 {"id":"c-r6-35","at":"2026-12-01T13:00:00.000Z","screen":"TodayScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I have this crazy idea about the feedback. What if when you click the feedback button, we show a popup saying \"Heres how to give feedback\" and then a start button. Then this opens a pill like menu at the bottom floating above the tab switcher. Essentially we will let them select the element they dont like or want to comment on, just like this comment system, and then just like here we will add that to the issue or email. please design this","status":"done","reply":"Designed as FeedbackModeScreen. The bubble opens the how-it-works popup with Start, then a pill floats above the tab bar (\"Tap what you want to comment on\"). Tapping an element opens a sheet to say what is wrong, and the pill then counts the comments with Add another and Send. Send lists them and offers GitHub or email with everything written in. No screenshot by default, because it could show grades. It needs every part of the app to carry a name, noted in the screen's notes."},
 {"id":"c-r6-36","at":"2026-12-01T13:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I want to be able to hide courses in a colapsed thing at the bottom.","status":"done","reply":"Done. Hold a course (or use its own ⋯ menu) and choose Hide. Hidden courses leave the list and fold into a Hidden section at the bottom, where each has an Unhide button."},
-{"id":"c-r6-37","at":"2026-12-01T13:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I dont really like this pin design. I feel that we just shouldnt care about the pins on brightspace","status":"done","reply":"Done. The app now ignores Brightspace's pins completely. The pin buttons and tags are gone: you pin by holding a course (Pin to the top), and a pinned course just shows a small pin and sits under Pinned."}
+{"id":"c-r6-37","at":"2026-12-01T13:00:00.000Z","screen":"CoursesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I dont really like this pin design. I feel that we just shouldnt care about the pins on brightspace","status":"done","reply":"Done. The app now ignores Brightspace's pins completely. The pin buttons and tags are gone: you pin by holding a course (Pin to the top), and a pinned course just shows a small pin and sits under Pinned."},
+{"id":"c-r7-38","at":"2026-12-01T15:00:00.000Z","screen":"CourseContentScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I really like this, but sometimes there are sections inside of sections. we need to adapt for that, and I think we just keep adding more of these bars down and down.\n\nI would want it to default to the first subfolder, UNLESS this is the same \"session\"on this course's page.","status":"done","reply":"Done. Content now goes as deep as the course does (the panel's levels control shows one to three). In the strip and picker views each level adds another strip or bar below, and the list and one-at-a-time views nest too. The first section is chosen at every level unless you already chose in this visit, and then it stays where you left it. Choosing a section sends the levels below back to their first. In the viewer, changing any data value counts as a new visit. How long a visit lasts is an open question."},
+{"id":"c-r7-39","at":"2026-12-01T15:00:00.000Z","screen":"CourseWorkScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I should be able to use this to arrange elements in here how I want.","status":"done","reply":"Done. The ⋯ menu on the Work tab has Rearrange this page: the filters move left and right or hide, and the groups move up and down, hide or come back, with Done and Reset. It is meant to be one shared piece used on every tab."},
+{"id":"c-r7-40","at":"2026-12-01T15:00:00.000Z","screen":"CourseWorkScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I also want to find a place where I can put the feedback button on the course page","status":"done","reply":"Done. The feedback bubble is now in the course header, next to the ⋯ menu, on the course home, every course tab and the detail pages. It opens the same point-at-it flow."},
+{"id":"c-r7-41","at":"2026-12-01T15:00:00.000Z","screen":"CourseWorkScreen","view":"interactive","state":"normal","variant":"B","data":{},"target":null,"text":"The two variants you have here, we should be able to switch between in app","status":"done","reply":"Done, and not only on Work. A View ▾ button at the end of the filter row switches the layout in the app, and the choice is kept on the phone. It is on Content, Work, Discussions, Files, News and Grades. The main screens get the same button when they are built."}
 ]</script>
 
 <script>
@@ -2483,7 +2488,7 @@ Design.screen({
     if (shown.indexOf(o.tab) === -1) { shown.push(o.tab); }
     var html = o.bar || "";
     html += '<div class="course-head compact" style="background:hsl(' + course.hue + ' 48% 38%)"><div class="ch-top"><button class="icon-btn" data-goto="CoursesScreen" aria-label="Back">' + A.icon("back") + '</button>' +
-      '<div class="ch-ttl"><div class="ch-code">' + Design.courseCodes() + "</div><div class=\"ch-name\">" + course.name + "</div></div>" + A.moreBtn("Options") + "</div></div>";
+      '<div class="ch-ttl"><div class="ch-code">' + Design.courseCodes() + "</div><div class=\"ch-name\">" + course.name + "</div></div>" + Design.feedbackBtn() + (o.edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Options")) + "</div></div>";
     html += '<div class="ctabs" role="tablist">' + shown.map(function (t) { return '<button class="ctab" role="tab" aria-selected="' + (t === o.tab) + '" data-goto="' + TAB_SCREENS[t] + '">' + TAB_NAMES[t] + "</button>"; }).join("") + "</div>";
     html += (o.chips || "") + '<div class="content">' + o.body + '<div style="height:16px"></div></div>';
     return html;
@@ -2495,6 +2500,11 @@ Design.screen({
   Design.searchBar = function (q, placeholder) {
     return '<div class="searchbar">' + Design.ui.icon("search") + '<input type="search" data-live value="' + Design.esc(q || "") + '" placeholder="' + Design.esc(placeholder) + '" aria-label="' + Design.esc(placeholder) + '">' + (q ? '<button class="mvb" data-act="clearSearch" aria-label="Clear">' + Design.ui.icon("close") + "</button>" : "") + "</div>";
   };
+  // The "View" button every course tab with more than one layout carries: it switches the layout in the app, and the choice is kept on the phone.
+  Design.viewBtn = function () { return '<button class="text-btn small" data-act="viewMenu">View ▾</button>'; };
+  Design.viewMenu = function (view, options) { return Design.ui.menu(options.map(function (o) { return { label: o[1], act: "setView", arg: o[0], check: view === o[0] }; }), { low: true }); };
+  Design.viewAct = function (a, el, ui) { if (a === "viewMenu") { ui.menu = ui.menu === "view" ? false : "view"; return true; } if (a === "setView") { ui.view = el.dataset.arg; ui.menu = false; return true; } return false; };
+  Design.feedbackBtn = function () { return '<button class="icon-btn feedback-btn" data-goto="FeedbackModeScreen" aria-label="Send feedback">' + Design.ui.icon("forum", { size: 20 }) + "</button>"; };
   Design.courseSk = function (cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; };
   Design.courseMessage = function (st) {
     if (st === "error") { return '<div class="centered"><h2>Could not load this</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
@@ -2604,7 +2614,7 @@ Design.screen({
       if (st === "signedout") { return html + A.topBar({ kind: "pushed", title: "Course", back: "CoursesScreen" }) + '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see this course.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
       // The heading is the top of the screen: back arrow and menu sit on the colour, there is no separate bar.
       html += '<div class="course-head" style="background:hsl(' + course.hue + ' 48% 38%)"><div class="ch-top"><button class="icon-btn" data-goto="CoursesScreen" aria-label="Back">' + A.icon("back") + '</button><span class="spacer"></span>' +
-        (edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Course options")) + '</div><div class="ch-code">' + Design.courseCodes() + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026' + (d.endKnown ? " · ends Dec 18" : "") + '</div><button class="syl-btn" data-act="syllabus">' + A.icon(syl ? "assignment" : "search") + (syl ? "Syllabus" : "Find syllabus") + "</button></div>";
+        Design.feedbackBtn() + (edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Course options")) + '</div><div class="ch-code">' + Design.courseCodes() + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026' + (d.endKnown ? " · ends Dec 18" : "") + '</div><button class="syl-btn" data-act="syllabus">' + A.icon(syl ? "assignment" : "search") + (syl ? "Syllabus" : "Find syllabus") + "</button></div>";
       if (edit) { html += '<div class="edit-hint"><span>Rearranging. Move, hide or add things.</span><button class="text-btn small" data-act="resetLayout">Reset</button></div>'; }
       html += '<div class="ctabs' + (edit ? " editing" : "") + '" role="tablist">';
       if (edit) {
@@ -2709,26 +2719,34 @@ Design.screen({
 (function () {
   // FAKE data only. The repo is public.
   var MODS = ["Start here", "Week 1: Introduction", "Week 2: Foundations", "Week 3: Methods", "Week 4: Case studies", "Week 5: Review", "Midterm", "Week 6: Applications", "Week 7: Analysis", "Week 8: Projects", "Week 9: Presentations", "Week 10: Synthesis", "Week 11: Ethics", "Final exam and wrap-up"];
+  var PARTS = ["Readings", "Lectures", "Practice", "Activities"];
   var KINDS = [["Lecture slides", "sld", "file"], ["Reading", "pdf", "file"], ["Video lecture", "vid", "link"], ["Practice problems", "doc", "file"], ["Quiz", "quiz", "quiz"], ["Assignment", "task", "dropbox"], ["Discussion", "chat", "discussion"], ["Checklist", "list", "checklist"], ["Web page", "web", "page"]];
-  var OPENS = { file: "Would download the file and open it (not built yet)", link: "Would open it in the web view (not built yet)", quiz: "Would open the quiz in the web view (not built yet)", dropbox: "Would open the assignment in the web view (not built yet)", discussion: "Would open the discussion in the web view (not built yet)", checklist: "Would open the checklist in the web view (not built yet)", page: "Would open the page in the web view (not built yet)" };
-  function make(d) {
-    var out = [];
-    for (var m = 0; m < d.modules; m++) {
-      var topics = [], n = Math.max(1, d.topics + ((m * 3) % 3) - 1);
-      for (var t = 0; t < n; t++) {
-        var k = KINDS[(m * 3 + t * 2) % KINDS.length], graded = k[2] === "quiz" || k[2] === "dropbox";
-        topics.push({ id: m + "-" + t, title: k[0] + " " + (m * 2 + t + 1) + (d.longTitles ? " and everything you need to know before the next class" : ""), tile: k[1], kind: k[2], label: k[0], isNew: ((m * 7 + t * 5) % 100) < d.newPct, due: graded ? "Due Dec " + (2 + ((m * 3 + t) % 26)) : "",
-          lock: (d.lockedPct > 0 && d.modules >= 4 && m === d.modules - 1) ? "Opens Dec 12" : (((m * 5 + t * 3) % 100) < d.lockedPct ? "Opens Dec " + (5 + ((m + t) % 20)) + ", 9:00 AM" : "") });
+  var OPENS = { file: "Would download the file and open it (not built yet)", link: "Would open it in the web view (not built yet)", checklist: "Would open the checklist in the web view (not built yet)", page: "Would open the page in the web view (not built yet)" };
+  // Sections can hold sections, to any depth: each node has its own topics and its children.
+  function build(d) {
+    var seq = 0;
+    function node(id, name, level, m) {
+      var n = { id: id, name: name, level: level, topics: [], children: [], lock: "" }, leaf = level + 1 >= d.depth, count = leaf ? Math.max(1, d.topics + ((m * 3) % 3) - 1) : 1;
+      for (var t = 0; t < count; t++) {
+        var k = KINDS[(m * 3 + level * 2 + t * 2) % KINDS.length], graded = k[2] === "quiz" || k[2] === "dropbox"; seq++;
+        n.topics.push({ id: id + "-" + t, title: k[0] + " " + seq + (d.longTitles ? " and everything you need to know before the next class" : ""), tile: k[1], kind: k[2], label: k[0], isNew: ((seq * 7) % 100) < d.newPct, due: graded ? "Due Dec " + (2 + (seq % 26)) : "",
+          lock: ((seq * 13) % 100) < d.lockedPct ? "Opens Dec " + (5 + (seq % 20)) + ", 9:00 AM" : "" });
       }
-      out.push({ id: String(m), name: MODS[m % MODS.length] + (m >= MODS.length ? " (extra)" : ""), topics: topics, lock: topics.length && topics.every(function (x) { return x.lock === "Opens Dec 12"; }) ? "Opens Dec 12" : "" });
+      if (!leaf) { for (var c = 0; c < 2 + (m % 2); c++) { n.children.push(node(id + "." + c, "Part " + String.fromCharCode(65 + c) + ": " + PARTS[(m + c) % PARTS.length], level + 1, m)); } }
+      return n;
     }
+    var out = [];
+    for (var m = 0; m < d.modules; m++) { out.push(node(String(m), MODS[m % MODS.length] + (m >= MODS.length ? " (extra)" : ""), 0, m)); }
+    if (d.lockedPct > 0 && d.modules >= 4) { (function lockAll(n) { n.lock = "Opens Dec 12"; n.topics.forEach(function (t) { t.lock = "Opens Dec 12"; }); n.children.forEach(lockAll); })(out[out.length - 1]); }
     return out;
   }
-  function topicRow(t, moduleName) {
-    if (t.lock) { return '<button class="crow locked" data-act="topic" data-arg="locked">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (moduleName ? moduleName + " · " : "") + t.label + '</div></span><span class="pill">' + Design.ui.icon("lock") + t.lock + "</span></button>"; }
-    return '<button class="crow" data-act="topic" data-arg="' + t.kind + '">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (moduleName ? moduleName + " · " : "") + t.label + (t.due ? " · " + t.due : "") + "</div></span>" + (t.isNew ? '<span class="pill new">New</span>' : "") + "</button>";
+  function all(n, acc) { acc = acc || []; n.topics.forEach(function (t) { acc.push([n, t]); }); n.children.forEach(function (c) { all(c, acc); }); return acc; }
+  function find(nodes, id) { var r = null; nodes.forEach(function (n) { if (n.id === id) { r = n; } else if (!r) { r = find(n.children, id); } }); return r; }
+  function topicRow(t, where) {
+    if (t.lock) { return '<button class="crow locked" data-act="topic" data-arg="locked">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (where ? where + " · " : "") + t.label + '</div></span><span class="pill">' + Design.ui.icon("lock") + t.lock + "</span></button>"; }
+    return '<button class="crow" data-act="topic" data-arg="' + t.kind + '">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (where ? where + " · " : "") + t.label + (t.due ? " · " + t.due : "") + "</div></span>" + (t.isNew ? '<span class="pill new">New</span>' : "") + "</button>";
   }
-  function skeleton(c) {
+  function skeleton() {
     var S = Design.courseSk, rows = "";
     for (var i = 0; i < 5; i++) { rows += '<div style="display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + S("", "width:36px;height:36px;border-radius:8px;flex:none") + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' + S("sk-line", "width:" + (55 + i * 8) + "%;height:14px") + S("sk-line", "width:30%") + "</div></div>"; }
     return '<div class="skeleton-title"></div>' + rows + '<div class="skeleton-title"></div>' + rows;
@@ -2736,79 +2754,88 @@ Design.screen({
 
   Design.screen({
     name: "CourseContentScreen", folder: "screens", sub: "course",
-    summary: "The course's modules and topics, shown the way you choose.",
+    summary: "The course's sections and topics, shown the way you choose, to any depth.",
     states: [{ id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "No content yet" }, { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }],
-    variants: [{ id: "A", label: "A: list, modules open in place" }, { id: "B", label: "B: list, one module at a time" }, { id: "C", label: "C: sliding strip of sections" }, { id: "D", label: "D: section picker with arrows" }],
+    variants: [{ id: "A", label: "A: list, sections open in place" }, { id: "B", label: "B: list, one section at a time" }, { id: "C", label: "C: sliding strips of sections" }, { id: "D", label: "D: section pickers with arrows" }],
     controls: [
-      { id: "modules", label: "Modules", type: "number", min: 1, max: 14, value: 6 },
-      { id: "topics", label: "Topics in each module", type: "number", min: 1, max: 12, value: 4 },
+      { id: "modules", label: "Sections at the top", type: "number", min: 1, max: 14, value: 5 },
+      { id: "depth", label: "Sections inside sections (levels)", type: "number", min: 1, max: 3, value: 2, hint: "Changing any value here starts a new visit: the remembered choice is forgotten." },
+      { id: "topics", label: "Topics in each section", type: "number", min: 1, max: 12, value: 3 },
       { id: "newPct", label: "New topics (%)", type: "number", min: 0, max: 100, value: 15 },
       { id: "lockedPct", label: "Locked until a date (%)", type: "number", min: 0, max: 100, value: 10 },
       { id: "longTitles", label: "Long titles", type: "toggle", value: false }
     ],
-    // Choosing a variant in the viewer's panel clears the choice made with the in-app View button, so the panel always wins.
+    // A new visit (any change to the data here) forgets where you were, so the first section opens again.
+    onDataChange: function (ui) { ui.sel = []; ui.path = []; ui.open = { 1: true }; },
     onVariantChange: function (ui) { ui.view = null; },
-    ui: function () { return { filter: "all", open: { 1: true }, allOpen: null, path: null, menu: false, view: null, sec: 0, searching: false, q: "", sheet: null }; },
+    ui: function () { return { filter: "all", open: { 1: true }, allOpen: null, path: [], menu: false, view: null, sel: [], searching: false, q: "", sheet: null }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, view = ui.view || c.variant;
-      var mods = make(d), chips = "", body = "";
+      var tree = build(d), chips = "", body = "";
       var keep = function (t) { return ui.filter === "all" || (ui.filter === "new" && t.isNew) || (ui.filter === "due" && t.due); };
-      var live = st === "normal" || st === "offline";
-      var sec = Math.min(ui.sec, mods.length - 1);
-      var query = ui.q.trim().toLowerCase();
+      var live = st === "normal" || st === "offline", query = ui.q.trim().toLowerCase();
+      // The chain of chosen sections, one per level. Anything not chosen yet is the first one, until you choose in this visit.
+      var chain = [], sibs = tree, L = 0;
+      while (sibs.length) { var idx = Math.min(ui.sel[L] || 0, sibs.length - 1), nd = sibs[idx]; chain.push({ sibs: sibs, idx: idx, node: nd }); sibs = nd.children; L++; }
+      var sectionBody = function (nodes) { var html2 = ""; nodes.forEach(function (n) { var shown = n.topics.filter(keep); if (shown.length) { html2 += (nodes.length > 1 ? '<div class="group-title">' + n.name + "</div>" : "") + '<div class="cbox">' + shown.map(function (t) { return topicRow(t); }).join("") + "</div>"; } }); return html2 || '<div class="centered"><p>Nothing in this section matches the filter.</p></div>'; };
       if (live) {
         chips = '<div class="chips">' + [["all", "All"], ["new", "New"], ["due", "Has a due date"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn small" data-act="searchToggle">' + A.icon("search") + '</button><button class="text-btn small" data-act="viewMenu">View ▾</button></div>';
         if (ui.searching) { chips += Design.searchBar(ui.q, "Search this course"); }
-        if (view === "C" && !query) { chips += '<div class="ctabs sub" role="tablist">' + mods.map(function (m, i) { return '<button class="ctab" role="tab" aria-selected="' + (i === sec) + '" data-act="sec" data-arg="' + i + '">' + m.name.split(":")[0] + "</button>"; }).join("") + "</div>"; }
-        if (view === "D" && !query) { chips += '<div class="secbar"><button class="mvb" data-act="secPrev"' + (sec === 0 ? " disabled" : "") + ' aria-label="Previous section">' + A.icon("back") + '</button><button class="secsel" data-act="secPick">' + mods[sec].name + ' <small>▾</small></button><button class="mvb" data-act="secNext"' + (sec === mods.length - 1 ? " disabled" : "") + ' aria-label="Next section">' + A.icon("forward") + "</button></div>"; }
+        if (!query) {
+          chain.forEach(function (ch, lv) {
+            if (view === "C") { chips += '<div class="ctabs sub" role="tablist">' + ch.sibs.map(function (n, i) { return '<button class="ctab" role="tab" aria-selected="' + (i === ch.idx) + '" data-act="sec" data-arg="' + lv + ":" + i + '">' + n.name.split(":")[0] + "</button>"; }).join("") + "</div>"; }
+            if (view === "D") { chips += '<div class="secbar"><button class="mvb" data-act="secStep" data-arg="' + lv + ':-1"' + (ch.idx === 0 ? " disabled" : "") + ' aria-label="Previous">' + A.icon("back") + '</button><button class="secsel" data-act="secPick" data-arg="' + lv + '">' + ch.node.name + ' <small>▾</small></button><button class="mvb" data-act="secStep" data-arg="' + lv + ':1"' + (ch.idx === ch.sibs.length - 1 ? " disabled" : "") + ' aria-label="Next">' + A.icon("forward") + "</button></div>"; }
+          });
+        }
       }
-      var secBody = function (m) { var shown = m.topics.filter(keep); return shown.length ? '<div class="cbox">' + shown.map(topicRow).join("") + "</div>" : '<div class="centered"><p>Nothing in this section matches the filter.</p></div>'; };
-      if (st === "loading") { body = skeleton(c); }
+      if (st === "loading") { body = skeleton(); }
       else if (st === "error" || st === "signedout") { body = Design.courseMessage(st); }
       else if (st === "empty") { body = '<div class="centered">' + A.icon("courses", { size: 40 }) + "<h2>No content yet</h2><p>Your instructor has not added anything to this course. Check back later.</p></div>"; }
       else if (query) {
-        var hits = []; mods.forEach(function (m) { m.topics.forEach(function (t) { if (keep(t) && (t.title + " " + t.label + " " + m.name).toLowerCase().indexOf(query) !== -1) { hits.push([m, t]); } }); });
+        var hits = []; tree.forEach(function (n) { all(n).forEach(function (h) { if (keep(h[1]) && (h[1].title + " " + h[1].label + " " + h[0].name).toLowerCase().indexOf(query) !== -1) { hits.push(h); } }); });
         body = hits.length ? '<div class="group-title">' + hits.length + " result" + (hits.length === 1 ? "" : "s") + '</div><div class="cbox">' + hits.map(function (h) { return topicRow(h[1], h[0].name); }).join("") + "</div>" : '<div class="centered"><p>Nothing in this course matches "' + Design.esc(ui.q) + '".</p></div>';
       }
-      else if (view === "B" && ui.path === null) {
-        body = mods.map(function (m) { var shown = m.topics.filter(keep); if (!shown.length) { return ""; } var nn = shown.filter(function (t) { return t.isNew; }).length;
-          return '<button class="mod-head" data-act="enter" data-arg="' + m.id + '"><span class="mod-name">' + m.name + '<small>' + shown.length + " topic" + (shown.length === 1 ? "" : "s") + (nn ? " · " + nn + " new" : "") + "</small></span>" + (m.lock ? '<span class="pill">' + A.icon("lock") + m.lock + "</span>" : (nn ? '<span class="pill new">' + nn + " new</span>" : "")) + '<span class="chev">' + A.icon("forward") + "</span></button>"; }).join("");
-      } else if (view === "B") {
-        var mod = mods.filter(function (m) { return m.id === ui.path; })[0];
-        body = '<button class="crumb-up" data-act="up">' + A.icon("back") + " Content</button><div class=\"mod-title\">" + mod.name + "</div>" + secBody(mod);
-      } else if (view === "C" || view === "D") { body = '<div class="mod-title">' + mods[sec].name + "</div>" + secBody(mods[sec]); }
+      else if (view === "B") {
+        var cur = ui.path.length ? find(tree, ui.path[ui.path.length - 1]) : null, kids = cur ? cur.children : tree;
+        if (cur) { body += '<button class="crumb-up" data-act="up">' + A.icon("back") + " " + (ui.path.length > 1 ? find(tree, ui.path[ui.path.length - 2]).name : "Content") + '</button><div class="mod-title">' + cur.name + "</div>"; }
+        body += kids.map(function (n) { var cnt = all(n).filter(function (h) { return keep(h[1]); }), nn = cnt.filter(function (h) { return h[1].isNew; }).length; if (!cnt.length) { return ""; }
+          return '<button class="mod-head" data-act="enter" data-arg="' + n.id + '"><span class="mod-name">' + n.name + "<small>" + cnt.length + " topic" + (cnt.length === 1 ? "" : "s") + (n.children.length ? " · " + n.children.length + " sections" : "") + "</small></span>" + (n.lock ? '<span class="pill">' + A.icon("lock") + n.lock + "</span>" : (nn ? '<span class="pill new">' + nn + " new</span>" : "")) + '<span class="chev">' + A.icon("forward") + "</span></button>"; }).join("");
+        if (cur) { var own = cur.topics.filter(keep); if (own.length) { body += '<div class="group-title">In this section</div><div class="cbox">' + own.map(function (t) { return topicRow(t); }).join("") + "</div>"; } }
+      } else if (view === "C" || view === "D") { body = '<div class="mod-title">' + chain[chain.length - 1].node.name + "</div>" + sectionBody(chain.map(function (ch) { return ch.node; }).filter(function (n, i, arr) { return i === arr.length - 1 || n.topics.length; })); }
       else {
-        body = mods.map(function (m) {
-          var shown = m.topics.filter(keep); if (!shown.length) { return ""; }
-          var open = ui.allOpen !== null ? ui.allOpen : !!ui.open[m.id], nn = shown.filter(function (t) { return t.isNew; }).length;
-          return '<div class="mod' + (open ? " open" : "") + '"><button class="mod-head' + (open ? " open" : "") + '" data-act="mod" data-arg="' + m.id + '" aria-expanded="' + open + '"><span class="chev">' + A.icon("forward") + '</span><span class="mod-name">' + m.name + "<small>" + shown.length + " topic" + (shown.length === 1 ? "" : "s") + "</small></span>" + (m.lock ? '<span class="pill">' + A.icon("lock") + m.lock + "</span>" : (nn ? '<span class="pill new">' + nn + " new</span>" : "")) + "</button>" + (open ? '<div class="cbox">' + shown.map(topicRow).join("") + "</div>" : "") + "</div>";
-        }).join("");
-        if (!body) { body = '<div class="centered"><p>Nothing matches this filter.</p></div>'; }
+        var renderA = function (n) {
+          var cnt = all(n).filter(function (h) { return keep(h[1]); }); if (!cnt.length) { return ""; }
+          var open = ui.allOpen !== null ? ui.allOpen : !!ui.open[n.id], nn = cnt.filter(function (h) { return h[1].isNew; }).length;
+          var h = '<div class="mod' + (open ? " open" : "") + '" style="--lv:' + n.level + '"><button class="mod-head' + (open ? " open" : "") + '" data-act="mod" data-arg="' + n.id + '" aria-expanded="' + open + '" style="padding-left:' + (16 + n.level * 18) + 'px"><span class="chev">' + A.icon("forward") + '</span><span class="mod-name">' + n.name + "<small>" + cnt.length + " topic" + (cnt.length === 1 ? "" : "s") + "</small></span>" + (n.lock ? '<span class="pill">' + A.icon("lock") + n.lock + "</span>" : (nn ? '<span class="pill new">' + nn + " new</span>" : "")) + "</button>";
+          if (open) { var own = n.topics.filter(keep); if (own.length) { h += '<div class="cbox" style="margin-left:' + (n.level * 18) + 'px">' + own.map(function (t) { return topicRow(t); }).join("") + "</div>"; } n.children.forEach(function (ch) { h += renderA(ch); }); }
+          return h + "</div>";
+        };
+        body = tree.map(renderA).join("") || '<div class="centered"><p>Nothing matches this filter.</p></div>';
       }
       var html = Design.courseShell({ tab: "content", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
       if (ui.menu === "view") {
-        html += A.menu([["A", "List, modules open in place"], ["B", "List, one module at a time"], ["C", "Sliding strip of sections"], ["D", "Section picker with arrows"]].map(function (v) { return { label: v[1], act: "setView", arg: v[0], check: view === v[0] }; }), { low: true });
-      } else if (ui.menu) { html += A.menu((view === "A" ? [{ label: "Expand all modules", act: "expand", icon: "forward" }, { label: "Collapse all modules", act: "collapse", icon: "back" }] : []).concat([{ label: "Open in browser", act: "toast", arg: "Would open the course content in the phone's browser (not designed yet)", icon: "external" }]), { low: true }); }
-      if (ui.sheet === "sections") { html += A.sheet("Go to a section", mods.map(function (m, i) { var nn = m.topics.filter(function (t) { return t.isNew; }).length; return A.sheetRow(null, m.name + (nn ? " · " + nn + " new" : ""), "sec", String(i), i === sec); }).join("")); }
+        html += A.menu([["A", "List, sections open in place"], ["B", "List, one section at a time"], ["C", "Sliding strips of sections"], ["D", "Section pickers with arrows"]].map(function (v) { return { label: v[1], act: "setView", arg: v[0], check: view === v[0] }; }), { low: true });
+      } else if (ui.menu) { html += A.menu((view === "A" ? [{ label: "Expand all sections", act: "expand", icon: "forward" }, { label: "Collapse all sections", act: "collapse", icon: "back" }] : []).concat([{ label: "Open in browser", act: "toast", arg: "Would open the course content in the phone's browser (not designed yet)", icon: "external" }]), { low: true }); }
+      if (ui.sheet !== null && chain[ui.sheet]) { var ch2 = chain[ui.sheet]; html += A.sheet("Go to a section", ch2.sibs.map(function (n, i) { var nn = all(n).filter(function (h) { return h[1].isNew; }).length; return A.sheetRow(null, n.name + (nn ? " · " + nn + " new" : ""), "sec", ui.sheet + ":" + i, i === ch2.idx); }).join("")); }
       return html;
     },
     act: function (a, el, c) {
       var ui = c.ui, id = el.dataset.arg;
       if (a === "live") { ui.q = el.value; return; }
       if (a === "filter") { ui.filter = id; }
-      else if (a === "mod") { var was = ui.allOpen !== null ? ui.allOpen : !!ui.open[id]; if (ui.allOpen !== null) { var all = {}; make(c.data).forEach(function (m) { all[m.id] = ui.allOpen; }); ui.open = all; ui.allOpen = null; } ui.open[id] = !was; }
-      else if (a === "enter") { ui.path = id; }
-      else if (a === "up") { ui.path = null; }
+      else if (a === "mod") { var was = ui.allOpen !== null ? ui.allOpen : !!ui.open[id]; if (ui.allOpen !== null) { var allo = {}; (function w(ns) { ns.forEach(function (n) { allo[n.id] = ui.allOpen; w(n.children); }); })(build(c.data)); ui.open = allo; ui.allOpen = null; } ui.open[id] = !was; }
+      else if (a === "enter") { ui.path.push(id); }
+      else if (a === "up") { ui.path.pop(); }
       else if (a === "expand") { ui.allOpen = true; ui.menu = false; }
       else if (a === "collapse") { ui.allOpen = false; ui.menu = false; }
       else if (a === "menu") { ui.menu = ui.menu ? false : true; }
       else if (a === "viewMenu") { ui.menu = ui.menu === "view" ? false : "view"; }
       else if (a === "closeMenu") { ui.menu = false; }
-      else if (a === "setView") { ui.view = id; ui.menu = false; ui.path = null; }
-      else if (a === "sec") { ui.sec = parseInt(id, 10); ui.sheet = null; }
-      else if (a === "secPrev") { ui.sec = Math.max(0, ui.sec - 1); }
-      else if (a === "secNext") { ui.sec = ui.sec + 1; }
-      else if (a === "secPick") { ui.sheet = "sections"; }
+      else if (a === "setView") { ui.view = id; ui.menu = false; ui.path = []; }
+      // Choosing a section keeps the choice for this visit, and the levels below it go back to their first section.
+      else if (a === "sec") { var p = id.split(":"), lv = parseInt(p[0], 10); ui.sel = ui.sel.slice(0, lv); ui.sel[lv] = parseInt(p[1], 10); ui.sheet = null; }
+      else if (a === "secStep") { var q = id.split(":"), l2 = parseInt(q[0], 10), was2 = ui.sel[l2] || 0; ui.sel = ui.sel.slice(0, l2); ui.sel[l2] = Math.max(0, was2 + parseInt(q[1], 10)); }
+      else if (a === "secPick") { ui.sheet = parseInt(id, 10); }
       else if (a === "closeSheet") { ui.sheet = null; }
       else if (a === "searchToggle") { ui.searching = !ui.searching; if (!ui.searching) { ui.q = ""; } }
       else if (a === "clearSearch") { ui.q = ""; }
@@ -2816,11 +2843,13 @@ Design.screen({
       else if (a === "toast") { ui.menu = false; c.toast(id); }
     },
     notes:
-      '<h2>Purpose</h2><p>The course\'s content as Brightspace organizes it: <b>modules</b> that hold <b>topics</b> (files, pages, videos, quizzes, assignments, discussions). It is the <b>Content tab</b> of the course, and one of the places the web view fallback is needed, because quizzes, assignments and discussions are not built in the app yet.</p>' +
-      '<h2>Four ways to look at it, and a button to switch (decision 0016)</h2><p>The plain list is only one option. The <b>View ▾</b> button in the app (under the tabs, on the right) switches between all four at any time, and the choice is kept on the phone. In the viewer the same four are the variants in the panel.</p><ul><li><b>A: list, modules open in place.</b> Tap a module to fold it open or shut. The ⋯ menu has Expand all and Collapse all.</li><li><b>B: list, one module at a time.</b> Like Brightspace: a list of modules, and tapping one shows only its topics.</li><li><b>C: sliding strip of sections.</b> A strip of section names that slides sideways, just like the Overview, Content, Files strip above it. The topics of the chosen section are below.</li><li><b>D: section picker with arrows.</b> One bar with the section name, arrows for the previous and next section, and a sheet to jump to any section.</li></ul>' +
-      '<h2>What else is on it</h2><ul><li>Each topic has a coloured tile for its kind, its title, a due date when it has one, and a <b>New</b> tag. A topic or a whole module that is <b>locked</b> shows a lock and when it opens ("Opens Dec 5"), is dimmed, and does nothing when tapped. Quizzes, assignments and discussions open their own pages.</li><li>Filters: <b>All</b>, <b>New</b> (since you last looked) and <b>Has a due date</b>.</li><li><b>Search</b> (the magnifier): type and the list becomes the topics across every module that match, each showing its module.</li><li>Tapping a topic opens it: a <b>file</b> downloads and opens in the phone\'s viewer, everything else opens in the <b>web view</b> for now.</li></ul>' +
-      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Modules and topics</td><td><code>le/1.100/{orgUnitId}/content/toc</code></td><td>Verified. 0 topics had due dates in the owner\'s courses.</td></tr><tr><td>Topic kind (file, page, quiz...)</td><td>The <code>ActivityType</code> number of each topic (<code>TopicType</code> was absent)</td><td>Values 1, 2 and 4 seen. What they mean is still open.</td></tr><tr><td>Due dates</td><td>The dropbox folders and quizzes (see Today), matched to the topics</td><td>Verified per course, matching to topics is untested.</td></tr><tr><td>New</td><td>The <code>Unread</code> flag on each topic in <code>content/toc</code></td><td>Verified: the field is there (third round of findings). Whether it clears when a topic is opened is untested.</td></tr><tr><td>Locked and opening dates</td><td><code>IsLocked</code>, <code>StartDateTime</code> and <code>EndDateTime</code> of each topic and module</td><td>Fields verified.</td></tr><tr><td>The chosen view</td><td>Local database on this phone</td><td>Design only.</td></tr></table>' +
-      '<h2>Open questions</h2><ul><li>Which view should be the default?</li><li>Should the view be one setting for every course, or per course?</li><li>Should the app remember which topics you have opened (a checkmark, kept on the phone)?</li></ul>'
+      '<h2>Purpose</h2><p>The course\'s content as Brightspace organizes it: <b>sections</b> that hold <b>topics</b> (files, pages, videos, quizzes, assignments, discussions), and often <b>sections inside sections</b>. It is the <b>Content tab</b> of the course, and one of the places the web view fallback is needed, because some topics are not built in the app yet.</p>' +
+      '<h2>Sections inside sections</h2><p>Every view goes as deep as the course does (the panel\'s "levels" control shows one to three).</p><ul><li><b>A:</b> a section opens in place and its sections open inside it, indented.</li><li><b>B:</b> tapping a section shows its sections and topics, with a back link to the section above.</li><li><b>C:</b> a sliding strip of section names, and <b>another strip appears below it for the sections inside</b>, and so on down.</li><li><b>D:</b> a picker bar with arrows and a sheet, and <b>another bar appears below it</b> for each level.</li></ul>' +
+      '<h2>What is open when you arrive</h2><p>In C and D, the <b>first section is chosen at every level</b>, <b>unless you have already chosen in this visit</b> to the course, and then it stays where you left it. Choosing a section at one level sends the levels below it back to their first section. A new visit (leaving the course and coming back after a while, or reopening the app) forgets it. In the viewer, changing any value in the data panel counts as a new visit.</p>' +
+      '<h2>Four views, and a button to switch (decision 0016)</h2><p>The <b>View ▾</b> button under the tabs switches between A, B, C and D at any time, and the choice is kept on the phone. In the viewer the same four are the variants.</p>' +
+      '<h2>What else is on it</h2><ul><li>Each topic has a coloured tile for its kind, its title, a due date when it has one, and a <b>New</b> tag. A topic or a whole section that is <b>locked</b> shows a lock and when it opens, is dimmed, and does nothing when tapped. Quizzes, assignments and discussions open their own pages.</li><li>Filters: <b>All</b>, <b>New</b> and <b>Has a due date</b>. <b>Search</b> (the magnifier) lists matching topics from every section, with the section each is in.</li></ul>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Sections and topics</td><td><code>le/1.100/{orgUnitId}/content/toc</code> (modules nest inside modules)</td><td>Verified. One course had 160 topics in 9 modules.</td></tr><tr><td>Topic kind (file, page, quiz...)</td><td>The <code>ActivityType</code> number of each topic (<code>TopicType</code> was absent)</td><td>Values 1, 2 and 4 seen. What they mean is still open.</td></tr><tr><td>Due dates</td><td>The dropbox folders and quizzes (see Today), matched to the topics</td><td>Verified per course, matching to topics is untested.</td></tr><tr><td>New</td><td>The <code>Unread</code> flag on each topic</td><td>Field verified. Whether it clears on opening is untested.</td></tr><tr><td>Locked and opening dates</td><td><code>IsLocked</code>, <code>StartDateTime</code> and <code>EndDateTime</code> of each topic and module</td><td>Fields verified.</td></tr><tr><td>The chosen view, and where you were this visit</td><td>The view in the local database, the position in memory only</td><td>Design only.</td></tr></table>' +
+      '<h2>Open questions</h2><ul><li>How long is "the same visit"? (Until the app is closed, or a set time after leaving the course?)</li><li>Which view should be the default?</li><li>Should the view be one setting for every course, or per course?</li></ul>'
   });
 })();
 
@@ -2864,9 +2893,10 @@ Design.screen({
       { id: "longNames", label: "Long file names", type: "toggle", value: false }
     ],
     onDataChange: function (ui) { ui.dl = {}; },
-    ui: function () { return { filter: "all", sort: "newest", menu: false, dl: {}, held: null, q: "", ask: null }; },
+    onVariantChange: function (ui) { ui.view = null; },
+    ui: function () { return { filter: "all", sort: "newest", menu: false, dl: {}, held: null, q: "", ask: null, view: null }; },
     render: function (c) {
-      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = c.variant === "B";
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = (ui.view || c.variant) === "B";
       var all = make(d, ui), live = st === "normal" || st === "offline";
       // The chips are built from what is in the course: the kinds of file present, then the ones already on the phone.
       var types = []; all.forEach(function (f) { if (types.indexOf(f.type) === -1) { types.push(f.type); } });
@@ -2874,7 +2904,7 @@ Design.screen({
       var list = all.filter(function (f) { return (ui.filter === "all" || (ui.filter === "phone" ? f.on : f.type === ui.filter)) && (!query || (f.name + " " + f.module + " " + f.type).toLowerCase().indexOf(query) !== -1); });
       if (ui.sort === "name") { list.sort(function (a, b2) { return a.name < b2.name ? -1 : 1; }); } else if (ui.sort === "size") { list.sort(function (a, b2) { return b2.kb - a.kb; }); } else { list.sort(function (a, b2) { return a.age - b2.age; }); }
       var chips = live ? Design.searchBar(ui.q, "Search files") + '<div class="chips">' + [["all", "All"]].concat(types.map(function (t) { return [t, t]; })).concat([["phone", "On this phone"]]).map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") : "";
-      if (live) { chips += "</div>"; }
+      if (live) { chips += Design.viewBtn() + "</div>"; }
       var body;
       if (st === "loading") { body = skeleton(); }
       else if (st === "error" || st === "signedout") { body = Design.courseMessage(st); }
@@ -2886,7 +2916,8 @@ Design.screen({
       } else { body = '<div class="cbox">' + list.map(row).join("") + "</div>"; }
       if (live && all.length) { var on = all.filter(function (f) { return f.on; }), mb = on.reduce(function (s2, f) { return s2 + f.kb; }, 0) / 1000; body += '<div class="storage">' + on.length + " file" + (on.length === 1 ? "" : "s") + " on this phone · " + mb.toFixed(1) + ' MB' + (on.length ? ' <button class="text-btn small" data-act="removeAll">Remove downloads</button>' : "") + "</div>"; }
       var html = Design.courseShell({ tab: "files", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
-      if (ui.menu) { html += A.menu([{ label: "Newest first", act: "sort", arg: "newest", check: ui.sort === "newest" }, { label: "Name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Biggest first", act: "sort", arg: "size", check: ui.sort === "size" }, { label: "Download everything", act: "dlAll", icon: "forward" }, { label: "Open in browser", act: "toast", arg: "Would open the course files in the phone's browser (not designed yet)", icon: "external" }], { low: true }); }
+      if (ui.menu === "view") { html += Design.viewMenu(b ? "B" : "A", [["A", "One list, newest first"], ["B", "Grouped by module"]]); }
+      else if (ui.menu) { html += A.menu([{ label: "Newest first", act: "sort", arg: "newest", check: ui.sort === "newest" }, { label: "Name", act: "sort", arg: "name", check: ui.sort === "name" }, { label: "Biggest first", act: "sort", arg: "size", check: ui.sort === "size" }, { label: "Download everything", act: "dlAll", icon: "forward" }, { label: "Open in browser", act: "toast", arg: "Would open the course files in the phone's browser (not designed yet)", icon: "external" }], { low: true }); }
       if (ui.ask) {
         html += A.sheet("How do you want to open files?", '<div class="cnote muted" style="padding-bottom:0">This is asked once. You can change it later in Profile, Downloads.</div><button class="p-row" data-act="chooseMode" data-arg="app"><span class="p-label">View them in the app only<span class="p-sub">Kept inside NoPulse. Other apps cannot see them.</span></span></button><button class="p-row" data-act="chooseMode" data-arg="phone"><span class="p-label">Save them to my phone<span class="p-sub">In the Downloads folder, so other apps can open them.</span></span></button><div class="actions"><button class="text-btn" data-act="askLater">Not now</button></div>');
       }
@@ -2899,6 +2930,7 @@ Design.screen({
     act: function (a, el, c) {
       var ui = c.ui, id = el.dataset.arg, dm = Design.sessionOf("DownloadsScreen").ui;
       if (a === "live") { ui.q = el.value; return; }
+      if (Design.viewAct(a, el, ui)) { return; }
       // The first time a file is downloaded or opened, ask where files should go (it is set in Profile, Downloads).
       if ((a === "dl" || a === "open" || a === "holdDl" || a === "dlAll") && dm.mode === null) { ui.ask = { a: a, id: id }; ui.menu = false; return; }
       if (a === "chooseMode") { dm.mode = id; var pend = ui.ask; ui.ask = null; if (pend) { return this.act(pend.a, { dataset: { arg: pend.id } }, c); } return; }
@@ -2957,12 +2989,13 @@ Design.screen({
       { id: "longText", label: "Long titles and text", type: "toggle", value: false }
     ],
     onDataChange: function (ui) { ui.read = {}; ui.readAll = false; ui.unread = {}; },
-    ui: function () { return { filter: "all", read: {}, readAll: false, unread: {}, pins: {}, remind: {}, held: null }; },
+    onVariantChange: function (ui) { ui.view = null; },
+    ui: function () { return { filter: "all", read: {}, readAll: false, unread: {}, pins: {}, remind: {}, held: null, view: null, menu: false }; },
     render: function (c) {
-      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, compact = c.variant === "B", live = st === "normal" || st === "offline";
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, compact = (ui.view || c.variant) === "B", live = st === "normal" || st === "offline";
       var all = make(d, ui).sort(function (a, b) { return (pinned(b, ui) ? 1 : 0) - (pinned(a, ui) ? 1 : 0) || Number(a.id) - Number(b.id); });
       var items = all.filter(function (it) { return ui.filter === "all" || (ui.filter === "unread" && unread(it, ui)) || (ui.filter === "pinned" && pinned(it, ui)); });
-      var chips = live ? '<div class="chips">' + [["all", "All"], ["unread", "Unread"], ["pinned", "Pinned"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn" data-act="markAll">Mark all read</button></div>' : "";
+      var chips = live ? '<div class="chips">' + [["all", "All"], ["unread", "Unread"], ["pinned", "Pinned"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span><button class="text-btn" data-act="markAll">Mark all read</button>' + Design.viewBtn() + "</div>" : "";
       var body;
       if (st === "loading") { body = ""; for (var k = 0; k < 6; k++) { body += A.skel.news(k, compact); } }
       else if (st === "error" || st === "signedout") { body = Design.courseMessage(st); }
@@ -2970,7 +3003,8 @@ Design.screen({
       else if (items.length === 0) { body = '<div class="centered"><p>Nothing of this kind.</p></div>'; }
       else { body = items.map(function (it) { return row(it, ui, compact); }).join(""); }
       var html = Design.courseShell({ tab: "news", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
-      if (ui.menu) { html += A.menu([{ label: "Mark all as read", act: "markAll", icon: "check" }, { label: "Open in browser", act: "toast", icon: "external" }], { low: true }); }
+      if (ui.menu === "view") { html += Design.viewMenu(compact ? "B" : "A", [["A", "With previews"], ["B", "Compact"]]); }
+      else if (ui.menu) { html += A.menu([{ label: "Mark all as read", act: "markAll", icon: "check" }, { label: "Open in browser", act: "toast", icon: "external" }], { low: true }); }
       if (ui.held != null) {
         var hi = all.filter(function (x) { return x.id === ui.held; })[0];
         if (hi) { html += A.holdMenu(ui.held, [{ label: ui.pins[hi.id] ? "Remove your pin" : "Pin to the top", act: "holdPin", icon: "pin" }, { label: unread(hi, ui) ? "Mark as read" : "Mark as unread", act: "holdRead", icon: unread(hi, ui) ? "check" : "inbox" }, { label: "Remind me tomorrow", act: "holdRemind", icon: "clock" }]); }
@@ -2979,6 +3013,7 @@ Design.screen({
     },
     act: function (a, el, c) {
       var ui = c.ui, id = el.dataset.arg;
+      if (Design.viewAct(a, el, ui)) { return; }
       if (a === "filter") { ui.filter = id; }
       else if (a === "markAll") { ui.readAll = true; ui.unread = {}; ui.menu = false; }
       else if (a === "open") { ui.read[id] = true; delete ui.unread[id]; c.goto("AnnouncementScreen"); }
@@ -3037,11 +3072,12 @@ Design.screen({
       { id: "letters", label: "Show letter grades", type: "toggle", value: true }
     ],
     onDataChange: function (ui) { ui.weights = {}; },
-    ui: function () { return { censor: false, reveal: {}, weights: {}, weightFor: null, target: 2, menu: false, fbFor: null }; },
+    onVariantChange: function (ui) { ui.view = null; },
+    ui: function () { return { censor: false, reveal: {}, weights: {}, weightFor: null, target: 2, menu: false, fbFor: null, view: null }; },
     render: function (c) {
-      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = c.variant === "B", live = st === "normal" || st === "offline";
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = (ui.view || c.variant) === "B", live = st === "normal" || st === "offline";
       var items = make(d, ui), s = standing(items), body = "";
-      var chips = live ? '<div class="chips"><button class="chip" data-act="censor" aria-pressed="' + ui.censor + '">Censor mode</button></div>' : "";
+      var chips = live ? '<div class="chips"><button class="chip" data-act="censor" aria-pressed="' + ui.censor + '">Censor mode</button><span class="spacer"></span>' + Design.viewBtn() + "</div>" : "";
       if (st === "loading") {
         var S = Design.courseSk; body = '<div style="padding:16px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px">' + S("sk-line", "width:90px;height:34px") + S("sk-line", "width:50%") + S("sk-line", "height:6px") + "</div>";
         for (var i = 0; i < 7; i++) { body += '<div style="display:flex;gap:10px;align-items:center;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + S("sk-line", "width:" + (35 + (i * 9) % 25) + "%;height:14px") + S("sk-line", "width:36px;margin-left:auto") + "</div>"; }
@@ -3058,7 +3094,8 @@ Design.screen({
         else { var cats = []; items.forEach(function (x) { if (cats.indexOf(x.cat) === -1) { cats.push(x.cat); } }); cats.forEach(function (cat) { body += '<div class="group-title">' + cat + '</div><div class="gitems">' + items.filter(function (x) { return x.cat === cat; }).map(function (x) { return itemRow(x, ui, d.letters); }).join("") + "</div>"; }); }
       }
       var html = Design.courseShell({ tab: "grades", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
-      if (ui.menu) { html += A.menu([{ label: "Censor mode", act: "censor", check: ui.censor, icon: "lock" }, { label: "Open in browser", act: "toast", icon: "external" }], { low: true }); }
+      if (ui.menu === "view") { html += Design.viewMenu(b ? "B" : "A", [["A", "Grouped by kind of work"], ["B", "In date order"]]); }
+      else if (ui.menu) { html += A.menu([{ label: "Censor mode", act: "censor", check: ui.censor, icon: "lock" }, { label: "Open in browser", act: "toast", icon: "external" }], { low: true }); }
       if (ui.fbFor !== null) {
         var fbi = items.filter(function (x) { return x.key === ui.fbFor; })[0];
         html += A.sheet("Feedback: " + (fbi ? fbi.name : ""), '<div class="cnote"><b>' + (fbi ? mask(ui, "fb" + fbi.key, fbi.num + " / " + fbi.den) : "") + '</b> <span class="muted">· released Dec 14</span></div><div class="cnote fb-quote">Good structure and a clear question. Your second source is weaker than the first, so look for something peer reviewed. Next time, say more about why it matters.</div><div class="cnote muted" style="padding-top:0">From your instructor</div><div class="actions"><button class="text-btn" data-act="closeSheet">Close</button><button class="primary-btn" data-act="openAssign" style="margin:0">Open the assignment</button></div>');
@@ -3071,6 +3108,7 @@ Design.screen({
     },
     act: function (a, el, c) {
       var ui = c.ui, id = el.dataset.arg;
+      if (Design.viewAct(a, el, ui)) { return; }
       if (a === "censor") { ui.censor = !ui.censor; ui.menu = false; if (!ui.censor) { ui.reveal = {}; } }
       else if (a === "reveal") { ui.reveal[id] = true; }
       else if (a === "target") { ui.target = parseInt(id, 10); }
@@ -3274,6 +3312,9 @@ Design.screen({
 (function () {
   // FAKE data only. The repo is public.
   var NAMES = ["Assignment 1: Reading response", "Quiz 1", "Assignment 2: Problem set", "Quiz 2", "Midterm quiz", "Assignment 3: Research proposal", "Quiz 3", "Lab report 2", "Assignment 4: Case analysis", "Final quiz", "Group milestone", "Reflection essay"];
+  var CHIPS = { all: "All", assignment: "Assignments", quiz: "Quizzes", todo: "To do", submitted: "Submitted", graded: "Graded" };
+  var GROUPS = { todo: "To do", overdue: "Overdue", submitted: "Waiting for a grade", graded: "Graded" };
+  var DEFAULT_CHIPS = ["all", "assignment", "quiz", "todo", "submitted", "graded"], DEFAULT_GROUPS = ["todo", "overdue", "submitted", "graded"];
   function make(d) {
     var out = [];
     for (var i = 0; i < d.items; i++) {
@@ -3289,32 +3330,69 @@ Design.screen({
     var badges = '<span class="pill ' + st[1] + '">' + st[0] + "</span>" + (w.opens ? '<span class="pill">' + A.icon("lock") + w.opens + "</span>" : "") + (w.quiz ? '<span class="pill">' + A.icon("clock") + w.limit + " min</span><span class=\"pill\">" + w.attempts + (w.attempts === 1 ? " attempt" : " attempts") + "</span>" : "") + (w.feedback ? '<span class="pill new">Feedback</span>' : "");
     return '<button class="crow" data-act="open" data-arg="' + (w.quiz ? "q" : "a") + '">' + Design.fileTile(w.quiz ? "quiz" : "task") + '<span class="crow-main"><div class="crow-title">' + w.name + '</div><div class="crow-sub">Due ' + w.due + '</div><div class="badges">' + badges + "</div></span></button>";
   }
+  function move(list, id, by) { var i = list.indexOf(id), j = i + by; if (i < 0 || j < 0 || j >= list.length) { return; } list.splice(i, 1); list.splice(j, 0, id); }
   Design.screen({
     name: "CourseWorkScreen", folder: "screens", sub: "course",
-    summary: "This course's assignments and quizzes, with their status.",
+    summary: "This course's assignments and quizzes, with their status, arranged how you like.",
     states: [{ id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Nothing yet" }, { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }],
     variants: [{ id: "A", label: "A: one list by due date" }, { id: "B", label: "B: grouped by status" }],
     controls: [{ id: "items", label: "Assignments and quizzes", type: "number", min: 0, max: 24, value: 9 }, { id: "longTitles", label: "Long titles", type: "toggle", value: false }],
-    ui: function () { return { filter: "all" }; },
+    onVariantChange: function (ui) { ui.view = null; },
+    ui: function () { return { filter: "all", view: null, menu: false, edit: false, sheet: null, chipOrder: DEFAULT_CHIPS.slice(), hiddenChips: [], groupOrder: DEFAULT_GROUPS.slice(), hiddenGroups: [] }; },
     render: function (c) {
-      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, live = st === "normal" || st === "offline";
-      var all = make(d), list = all.filter(function (w) { return ui.filter === "all" || (ui.filter === "assignment" && !w.quiz) || (ui.filter === "quiz" && w.quiz) || ui.filter === w.status; });
-      var chips = live ? '<div class="chips">' + [["all", "All"], ["assignment", "Assignments"], ["quiz", "Quizzes"], ["todo", "To do"], ["submitted", "Submitted"], ["graded", "Graded"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>" : "";
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, view = ui.view || c.variant, live = st === "normal" || st === "offline", edit = ui.edit && live;
+      var all = make(d), shownChips = ui.chipOrder.filter(function (x) { return ui.hiddenChips.indexOf(x) === -1; }), shownGroups = ui.groupOrder.filter(function (x) { return ui.hiddenGroups.indexOf(x) === -1; });
+      var filter = shownChips.indexOf(ui.filter) === -1 ? "all" : ui.filter;
+      var list = all.filter(function (w) { return filter === "all" || (filter === "assignment" && !w.quiz) || (filter === "quiz" && w.quiz) || filter === w.status; });
+      var chips = "";
+      if (edit) {
+        chips = '<div class="edit-hint"><span>Rearranging. Move or hide the filters and the groups.</span><button class="text-btn small" data-act="resetLayout">Reset</button></div><div class="ctabs editing">' + shownChips.map(function (t, i) {
+          return '<span class="ctab edit"><button class="mvb" data-act="chL" data-arg="' + t + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Move left">' + A.icon("back") + "</button>" + CHIPS[t] + '<button class="mvb" data-act="chR" data-arg="' + t + '"' + (i === shownChips.length - 1 ? " disabled" : "") + ' aria-label="Move right">' + A.icon("forward") + '</button><button class="mvb" data-act="chHide" data-arg="' + t + '"' + (shownChips.length === 1 ? " disabled" : "") + ' aria-label="Hide">' + A.icon("close") + "</button></span>";
+        }).join("") + (ui.hiddenChips.length ? '<button class="ctab addtab" data-act="chAddOpen">+ Filter</button>' : "") + "</div>";
+      } else if (live) { chips = '<div class="chips">' + shownChips.map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f + '" aria-pressed="' + (filter === f) + '">' + CHIPS[f] + "</button>"; }).join("") + '<span class="spacer"></span>' + Design.viewBtn() + "</div>"; }
       var body;
-      if (st === "loading") { body = ""; for (var k = 0; k < 6; k++) { body += '<div style="display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + Design.courseSk("", "width:36px;height:36px;border-radius:8px;flex:none") + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' + Design.courseSk("sk-line", "width:" + (55 + (k * 9) % 30) + "%;height:14px") + Design.courseSk("sk-line", "width:30%") + Design.courseSk("sk-pill", "width:120px;height:20px") + "</div></div>"; } }
+      if (edit) {
+        body = shownGroups.map(function (g, i) {
+          var n = all.filter(function (w) { return w.status === g; }).length;
+          return '<section class="csec editing"><div class="csec-head edit"><span class="grip" aria-hidden="true">≡</span><h3>' + GROUPS[g] + '</h3><span class="mv"><button class="mvb up" data-act="gUp" data-arg="' + g + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Move up">' + A.icon("back") + '</button><button class="mvb down" data-act="gDown" data-arg="' + g + '"' + (i === shownGroups.length - 1 ? " disabled" : "") + ' aria-label="Move down">' + A.icon("forward") + '</button><button class="mvb" data-act="gHide" data-arg="' + g + '" aria-label="Hide">' + A.icon("close") + '</button></span></div><div class="cbox"><div class="cnote muted">' + n + " item" + (n === 1 ? "" : "s") + "</div></div></section>";
+        }).join("") + (ui.hiddenGroups.length ? '<button class="add-widget" data-act="gAddOpen"><span>+</span> Add a group</button>' : "") + '<div class="p-note">The groups are used by the "Grouped by status" view.</div>';
+      }
+      else if (st === "loading") { body = ""; for (var k = 0; k < 6; k++) { body += '<div style="display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + Design.courseSk("", "width:36px;height:36px;border-radius:8px;flex:none") + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' + Design.courseSk("sk-line", "width:" + (55 + (k * 9) % 30) + "%;height:14px") + Design.courseSk("sk-line", "width:30%") + Design.courseSk("sk-pill", "width:120px;height:20px") + "</div></div>"; } }
       else if (st === "error" || st === "signedout") { body = Design.courseMessage(st); }
       else if (st === "empty" || all.length === 0) { body = '<div class="centered">' + A.icon("assignment", { size: 40 }) + "<h2>No assignments or quizzes</h2><p>Work your instructor adds shows up here.</p></div>"; }
       else if (!list.length) { body = '<div class="centered"><p>Nothing of this kind.</p></div>'; }
-      else if (c.variant === "B") { body = [["todo", "To do"], ["overdue", "Overdue"], ["submitted", "Waiting for a grade"], ["graded", "Graded"]].map(function (g) { var rows = list.filter(function (w) { return w.status === g[0]; }); return rows.length ? '<div class="group-title">' + g[1] + " · " + rows.length + '</div><div class="cbox">' + rows.map(row).join("") + "</div>" : ""; }).join(""); }
+      else if (view === "B") { body = shownGroups.map(function (g) { var rows = list.filter(function (w) { return w.status === g; }); return rows.length ? '<div class="group-title">' + GROUPS[g] + " · " + rows.length + '</div><div class="cbox">' + rows.map(row).join("") + "</div>" : ""; }).join("") || '<div class="centered"><p>Everything here is in a hidden group.</p></div>'; }
       else { body = '<div class="cbox">' + list.map(row).join("") + "</div>"; }
-      return Design.courseShell({ tab: "work", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
+      var html = Design.courseShell({ tab: "work", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "", edit: edit });
+      if (ui.menu === "view") { html += Design.viewMenu(view, [["A", "One list by due date"], ["B", "Grouped by status"]]); }
+      else if (ui.menu) { html += A.menu([{ label: "Rearrange this page", act: "editOpen", icon: "settings" }, { label: "Open in browser", act: "toast", icon: "external" }], { low: true }); }
+      if (ui.sheet === "chip") { html += A.sheet("Show a filter", ui.hiddenChips.map(function (t) { return A.sheetRow(null, CHIPS[t], "chShow", t); }).join("")); }
+      if (ui.sheet === "group") { html += A.sheet("Add a group", ui.hiddenGroups.map(function (t) { return A.sheetRow(null, GROUPS[t], "gShow", t); }).join("")); }
+      return html;
     },
-    act: function (a, el, c) { if (a === "filter") { c.ui.filter = el.dataset.arg; } else if (a === "open") { c.goto(el.dataset.arg === "q" ? "QuizDetailScreen" : "AssignmentDetailScreen"); } else if (a === "menu") { c.toast("Would open the course in the phone's browser (not designed yet)"); } },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg;
+      if (Design.viewAct(a, el, ui)) { return; }
+      if (a === "filter") { ui.filter = id; }
+      else if (a === "open") { c.goto(id === "q" ? "QuizDetailScreen" : "AssignmentDetailScreen"); }
+      else if (a === "menu") { ui.menu = ui.menu ? false : true; }
+      else if (a === "closeMenu") { ui.menu = false; }
+      else if (a === "editOpen") { ui.menu = false; ui.edit = true; }
+      else if (a === "editDone") { ui.edit = false; ui.sheet = null; }
+      else if (a === "resetLayout") { ui.chipOrder = DEFAULT_CHIPS.slice(); ui.hiddenChips = []; ui.groupOrder = DEFAULT_GROUPS.slice(); ui.hiddenGroups = []; }
+      else if (a === "chL") { move(ui.chipOrder, id, -1); } else if (a === "chR") { move(ui.chipOrder, id, 1); }
+      else if (a === "chHide") { ui.hiddenChips.push(id); } else if (a === "chAddOpen") { ui.sheet = "chip"; } else if (a === "chShow") { ui.hiddenChips = ui.hiddenChips.filter(function (t) { return t !== id; }); ui.sheet = null; }
+      else if (a === "gUp") { move(ui.groupOrder, id, -1); } else if (a === "gDown") { move(ui.groupOrder, id, 1); }
+      else if (a === "gHide") { ui.hiddenGroups.push(id); } else if (a === "gAddOpen") { ui.sheet = "group"; } else if (a === "gShow") { ui.hiddenGroups = ui.hiddenGroups.filter(function (t) { return t !== id; }); ui.sheet = null; }
+      else if (a === "closeSheet") { ui.sheet = null; }
+      else if (a === "toast") { ui.menu = false; c.toast("Would open the course in the phone's browser (not designed yet)"); }
+    },
     notes:
       '<h2>Purpose</h2><p>The <b>Work tab</b>: this course\'s assignments and quizzes in one list, so it is clear what is to do, what is waiting for a grade and what has feedback. It is the course version of what Today shows across all courses. Tapping a row opens <code>AssignmentDetailScreen</code> or <code>QuizDetailScreen</code>.</p>' +
+      '<h2>Arrange it how you want (decision 0014)</h2><p>The <b>⋯ menu, Rearrange this page</b> lets the owner <b>move or hide the filters</b> along the top (left and right) and <b>move, hide or add back the groups</b> (up and down) used by the grouped view. <b>Done</b> leaves the mode and <b>Reset</b> restores the default. The same mode is meant for every course tab, built once as a shared piece.</p>' +
+      '<h2>Two views, and a button to switch</h2><p>The <b>View ▾</b> button (right end of the filter row) switches between <b>one list by due date</b> and <b>grouped by status</b> at any time, and the choice is kept on the phone (decision 0018). In the viewer the same two are the variants.</p>' +
       '<h2>Badges</h2><ul><li>Status: <b>To do</b>, <b>Overdue</b>, <b>Submitted</b>, <b>Graded</b>.</li><li>Quizzes also show their <b>time limit</b> and <b>attempts</b>, and <b>Opens Dec 5</b> with a lock while they are not open yet.</li><li>A <b>Feedback</b> badge appears when the instructor left feedback.</li></ul>' +
-      '<h2>Variants</h2><ul><li><b>A: one list by due date.</b></li><li><b>B: grouped by status</b> (to do, overdue, waiting, graded).</li></ul>' +
-      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Assignments</td><td><code>dropbox/folders/</code> and the student\'s <code>submissions/</code></td><td>Verified: the student\'s own submission status and feedback are readable.</td></tr><tr><td>Quizzes</td><td><code>quizzes/</code></td><td>Verified: time limit, attempts allowed, dates.</td></tr><tr><td>"Feedback" badge</td><td>The submission\'s <code>Feedback</code> and the grade\'s <code>Comments</code></td><td>Verified fields.</td></tr></table>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Assignments</td><td><code>dropbox/folders/</code> and the student\'s <code>submissions/</code></td><td>Verified: the student\'s own submission status and feedback are readable.</td></tr><tr><td>Quizzes</td><td><code>quizzes/</code></td><td>Verified: time limit, attempts allowed, dates.</td></tr><tr><td>"Feedback" badge</td><td>The submission\'s <code>Feedback</code> and the grade\'s <code>Comments</code></td><td>Verified fields.</td></tr><tr><td>The arrangement</td><td>Local database on this phone</td><td>Design only.</td></tr></table>' +
       '<h2>Open questions</h2><ul><li>This tab is a proposal: should assignments and quizzes be two tabs, one tab (this), or only reached from Today and Content?</li></ul>'
   });
 })();
@@ -3342,21 +3420,24 @@ Design.screen({
     states: [{ id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "No discussions" }, { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }],
     variants: [{ id: "A", label: "A: one list, newest activity first" }, { id: "B", label: "B: grouped by forum" }],
     controls: [{ id: "topics", label: "Topics", type: "number", min: 0, max: 20, value: 8 }, { id: "unread", label: "Topics with unread posts", type: "number", min: 0, max: 20, value: 3 }, { id: "longTitles", label: "Long titles", type: "toggle", value: false }],
-    ui: function () { return { filter: "all" }; },
+    onVariantChange: function (ui) { ui.view = null; },
+    ui: function () { return { filter: "all", view: null, menu: false }; },
     render: function (c) {
-      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, live = st === "normal" || st === "offline";
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, view = ui.view || c.variant, live = st === "normal" || st === "offline";
       var all = make(d), list = all.filter(function (t) { return ui.filter === "all" || (ui.filter === "unread" && t.unread) || (ui.filter === "required" && t.required); });
-      var chips = live ? '<div class="chips">' + [["all", "All"], ["unread", "Unread"], ["required", "Required to post"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>" : "";
+      var chips = live ? '<div class="chips">' + [["all", "All"], ["unread", "Unread"], ["required", "Required to post"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '<span class="spacer"></span>' + Design.viewBtn() + "</div>" : "";
       var body;
       if (st === "loading") { body = ""; for (var k = 0; k < 6; k++) { body += A.skel.notification(k); } }
       else if (st === "error" || st === "signedout") { body = Design.courseMessage(st); }
       else if (st === "empty" || all.length === 0) { body = '<div class="centered">' + A.icon("forum", { size: 40 }) + "<h2>No discussions</h2><p>This course has no discussion topics.</p></div>"; }
       else if (!list.length) { body = '<div class="centered"><p>Nothing of this kind.</p></div>'; }
-      else if (c.variant === "B") { var forums = []; list.forEach(function (t) { if (forums.indexOf(t.forum) === -1) { forums.push(t.forum); } }); body = forums.map(function (f) { var rows = list.filter(function (t) { return t.forum === f; }); return '<div class="group-title">' + f + " · " + rows.length + '</div><div class="cbox">' + rows.map(row).join("") + "</div>"; }).join(""); }
+      else if (view === "B") { var forums = []; list.forEach(function (t) { if (forums.indexOf(t.forum) === -1) { forums.push(t.forum); } }); body = forums.map(function (f) { var rows = list.filter(function (t) { return t.forum === f; }); return '<div class="group-title">' + f + " · " + rows.length + '</div><div class="cbox">' + rows.map(row).join("") + "</div>"; }).join(""); }
       else { body = '<div class="cbox">' + list.map(row).join("") + "</div>"; }
-      return Design.courseShell({ tab: "discussions", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
+      var html = Design.courseShell({ tab: "discussions", chips: chips, body: body, bar: st === "offline" ? A.offlineBar() : "" });
+      if (ui.menu === "view") { html += Design.viewMenu(view, [["A", "One list, newest first"], ["B", "Grouped by forum"]]); }
+      return html;
     },
-    act: function (a, el, c) { if (a === "filter") { c.ui.filter = el.dataset.arg; } else if (a === "open") { c.goto("DiscussionTopicScreen"); } else if (a === "menu") { c.toast("Would open the discussions in the phone's browser (not designed yet)"); } },
+    act: function (a, el, c) { if (Design.viewAct(a, el, c.ui)) { return; } if (a === "closeMenu") { c.ui.menu = false; } else if (a === "filter") { c.ui.filter = el.dataset.arg; } else if (a === "open") { c.goto("DiscussionTopicScreen"); } else if (a === "menu") { c.toast("Would open the discussions in the phone's browser (not designed yet)"); } },
     notes:
       '<h2>Purpose</h2><p>The <b>Discussions tab</b>: every discussion topic in the course, with what is unread and where posting is required. Tapping one opens <code>DiscussionTopicScreen</code>. The app only <b>reads</b> discussions. Replying opens Brightspace in the browser.</p>' +
       '<h2>Badges</h2><ul><li><b>N new</b> (unread posts) with a dot, <b>Required to post</b>, <b>Closed</b>, and <b>Opens Dec 5</b> while not open yet.</li><li>Threads, posts and the last post time on every row.</li></ul>' +
@@ -3381,7 +3462,7 @@ Design.screen({
     ui: function () { return { more: false }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, course = Design.currentCourse();
-      var html = A.topBar({ kind: "pushed", title: "Assignment", back: "CourseWorkScreen", action: A.moreBtn("Options") });
+      var html = A.topBar({ kind: "pushed", title: "Assignment", back: "CourseWorkScreen", action: Design.feedbackBtn() + A.moreBtn("Options") });
       if (st === "loading") { return html + '<div class="content" style="padding:16px;display:flex;flex-direction:column;gap:12px">' + Design.courseSk("sk-line", "width:70%;height:22px") + Design.courseSk("sk-pill", "width:180px;height:24px") + Design.courseSk("sk-line", "height:80px") + Design.courseSk("sk-line", "height:50px") + Design.courseSk("sk-line", "height:50px") + "</div>"; }
       if (st === "error") { return html + Design.courseMessage("error"); }
       var done = st === "submitted" || st === "graded", graded = st === "graded", over = st === "overdue";
@@ -3425,7 +3506,7 @@ Design.screen({
   ui: function () { return { menu: false }; },
   render: function (c) {
     var A = Design.ui, d = c.data, st = c.state, ui = c.ui, course = Design.currentCourse();
-    var html = A.topBar({ kind: "pushed", title: "Quiz", back: "CourseWorkScreen", action: A.moreBtn("Options") });
+    var html = A.topBar({ kind: "pushed", title: "Quiz", back: "CourseWorkScreen", action: Design.feedbackBtn() + A.moreBtn("Options") });
     if (st === "loading") { return html + '<div class="content" style="padding:16px;display:flex;flex-direction:column;gap:12px">' + Design.courseSk("sk-line", "width:60%;height:22px") + Design.courseSk("sk-pill", "width:220px;height:24px") + Design.courseSk("sk-line", "height:90px") + Design.courseSk("sk-line", "height:60px") + "</div>"; }
     if (st === "error") { return html + Design.courseMessage("error"); }
     var upcoming = st === "upcoming", open = st === "open", done = st === "done", missed = st === "missed";
@@ -3499,7 +3580,7 @@ Design.screen({
   ui: function () { return { unread: false, remind: "" }; },
   render: function (c) {
     var A = Design.ui, d = c.data, st = c.state, ui = c.ui, course = Design.currentCourse();
-    var html = A.topBar({ kind: "pushed", title: "Announcement", back: "CourseNewsScreen", action: A.moreBtn("Options") });
+    var html = A.topBar({ kind: "pushed", title: "Announcement", back: "CourseNewsScreen", action: Design.feedbackBtn() + A.moreBtn("Options") });
     if (st === "loading") { return html + '<div class="content" style="padding:16px;display:flex;flex-direction:column;gap:12px">' + Design.courseSk("sk-line", "width:75%;height:22px") + Design.courseSk("sk-line", "width:40%") + Design.courseSk("sk-line", "height:120px") + "</div>"; }
     if (st === "error") { return html + Design.courseMessage("error"); }
     html += '<div class="content"><div class="ad-head"><span class="cdot"><i style="background:hsl(' + course.hue + ' 48% 45%)"></i>' + course.code + "</span><h1>Midterm room has changed</h1><div class=\"post-top\"><span class=\"av\">PR</span><b>Prof. Rivera</b><span>2 hours ago</span></div>" + (ui.remind ? '<div class="item-note remind" style="margin-top:8px">' + A.icon("clock") + "<span>Reminder: " + ui.remind + "</span></div>" : "") + "</div>" +

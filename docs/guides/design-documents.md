@@ -164,6 +164,8 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
 - An app icon, drawn as SVG, but not copied from Brightspace's (trademarks): four drafts on the design system page, all "Dal" lettering with a rising sun (the owner chose "Half sun": a half sun rising from behind the same simple open book as the fan of rays). Dal's own crest or logo needs Dal's permission first (trademark), so it is not drawn.
 - Courses: cards or a compact list is a setting in a ⋯ menu, not two variants.
 - Profile: settings are rows that open their own pages (not switches on the page), under the big header.
+- Anything with more than one layout gets a **View** button so it can be switched in the app (decision 0018). Course content nests to any
+  depth, and a tab (Work first) can be arranged.
 - Courses are pinned or hidden by holding them (the app ignores Brightspace's pins), and hidden ones fold into a section at the bottom.
 - Course content can be shown four ways, with a View button to switch. Files and Content have search. Today's timeline is vertical.
 - A reminders button sits next to the bell, downloads are a choice (Profile, Downloads), and the feedback bubble starts a point-at-it flow
