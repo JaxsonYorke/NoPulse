@@ -121,7 +121,9 @@ All are drafts for the owner to react to.
 - **Main screens:** `TodayScreen`, `CoursesScreen`, `GradesScreen`, `InboxScreen`.
 - **Pushed screens:** `NotificationsScreen`, `ProfileScreen`, and the three pages Profile opens:
   `NotificationSettingsScreen`, `AppearanceScreen`, `AboutScreen`.
-- **Course pages** (`screens/course/`): `CourseScreen`, the course home with top tabs (Overview, Content, Files, News, Grades).
+- **Course pages** (`screens/course/`): `CourseScreen`, the course home. The heading is the top of the screen, the tabs (Overview,
+  Content, Files, News, Grades) can be moved or hidden, and the Overview is built from widgets the owner adds and orders
+  (Rearrange mode, decision 0014).
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
 - **Not designed yet:** the course tabs (`CourseContentScreen`, `CourseFilesScreen`, `CourseNewsScreen`, `CourseGradesScreen`), a calendar view, the web view fallback, and how
   a single Android system notification looks.
@@ -159,4 +161,6 @@ The calendar is not in `architecture/navigation.md` yet, so it needs to be place
   proposal: gold is a fill, a darker gold is used for text and icons on white, and dark mode is charcoal.
 - Press and hold: a row looks pressed straight away, and after half a second it lifts above a dimmed screen with a small menu
   (Today, Notifications, Inbox, Courses). Panel buttons show both looks; right-click also opens it.
+- Configurability is a major idea of the app (decision 0014): the owner chooses what is shown and in what order. Pages should not
+  have a plain bar with just a title when the heading itself can be the top.
 - Still to come: visual direction, apps whose look is liked, wireframe or near-final, density and fonts.

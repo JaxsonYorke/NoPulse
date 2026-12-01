@@ -476,17 +476,38 @@ button.group-title .icon { width: 16px; height: 16px; }
 [data-hold].held { position: relative; z-index: 6; background: var(--surface); transform: scale(1.02); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .4); }
 .ctx-hint { padding: 8px 16px 2px; font-size: 11px; color: var(--muted); }
 
-/* ---- CourseScreen: header, top tabs, overview sections ---- */
-.course-head { padding: 14px 16px 16px; color: #fff; flex: none; }
+/* ---- CourseScreen: heading, top tabs, overview widgets, move mode ---- */
+.course-head { padding: 6px 16px 16px; color: #fff; flex: none; }
+.ch-top { display: flex; align-items: center; margin: 0 -10px 4px; }
+.ch-top .spacer { flex: 1; }
+.course-head .icon-btn { color: #fff; }
+.done-btn { background: #fff; color: #242424; border: 0; border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: var(--text-m); margin-right: 4px; }
 .ch-code { font-size: 12px; font-weight: 700; letter-spacing: .04em; opacity: .92; }
 .course-head h2 { margin: 2px 0 4px; font-size: 22px; line-height: 1.2; }
 .ch-sub { font-size: 13px; opacity: .92; }
 .ctabs { display: flex; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
 .ctab { flex: none; padding: 11px 16px; background: none; border: 0; border-bottom: 3px solid transparent; font-size: var(--text-m); color: var(--muted); font-weight: 600; }
 .ctab[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent); }
+.ctab.edit { display: inline-flex; align-items: center; gap: 2px; padding: 6px 6px 6px 4px; color: var(--text); border-bottom-color: transparent; }
+.ctab.addtab { color: var(--accent-ink); }
+.mvb { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--text); display: inline-grid; place-items: center; padding: 0; }
+.mvb:disabled { opacity: .3; }
+.mvb .icon { width: 14px; height: 14px; }
+.ctab.edit .mvb { margin: 0 1px; }
+.edit-hint { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; background: var(--surface-2); font-size: var(--text-s); color: var(--muted); flex: none; }
 .csec { margin-top: 14px; }
 .csec-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 4px; min-height: 28px; }
 .csec-head h3 { margin: 0; font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.csec-head.edit { gap: 8px; justify-content: flex-start; }
+.csec-head.edit h3 { flex: 1; color: var(--text); }
+.grip { color: var(--muted); font-size: 18px; line-height: 1; }
+.csec-head .mv { display: inline-flex; gap: 4px; }
+.mvb.up .icon, .mvb.down .icon { transform: rotate(90deg); }
+.csec.editing .cbox { opacity: .55; pointer-events: none; }
+.csec.editing { outline: 2px dashed var(--line); outline-offset: -2px; margin-left: 8px; margin-right: 8px; border-radius: var(--radius-m); padding: 6px 0; background: var(--surface); }
+.add-widget { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); margin: 16px; padding: 14px; border: 2px dashed var(--accent-ink); border-radius: var(--radius-m); background: none; color: var(--accent-ink); font-weight: 700; font-size: var(--text-m); }
+.add-widget span { font-size: 20px; line-height: 1; }
+.p-sub { display: block; font-size: var(--text-s); color: var(--muted); font-weight: 400; }
 .text-btn.small { padding: 2px 8px; font-size: var(--text-s); }
 .cbox { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .crow { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; font: inherit; color: inherit; }
@@ -557,7 +578,11 @@ button.group-title .icon { width: 16px; height: 16px; }
 {"id":"c-r3-23","at":"2026-11-30T22:30:00.000Z","screen":"GradesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Make sure the letter grades are from dalhousies grading scheme, you can google this.","status":"done","reply":"Done. The letters use Dal's undergraduate scale (A+ 90-100, A 85, A- 80, B+ 77, B 73, B- 70, C+ 65, C 60, C- 55, D 50, F below 50), taken from a Dal department page that quotes the Senate scale. Graduate courses may differ, noted on the screen."},
 {"id":"c-r3-24","at":"2026-11-30T22:30:00.000Z","screen":"GradesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"This button is way to big","status":"done","reply":"Done. All filter pills are now about 28 px tall instead of 48 (the tall ⋯ button next to them was stretching them)."},
 {"id":"c-r3-25","at":"2026-11-30T22:30:00.000Z","screen":"InboxScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"This looks really weird now","status":"done","reply":"Fixed. The announcement title and preview were being drawn as a grey default button. They are plain text again, left aligned."},
-{"id":"c-r3-26","at":"2026-11-30T22:30:00.000Z","screen":"GradesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I feel that these pills are too tall","status":"done","reply":"Done, same fix as the Censor mode button: pills are smaller on every screen."}
+{"id":"c-r3-26","at":"2026-11-30T22:30:00.000Z","screen":"GradesScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I feel that these pills are too tall","status":"done","reply":"Done, same fix as the Censor mode button: pills are smaller on every screen."},
+{"id":"c-r4-24","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"in alot of these pages im not the greatest fan of this top bar, it just seems so plain. so for example here I think that bar shouldnt really even exist, and instead it should just be the heading of the course. I dont know where you would put the back button but think about that","status":"done","reply":"Done on the course page. The bar is gone and the heading is the top of the screen: the back arrow (top left) and the menu (top right) sit on the course colour, above the code and name. The same approach can be applied to the other pages next."},
+{"id":"c-r4-25","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Notes are not needed here, however it could be nice to have a link to the online course that opens in the default browser, maybe in the triple dot menu.","status":"done","reply":"Done. Notes are removed. The ⋯ menu now has Open in browser, which opens the real course page in the phone's default browser."},
+{"id":"c-r4-26","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"I honestly think anouncements should be first.","status":"done","reply":"Done. Announcements are the first thing on the Overview by default (and you can move them)."},
+{"id":"c-r4-27","at":"2026-12-01T09:00:00.000Z","screen":"CourseScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"you know what, this page should be veryconfigurable. we should be able to place these things how we want.\n\nWhat if, we make a ui configuration system. where you can always move things around at anytime in a config menu.\n\nlets say you want to change the order of the \"overview, Content, Files\", you should be able to go into this MOVE MODE Where you can move things around.\n\nSame with the tabs here in Overview, what if it was like a \"widgets\" place, where you could make your Overview yourself by adding thee lists yourself from a menu that pops up from the bottom.","status":"done","reply":"Done as a design, and written down as decision 0014. The ⋯ menu has Rearrange this page: tabs can be moved left or right, hidden, or brought back with + Tab, and the Overview widgets can be moved up or down, removed, or added from a sheet from the bottom. Done leaves the mode and Reset restores the default. The viewer uses arrows so it works with a mouse; on the phone it would be press and drag. Open: one layout for all courses or one per course, and which screens get it next."}
 ]</script>
 
 <script>
@@ -2149,7 +2174,10 @@ Design.screen({
   var NEWS = [["Midterm room has changed", "The midterm will now be held in the larger lecture hall on the second floor.", "2h"], ["Reading list updated", "I added three readings for next week and moved one to the following week.", "1d"],
     ["Office hours moved", "Office hours this week move to Thursday afternoon because of a faculty meeting.", "2d"], ["Class cancelled on Monday", "Because of the storm warning, Monday's class is cancelled.", "4d"],
     ["Study guide posted", "The study guide for the final is in Content under Week 12.", "6d"], ["Welcome to the course", "Welcome everyone. The syllabus is in Content under Start here.", "3 wk"]];
-  var TABS = [["overview", "Overview"], ["content", "Content"], ["files", "Files"], ["news", "News"], ["grades", "Grades"]];
+  var FILES = [["Lecture 6 slides.pdf", "Uploaded 2 days ago · 1.2 MB"], ["Reading 4.pdf", "Uploaded 3 days ago · 640 KB"], ["Lab 2 handout.docx", "Uploaded last week · 85 KB"]];
+  var TAB_NAMES = { overview: "Overview", content: "Content", files: "Files", news: "News", grades: "Grades" };
+  var DEFAULT_TABS = ["overview", "content", "files", "news", "grades"];
+  var DEFAULT_WIDGETS = ["announcements", "due", "newContent", "grades"];
   var SOON = {
     content: ["Content", "The course's modules and topics as a tree you can open, with due dates on the topics and a dot on what is new.", "CourseContentScreen"],
     files: ["Files", "Every file in the course in one list (slides, readings), with search and a filter by type.", "CourseFilesScreen"],
@@ -2157,30 +2185,58 @@ Design.screen({
     grades: ["Grades", "This course's grade items and weights, the same rows as the Grades tab.", "CourseGradesScreen"]
   };
   function sk(cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; }
-
-  function sec(title, action, body) {
-    return '<section class="csec"><div class="csec-head"><h3>' + title + "</h3>" + (action || "") + '</div><div class="cbox">' + body + "</div></section>";
-  }
-  function seeAll(tab) { return '<button class="text-btn small" data-act="tab" data-arg="' + tab + '">See all</button>'; }
   function row(icon, title, sub, o) {
     o = o || {};
     return '<button class="crow' + (o.unread ? " unread" : "") + '" data-act="toast" data-arg="' + Design.esc(o.toast || "Would open it (not designed yet)") + '"><span class="ci">' + Design.ui.icon(icon) + '</span><span class="crow-main"><div class="crow-title">' + title + '</div><div class="crow-sub">' + sub + "</div></span>" + (o.right || "") + "</button>";
   }
+  // The things that can sit on the Overview. Each returns its rows, or "" when it has nothing to show.
+  var WIDGETS = {
+    announcements: { title: "Announcements", icon: "inbox", about: "The latest announcements from this course", see: "news", body: function (d) {
+      return NEWS.slice(0, d.news).map(function (x, i) { return row("inbox", x[0], x[1], { unread: i === 0, right: '<span class="crow-time">' + x[2] + "</span>", toast: "Would open the announcement (not designed yet)" }); }).join("");
+    } },
+    due: { title: "Due soon", icon: "clock", about: "Assignments, quizzes and discussions with a due date", see: "content", body: function (d) {
+      return DUE.slice(0, d.due).map(function (x) { return row(x[1], x[0], x[2], { right: x[3] ? '<span class="pill due">' + Design.ui.icon("clock") + "Soon</span>" : "", toast: "Would open " + x[0] + " (not designed yet)" }); }).join("");
+    } },
+    newContent: { title: "New in Content", icon: "news", about: "Topics added since your last visit", see: "content", body: function (d) {
+      return d.fresh > 0 ? row("news", d.fresh + " new item" + (d.fresh === 1 ? "" : "s") + " since your last visit", "Week 6: Lecture slides, Reading 4, Practice problems", { unread: true, toast: "Would open Content (not designed yet)" }) : "";
+    } },
+    grades: { title: "Grades", icon: "grades", about: "Your standing in this course", see: "grades", body: function (d) {
+      return d.graded ? '<button class="crow gsum" data-act="tab" data-arg="grades"><span class="crow-main"><div class="gs-big">83%<small> weighted</small></div><div class="crow-sub">4 of 9 items graded · 1 new</div><div class="gbar"><i style="width:83%"></i></div></span></button>' : "";
+    } },
+    recentFiles: { title: "Recent files", icon: "assignment", about: "The newest files in the course", see: "files", body: function () {
+      return FILES.map(function (x) { return row("assignment", x[0], x[1], { toast: "Would open the file (not designed yet)" }); }).join("");
+    } }
+  };
+  function widgetHtml(id, i, count, d, edit) {
+    var w = WIDGETS[id], body = w.body(d);
+    if (!body && !edit) { return ""; }
+    var head;
+    if (edit) {
+      head = '<div class="csec-head edit"><span class="grip" aria-hidden="true">≡</span><h3>' + w.title + '</h3><span class="mv">' +
+        '<button class="mvb up" data-act="wUp" data-arg="' + id + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Move up">' + Design.ui.icon("back") + "</button>" +
+        '<button class="mvb down" data-act="wDown" data-arg="' + id + '"' + (i === count - 1 ? " disabled" : "") + ' aria-label="Move down">' + Design.ui.icon("forward") + "</button>" +
+        '<button class="mvb" data-act="wRemove" data-arg="' + id + '" aria-label="Remove">' + Design.ui.icon("close") + "</button></span></div>";
+    } else {
+      head = '<div class="csec-head"><h3>' + w.title + '</h3><button class="text-btn small" data-act="tab" data-arg="' + w.see + '">See all</button></div>';
+    }
+    return '<section class="csec' + (edit ? " editing" : "") + '">' + head + '<div class="cbox">' + (body || '<div class="cnote muted">Nothing to show right now.</div>') + "</div></section>";
+  }
   function skeleton() {
     var cards = "";
     for (var i = 0; i < 3; i++) { cards += '<div style="display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + sk("sk-circle", "width:32px;height:32px") + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' + sk("sk-line", "width:" + (60 + i * 10) + "%;height:14px") + sk("sk-line", "width:35%") + "</div></div>"; }
-    return '<div style="height:104px">' + sk("", "height:100%;border-radius:0") + "</div>" + '<div class="ctabs">' + [60, 70, 40, 50, 60].map(function (w) { return '<div style="padding:15px 16px">' + sk("sk-line", "width:" + w + "px") + "</div>"; }).join("") + "</div>" +
+    return '<div style="height:150px">' + sk("", "height:100%;border-radius:0") + "</div>" + '<div class="ctabs">' + [60, 70, 40, 50, 60].map(function (w) { return '<div style="padding:15px 16px">' + sk("sk-line", "width:" + w + "px") + "</div>"; }).join("") + "</div>" +
       '<div class="content">' + '<div class="skeleton-title"></div>' + cards + '<div class="skeleton-title"></div>' + cards + "</div>";
   }
+  function move(list, id, by) { var i = list.indexOf(id), j = i + by; if (i < 0 || j < 0 || j >= list.length) { return; } list.splice(i, 1); list.splice(j, 0, id); }
 
   Design.screen({
     name: "CourseScreen", folder: "screens", sub: "course",
-    summary: "One course: its header, top tabs, and an overview of what needs attention.",
+    summary: "One course: its heading, tabs you can rearrange, and an Overview you build yourself.",
     states: [
       { id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "New course (empty)" },
       { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }
     ],
-    variants: [{ id: "A", label: "A: Overview tab first" }, { id: "B", label: "B: straight to Content (no Overview)" }],
+    variants: [{ id: "A", label: "A: default layout" }],
     controls: [
       { id: "course", label: "Which course (colour and code)", type: "number", min: 0, max: 11, value: 0 },
       { id: "due", label: "Items due soon", type: "number", min: 0, max: 8, value: 4 },
@@ -2189,75 +2245,94 @@ Design.screen({
       { id: "graded", label: "Has grades", type: "toggle", value: true },
       { id: "longName", label: "Long course name", type: "toggle", value: false }
     ],
-    ui: function () { return { tab: null, menu: false, colorFor: null, note: "", noteMode: false }; },
+    ui: function () { return { tab: null, menu: false, colorFor: null, edit: false, sheet: null, tabOrder: DEFAULT_TABS.slice(), hiddenTabs: [], widgets: DEFAULT_WIDGETS.slice() }; },
     render: function (c) {
-      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, b = c.variant === "B";
-      var course = A.course(d.course), tabs = TABS.filter(function (t) { return !(b && t[0] === "overview"); });
-      var tab = ui.tab && tabs.some(function (t) { return t[0] === ui.tab; }) ? ui.tab : tabs[0][0];
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, edit = ui.edit && (st === "normal" || st === "offline" || st === "empty");
+      var course = A.course(d.course), shown = ui.tabOrder.filter(function (t) { return ui.hiddenTabs.indexOf(t) === -1; });
+      var tab = ui.tab && shown.indexOf(ui.tab) !== -1 ? ui.tab : shown[0];
       var name = course.name + (d.longName ? " and Professional Practice in Contemporary Settings" : "");
-      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Course", back: "CoursesScreen", action: st === "normal" || st === "offline" || st === "empty" ? A.moreBtn("Course options") : "" });
+      var html = st === "offline" ? A.offlineBar() : "";
       if (st === "loading") { return html + skeleton(); }
-      if (st === "error") { return html + '<div class="centered"><h2>Could not load this course</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
-      if (st === "signedout") { return html + '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see this course.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
-      html += '<div class="course-head" style="background:hsl(' + course.hue + ' 48% 38%)"><div class="ch-code">' + course.code + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026 · ends Dec 18</div></div>';
-      html += '<div class="ctabs" role="tablist">' + tabs.map(function (t) { return '<button class="ctab" role="tab" aria-selected="' + (tab === t[0]) + '" data-act="tab" data-arg="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>";
+      if (st === "error") { return html + A.topBar({ kind: "pushed", title: "Course", back: "CoursesScreen" }) + '<div class="centered"><h2>Could not load this course</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
+      if (st === "signedout") { return html + A.topBar({ kind: "pushed", title: "Course", back: "CoursesScreen" }) + '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see this course.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
+      // The heading is the top of the screen: back arrow and menu sit on the colour, there is no separate bar.
+      html += '<div class="course-head" style="background:hsl(' + course.hue + ' 48% 38%)"><div class="ch-top"><button class="icon-btn" data-goto="CoursesScreen" aria-label="Back">' + A.icon("back") + '</button><span class="spacer"></span>' +
+        (edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Course options")) + '</div><div class="ch-code">' + course.code + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026 · ends Dec 18</div></div>';
+      if (edit) { html += '<div class="edit-hint"><span>Rearranging. Move, hide or add things.</span><button class="text-btn small" data-act="resetLayout">Reset</button></div>'; }
+      html += '<div class="ctabs' + (edit ? " editing" : "") + '" role="tablist">';
+      if (edit) {
+        shown.forEach(function (t, i) {
+          html += '<span class="ctab edit"><button class="mvb" data-act="tabLeft" data-arg="' + t + '"' + (i === 0 ? " disabled" : "") + ' aria-label="Move left">' + A.icon("back") + "</button>" + TAB_NAMES[t] +
+            '<button class="mvb" data-act="tabRight" data-arg="' + t + '"' + (i === shown.length - 1 ? " disabled" : "") + ' aria-label="Move right">' + A.icon("forward") + "</button>" +
+            '<button class="mvb" data-act="tabHide" data-arg="' + t + '"' + (shown.length === 1 ? " disabled" : "") + ' aria-label="Hide tab">' + A.icon("close") + "</button></span>";
+        });
+        if (ui.hiddenTabs.length) { html += '<button class="ctab addtab" data-act="tabAddOpen">+ Tab</button>'; }
+      } else {
+        html += shown.map(function (t) { return '<button class="ctab" role="tab" aria-selected="' + (tab === t) + '" data-act="tab" data-arg="' + t + '">' + TAB_NAMES[t] + "</button>"; }).join("");
+      }
+      html += "</div>";
       html += '<div class="content">';
-      if (tab !== "overview") {
+      if (tab !== "overview" && !edit) {
         var soon = SOON[tab];
         html += '<div class="tab-soon"><h3>' + soon[0] + ' tab</h3><p>' + soon[1] + '</p><small>Not designed yet: <code>' + soon[2] + "</code></small></div>";
-      } else if (st === "empty") {
+      } else if (edit && tab !== "overview" && shown.indexOf("overview") === -1) {
+        html += '<div class="tab-soon"><h3>Overview is hidden</h3><p>Bring it back with + Tab to arrange its widgets.</p></div>';
+      } else if (st === "empty" && !edit) {
         html += '<div class="centered">' + A.icon("courses", { size: 40 }) + "<h2>Nothing here yet</h2><p>This course has no content, due dates or announcements so far. Check back when your instructor adds something.</p></div>";
       } else {
-        var due = DUE.slice(0, d.due), news = NEWS.slice(0, d.news);
-        if (due.length) {
-          html += sec("Due soon", seeAll("content"), due.map(function (x) { return row(x[1], x[0], x[2], { right: x[3] ? '<span class="pill due">' + A.icon("clock") + "Soon</span>" : "", toast: "Would open " + x[0] + " (not designed yet)" }); }).join(""));
-        }
-        if (d.fresh > 0) {
-          html += sec("New in Content", seeAll("content"), row("news", d.fresh + " new item" + (d.fresh === 1 ? "" : "s") + " since your last visit", "Week 6: Lecture slides, Reading 4, Practice problems", { unread: true, toast: "Would open Content (not designed yet)" }));
-        }
-        if (news.length) {
-          html += sec("Announcements", seeAll("news"), news.map(function (x, i) { return row("inbox", x[0], x[1], { unread: i === 0, right: '<span class="crow-time">' + x[2] + "</span>", toast: "Would open the announcement (not designed yet)" }); }).join(""));
-        }
-        if (d.graded) {
-          html += sec("Grades", seeAll("grades"), '<button class="crow gsum" data-act="tab" data-arg="grades"><span class="crow-main"><div class="gs-big">83%<small> weighted</small></div><div class="crow-sub">4 of 9 items graded · 1 new</div><div class="gbar"><i style="width:83%"></i></div></span></button>');
-        }
-        html += sec("Your note", '<button class="text-btn small" data-act="noteOpen">' + (ui.note ? "Edit" : "Add") + "</button>", ui.note ? '<div class="cnote">' + Design.esc(ui.note) + "</div>" : '<div class="cnote muted">A note only you can see, for example the exam date or where the TA\'s office is.</div>');
-        if (!due.length && !news.length && d.fresh === 0 && !d.graded) { html += '<div class="centered"><p>Nothing needs attention in this course.</p></div>'; }
+        var any = false;
+        ui.widgets.forEach(function (id, i) { var h = widgetHtml(id, i, ui.widgets.length, d, edit); if (h) { any = true; html += h; } });
+        if (edit) { html += '<button class="add-widget" data-act="addWidgetOpen"><span>+</span> Add to Overview</button>'; }
+        else if (!any) { html += '<div class="centered"><p>' + (ui.widgets.length ? "Nothing needs attention in this course." : "Your Overview is empty. Use ⋯ then Rearrange to add things to it.") + "</p></div>"; }
       }
       html += '<div style="height:16px"></div></div>';
-      if (ui.menu) { html += A.menu([{ label: "Change colour", act: "colorOpen", icon: "courses" }, { label: "Open in Brightspace", act: "toast", arg: "Would open the course in the web view (not designed yet)", icon: "external" }, { label: "Hide this course", act: "toast", arg: "Would hide it from Courses (not designed yet)", icon: "close" }]); }
+      if (ui.menu) { html += A.menu([{ label: "Rearrange this page", act: "editOpen", icon: "settings" }, { label: "Change colour", act: "colorOpen", icon: "courses" }, { label: "Open in browser", act: "toast", arg: "Would open this course in the phone's browser (not designed yet)", icon: "external" }, { label: "Hide this course", act: "toast", arg: "Would hide it from Courses (not designed yet)", icon: "close" }]); }
       if (ui.colorFor !== null) { html += A.sheet("Colour for " + course.code, A.swatches(A.hues[course.index], "setHue", course.index)); }
-      if (ui.noteMode) {
-        html += A.sheet("Note about " + course.code, '<input class="note-input" type="text" value="' + Design.esc(ui.note) + '" placeholder="For example: midterm is in the big hall"><div class="actions"><button class="text-btn" data-act="noteCancel">Cancel</button>' + (ui.note ? '<button class="text-btn" data-act="noteRemove">Remove</button>' : "") + '<button class="primary-btn" data-act="noteSave" style="margin:0">Save note</button></div>');
+      if (ui.sheet === "widget") {
+        var free = Object.keys(WIDGETS).filter(function (id) { return ui.widgets.indexOf(id) === -1; });
+        html += A.sheet("Add to Overview", free.length ? free.map(function (id) { return '<button class="p-row" data-act="wAdd" data-arg="' + id + '">' + A.icon(WIDGETS[id].icon) + '<span class="p-label">' + WIDGETS[id].title + '<small class="p-sub">' + WIDGETS[id].about + "</small></span></button>"; }).join("") : '<div class="cnote muted">Everything is already on your Overview.</div>');
+      }
+      if (ui.sheet === "tab") {
+        html += A.sheet("Show a tab", ui.hiddenTabs.map(function (t) { return A.sheetRow(null, TAB_NAMES[t], "tabShow", t); }).join(""));
       }
       return html;
     },
     act: function (a, el, c) {
-      var ui = c.ui;
-      if (a === "tab") { ui.tab = el.dataset.arg; }
+      var ui = c.ui, id = el.dataset.arg;
+      if (a === "tab") { ui.tab = id; }
       else if (a === "menu") { ui.menu = !ui.menu; }
       else if (a === "closeMenu") { ui.menu = false; }
       else if (a === "colorOpen") { ui.menu = false; ui.colorFor = Design.ui.course(c.data.course).index; }
-      else if (a === "setHue") { var p = el.dataset.arg.split(":"); Design.ui.setHue(parseInt(p[0], 10), p[1] === "auto" ? null : parseInt(p[1], 10)); ui.colorFor = null; }
-      else if (a === "closeSheet") { ui.colorFor = null; ui.noteMode = false; }
-      else if (a === "noteOpen") { ui.noteMode = true; }
-      else if (a === "noteCancel") { ui.noteMode = false; }
-      else if (a === "noteRemove") { ui.note = ""; ui.noteMode = false; }
-      else if (a === "noteSave") { var input = el.closest(".phone-body").querySelector(".note-input"); ui.note = input ? input.value.trim() : ""; ui.noteMode = false; }
+      else if (a === "setHue") { var p = id.split(":"); Design.ui.setHue(parseInt(p[0], 10), p[1] === "auto" ? null : parseInt(p[1], 10)); ui.colorFor = null; }
+      else if (a === "closeSheet") { ui.colorFor = null; ui.sheet = null; }
+      else if (a === "editOpen") { ui.menu = false; ui.edit = true; }
+      else if (a === "editDone") { ui.edit = false; ui.sheet = null; }
+      else if (a === "resetLayout") { ui.tabOrder = DEFAULT_TABS.slice(); ui.hiddenTabs = []; ui.widgets = DEFAULT_WIDGETS.slice(); }
+      else if (a === "wUp") { move(ui.widgets, id, -1); }
+      else if (a === "wDown") { move(ui.widgets, id, 1); }
+      else if (a === "wRemove") { ui.widgets = ui.widgets.filter(function (w) { return w !== id; }); }
+      else if (a === "addWidgetOpen") { ui.sheet = "widget"; }
+      else if (a === "wAdd") { ui.widgets.push(id); ui.sheet = null; }
+      else if (a === "tabLeft") { move(ui.tabOrder, id, -1); }
+      else if (a === "tabRight") { move(ui.tabOrder, id, 1); }
+      else if (a === "tabHide") { ui.hiddenTabs.push(id); }
+      else if (a === "tabAddOpen") { ui.sheet = "tab"; }
+      else if (a === "tabShow") { ui.hiddenTabs = ui.hiddenTabs.filter(function (t) { return t !== id; }); ui.sheet = null; }
       else if (a === "toast") { ui.menu = false; c.toast(el.dataset.arg); }
     },
     notes:
-      '<h2>Purpose</h2><p>One course on one screen. It opens from a course in <code>CoursesScreen</code> (or from a due item, an announcement or a grade) and is a pushed screen with a back arrow (decision 0011). It lives in <code>src/screens/course/</code> with the pages that its tabs open.</p>' +
-      '<h2>What is on it</h2><ul><li><b>Header</b> in the course colour, with the full code (SMPL 3101), the name, the term and when it ends. The colour can be changed from the ⋯ menu.</li><li><b>Top tabs</b> (scroll sideways): Overview, Content, Files, News, Grades. Each tab is its own page in the <code>course/</code> folder, designed next.</li><li><b>Overview</b> answers "what needs me in this course": what is due soon, what is new in Content, the latest announcements, the standing, and your own note about the course (kept on the phone).</li><li><b>⋯ menu:</b> change colour, open in Brightspace (the web view fallback), hide this course.</li></ul>' +
-      '<h2>Variants</h2><ul><li><b>A: Overview first.</b> The course opens on a summary and the other tabs are one tap away.</li><li><b>B: straight to Content.</b> No Overview tab. Simpler, but the "what is due" answer already lives on Today.</li></ul>' +
+      '<h2>Purpose</h2><p>One course on one screen. It opens from a course in <code>CoursesScreen</code> (or from a due item, an announcement or a grade) and is a pushed screen (decision 0011). It lives in <code>src/screens/course/</code> with the pages that its tabs open.</p>' +
+      '<h2>The big idea: you arrange it</h2><p>Pulse\'s problem is that you cannot choose what you see. This screen is the first to show the answer, and the rest of the app should follow (decision 0014). From the <b>⋯ menu, Rearrange this page</b>:</p><ul><li><b>Tabs:</b> move each one left or right, hide it, or bring a hidden one back with <b>+ Tab</b>.</li><li><b>Overview widgets:</b> move each list up or down, remove it, or <b>Add to Overview</b> from a sheet that pops up from the bottom (due soon, announcements, new in content, grades, recent files, and more later).</li><li><b>Done</b> (top right) leaves the mode. <b>Reset</b> goes back to the default layout.</li></ul><p>The viewer uses arrows so it can be tried with a mouse. On the phone the same mode would use <b>press and drag</b> to move, with the arrows as an alternative for accessibility. The layout is kept on the phone.</p>' +
+      '<h2>What changed after review</h2><ul><li>No separate top bar. The <b>heading is the top</b>: the back arrow and ⋯ sit on the course colour above the code and name.</li><li><b>Announcements are first</b> by default (and you can move them).</li><li>No notes here. The ⋯ menu has <b>Open in browser</b>, which opens the real course page in the phone\'s default browser.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>Name, code, term, end date</td><td><code>myenrollments</code> and <code>courses/parents</code></td><td>Name and code verified. Term docs only.</td></tr>' +
       '<tr><td>Due soon</td><td>Dropbox folders, quizzes and <code>content/myItems/due/</code>, filtered to this course</td><td>Verified per course.</td></tr>' +
-      '<tr><td>New in Content</td><td><code>content/toc</code> compared with what was last seen (kept locally)</td><td>Docs only. Whether Brightspace marks topics as new is untested.</td></tr>' +
+      '<tr><td>New in Content</td><td><code>content/toc</code> compared with what was last seen (kept locally)</td><td>Docs only.</td></tr>' +
       '<tr><td>Announcements</td><td><code>news/</code> for this course</td><td>Verified.</td></tr>' +
       '<tr><td>Standing</td><td><code>grades/</code> items and weights (see the Grades screen)</td><td>Weights verified readable.</td></tr>' +
-      '<tr><td>Your note, colour, hidden</td><td>Local database on this phone</td><td>Design only.</td></tr></table>' +
-      '<h2>Open questions</h2><ul><li>Overview first, or straight to Content?</li><li>Should the instructor\'s name and office hours show in the header (needs the class list, untested)?</li><li>Hide this course: where do hidden courses go (a filter in Courses)?</li><li>Which tabs matter most? Content and Files are used a lot, and a course may not use Grades at all.</li></ul>'
+      '<tr><td>Recent files</td><td>The files in <code>content/toc</code>, newest first</td><td>Docs only.</td></tr>' +
+      '<tr><td>The layout (tab order, widgets), colour, hidden</td><td>Local database on this phone</td><td>Design only.</td></tr></table>' +
+      '<h2>Open questions</h2><ul><li>Is the layout the same for every course, or set per course (with "use for all my courses")?</li><li>Where else should "rearrange" exist? Today, Courses, Grades and Inbox are the obvious next ones.</li><li>Should a widget have sizes or settings of its own (for example how many announcements)?</li><li>How is move mode started on the phone: the ⋯ menu only, or also a long press on a tab or widget?</li></ul>'
   });
 })();
 
