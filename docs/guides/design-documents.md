@@ -137,7 +137,8 @@ All are drafts for the owner to react to.
 - **Other:** `LoginScreen` (variant A is what is built, variant B is a proposal), and the design system page.
 - **File and topic viewers** (`screens/course/`): `FileViewerScreen` opens files in the app (PDF, slides, document, spreadsheet, image, video)
   and `TopicViewerScreen` opens pages, videos, outside links and the web view fallback (decision 0020).
-- **Not designed yet:** how a single Android system notification looks, home screen widgets, backup and data, an app update flow,
+- **Your data** (`YourDataScreen`, from Profile): what is stored, backup to a file, restore, clean up and delete (decision 0022).
+- **Not designed yet:** how a single Android system notification looks, home screen widgets, an app update flow,
   global search, and an overall GPA view (see `plans/brightspace-gaps.md` and the list of what is missing).
 
 The calendar is not in `architecture/navigation.md` yet, so it needs to be placed in the screen map if it is wanted.

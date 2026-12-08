@@ -1736,6 +1736,7 @@ Design.screen({
           navRow("bell", "Notifications", onCount + " on", "NotificationSettingsScreen") +
           navRow("moon", "Appearance", appr.ui.theme, "AppearanceScreen") +
           navRow("assignment", "Downloads", ({ app: "In the app", phone: "On the phone" })[Design.sessionOf("DownloadsScreen").ui.mode] || "Not set", "DownloadsScreen") +
+          navRow("lock", "Your data", "", "YourDataScreen") +
           navRow("forum", "Send feedback", "", "FeedbackScreen") +
           navRow("refresh", "Set up the app again", "", "OnboardingScreen") +
           navRow("info", "About", "", "AboutScreen") +
@@ -3943,6 +3944,64 @@ Design.screen({
     '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>The topic and its kind</td><td><code>content/toc</code> (<code>ActivityType</code>, <code>Url</code>)</td><td>Fields verified. The meaning of the activity numbers is still open.</td></tr><tr><td>A page\'s text</td><td>The topic\'s page content</td><td>Untested.</td></tr><tr><td>The web view</td><td>The WebView already used for sign-in, with the shared cookies</td><td>Sign-in verified. Other pages untested.</td></tr></table>' +
     '<h2>Open questions</h2><ul><li>Variant A or B? (A is a lot more work.)</li><li>Should every external-looking link ask first, or only ones outside Dal?</li></ul>'
 });
+
+/* ---- screens/YourDataScreen  (mirrors src/screens/YourDataScreen.tsx) ---- */
+(function () {
+  var PARTS = [["settings", "Settings and appearance"], ["notes", "Notes and reminders"], ["colours", "Course colours, pins and hidden courses"], ["layouts", "Page layouts (tabs, widgets, views)"]];
+  function mb(n) { return n.toFixed(1) + " MB"; }
+  Design.screen({
+    name: "YourDataScreen", folder: "screens",
+    summary: "What NoPulse keeps on the phone, backing it up and restoring it, cleaning up, and deleting it.",
+    states: [{ id: "normal", label: "Normal" }, { id: "empty", label: "New install (nothing yet)" }, { id: "bad", label: "Restore: a file that does not work" }],
+    variants: [{ id: "A", label: "A: one page" }],
+    controls: [{ id: "notes", label: "Notes", type: "number", min: 0, max: 300, value: 14 }, { id: "reminders", label: "Reminders", type: "number", min: 0, max: 100, value: 4 }, { id: "cache", label: "Saved Brightspace data (MB)", type: "number", min: 0, max: 200, value: 18 }, { id: "downloads", label: "Downloads (MB)", type: "number", min: 0, max: 900, value: 42 }],
+    ui: function () { return { auto: false, sheet: null, inc: { settings: true, notes: true, colours: true, layouts: true }, password: false, cleared: {}, confirm: "", made: false, restoreMode: 0 }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, empty = st === "empty";
+      var cache = empty || ui.cleared.cache ? 0 : d.cache, dl = empty || ui.cleared.dl ? 0 : d.downloads, notes = empty ? 0 : d.notes, rem = empty ? 0 : d.reminders;
+      var rows = [["Notes", notes], ["Reminders", rem], ["Course colours", empty ? 0 : 9], ["Pinned courses", empty ? 0 : 2], ["Hidden courses", empty ? 0 : 2], ["Page layouts", empty ? 0 : 3]];
+      var html = A.topBar({ kind: "pushed", title: "Your data", back: "ProfileScreen" }) + '<div class="content">';
+      html += '<div class="notice-card"><b>It stays on this phone</b>Notes, reminders, colours, pins and layouts are kept only here. NoPulse sends nothing to any server. If the phone is lost or the app is deleted, so is all of this, unless you have a backup.</div>';
+      html += '<div class="group-title">On this phone</div>' + rows.map(function (r) { return '<div class="p-row"><span class="p-label">' + r[0] + '</span><span class="p-val">' + r[1] + "</span></div>"; }).join("") +
+        '<div class="p-row"><span class="p-label">Saved Brightspace data<span class="p-sub">' + (cache ? "Updated 12 min ago. Fetched again when needed." : "Nothing saved") + '</span></span><span class="p-val">' + mb(cache) + (cache ? '<button class="text-btn small" data-act="clearCache">Clear</button>' : "") + "</span></div>" +
+        '<button class="p-row" data-goto="DownloadsScreen"><span class="p-label">Downloaded files<span class="p-sub">Managed in Downloads</span></span><span class="p-val">' + mb(dl) + A.icon("forward") + "</span></button>";
+      html += '<div class="group-title">Back up</div><div style="padding:4px 16px 8px"><button class="primary-btn" style="margin:0;width:100%" data-act="exportOpen"' + (empty ? " disabled" : "") + '>Back up to a file</button><div class="p-note" style="padding:8px 0 0">A file you keep, such as in Files or Google Drive. It is not encrypted unless you add a password.</div></div>' +
+        '<button class="p-row" data-act="restoreOpen"><span class="p-label">Restore from a backup<span class="p-sub">Choose a file you saved before</span></span>' + A.icon("forward") + "</button>" +
+        '<div class="p-row"><span class="p-label">Also use Android\'s Google backup<span class="p-sub">A new phone can restore itself from your Google account. Your sign-in, grades and downloads are never included.</span></span>' + A.switchHtml(ui.auto, "auto", "", "Android Google backup") + "</div>" +
+        '<details class="howto" style="margin:4px 16px"><summary>What a backup does not include</summary><p style="margin:0 0 8px;color:var(--muted);font-size:var(--text-m)">Your Dal sign-in (you sign in again), your grades and course content (fetched again from Brightspace), and downloaded files (download them again).</p></details>';
+      html += '<div class="group-title">Clean up</div><button class="p-row" data-act="clearCache"><span class="p-label">Clear saved Brightspace data<span class="p-sub">Fetched again next time. Your notes and settings stay.</span></span></button><button class="p-row" data-act="resetLook"><span class="p-label">Reset appearance and layouts<span class="p-sub">Back to the defaults. Notes and reminders stay.</span></span></button>';
+      html += '<div class="group-title">Delete</div><div style="padding:4px 16px 16px"><button class="danger-btn" style="width:100%" data-act="deleteOpen">Delete everything on this phone</button><div class="p-note" style="padding:6px 0 0">Removes all of the above and signs you out. A backup file you made is not touched.</div></div></div>';
+      if (ui.sheet === "export") {
+        html += A.sheet("Back up to a file", '<div class="sheet-sub">What to include</div>' + PARTS.map(function (p) { return '<div class="p-row"><span class="p-label">' + p[1] + "</span>" + A.switchHtml(ui.inc[p[0]], "inc", p[0], p[1]) + "</div>"; }).join("") + '<div class="p-row"><span class="p-label">Protect with a password<span class="p-sub">You need it to restore. It cannot be recovered.</span></span>' + A.switchHtml(ui.password, "pw", "", "Password") + "</div>" + (ui.password ? '<input class="note-input" type="password" placeholder="Choose a password">' : "") + '<div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" style="margin:0" data-act="makeBackup">Create backup</button></div>');
+      } else if (ui.sheet === "made") {
+        html += A.sheet("Backup ready", '<div class="cnote"><b>nopulse-backup-2026-12-08.json</b><br><span class="muted">12 KB · ' + notes + " notes, " + rem + ' reminders · ' + (ui.password ? "password protected" : "not encrypted") + '</span></div><div class="actions"><button class="text-btn" data-act="toast" data-arg="Would share the backup with another app">Share</button><button class="primary-btn" style="margin:0" data-act="done" data-arg="Would save the file with Android\'s file picker">Save to Files</button></div>');
+      } else if (ui.sheet === "restore") {
+        html += A.sheet(st === "bad" ? "That file does not work" : "Restore this backup?", st === "bad" ? '<div class="cnote">This is not a NoPulse backup, or it is damaged or from a newer version of the app. Nothing was changed.</div><div class="actions"><button class="text-btn" data-act="closeSheet">Close</button><button class="primary-btn" style="margin:0" data-act="restoreOpen">Choose another file</button></div>' :
+          '<div class="cnote"><b>nopulse-backup-2026-11-24.json</b><br><span class="muted">Made Nov 24 · 11 notes, 3 reminders, 9 colours, 2 pins, 2 hidden courses, 3 layouts</span></div>' + [["Replace what is on this phone", "Everything here is swapped for the backup."], ["Add to what is on this phone", "The backup is merged in. Where both have something, the newer one wins."]].map(function (m, i) { return '<button class="p-row" data-act="mode" data-arg="' + i + '"><span class="p-label">' + m[0] + '<span class="p-sub">' + m[1] + "</span></span>" + (ui.restoreMode === i ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>"; }).join("") + '<div class="p-note" style="padding:0 16px">Reminders are set again after restoring.</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" style="margin:0" data-act="done" data-arg="Restored. Would set the reminders again">Restore</button></div>');
+      } else if (ui.sheet === "delete") {
+        var ok = ui.confirm.trim().toLowerCase() === "delete";
+        html += A.sheet("Delete everything?", '<div class="cnote">This removes your notes, reminders, colours, pins, layouts, settings, saved data and downloads from this phone, and signs you out. <b>It cannot be undone</b> unless you have a backup.</div><div class="sheet-sub">Type delete to confirm</div><input class="note-input" type="text" data-live value="' + Design.esc(ui.confirm) + '" placeholder="delete"><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn danger" style="margin:0" data-act="wipe"' + (ok ? "" : " disabled") + ">Delete everything</button></div>");
+      }
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg;
+      if (a === "live") { ui.confirm = el.value; return; }
+      if (a === "exportOpen") { ui.sheet = "export"; } else if (a === "restoreOpen") { ui.sheet = "restore"; } else if (a === "deleteOpen") { ui.sheet = "delete"; ui.confirm = ""; } else if (a === "closeSheet") { ui.sheet = null; }
+      else if (a === "auto") { ui.auto = !ui.auto; } else if (a === "pw") { ui.password = !ui.password; } else if (a === "inc") { ui.inc[id] = !ui.inc[id]; } else if (a === "mode") { ui.restoreMode = parseInt(id, 10); }
+      else if (a === "makeBackup") { ui.sheet = "made"; } else if (a === "done") { ui.sheet = null; c.toast(id); }
+      else if (a === "clearCache") { ui.cleared.cache = true; c.toast("Saved Brightspace data cleared"); } else if (a === "resetLook") { c.toast("Appearance and layouts reset (notes and reminders kept)"); }
+      else if (a === "wipe") { ui.sheet = null; ui.cleared = { cache: true, dl: true }; c.toast("Everything deleted. You are signed out."); c.goto("LoginScreen"); }
+      else if (a === "toast") { c.toast(id); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Everything personal in NoPulse (notes, reminders, course colours, pins, hidden courses, page layouts and settings) lives <b>only on the phone</b>, because nothing is sent anywhere (decision 0009). That is private, but <b>reinstalling or losing the phone loses it all</b>. This page shows what is stored, lets the owner back it up and restore it, clean up, and delete it. Opened from <b>Profile, Your data</b> (decision 0022).</p>' +
+      '<h2>What is on it</h2><ul><li><b>On this phone:</b> plain counts of each kind of thing, the saved Brightspace data (with Clear) and the downloads (linking to Downloads).</li><li><b>Back up to a file:</b> the owner chooses what goes in (settings, notes and reminders, colours and pins, layouts), can add a <b>password</b>, and gets a file to save in Files or Google Drive, or share. A backup is just a file the person keeps.</li><li><b>Restore:</b> choose a file, see what is in it, then <b>replace</b> what is on the phone or <b>add</b> to it (the newer wins). A file that does not work says so and changes nothing. Reminders are set again.</li><li><b>Android\'s Google backup</b> (a switch): a new phone restores itself from the person\'s own Google account.</li><li><b>Clean up:</b> clear the saved Brightspace data, or reset the appearance and layouts.</li><li><b>Delete everything:</b> must be confirmed by typing <b>delete</b>, removes all of it and signs out.</li></ul>' +
+      '<h2>What a backup never holds</h2><p>The Dal <b>sign-in</b> (cookies and session), <b>grades and course content</b> (fetched again), and <b>downloaded files</b>. Only the owner\'s own choices and notes. This also keeps the public-repo rule: nothing from Brightspace is stored in a backup.</p>' +
+      '<h2>What it would take</h2><ul><li>The local database already holds this data (decision 0006), so export is writing it out as JSON and restore is reading it back, with a version number so old backups still restore.</li><li>Saving a file and sharing need Expo\'s file and sharing modules, <b>not added yet</b>. Nothing is added without asking.</li><li>The Google backup is an Android setting in the app\'s manifest, with rules that <b>exclude the sign-in cookies and downloads</b>. It needs a decision before building, because it sends notes to the person\'s Google account.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Is the Google backup switch wanted, given it puts notes in Google Drive? (Off by default here.)</li><li>Should the app remind you to back up now and then?</li><li>A password makes a backup safer and also easier to lose. Offer it, or keep backups simple?</li></ul>'
+  });
+})();
 
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
