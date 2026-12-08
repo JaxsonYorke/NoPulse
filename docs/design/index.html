@@ -764,6 +764,31 @@ button.group-title .icon { width: 16px; height: 16px; }
 .ob-row { flex: 1; display: flex; align-items: center; gap: 8px; background: none; border: 0; text-align: left; font: inherit; color: inherit; padding: 4px 0; }
 .ob-sum .p-row { padding-top: 10px; padding-bottom: 10px; }
 
+/* ---- file and topic viewers ---- */
+.fv-stage { flex: 1; min-height: 0; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: auto; padding: 12px; }
+.fv-stage.dark { background: #111; }
+.fv-stage.reading { align-items: flex-start; background: var(--surface); }
+.fv-doc { width: 100%; max-width: 330px; background: #fff; color: #222; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); padding: 22px 20px; position: relative; aspect-ratio: 0.72; display: flex; flex-direction: column; gap: 10px; }
+.fv-h { font-weight: 800; font-size: 18px; }
+.fv-lines { display: grid; gap: 7px; } .fv-lines i { display: block; height: 7px; border-radius: 4px; background: rgba(120, 120, 120, .28); }
+.fv-fig { height: 70px; border-radius: 6px; background: linear-gradient(135deg, rgba(120, 120, 120, .25), rgba(120, 120, 120, .1)); }
+.fv-pn { position: absolute; bottom: 8px; right: 14px; font-size: 11px; color: #888; }
+.fv-slide { width: 100%; aspect-ratio: 16 / 9; background: #fff; color: #222; border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); padding: 16px 20px; } .fv-slide b { font-size: 20px; } .fv-slide ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+.fv-read { width: 100%; line-height: 1.5; align-self: flex-start; } .fv-read h2 { margin: 4px 0 8px; } .fv-read h3 { margin: 12px 0 4px; }
+.fv-sheet { width: 100%; overflow-x: auto; background: #fff; color: #222; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .2); } .fv-sheet table { border-collapse: collapse; width: 100%; font-size: 12px; } .fv-sheet th, .fv-sheet td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; white-space: nowrap; } .fv-sheet th { background: #f0f0f0; color: #666; font-weight: 600; text-align: center; }
+.fv-img { width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; background: linear-gradient(135deg, #2a5d8f, #7fb2d6); position: relative; overflow: hidden; } .fv-img i { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .5); } .fv-img i:nth-child(1) { width: 40%; aspect-ratio: 1; left: 8%; top: 14%; } .fv-img i:nth-child(2) { width: 22%; aspect-ratio: 1; right: 12%; bottom: 18%; } .fv-img i:nth-child(3) { width: 12%; aspect-ratio: 1; right: 30%; top: 12%; }
+.fv-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; position: relative; display: grid; place-items: center; color: #fff; } .fv-play { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; background: rgba(0, 0, 0, .4); color: #fff; font-size: 20px; } .fv-scrub { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 4px; background: rgba(255, 255, 255, .3); border-radius: 2px; } .fv-scrub i { display: block; height: 100%; background: var(--accent); border-radius: 2px; } .fv-vt { position: absolute; left: 12px; right: 12px; bottom: 8px; display: flex; justify-content: space-between; font-size: 11px; }
+.fv-foot { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--surface); border-top: 1px solid var(--line); flex: none; min-height: 52px; }
+.fv-track { flex: 1; height: 4px; background: var(--surface-2); border-radius: 2px; } .fv-track i { display: block; height: 100%; background: var(--accent-ink); border-radius: 2px; } .fv-count { font-size: var(--text-s); color: var(--muted); white-space: nowrap; } .fv-note { font-size: var(--text-s); color: var(--muted); }
+.fv-thumbs { flex: 1; display: flex; gap: 4px; justify-content: center; } .fv-th { width: 38px; height: 26px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); font-size: 11px; color: var(--muted); } .fv-th.on { border-color: var(--accent-ink); color: var(--text); font-weight: 700; }
+.fv-tab { border: 0; border-bottom: 3px solid transparent; background: none; padding: 8px 10px; color: var(--muted); font-weight: 600; } .fv-tab.on { color: var(--accent-ink); border-bottom-color: var(--accent); }
+.fv-msg { text-align: center; padding: 16px 24px; display: grid; gap: 8px; justify-items: center; align-content: center; } .fv-msg h2 { margin: 0; font-size: var(--text-l); } .fv-msg p { margin: 0 0 8px; color: var(--muted); line-height: 1.5; font-size: var(--text-m); } .fv-msg-icon { color: var(--muted); }
+.fv-ring { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) 62%, var(--surface) 0); position: relative; } .fv-ring::after { content: ""; position: absolute; inset: 8px; background: var(--surface-2); border-radius: 50%; } .fv-ring b { position: relative; z-index: 1; }
+.wv-bar { display: flex; align-items: center; gap: 2px; padding: 2px 4px; background: var(--surface); flex: none; } .wv-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--surface-2); border-radius: 999px; padding: 6px 12px; font-size: var(--text-s); } .wv-url .icon { width: 14px; height: 14px; color: var(--grade); }
+.wv-prog { height: 3px; background: var(--surface-2); flex: none; } .wv-prog i { display: block; height: 100%; background: var(--accent-ink); }
+.wv-page { flex: 1; min-height: 0; overflow: auto; background: #fff; color: #222; padding: 16px; } .wv-h { font-size: 20px; font-weight: 700; margin-bottom: 12px; border-bottom: 2px solid #1a73a8; padding-bottom: 6px; } .wv-q { margin: 12px 0; display: grid; gap: 8px; } .wv-q label { display: flex; align-items: center; gap: 8px; font-size: 14px; } .wv-r { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #777; display: inline-block; }
+.wv-foot { display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: var(--surface); border-top: 1px solid var(--line); flex: none; }
+
 /* ---- GradesScreen: weights ---- */
 .wchip { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 .wchip.add { color: var(--accent-ink); font-weight: 700; }
@@ -2837,7 +2862,7 @@ Design.screen({
   function find(nodes, id) { var r = null; nodes.forEach(function (n) { if (n.id === id) { r = n; } else if (!r) { r = find(n.children, id); } }); return r; }
   function topicRow(t, where) {
     if (t.lock) { return '<button class="crow locked" data-act="topic" data-arg="locked">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (where ? where + " · " : "") + t.label + '</div></span><span class="pill">' + Design.ui.icon("lock") + t.lock + "</span></button>"; }
-    return '<button class="crow" data-act="topic" data-arg="' + t.kind + '">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (where ? where + " · " : "") + t.label + (t.due ? " · " + t.due : "") + "</div></span>" + (t.isNew ? '<span class="pill new">New</span>' : "") + "</button>";
+    return '<button class="crow" data-act="topic" data-arg="' + (t.kind === "file" ? "file:" + t.tile : t.kind === "link" && t.tile === "vid" ? "video" : t.kind) + '">' + Design.fileTile(t.tile) + '<span class="crow-main"><div class="crow-title">' + t.title + '</div><div class="crow-sub">' + (where ? where + " · " : "") + t.label + (t.due ? " · " + t.due : "") + "</div></span>" + (t.isNew ? '<span class="pill new">New</span>' : "") + "</button>";
   }
   function skeleton() {
     var S = Design.courseSk, rows = "";
@@ -2932,7 +2957,9 @@ Design.screen({
       else if (a === "closeSheet") { ui.sheet = null; }
       else if (a === "searchToggle") { ui.searching = !ui.searching; if (!ui.searching) { ui.q = ""; } }
       else if (a === "clearSearch") { ui.q = ""; }
-      else if (a === "topic") { if (id === "locked") { c.toast("This is locked. It opens on the date shown."); } else if (id === "quiz") { c.goto("QuizDetailScreen"); } else if (id === "dropbox") { c.goto("AssignmentDetailScreen"); } else if (id === "discussion") { c.goto("DiscussionTopicScreen"); } else { c.toast(OPENS[id]); } }
+      else if (a === "topic") { if (id === "locked") { c.toast("This is locked. It opens on the date shown."); } else if (id === "quiz") { c.goto("QuizDetailScreen"); } else if (id === "dropbox") { c.goto("AssignmentDetailScreen"); } else if (id === "discussion") { c.goto("DiscussionTopicScreen"); }
+        else if (id.indexOf("file:") === 0) { Design.setScreenState("FileViewerScreen", ({ pdf: "pdf", sld: "slides", doc: "doc", xls: "sheet", img: "image", vid: "video" })[id.slice(5)] || "pdf"); c.goto("FileViewerScreen"); }
+        else { Design.setScreenState("TopicViewerScreen", id === "page" ? "page" : id === "video" ? "video" : id === "link" ? "link" : "web"); c.goto("TopicViewerScreen"); } }
       else if (a === "toast") { ui.menu = false; c.toast(id); }
     },
     notes:
@@ -3033,7 +3060,7 @@ Design.screen({
       else if (a === "sort") { ui.sort = id; ui.menu = false; }
       else if (a === "menu") { ui.menu = !ui.menu; }
       else if (a === "closeMenu") { ui.menu = false; }
-      else if (a === "open") { c.toast("Would open it in the phone's viewer, downloading it first (not built yet)"); }
+      else if (a === "open") { var fo = make(c.data, ui).filter(function (x) { return x.id === id; })[0]; Design.setScreenState("FileViewerScreen", ({ pdf: "pdf", sld: "slides", doc: "doc", xls: "sheet", img: "image", vid: "video" })[fo ? fo.tile : "pdf"]); c.goto("FileViewerScreen"); }
       else if (a === "dl") { ui.dl[id] = true; c.toast("Would download it to this phone"); }
       else if (a === "holdDl") { var cur = make(c.data, ui).filter(function (x) { return x.id === ui.held; })[0]; ui.dl[ui.held] = !cur.on; }
       else if (a === "dlAll") { make(c.data, ui).forEach(function (f) { ui.dl[f.id] = true; }); ui.menu = false; c.toast("Would download every file"); }
@@ -3577,7 +3604,7 @@ Design.screen({
       var ui = c.ui;
       if (a === "more") { ui.more = !ui.more; } else if (a === "menu") { ui.menu = !ui.menu; } else if (a === "closeMenu") { ui.menu = false; }
       else if (a === "browser") { ui.menu = false; c.toast("Would open this assignment in the phone's browser"); }
-      else if (a === "file") { c.toast("Would download the file and open it (not built yet)"); }
+      else if (a === "file") { Design.setScreenState("FileViewerScreen", "pdf"); c.goto("FileViewerScreen"); }
       else if (a === "toast") { ui.menu = false; c.toast(el.dataset.arg); }
     },
     notes:
@@ -3683,7 +3710,7 @@ Design.screen({
     if (ui.menu) { html += A.menu([{ label: "Open in browser", act: "browser", icon: "external" }]); }
     return html;
   },
-  act: function (a, el, c) { var ui = c.ui; if (a === "unread") { ui.unread = !ui.unread; c.toast(ui.unread ? "Marked unread (on this phone only)" : "Marked read"); } else if (a === "remind") { ui.remind = "Tomorrow, 9:00 AM"; } else if (a === "browser") { c.toast("Would open it in the phone's browser"); } else if (a === "file") { c.toast("Would download the file and open it (not built yet)"); } else if (a === "menu") { ui.menu = !ui.menu; } else if (a === "closeMenu") { ui.menu = false; } },
+  act: function (a, el, c) { var ui = c.ui; if (a === "unread") { ui.unread = !ui.unread; c.toast(ui.unread ? "Marked unread (on this phone only)" : "Marked read"); } else if (a === "remind") { ui.remind = "Tomorrow, 9:00 AM"; } else if (a === "browser") { c.toast("Would open it in the phone's browser"); } else if (a === "file") { Design.setScreenState("FileViewerScreen", "pdf"); c.goto("FileViewerScreen"); } else if (a === "menu") { ui.menu = !ui.menu; } else if (a === "closeMenu") { ui.menu = false; } },
   notes:
     '<h2>Purpose</h2><p>One announcement in full: who wrote it, when, the text and the attachments. Opened from a row on the News tab, the Inbox, or the Overview (decision 0017). Opening it marks it read on the phone.</p>' +
     '<h2>What is on it</h2><ul><li>The course, the title, the author and the time, the full text, and attachments that download like any file.</li><li>Buttons for <b>mark as unread</b>, <b>remind me tomorrow</b> and <b>open in browser</b>. Read marks and reminders live on the phone, since Brightspace has no read flag for announcements.</li></ul>' +
@@ -3761,6 +3788,137 @@ Design.screen({
       '<h2>Open questions</h2><ul><li>Variant A for the first time and B from Profile, or one of them for both?</li><li>Which steps are worth keeping? Anything missing (language, signing in to a calendar)?</li><li>Should the first-time version also say, plainly, that the app is unofficial and where the data goes (the same words as About)?</li></ul>'
   });
 })();
+
+/* ---- screens/course/FileViewerScreen  (mirrors src/screens/course/FileViewerScreen.tsx) ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var FILES = { pdf: ["Lecture 6 notes.pdf", "pdf", "PDF"], slides: ["Lecture 1 slides.pptx", "sld", "Slides"], doc: ["Lab 2 handout.docx", "doc", "Document"], sheet: ["Data set.xlsx", "xls", "Spreadsheet"], image: ["Diagram of the method.png", "img", "Image"], video: ["Week 2 recording.mp4", "vid", "Video"], loading: ["Lecture 6 notes.pdf", "pdf", "PDF"], big: ["Week 2 recording.mp4", "vid", "Video"], offline: ["Lecture 6 notes.pdf", "pdf", "PDF"], unsupported: ["Floor plan.dwg", "doc", "File"], error: ["Reading 4.pdf", "pdf", "PDF"] };
+  function lines(n, w) { var h = ""; for (var i = 0; i < n; i++) { h += '<i style="width:' + (i === n - 1 ? 55 : (w || 100) - (i * 7) % 14) + '%"></i>'; } return '<div class="fv-lines">' + h + "</div>"; }
+  function msg(icon, title, text, buttons) { return '<div class="fv-msg"><div class="fv-msg-icon">' + Design.ui.icon(icon, { size: 36 }) + "</div><h2>" + title + "</h2><p>" + text + "</p>" + (buttons || "") + "</div>"; }
+
+  Design.screen({
+    name: "FileViewerScreen", folder: "screens", sub: "course",
+    summary: "Opens a course file inside the app: PDFs, slides, documents, spreadsheets, images and video.",
+    states: [{ id: "pdf", label: "PDF" }, { id: "slides", label: "Slides" }, { id: "doc", label: "Document" }, { id: "sheet", label: "Spreadsheet" }, { id: "image", label: "Image" }, { id: "video", label: "Video" },
+      { id: "loading", label: "Downloading" }, { id: "big", label: "Big file on mobile data" }, { id: "offline", label: "Offline, not saved" }, { id: "unsupported", label: "Cannot show this kind" }, { id: "error", label: "Could not open" }],
+    variants: [{ id: "A", label: "A: bars hide when you tap (immersive)" }, { id: "B", label: "B: bars always visible" }],
+    controls: [{ id: "pages", label: "Pages or slides", type: "number", min: 1, max: 300, value: 24 }, { id: "saved", label: "Saved on the phone", type: "toggle", value: true }, { id: "longName", label: "Long file name", type: "toggle", value: false }],
+    ui: function () { return { page: 1, chrome: true, menu: false, sheet: null, size: 1, sheetTab: 0, playing: false }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, f = FILES[st], total = d.pages, immersive = c.variant === "A";
+      var name = f[0] + (d.longName ? " with a very long descriptive file name that keeps going" : ""), showBars = !immersive || ui.chrome || ["loading", "big", "offline", "unsupported", "error"].indexOf(st) !== -1;
+      var page = Math.min(ui.page, total), html = "";
+      html += showBars ? A.topBar({ kind: "pushed", title: name, back: "CourseFilesScreen", action: A.moreBtn("Options") }) : "";
+      var body = "", footer = "";
+      var bodyClick = immersive ? ' data-act="chrome"' : "";
+      if (st === "pdf") {
+        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-doc"><div class="fv-h">' + (page === 1 ? "Lecture 6: Sampling" : "Section " + page) + "</div>" + lines(9) + '<div class="fv-fig"></div>' + lines(6) + '<div class="fv-pn">' + page + "</div></div></div>";
+        footer = '<div class="fv-foot"><button class="mvb" data-act="prev"' + (page === 1 ? " disabled" : "") + ' aria-label="Previous page">' + A.icon("back") + '</button><div class="fv-track"><i style="width:' + (100 * page / total) + '%"></i></div><span class="fv-count">' + page + " / " + total + '</span><button class="mvb" data-act="next"' + (page === total ? " disabled" : "") + ' aria-label="Next page">' + A.icon("forward") + '</button><button class="mvb" data-act="toast" data-arg="Would search inside the file (not designed yet)" aria-label="Search">' + A.icon("search") + "</button></div>";
+      } else if (st === "slides") {
+        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-slide"><b>' + (page === 1 ? "Sampling methods" : "Slide " + page) + "</b><ul><li>Why we sample</li><li>Random and stratified</li><li>Bias to watch for</li></ul></div></div>";
+        footer = '<div class="fv-foot"><button class="mvb" data-act="prev"' + (page === 1 ? " disabled" : "") + ' aria-label="Previous slide">' + A.icon("back") + '</button><div class="fv-thumbs">' + [0, 1, 2, 3, 4].map(function (k) { var n = Math.max(1, Math.min(total - 4, page - 1)) + k; return '<button class="fv-th' + (n === page ? " on" : "") + '" data-act="go" data-arg="' + n + '">' + n + "</button>"; }).join("") + '</div><span class="fv-count">' + page + " / " + total + '</span><button class="mvb" data-act="next"' + (page === total ? " disabled" : "") + ' aria-label="Next slide">' + A.icon("forward") + "</button></div>";
+      } else if (st === "doc") {
+        body = '<div class="fv-stage reading"' + bodyClick + '><div class="fv-read" style="font-size:' + (14 * [0.9, 1, 1.15, 1.3][ui.size]) + 'px"><h2>Lab 2: Collecting the data</h2>' + lines(4) + "<h3>What to hand in</h3><ul><li>The data sheet</li><li>A short written summary</li></ul>" + lines(5) + "</div></div>";
+        footer = '<div class="fv-foot"><span class="fv-note">Reading view. Some formatting is simplified.</span><button class="mvb" data-act="size" data-arg="-1" aria-label="Smaller text">A−</button><button class="mvb" data-act="size" data-arg="1" aria-label="Larger text">A+</button></div>';
+      } else if (st === "sheet") {
+        var cols = ["A", "B", "C", "D", "E"], rows = "";
+        for (var r = 0; r < 9; r++) { rows += "<tr><th>" + (r + 1) + "</th>" + cols.map(function (cc, k) { return r === 0 ? "<td><b>" + ["Group", "Size", "Mean", "SD", "Notes"][k] + "</b></td>" : "<td>" + (k === 0 ? "G" + r : k === 4 ? "" : (r * 7 + k * 3) % 50 + 10) + "</td>"; }).join("") + "</tr>"; }
+        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-sheet"><table><tr><th></th>' + cols.map(function (cc) { return "<th>" + cc + "</th>"; }).join("") + "</tr>" + rows + "</table></div></div>";
+        footer = '<div class="fv-foot">' + ["Sheet 1", "Sheet 2"].map(function (t, k) { return '<button class="fv-tab' + (ui.sheetTab === k ? " on" : "") + '" data-act="tab" data-arg="' + k + '">' + t + "</button>"; }).join("") + '<span class="fv-note" style="margin-left:auto">Read only</span></div>';
+      } else if (st === "image") {
+        body = '<div class="fv-stage dark"' + bodyClick + '><div class="fv-img"><i></i><i></i><i></i></div></div>';
+        footer = '<div class="fv-foot"><span class="fv-note">Pinch to zoom, double tap to fit</span></div>';
+      } else if (st === "video") {
+        body = '<div class="fv-stage dark"' + bodyClick + '><div class="fv-video"><button class="fv-play" data-act="play" aria-label="Play">' + (ui.playing ? "❚❚" : "▶") + '</button><div class="fv-scrub"><i style="width:' + (ui.playing ? 34 : 9) + '%"></i></div><div class="fv-vt"><span>' + (ui.playing ? "16:42" : "04:12") + "</span><span>48:10</span></div></div></div>";
+        footer = '<div class="fv-foot"><span class="fv-note">' + (d.saved ? "Saved on this phone" : "Streams from Brightspace · 48 MB") + '</span><button class="seg" data-act="toast" data-arg="Would change the speed">1×</button><button class="seg" data-act="toast" data-arg="Would turn captions on">CC</button></div>';
+      } else if (st === "loading") {
+        body = '<div class="fv-stage"><div class="fv-msg"><div class="fv-ring"><b>62%</b></div><h2>Downloading</h2><p>1.9 of 3.1 MB · ' + f[0] + '</p><button class="seg" data-act="toast" data-arg="Would cancel the download">Cancel</button></div></div>';
+      } else if (st === "big") {
+        body = '<div class="fv-stage"><div class="scrim"><div class="backdrop"></div><div class="dialog"><h2>This is a big file</h2><p>' + f[0] + ' is 48 MB and you are on mobile data. Downloading it may use a lot of your plan.</p><div class="fb-actions"><button class="text-btn" data-act="toast" data-arg="Would wait for Wi-Fi">Wait for Wi-Fi</button><button class="primary-btn" style="margin:0" data-act="toast" data-arg="Would download over mobile data">Download</button></div><div class="p-note" style="padding:8px 0 0">Change this in Profile, Downloads.</div></div></div></div>';
+      } else if (st === "offline") {
+        body = '<div class="fv-stage">' + msg("offline", "Not on this phone", "This file has not been saved, and there is no connection. Connect to open it. Files you open once are kept for next time.", '<button class="primary-btn" data-act="toast" data-arg="Would try again">Try again</button>') + "</div>";
+      } else if (st === "unsupported") {
+        body = '<div class="fv-stage">' + msg("assignment", "Can't show this kind of file", "NoPulse can show PDFs, slides, documents, spreadsheets, images and video. This one needs another app.", '<button class="primary-btn" data-act="toast" data-arg="Would open it in another app on the phone">Open in another app</button><button class="text-btn" data-act="toast" data-arg="Would open the course in the phone\'s browser">Open in Brightspace</button>') + "</div>";
+      } else {
+        body = '<div class="fv-stage">' + msg("info", "Could not open this file", "It may have been removed, or Brightspace did not answer. Your other files are fine.", '<button class="primary-btn" data-act="toast" data-arg="Would try again">Try again</button>') + "</div>";
+      }
+      html += body + (showBars ? footer : "");
+      if (ui.menu) { html += A.menu([{ label: d.saved ? "Remove from this phone" : "Save to this phone", act: "toast", arg: d.saved ? "Would remove the download" : "Would save the file", icon: "forward" }, { label: "Share", act: "toast", arg: "Would share the file with another app", icon: "external" }, { label: "Open in another app", act: "toast", arg: "Would open the file in another app", icon: "external" }, { label: "Details", act: "details", icon: "info" }, { label: "Open in browser", act: "toast", arg: "Would open the file in the phone's browser", icon: "external" }]); }
+      if (ui.sheet === "details") { html += A.sheet("Details", '<div class="p-row"><span class="p-label">Name</span><span class="p-val">' + Design.esc(name) + '</span></div><div class="p-row"><span class="p-label">Kind</span><span class="p-val">' + f[2] + '</span></div><div class="p-row"><span class="p-label">Size</span><span class="p-val">3.1 MB</span></div><div class="p-row"><span class="p-label">Course</span><span class="p-val">SMPL 3101</span></div><div class="p-row"><span class="p-label">Added</span><span class="p-val">Nov 28</span></div><div class="p-row"><span class="p-label">Stored</span><span class="p-val">' + (d.saved ? "In the app only" : "Not on this phone") + "</span></div>"); }
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg, total = c.data.pages;
+      if (a === "chrome") { ui.chrome = !ui.chrome; }
+      else if (a === "next") { ui.page = Math.min(total, ui.page + 1); } else if (a === "prev") { ui.page = Math.max(1, ui.page - 1); } else if (a === "go") { ui.page = parseInt(id, 10); }
+      else if (a === "size") { ui.size = Math.max(0, Math.min(3, ui.size + parseInt(id, 10))); } else if (a === "tab") { ui.sheetTab = parseInt(id, 10); } else if (a === "play") { ui.playing = !ui.playing; }
+      else if (a === "menu") { ui.menu = !ui.menu; } else if (a === "closeMenu") { ui.menu = false; } else if (a === "details") { ui.menu = false; ui.sheet = "details"; } else if (a === "closeSheet") { ui.sheet = null; }
+      else if (a === "toast") { ui.menu = false; c.toast(id); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Open a course file <b>inside the app</b>, the way the "view in the app only" choice in Profile, Downloads promises (decision 0020). It is reached from the Files tab, a content topic, an assignment, an announcement, or a discussion.</p>' +
+      '<h2>What it shows, by kind</h2><ul><li><b>PDF:</b> pages with a page counter, a progress bar, previous and next, and search.</li><li><b>Slides:</b> one slide at a time, with a strip of numbered thumbnails.</li><li><b>Document:</b> a <b>reading view</b> (Word files are simplified into plain text with headings and lists) with a text size control. Opening the original needs another app.</li><li><b>Spreadsheet:</b> a grid with column letters and row numbers, sheet tabs, read only.</li><li><b>Image:</b> full screen, pinch to zoom.</li><li><b>Video:</b> a player with a progress bar, speed and captions. It streams from Brightspace, or plays from the phone if saved.</li></ul>' +
+      '<h2>States</h2><ul><li><b>Downloading</b> with a ring and the size, and a Cancel.</li><li><b>Big file on mobile data</b> asks first, and says where to change it (the Wi-Fi only setting in Downloads).</li><li><b>Offline and not saved</b>, <b>cannot show this kind</b> (with Open in another app) and <b>could not open</b>.</li></ul>' +
+      '<h2>Variants</h2><ul><li><b>A: bars hide when you tap</b> (immersive). The file fills the screen, and a tap brings the top bar and controls back.</li><li><b>B: bars always visible.</b> Simpler, and less room for the file.</li></ul>' +
+      '<h2>The ⋯ menu</h2><p>Save to or remove from the phone, <b>Share</b> (this hands the file to another app, so it leaves NoPulse), Open in another app, <b>Details</b> (name, kind, size, course, added, where it is stored) and Open in browser.</p>' +
+      '<h2>What it would take</h2><ul><li>PDFs and images need a viewer component. <b>Slides, Word and Excel files cannot be drawn by Android on its own</b>, so they would be converted to something simpler first (text for documents, a grid for spreadsheets, images or text for slides), or handed to another app. Which route, and whether any new package is needed, is a decision to make before building (nothing is added without asking).</li><li>Files are fetched with the same session and kept in the app\'s own storage ("in the app only") or the Downloads folder.</li></ul>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>The file</td><td>The file topic\'s <code>Url</code> in <code>content/toc</code>, fetched with the session</td><td>Url field verified. A file download is untested.</td></tr><tr><td>Name, size, kind</td><td>The topic and the response headers</td><td>Untested.</td></tr></table>' +
+      '<h2>Open questions</h2><ul><li>How far to go with Word, Excel and PowerPoint files: simplified views, or always another app?</li><li>Variant A or B?</li><li>Should the last page you were on be remembered for each file?</li></ul>'
+  });
+})();
+
+/* ---- screens/course/TopicViewerScreen  (mirrors src/screens/course/TopicViewerScreen.tsx) ---- */
+Design.screen({
+  name: "TopicViewerScreen", folder: "screens", sub: "course",
+  summary: "Opens a content topic that is not a file: a page, a video, a link, or anything that needs the web view.",
+  states: [{ id: "page", label: "Page" }, { id: "video", label: "Video" }, { id: "link", label: "Link outside Brightspace" }, { id: "web", label: "Web view" }, { id: "webload", label: "Web view loading" }, { id: "expired", label: "Session ended" }, { id: "offline", label: "Offline" }, { id: "error", label: "Could not load" }],
+  variants: [{ id: "A", label: "A: pages in a reading view" }, { id: "B", label: "B: pages in the web view too" }],
+  controls: [{ id: "long", label: "Long page", type: "toggle", value: false }],
+  ui: function () { return { menu: false }; },
+  render: function (c) {
+    var A = Design.ui, d = c.data, st = c.state, ui = c.ui, ownText = "Sampling lets us learn about a whole group by looking at a small part of it. The trick is choosing the part so that it represents the rest.";
+    if (st === "web" || st === "webload" || c.variant === "B" && st === "page") {
+      var loading = st === "webload";
+      var html = '<div class="wv-bar"><button class="icon-btn" data-act="closeWeb" aria-label="Close">' + A.icon("close") + '</button><div class="wv-url">' + A.icon("lock") + "<span>dal.brightspace.com</span></div><button class=\"icon-btn\" data-act=\"toast\" data-arg=\"Would reload the page\" aria-label=\"Reload\">" + A.icon("refresh") + "</button>" + A.moreBtn("Options") + '</div><div class="wv-prog"><i style="width:' + (loading ? 40 : 100) + '%"></i></div>';
+      html += '<div class="wv-page">' + (loading ? '<div class="skeleton-title"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton" style="height:120px"></div>' : '<div class="wv-h">' + (c.variant === "B" && st === "page" ? "Sampling methods" : "Quiz 4: Chapters 5 to 7") + '</div><div class="wv-q"><b>1.</b> Which of these is a random sample?<label><span class="wv-r"></span> Picking every tenth name</label><label><span class="wv-r"></span> Asking only your friends</label><label><span class="wv-r"></span> Drawing names from a hat</label></div><div class="wv-q"><b>2.</b> What is bias?</div></div>') + "</div>";
+      html += '<div class="wv-foot"><button class="mvb" data-act="toast" data-arg="Would go back in the page" aria-label="Back">' + A.icon("back") + '</button><button class="mvb" data-act="toast" data-arg="Would go forward" aria-label="Forward">' + A.icon("forward") + '</button><span class="fv-note" style="margin-left:auto">Signed in with your Dal session</span></div>';
+      if (ui.menu) { html += A.menu([{ label: "Open in browser", act: "toast", arg: "Would open this page in the phone's browser", icon: "external" }, { label: "Copy the link", act: "toast", arg: "Would copy the link", icon: "forward" }]); }
+      return html;
+    }
+    var bar = A.topBar({ kind: "pushed", title: st === "video" ? "Video" : st === "link" ? "Link" : "Topic", back: "CourseContentScreen", action: A.moreBtn("Options") });
+    if (st === "expired") { return bar + '<div class="fv-stage"><div class="fv-msg"><div class="fv-msg-icon">' + A.icon("lock", { size: 36 }) + "</div><h2>Your Brightspace session ended</h2><p>Sign in again to open this. Your place is kept.</p><button class=\"primary-btn\" data-goto=\"LoginScreen\">Sign in</button></div></div>"; }
+    if (st === "offline") { return bar + '<div class="fv-stage"><div class="fv-msg"><div class="fv-msg-icon">' + A.icon("offline", { size: 36 }) + "</div><h2>No connection</h2><p>This page needs Brightspace. Pages you have opened before are kept for reading offline.</p><button class=\"primary-btn\" data-act=\"toast\" data-arg=\"Would try again\">Try again</button></div></div>"; }
+    if (st === "error") { return bar + '<div class="fv-stage"><div class="fv-msg"><div class="fv-msg-icon">' + A.icon("info", { size: 36 }) + "</div><h2>Could not load this</h2><p>Brightspace did not answer, or the page was removed.</p><button class=\"primary-btn\" data-act=\"toast\" data-arg=\"Would try again\">Try again</button><button class=\"text-btn\" data-act=\"openWeb\">Open in the web view</button></div></div>"; }
+    var html2 = bar + '<div class="content">';
+    if (st === "page") {
+      html2 += '<div class="ad-head"><span class="cdot"><i style="background:hsl(0 48% 45%)"></i>SMPL 3101</span><h1>Sampling methods</h1><div class="due-line">Week 3: Methods · updated Nov 28</div></div><div class="ad-box"><p>' + ownText + "</p><h3>Why it matters</h3><p>A bad sample gives a wrong answer, however careful the maths is afterwards.</p><div class=\"fv-fig\" style=\"height:120px;margin:8px 0\"></div><ul><li>Simple random sampling</li><li>Stratified sampling</li><li>Convenience sampling, and why to avoid it</li></ul>" + (d.long ? "<h3>Worked example</h3><p>Suppose a class of 200 students is asked how many hours they sleep. If we only ask the people in the front row, we get the keenest students, not the class. A random draw of 20 names gives a fairer picture. Repeat it a few times and the answers settle near the truth.</p><p>Try it yourself in the practice problems. The marking guide has the answers.</p>" : "") + '</div><div class="p-note">Reading view. Videos and tools inside the page open in the web view.</div><div class="rowbtns"><button class="seg" data-act="openWeb">Open in the web view</button></div>';
+    } else if (st === "video") {
+      html2 += '<div class="fv-stage dark" style="min-height:0"><div class="fv-video"><button class="fv-play" data-act="toast" data-arg="Would play the video in the player">▶</button><div class="fv-scrub"><i style="width:0%"></i></div><div class="fv-vt"><span>00:00</span><span>12:34</span></div></div></div><div class="ad-head"><h1>Week 3 lecture: sampling</h1><div class="due-line">Video · 12 minutes</div></div><div class="ad-box"><p>Recorded lecture for this week. Captions are on if the instructor added them.</p></div><div class="p-note">The video is hosted by Dal\'s video service, so it plays in the web view player with your session.</div><div class="rowbtns"><button class="seg" data-act="openWeb">Open in the web view</button></div>';
+    } else {
+      html2 += '<div class="fv-msg" style="padding-top:36px"><div class="fv-msg-icon">' + A.icon("external", { size: 36 }) + "</div><h2>This link leaves Brightspace</h2><p>It goes to <b>example.org</b>, outside Dal. It opens in your phone's browser, not in the app.</p><button class=\"primary-btn\" data-act=\"toast\" data-arg=\"Would open example.org in the phone's browser\">Open in browser</button><button class=\"text-btn\" data-act=\"toast\" data-arg=\"Would copy the link\">Copy the link</button></div>";
+    }
+    html2 += "</div>";
+    if (st === "page") { html2 += '<div class="fv-foot"><button class="text-btn" data-act="toast" data-arg="Would open the previous topic">‹ Previous topic</button><span class="fv-note" style="margin-left:auto"></span><button class="text-btn" data-act="toast" data-arg="Would open the next topic">Next topic ›</button></div>'; }
+    if (ui.menu) { html2 += A.menu([{ label: "Open in the web view", act: "openWeb", icon: "external" }, { label: "Open in browser", act: "toast", arg: "Would open the topic in the phone's browser", icon: "external" }, { label: "Mark as read (on this phone)", act: "toast", arg: "Marked read on this phone only", icon: "check" }]); }
+    return html2;
+  },
+  act: function (a, el, c) {
+    var ui = c.ui, id = el.dataset.arg;
+    if (a === "openWeb") { ui.menu = false; Design.setScreenState("TopicViewerScreen", "web"); }
+    else if (a === "closeWeb") { ui.menu = false; Design.setScreenState("TopicViewerScreen", "page"); }
+    else if (a === "menu") { ui.menu = !ui.menu; } else if (a === "closeMenu") { ui.menu = false; }
+    else if (a === "toast") { ui.menu = false; c.toast(id); }
+  },
+  notes:
+    '<h2>Purpose</h2><p>Opens a content topic that is not a file. Reached from the Content tab, and from anything that links to a page, a video, an outside link, a quiz, an assignment hand-in, a discussion reply, or a tool Brightspace embeds (decision 0020). It is also <b>the web view fallback</b> the other designs refer to.</p>' +
+    '<h2>What it shows</h2><ul><li><b>Page:</b> a reading view of a Brightspace page (title, text, headings, images, lists), with <b>Previous topic</b> and <b>Next topic</b> along the bottom, so a module can be read in order. Anything interactive opens in the web view.</li><li><b>Video:</b> a player card with the length, opening in the web view player with the session.</li><li><b>Link outside Brightspace:</b> says plainly that it leaves Dal and which site, and opens in the <b>phone\'s browser</b>, never inside the app.</li><li><b>Web view:</b> Brightspace itself inside the app: a close button, the address with a lock, reload, back and forward, a thin progress bar, and the line "Signed in with your Dal session". It uses the same sign-in as the app, so there is no second login.</li></ul>' +
+    '<h2>When the web view is used</h2><p>Quizzes (the real timer and rules), handing in an assignment, replying in a discussion, SCORM or embedded tools, and any page the reading view cannot draw. It is the one place the app shows Brightspace\'s own pages, so it is also where anything the app cannot do yet still works.</p>' +
+    '<h2>States</h2><p>Web view loading, <b>session ended</b> (a sign-in button that returns to the same place), offline, and could not load (with a way to try the web view instead).</p>' +
+    '<h2>Variants</h2><ul><li><b>A: pages in a reading view.</b> Nicer to read, works offline for pages already opened, but the app has to draw Brightspace\'s HTML.</li><li><b>B: pages in the web view too.</b> Exactly what Brightspace shows, far less to build, but it needs a connection and looks like a website.</li></ul>' +
+    '<h2>Rules</h2><ul><li>The web view only goes to Dal\'s Brightspace and the sign-in pages (decision 0010). Links to other sites open in the phone\'s browser.</li><li>Opening a topic here does not mark it complete in Brightspace. That is a write. "Mark as read" only changes the phone.</li></ul>' +
+    '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>The topic and its kind</td><td><code>content/toc</code> (<code>ActivityType</code>, <code>Url</code>)</td><td>Fields verified. The meaning of the activity numbers is still open.</td></tr><tr><td>A page\'s text</td><td>The topic\'s page content</td><td>Untested.</td></tr><tr><td>The web view</td><td>The WebView already used for sign-in, with the shared cookies</td><td>Sign-in verified. Other pages untested.</td></tr></table>' +
+    '<h2>Open questions</h2><ul><li>Variant A or B? (A is a lot more work.)</li><li>Should every external-looking link ask first, or only ones outside Dal?</li></ul>'
+});
 
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
