@@ -778,6 +778,11 @@ button.group-title .icon { width: 16px; height: 16px; }
 .fv-sheet { width: 100%; overflow-x: auto; background: #fff; color: #222; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .2); } .fv-sheet table { border-collapse: collapse; width: 100%; font-size: 12px; } .fv-sheet th, .fv-sheet td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; white-space: nowrap; } .fv-sheet th { background: #f0f0f0; color: #666; font-weight: 600; text-align: center; }
 .fv-img { width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; background: linear-gradient(135deg, #2a5d8f, #7fb2d6); position: relative; overflow: hidden; } .fv-img i { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .5); } .fv-img i:nth-child(1) { width: 40%; aspect-ratio: 1; left: 8%; top: 14%; } .fv-img i:nth-child(2) { width: 22%; aspect-ratio: 1; right: 12%; bottom: 18%; } .fv-img i:nth-child(3) { width: 12%; aspect-ratio: 1; right: 30%; top: 12%; }
 .fv-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; position: relative; display: grid; place-items: center; color: #fff; } .fv-play { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; background: rgba(0, 0, 0, .4); color: #fff; font-size: 20px; } .fv-scrub { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 4px; background: rgba(255, 255, 255, .3); border-radius: 2px; } .fv-scrub i { display: block; height: 100%; background: var(--accent); border-radius: 2px; } .fv-vt { position: absolute; left: 12px; right: 12px; bottom: 8px; display: flex; justify-content: space-between; font-size: 11px; }
+.fv-zoom { position: absolute; right: 12px; bottom: 68px; z-index: 3; display: flex; align-items: center; gap: 2px; background: rgba(30, 30, 30, .88); color: #fff; border-radius: 999px; padding: 3px 6px; font-size: var(--text-s); font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+.fv-zoom .mvb { background: transparent; color: #fff; font-size: 16px; }
+.fv-zoom .mvb:disabled { opacity: .35; }
+.fv-zoom span { min-width: 38px; text-align: center; }
+.mvb.lock.on { background: var(--accent); color: var(--accent-text); }
 .fv-foot { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--surface); border-top: 1px solid var(--line); flex: none; min-height: 52px; }
 .fv-track { flex: 1; height: 4px; background: var(--surface-2); border-radius: 2px; } .fv-track i { display: block; height: 100%; background: var(--accent-ink); border-radius: 2px; } .fv-count { font-size: var(--text-s); color: var(--muted); white-space: nowrap; } .fv-note { font-size: var(--text-s); color: var(--muted); }
 .fv-thumbs { flex: 1; display: flex; gap: 4px; justify-content: center; } .fv-th { width: 38px; height: 26px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); font-size: 11px; color: var(--muted); } .fv-th.on { border-color: var(--accent-ink); color: var(--text); font-weight: 700; }
@@ -861,7 +866,9 @@ button.group-title .icon { width: 16px; height: 16px; }
 {"id":"c-r8-39","at":"2026-12-01T17:00:00.000Z","screen":"InboxScreen","view":"interactive","state":"normal","variant":"A","data":{},"target":null,"text":"Lets have this be just a line banner like it is now, but just a thinner line with just Dal Announcements, with a \"new\" if there is something new","status":"done","reply":"Done. It is a thin one-line banner: \"Dal announcements\" with a New tag when something is new. Tapping it opens the Dal announcements, where the Student supports button now lives."},
 {"id":"c-r8-40","at":"2026-12-01T17:00:00.000Z","screen":"FeedbackModeScreen","view":"interactive","state":"intro","variant":"A","data":{},"target":null,"text":"These are weirdly spaced, and instead of Not Now lets just put an X in the top right, and just have write it myself and Start","status":"done","reply":"Done. The popup has an X in the top right, and only Write it myself (left) and Start (right), spaced evenly."},
 {"id":"c-r8-41","at":"2026-12-01T17:00:00.000Z","screen":"FeedbackModeScreen","view":"interactive","state":"intro","variant":"A","data":{},"target":null,"text":"One thing is that I dont really like the boxey, from left to right of the screen list elements, I feel they look old, and not great to look at, but I agree that most of those types of elements should look similar, so in the design system I want you to create some more options for these left to right box elements and different ways we could have them designed. I also think it would be fine to have specific designs for specific uses of these boxey elements, so bring those up too if you have ideas.","status":"done","reply":"Done. The design system has a new List rows section. First, six styles for the full-width rows (lines as now, inset lines, cards, soft tiles, accent edge, airy), with a switch that restyles every list in every screen so each can be judged in context. Then specific designs for specific uses, two or three each: a due item (check row, time block, course strip card), an announcement (row, message card, headline strip), a file (row, grid of tiles, chips), a grade (row, score ring, bar row), a course (banner card, compact row, poster tiles), a reminder (row, action card) and a discussion post (row, chat bubble). My suggestion is to try Cards or Inset lines in context first."},
-{"id":"c-r8-42","at":"2026-12-01T17:00:00.000Z","screen":"FeedbackModeScreen","view":"interactive","state":"pick","variant":"A","data":{},"target":null,"text":"it is okay to have this wrap","status":"done","reply":"Done. The floating pill now wraps onto a second line when the text is long."}
+{"id":"c-r8-42","at":"2026-12-01T17:00:00.000Z","screen":"FeedbackModeScreen","view":"interactive","state":"pick","variant":"A","data":{},"target":null,"text":"it is okay to have this wrap","status":"done","reply":"Done. The floating pill now wraps onto a second line when the text is long."},
+{"id":"c-r9-47","at":"2026-12-08T12:00:00.000Z","screen":"FileViewerScreen","view":"interactive","state":"pdf","variant":"A","data":{},"target":null,"text":"They should also be able to zoom into the documents, slides, images.","status":"done","reply":"Done. PDFs, slides, documents, spreadsheets and images all zoom. In the app it is pinch and double tap (back to fit), and a small control floating over the file shows the level with − and + and a fit button. The viewer has no touch, so those buttons stand in for the pinch. In a document, zoom changes the text size."},
+{"id":"c-r9-48","at":"2026-12-08T12:00:00.000Z","screen":"FileViewerScreen","view":"interactive","state":"pdf","variant":"A","data":{},"target":null,"text":"Lets put a lock icon to the left of this that locks the bars on the screen.","status":"done","reply":"Done. A lock sits at the left of the bottom bar. While it is on, tapping the file no longer hides the bars. It only appears in variant A, where the bars can hide."}
 ]</script>
 
 <script>
@@ -896,6 +903,7 @@ button.group-title .icon { width: 16px; height: 16px; }
   var ICON_LIBS = ["ionicons", "lucide", "material"];
   var iconLib = "ionicons";   // which icon library every screen draws with (chosen on the design system page)
   var ROW_STYLES = ["lines", "inset", "cards", "tiles", "accent", "airy"];
+  var offlineAll = false;   // "pretend offline": the root-level offline pill, drawn over every screen
   var rowStyle = "lines";   // how list rows look in every screen (chosen on the design system page)
   var appIconChoice = "half";    // which app icon concept is shown (chosen on the design system page)
   function byName(name) { if (name === "DesignSystem") { return systemScreen; } return screens.filter(function (s) { return s.name === name; })[0]; }
@@ -989,6 +997,8 @@ button.group-title .icon { width: 16px; height: 16px; }
       body.innerHTML = screen.render({ state: el.dataset.state, variant: el.dataset.variant, data: s.data, ui: s.ui });
       var now = body.querySelector(".content"); if (now) { now.scrollTop = top; }
       positionHolds(body);
+      // The connection check lives at the root of the app, so the pill is drawn once over whatever screen is showing.
+      if (offlineAll && !el.classList.contains("static")) { body.insertAdjacentHTML("beforeend", Design.ui.offlineNotice("B", { kind: "offline", minutes: 12, root: true })); }
     });
   }
   // The held row is lifted above a dimmed screen and its menu sits next to it (below, or above when there is no room).
@@ -1124,7 +1134,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     else { main = homeHtml(); }
     app.innerHTML =
       '<div class="topbar"><div class="crumbs">' + crumbsHtml() + '</div>' +
-      '<div class="row"><span>Theme</span><button class="seg" data-theme-set="system">System</button><button class="seg" data-theme-set="light">Light</button><button class="seg" data-theme-set="dark">Dark</button></div></div>' +
+      '<div class="row"><span>Connection</span><button class="seg" data-offline-toggle aria-pressed="' + offlineAll + '">Pretend offline</button><span>Theme</span><button class="seg" data-theme-set="system">System</button><button class="seg" data-theme-set="light">Light</button><button class="seg" data-theme-set="dark">Dark</button></div></div>' +
       '<div class="layout"><nav class="sidebar">' + sidebarHtml() + '</nav><main class="main">' + main + '</main></div>';
     applyTheme();
     refreshPhones();
@@ -1322,7 +1332,7 @@ button.group-title .icon { width: 16px; height: 16px; }
   // ---- events (one listener for each kind, using attributes)
   document.addEventListener("click", function (event) {
     var t = event.target;
-    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-row-style],[data-jump],[data-app-icon],[data-hold-preview],[data-press-preview]");
+    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-row-style],[data-offline-toggle],[data-offline-retry],[data-jump],[data-app-icon],[data-hold-preview],[data-press-preview]");
     if (!el) { return; }
     var screen = route.name ? byName(route.name) : null;
     if (el.hasAttribute("data-press-preview")) { pressPreview = !pressPreview; var yp = window.scrollY; renderRoute(); window.scrollTo(0, yp); return; }
@@ -1331,6 +1341,8 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (el.dataset.jump) { event.preventDefault(); var jumpTo = document.getElementById(el.dataset.jump); if (jumpTo) { jumpTo.scrollIntoView({ block: "start" }); } return; }
     if (el.dataset.iconLib) { setIconLib(el.dataset.iconLib); return; }
     if (el.dataset.rowStyle) { setRowStyle(el.dataset.rowStyle); return; }
+    if (el.hasAttribute("data-offline-toggle")) { offlineAll = !offlineAll; var yo = window.scrollY; renderRoute(); window.scrollTo(0, yo); return; }
+    if (el.hasAttribute("data-offline-retry")) { offlineAll = false; toast("Back online"); var yr = window.scrollY; renderRoute(); window.scrollTo(0, yr); return; }
     if (el.dataset.appIcon) { appIconChoice = el.dataset.appIcon; save(); var yy = window.scrollY; renderRoute(); window.scrollTo(0, yy); return; }
     if (el.dataset.act !== undefined) {
       var phone = el.closest("[data-phone]"); var sc = phone && byName(phone.dataset.screen);
@@ -1392,6 +1404,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     getIconLib: function () { return iconLib; },
     getAppIcon: function () { return appIconChoice; },
     getRowStyle: function () { return rowStyle; },
+    rootOffline: function () { return offlineAll; },
     saveState: function () { save(); },
     sessionOf: function (name) { var sc = byName(name); return sc ? session(sc) : null; },
     // Lets a screen that is a step-by-step flow move itself to another state (the panel's state buttons follow).
@@ -1484,16 +1497,19 @@ button.group-title .icon { width: 16px; height: 16px; }
     o = o || {}; var kind = o.kind || "offline", minutes = o.minutes === undefined ? 12 : o.minutes;
     var ic = kind === "restored" ? icon("check") : kind === "reconnecting" ? '<span class="spin">' + icon("refresh") + "</span>" : icon("offline");
     var title = kind === "restored" ? "Back online" : kind === "reconnecting" ? "Reconnecting…" : "Offline";
-    var retry = kind === "offline" && o.retry !== false ? '<button class="text-btn" data-set-state="normal">Retry</button>' : "";
+    var retry = kind === "offline" && o.retry !== false ? '<button class="text-btn" ' + (o.root ? "data-offline-retry" : 'data-set-state="normal"') + ">Retry</button>" : "";
     var cls = "offline " + (variant === "B" ? "pill" : variant === "C" ? "snack" : "strip") + (kind === "restored" ? " ok" : "");
     if (variant === "B") { return '<div class="' + cls + '">' + ic + "<span>" + title + (kind === "offline" ? " · saved " + ago(minutes) : "") + "</span>" + retry + "</div>"; }
     if (variant === "C") { return '<div class="' + cls + '">' + ic + '<span style="flex:1">' + (kind === "offline" ? "You're offline. Showing saved data." : title) + "</span>" + retry + "</div>"; }
     return '<div class="' + cls + '">' + ic + '<span class="grow"><b>' + title + "</b>" + (kind === "offline" ? " · showing saved data<small>Updated " + ago(minutes) + "</small>" : "") + "</span>" + retry + "</div>";
   }
   // What the screens use when they are in their Offline state. The style comes from the OfflineNotice component page.
+  // A screen's own "Offline" state stands in for the root-level pill (the floating pill, decision 0021). When the viewer is pretending to be
+  // offline, the root draws it, so the screen must not draw a second one.
   function offlineBar() {
+    if (Design.rootOffline && Design.rootOffline()) { return ""; }
     var s = Design.sessionOf("OfflineNotice");
-    return offlineNotice(s ? s.variant : "A", { kind: "offline", minutes: s ? s.data.minutes : 12, retry: s ? s.data.retry : true });
+    return offlineNotice("B", { kind: "offline", minutes: s ? s.data.minutes : 12, retry: s ? s.data.retry : true });
   }
   function switchHtml(on, act, arg, label) {
     return '<button class="switch" role="switch" aria-checked="' + (!!on) + '" aria-label="' + label + '" data-act="' + act + '" data-arg="' + arg + '"></button>';
@@ -1661,10 +1677,11 @@ Design.screen({
   },
   notes:
     '<h2>Purpose</h2><p>Replaces the black bar that was at the top of every screen. When the phone is offline, every screen shows what it saved last time and says so with this notice. It is shared, so the style chosen here is used by all screens in this viewer.</p>' +
+    '<h2>At the root of the app (decision 0021)</h2><p>The pill is <b>not drawn by each screen</b>. It sits once at the <b>root of the app</b>, above the navigator, and is driven by a <b>connectivity hook</b> that says whether the phone is online. When it says offline, the pill shows over whatever screen is open, on every screen including pushed ones and the file viewer, and goes away by itself when the connection returns. <b>Retry</b> checks again and refreshes the data. The viewer\'s <b>Pretend offline</b> switch (top right of the page) shows exactly this over every screen. A screen\'s own Offline state in this viewer is a stand-in for it.</p><h2>The hook</h2><ul><li><b>Offline means</b> the phone reports no connection, or Brightspace cannot be reached (a failed request), since both look the same to the person.</li><li><b>"Saved N min ago"</b> is when data was last fetched successfully, kept on the phone.</li><li>The phone\'s connection report needs a small library (Expo\'s <code>expo-network</code> or <code>@react-native-community/netinfo</code>), <b>not added yet</b>. Nothing is added without asking.</li></ul>' +
     '<h2>Variants</h2><ul><li><b>A: strip above the top bar.</b> A soft grey strip with a cloud icon, "Offline · showing saved data", and when it was last updated. Takes a little space, never covers content. The retry button sits on the right.</li><li><b>B: floating pill. Chosen by the owner, and it now has a Retry button you can press.</b> A small rounded chip under the top bar that floats over the content. Takes no space, but can cover the first row.</li><li><b>C: snackbar at the bottom.</b> A dark rounded message above the tab bar, the Android way. Familiar, but the dark colour is close to the old bar.</li></ul>' +
     '<h2>States</h2><ul><li><b>Offline</b>, <b>Reconnecting</b> (a spinner, no button) and <b>Back online</b> (a green tick, which would disappear after about two seconds). The screens in this viewer only show the Offline one.</li></ul>' +
     '<h2>Data</h2><p>"Updated N min ago" is the time the app last got data from Brightspace, kept on the phone (the query cache, later the local database). Offline is detected when a request fails, or by the phone reporting no connection (needs a small library, not decided).</p>' +
-    '<h2>Open questions</h2><ul><li>Which of A, B or C?</li><li>Should the notice also appear on pushed screens that work fully offline, like the settings pages? (Currently not.)</li><li>Tapping it could explain what offline means. Worth it?</li></ul>'
+    '<h2>Open questions</h2><ul><li>The pill (B) is the choice. A and C stay here for comparison.</li><li>It shows on every screen, including ones that work offline like the settings pages. Is that right, or should it hide on those?</li><li>Tapping it could explain what offline means. Worth it?</li></ul>'
 });
 
 /* ---- screens/ProfileScreen  (mirrors src/screens/ProfileScreen.tsx) ---- */
@@ -3803,31 +3820,31 @@ Design.screen({
       { id: "loading", label: "Downloading" }, { id: "big", label: "Big file on mobile data" }, { id: "offline", label: "Offline, not saved" }, { id: "unsupported", label: "Cannot show this kind" }, { id: "error", label: "Could not open" }],
     variants: [{ id: "A", label: "A: bars hide when you tap (immersive)" }, { id: "B", label: "B: bars always visible" }],
     controls: [{ id: "pages", label: "Pages or slides", type: "number", min: 1, max: 300, value: 24 }, { id: "saved", label: "Saved on the phone", type: "toggle", value: true }, { id: "longName", label: "Long file name", type: "toggle", value: false }],
-    ui: function () { return { page: 1, chrome: true, menu: false, sheet: null, size: 1, sheetTab: 0, playing: false }; },
+    ui: function () { return { page: 1, chrome: true, locked: false, zoom: 0, menu: false, sheet: null, sheetTab: 0, playing: false }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, f = FILES[st], total = d.pages, immersive = c.variant === "A";
       var name = f[0] + (d.longName ? " with a very long descriptive file name that keeps going" : ""), showBars = !immersive || ui.chrome || ["loading", "big", "offline", "unsupported", "error"].indexOf(st) !== -1;
-      var page = Math.min(ui.page, total), html = "";
+      var page = Math.min(ui.page, total), html = "", ZOOMS = [1, 1.5, 2, 3], zs = ui.zoom > 0 ? ' style="zoom:' + ZOOMS[ui.zoom] + '"' : "";
       html += showBars ? A.topBar({ kind: "pushed", title: name, back: "CourseFilesScreen", action: A.moreBtn("Options") }) : "";
       var body = "", footer = "";
       var bodyClick = immersive ? ' data-act="chrome"' : "";
       if (st === "pdf") {
-        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-doc"><div class="fv-h">' + (page === 1 ? "Lecture 6: Sampling" : "Section " + page) + "</div>" + lines(9) + '<div class="fv-fig"></div>' + lines(6) + '<div class="fv-pn">' + page + "</div></div></div>";
+        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-doc"' + zs + '><div class="fv-h">' + (page === 1 ? "Lecture 6: Sampling" : "Section " + page) + "</div>" + lines(9) + '<div class="fv-fig"></div>' + lines(6) + '<div class="fv-pn">' + page + "</div></div></div>";
         footer = '<div class="fv-foot"><button class="mvb" data-act="prev"' + (page === 1 ? " disabled" : "") + ' aria-label="Previous page">' + A.icon("back") + '</button><div class="fv-track"><i style="width:' + (100 * page / total) + '%"></i></div><span class="fv-count">' + page + " / " + total + '</span><button class="mvb" data-act="next"' + (page === total ? " disabled" : "") + ' aria-label="Next page">' + A.icon("forward") + '</button><button class="mvb" data-act="toast" data-arg="Would search inside the file (not designed yet)" aria-label="Search">' + A.icon("search") + "</button></div>";
       } else if (st === "slides") {
-        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-slide"><b>' + (page === 1 ? "Sampling methods" : "Slide " + page) + "</b><ul><li>Why we sample</li><li>Random and stratified</li><li>Bias to watch for</li></ul></div></div>";
+        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-slide"' + zs + '><b>' + (page === 1 ? "Sampling methods" : "Slide " + page) + "</b><ul><li>Why we sample</li><li>Random and stratified</li><li>Bias to watch for</li></ul></div></div>";
         footer = '<div class="fv-foot"><button class="mvb" data-act="prev"' + (page === 1 ? " disabled" : "") + ' aria-label="Previous slide">' + A.icon("back") + '</button><div class="fv-thumbs">' + [0, 1, 2, 3, 4].map(function (k) { var n = Math.max(1, Math.min(total - 4, page - 1)) + k; return '<button class="fv-th' + (n === page ? " on" : "") + '" data-act="go" data-arg="' + n + '">' + n + "</button>"; }).join("") + '</div><span class="fv-count">' + page + " / " + total + '</span><button class="mvb" data-act="next"' + (page === total ? " disabled" : "") + ' aria-label="Next slide">' + A.icon("forward") + "</button></div>";
       } else if (st === "doc") {
-        body = '<div class="fv-stage reading"' + bodyClick + '><div class="fv-read" style="font-size:' + (14 * [0.9, 1, 1.15, 1.3][ui.size]) + 'px"><h2>Lab 2: Collecting the data</h2>' + lines(4) + "<h3>What to hand in</h3><ul><li>The data sheet</li><li>A short written summary</li></ul>" + lines(5) + "</div></div>";
-        footer = '<div class="fv-foot"><span class="fv-note">Reading view. Some formatting is simplified.</span><button class="mvb" data-act="size" data-arg="-1" aria-label="Smaller text">A−</button><button class="mvb" data-act="size" data-arg="1" aria-label="Larger text">A+</button></div>';
+        body = '<div class="fv-stage reading"' + bodyClick + '><div class="fv-read"' + zs + '><h2>Lab 2: Collecting the data</h2>' + lines(4) + "<h3>What to hand in</h3><ul><li>The data sheet</li><li>A short written summary</li></ul>" + lines(5) + "</div></div>";
+        footer = '<div class="fv-foot"><span class="fv-note">Reading view. Some formatting is simplified. Zoom changes the text size.</span></div>';
       } else if (st === "sheet") {
         var cols = ["A", "B", "C", "D", "E"], rows = "";
         for (var r = 0; r < 9; r++) { rows += "<tr><th>" + (r + 1) + "</th>" + cols.map(function (cc, k) { return r === 0 ? "<td><b>" + ["Group", "Size", "Mean", "SD", "Notes"][k] + "</b></td>" : "<td>" + (k === 0 ? "G" + r : k === 4 ? "" : (r * 7 + k * 3) % 50 + 10) + "</td>"; }).join("") + "</tr>"; }
-        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-sheet"><table><tr><th></th>' + cols.map(function (cc) { return "<th>" + cc + "</th>"; }).join("") + "</tr>" + rows + "</table></div></div>";
+        body = '<div class="fv-stage"' + bodyClick + '><div class="fv-sheet"' + zs + '><table><tr><th></th>' + cols.map(function (cc) { return "<th>" + cc + "</th>"; }).join("") + "</tr>" + rows + "</table></div></div>";
         footer = '<div class="fv-foot">' + ["Sheet 1", "Sheet 2"].map(function (t, k) { return '<button class="fv-tab' + (ui.sheetTab === k ? " on" : "") + '" data-act="tab" data-arg="' + k + '">' + t + "</button>"; }).join("") + '<span class="fv-note" style="margin-left:auto">Read only</span></div>';
       } else if (st === "image") {
-        body = '<div class="fv-stage dark"' + bodyClick + '><div class="fv-img"><i></i><i></i><i></i></div></div>';
-        footer = '<div class="fv-foot"><span class="fv-note">Pinch to zoom, double tap to fit</span></div>';
+        body = '<div class="fv-stage dark"' + bodyClick + '><div class="fv-img"' + zs + '><i></i><i></i><i></i></div></div>';
+        footer = '<div class="fv-foot"><span class="fv-note">Pinch or double tap to zoom</span></div>';
       } else if (st === "video") {
         body = '<div class="fv-stage dark"' + bodyClick + '><div class="fv-video"><button class="fv-play" data-act="play" aria-label="Play">' + (ui.playing ? "❚❚" : "▶") + '</button><div class="fv-scrub"><i style="width:' + (ui.playing ? 34 : 9) + '%"></i></div><div class="fv-vt"><span>' + (ui.playing ? "16:42" : "04:12") + "</span><span>48:10</span></div></div></div>";
         footer = '<div class="fv-foot"><span class="fv-note">' + (d.saved ? "Saved on this phone" : "Streams from Brightspace · 48 MB") + '</span><button class="seg" data-act="toast" data-arg="Would change the speed">1×</button><button class="seg" data-act="toast" data-arg="Would turn captions on">CC</button></div>';
@@ -3842,23 +3859,30 @@ Design.screen({
       } else {
         body = '<div class="fv-stage">' + msg("info", "Could not open this file", "It may have been removed, or Brightspace did not answer. Your other files are fine.", '<button class="primary-btn" data-act="toast" data-arg="Would try again">Try again</button>') + "</div>";
       }
+      // The lock keeps the bars on the screen, so a tap on the file no longer hides them (variant A only).
+      if (immersive && footer) { footer = footer.replace('<div class="fv-foot">', '<div class="fv-foot"><button class="mvb lock' + (ui.locked ? " on" : "") + '" data-act="lock" aria-pressed="' + ui.locked + '" aria-label="' + (ui.locked ? "Unlock the bars" : "Keep the bars on the screen") + '">' + A.icon("lock") + "</button>"); }
       html += body + (showBars ? footer : "");
+      if (showBars && ["pdf", "slides", "doc", "sheet", "image"].indexOf(st) !== -1) {
+        html += '<div class="fv-zoom"><button class="mvb" data-act="zoomOut"' + (ui.zoom === 0 ? " disabled" : "") + ' aria-label="Zoom out">−</button><span>' + Math.round(ZOOMS[ui.zoom] * 100) + '%</span><button class="mvb" data-act="zoomIn"' + (ui.zoom === ZOOMS.length - 1 ? " disabled" : "") + ' aria-label="Zoom in">+</button><button class="mvb" data-act="zoomFit"' + (ui.zoom === 0 ? " disabled" : "") + ' aria-label="Fit to the screen">⤢</button></div>';
+      }
       if (ui.menu) { html += A.menu([{ label: d.saved ? "Remove from this phone" : "Save to this phone", act: "toast", arg: d.saved ? "Would remove the download" : "Would save the file", icon: "forward" }, { label: "Share", act: "toast", arg: "Would share the file with another app", icon: "external" }, { label: "Open in another app", act: "toast", arg: "Would open the file in another app", icon: "external" }, { label: "Details", act: "details", icon: "info" }, { label: "Open in browser", act: "toast", arg: "Would open the file in the phone's browser", icon: "external" }]); }
       if (ui.sheet === "details") { html += A.sheet("Details", '<div class="p-row"><span class="p-label">Name</span><span class="p-val">' + Design.esc(name) + '</span></div><div class="p-row"><span class="p-label">Kind</span><span class="p-val">' + f[2] + '</span></div><div class="p-row"><span class="p-label">Size</span><span class="p-val">3.1 MB</span></div><div class="p-row"><span class="p-label">Course</span><span class="p-val">SMPL 3101</span></div><div class="p-row"><span class="p-label">Added</span><span class="p-val">Nov 28</span></div><div class="p-row"><span class="p-label">Stored</span><span class="p-val">' + (d.saved ? "In the app only" : "Not on this phone") + "</span></div>"); }
       return html;
     },
     act: function (a, el, c) {
       var ui = c.ui, id = el.dataset.arg, total = c.data.pages;
-      if (a === "chrome") { ui.chrome = !ui.chrome; }
+      if (a === "chrome") { if (!ui.locked) { ui.chrome = !ui.chrome; } }
+      else if (a === "lock") { ui.locked = !ui.locked; ui.chrome = true; }
+      else if (a === "zoomIn") { ui.zoom = Math.min(3, ui.zoom + 1); } else if (a === "zoomOut") { ui.zoom = Math.max(0, ui.zoom - 1); } else if (a === "zoomFit") { ui.zoom = 0; }
       else if (a === "next") { ui.page = Math.min(total, ui.page + 1); } else if (a === "prev") { ui.page = Math.max(1, ui.page - 1); } else if (a === "go") { ui.page = parseInt(id, 10); }
-      else if (a === "size") { ui.size = Math.max(0, Math.min(3, ui.size + parseInt(id, 10))); } else if (a === "tab") { ui.sheetTab = parseInt(id, 10); } else if (a === "play") { ui.playing = !ui.playing; }
+      else if (a === "tab") { ui.sheetTab = parseInt(id, 10); } else if (a === "play") { ui.playing = !ui.playing; }
       else if (a === "menu") { ui.menu = !ui.menu; } else if (a === "closeMenu") { ui.menu = false; } else if (a === "details") { ui.menu = false; ui.sheet = "details"; } else if (a === "closeSheet") { ui.sheet = null; }
       else if (a === "toast") { ui.menu = false; c.toast(id); }
     },
     notes:
       '<h2>Purpose</h2><p>Open a course file <b>inside the app</b>, the way the "view in the app only" choice in Profile, Downloads promises (decision 0020). It is reached from the Files tab, a content topic, an assignment, an announcement, or a discussion.</p>' +
       '<h2>What it shows, by kind</h2><ul><li><b>PDF:</b> pages with a page counter, a progress bar, previous and next, and search.</li><li><b>Slides:</b> one slide at a time, with a strip of numbered thumbnails.</li><li><b>Document:</b> a <b>reading view</b> (Word files are simplified into plain text with headings and lists) with a text size control. Opening the original needs another app.</li><li><b>Spreadsheet:</b> a grid with column letters and row numbers, sheet tabs, read only.</li><li><b>Image:</b> full screen, pinch to zoom.</li><li><b>Video:</b> a player with a progress bar, speed and captions. It streams from Brightspace, or plays from the phone if saved.</li></ul>' +
-      '<h2>States</h2><ul><li><b>Downloading</b> with a ring and the size, and a Cancel.</li><li><b>Big file on mobile data</b> asks first, and says where to change it (the Wi-Fi only setting in Downloads).</li><li><b>Offline and not saved</b>, <b>cannot show this kind</b> (with Open in another app) and <b>could not open</b>.</li></ul>' +
+      '<h2>Zoom</h2><p>PDFs, slides, documents, spreadsheets and images all zoom. In the app it is <b>pinch</b> and <b>double tap</b> (back to fit), with the file panning when it is bigger than the screen. A small control floating over the file shows the level (100, 150, 200, 300%) with − and +, and a button to <b>fit</b> it to the screen again. For documents, zoom changes the text size and the lines wrap again. The viewer has no touch, so the buttons stand in for the pinch.</p><h2>Lock the bars</h2><p>In variant A the bars hide when you tap the file. The <b>lock</b> at the left of the bottom bar keeps them on the screen: while it is on, tapping the file does not hide them.</p><h2>States</h2><ul><li><b>Downloading</b> with a ring and the size, and a Cancel.</li><li><b>Big file on mobile data</b> asks first, and says where to change it (the Wi-Fi only setting in Downloads).</li><li><b>Offline and not saved</b>, <b>cannot show this kind</b> (with Open in another app) and <b>could not open</b>.</li></ul>' +
       '<h2>Variants</h2><ul><li><b>A: bars hide when you tap</b> (immersive). The file fills the screen, and a tap brings the top bar and controls back.</li><li><b>B: bars always visible.</b> Simpler, and less room for the file.</li></ul>' +
       '<h2>The ⋯ menu</h2><p>Save to or remove from the phone, <b>Share</b> (this hands the file to another app, so it leaves NoPulse), Open in another app, <b>Details</b> (name, kind, size, course, added, where it is stored) and Open in browser.</p>' +
       '<h2>What it would take</h2><ul><li>PDFs and images need a viewer component. <b>Slides, Word and Excel files cannot be drawn by Android on its own</b>, so they would be converted to something simpler first (text for documents, a grid for spreadsheets, images or text for slides), or handed to another app. Which route, and whether any new package is needed, is a decision to make before building (nothing is added without asking).</li><li>Files are fetched with the same session and kept in the app\'s own storage ("in the app only") or the Downloads folder.</li></ul>' +

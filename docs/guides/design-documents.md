@@ -24,6 +24,7 @@ file). It is a design viewer, not the app. A screen design is kept as reference 
     items, mostly one kind, very long titles) can be looked at. "Reset data" restores the defaults.
 - **All states** shows every state of the screen side by side on one page, for the variant chosen in the
   panel (switch variants with the panel buttons, so only one variant is shown at a time).
+- **Pretend offline** (top right) shows the root-level offline pill over every screen (decision 0021).
 - **Theme** (System, Light, Dark), the state, variant and data values are kept while moving between views and
   across reloads (when the browser allows storing them). Back and forward work between views.
 - Tapping inside the phone works (filters, rows, buttons). Where a button would open another screen, it
