@@ -12,6 +12,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import SettingsRow from '../components/SettingsRow';
 import { ProfileSkeleton } from '../components/Skeletons';
 import TopBar from '../components/TopBar';
+import FakeDataBanner from '../components/FakeDataBanner';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';
@@ -58,6 +59,7 @@ export default function ProfileScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="pushed" title="Profile" />
+      <FakeDataBanner what="THE SETTINGS BELOW THE NAME" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
       <ScrollView style={{ backgroundColor: colors.background }}>{renderContent()}</ScrollView>
       <ConfirmDialog

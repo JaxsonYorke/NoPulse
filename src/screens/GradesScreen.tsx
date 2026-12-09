@@ -13,6 +13,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import { GradeCourseSkeleton } from '../components/Skeletons';
 import TextButton from '../components/TextButton';
 import TopBar from '../components/TopBar';
+import FakeDataBanner from '../components/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useGradesData } from '../hooks/useGradesData';
 import { useTheme } from '../hooks/useTheme';
@@ -98,6 +99,7 @@ export default function GradesScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Grades" />
+      <FakeDataBanner what="THESE GRADES" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
       <ChipBar trailing={<IconButton label="Options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />

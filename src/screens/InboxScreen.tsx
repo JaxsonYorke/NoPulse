@@ -11,6 +11,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import { AnnouncementRowSkeleton, SkeletonGroupTitle } from '../components/Skeletons';
 import TextButton from '../components/TextButton';
 import TopBar from '../components/TopBar';
+import FakeDataBanner from '../components/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useInboxData } from '../hooks/useInboxData';
 import { useRowNotes } from '../hooks/useRowNotes';
@@ -124,6 +125,7 @@ export default function InboxScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Inbox" />
+      <FakeDataBanner what="THESE MESSAGES" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
       <ChipBar trailing={<TextButton small label="Mark all read" onPress={markAllRead} />}>
         {filters.map((item) => (

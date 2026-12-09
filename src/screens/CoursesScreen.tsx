@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import CenteredMessage from '../components/CenteredMessage';
 import { Chip, ChipBar } from '../components/Chip';
@@ -25,7 +25,7 @@ type CourseSort = 'name' | 'due';
 export default function CoursesScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { status, minutesSinceUpdate, courses } = useCoursesData();
+  const { status, minutesSinceUpdate, courses, refresh, isRefreshing } = useCoursesData();
   const { getHue } = useCourseColours();
   const [showPast, setShowPast] = useState(false);
   // Cards or compact list is a setting in the ⋯ menu (decision 0013). It should be remembered on the phone later.
@@ -65,7 +65,7 @@ export default function CoursesScreen() {
         : [0, 1, 2, 3, 4, 5, 6, 7].map((index) => <CourseRowSkeleton key={index} index={index} />);
     }
     if (status === 'error') {
-      return <CenteredMessage title="Could not load your courses" message="Brightspace did not answer. Your saved data is still safe." buttonLabel="Try again" onButtonPress={() => undefined} />;
+      return <CenteredMessage title="Could not load your courses" message="Brightspace did not answer. Your saved data is still safe." buttonLabel="Try again" onButtonPress={refresh} />;
     }
     if (shownCourses.length === 0) {
       return showPast ? (
@@ -88,12 +88,16 @@ export default function CoursesScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Courses" />
-      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
+      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
       <ChipBar trailing={<IconButton label="View options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
         <Chip label={`Current ${currentCourses.length}`} selected={!showPast} onPress={() => setShowPast(false)} />
         <Chip label={`Past ${pastCourses.length}`} selected={showPast} onPress={() => setShowPast(true)} />
       </ChipBar>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
+      >
         {renderContent()}
       </ScrollView>
       <PopupMenu

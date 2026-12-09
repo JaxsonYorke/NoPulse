@@ -14,6 +14,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import { NotificationRowSkeleton } from '../components/Skeletons';
 import TextButton from '../components/TextButton';
 import TopBar from '../components/TopBar';
+import FakeDataBanner from '../components/FakeDataBanner';
 import { useNotificationsData } from '../hooks/useNotificationsData';
 import { useRowNotes } from '../hooks/useRowNotes';
 import { useTheme } from '../hooks/useTheme';
@@ -119,6 +120,7 @@ export default function NotificationsScreen() {
           ) : undefined
         }
       />
+      <FakeDataBanner what="THESE NOTIFICATIONS" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
       {isLive || status === 'loading' ? (
         <ChipBar>

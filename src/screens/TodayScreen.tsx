@@ -14,6 +14,7 @@ import SegmentedControl from '../components/SegmentedControl';
 import { SkeletonGroupTitle, TodayRowSkeleton } from '../components/Skeletons';
 import TimelineView from '../components/TimelineView';
 import TopBar from '../components/TopBar';
+import FakeDataBanner from '../components/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useRowNotes } from '../hooks/useRowNotes';
 import { useTheme } from '../hooks/useTheme';
@@ -161,6 +162,7 @@ export default function TodayScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Today" />
+      <FakeDataBanner what="THE TASK LIST" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
       <View style={[styles.dateLine, { backgroundColor: colors.surface }]}>
         <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatLongDate(today)}</Text>
