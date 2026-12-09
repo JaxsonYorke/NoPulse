@@ -813,6 +813,7 @@ button.group-title .icon { width: 16px; height: 16px; }
 .sn-empty { text-align: center; padding: 40px 0; opacity: .8; } .sn-empty small { display: block; margin-top: 6px; opacity: .8; }
 .sn-banner { padding: 8px 12px; } .sn-banner .sn-card { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); } .sn-dim { flex: 1; filter: brightness(.7); }
 .sn-card.ios { border-radius: 22px; background: rgba(245, 245, 247, .92); color: #1d1d1f; border: 0; padding: 12px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .15); } .sn-card.ios .sn-text, .sn-card.ios .sn-time { color: #555; } .sn-ihead { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .05em; color: #666; } .sn-ihead .appicon { border-radius: 5px; } .sn-iapp { flex: 1; } .sn-iacts { display: flex; gap: 8px; margin-top: 8px; } .sn-iacts button { flex: 1; border: 0; background: rgba(120, 120, 128, .16); border-radius: 12px; padding: 8px; font-weight: 600; font-size: 13px; color: #1d1d1f; } .ios-stage { background: linear-gradient(160deg, #6b7a99, #3a4a63); }
+.rf-pullind { display: grid; place-items: center; height: 40px; color: var(--accent-ink); font-size: 20px; } .rf-pullind.ready { color: var(--grade); } .rf-spin { display: grid; place-items: center; width: 34px; height: 34px; margin: 6px auto 2px; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); color: var(--accent-ink); font-size: 18px; }
 .rf-line { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 12px; font-size: 12px; color: var(--muted); } .rf-line.failed { color: var(--due); font-weight: 600; } .rf-btn { border: 0; background: none; color: var(--accent-ink); font-size: 16px; line-height: 1; padding: 2px 6px; }
 .er-icon { color: var(--muted); } .er-code { font: 12px/1 ui-monospace, Menlo, monospace; background: var(--surface-2); border-radius: 6px; padding: 4px 8px; color: var(--muted); } .er-details { text-align: left; width: 100%; } .er-details pre { margin: 6px 0 0; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; } .er-card { margin: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 20px 16px; display: grid; gap: 10px; justify-items: center; text-align: center; } .er-card h2, .er-page h2 { margin: 0; font-size: var(--text-l); } .er-card p, .er-page p { margin: 0; color: var(--muted); line-height: 1.5; font-size: var(--text-m); }
 .sn-anatomy { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 20px; align-items: start; margin: 8px 0 16px; } .sn-legend { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: var(--text-m); }
@@ -934,9 +935,11 @@ button.group-title .icon { width: 16px; height: 16px; }
   // Freshness: every list says when it was last updated, and can be refreshed with a pull down or the button.
   var fresh = { minutes: 12, state: "idle" };   // state: idle, refreshing, failed
   var REFRESHABLE = ["TodayScreen", "CoursesScreen", "GradesScreen", "InboxScreen", "NotificationsScreen", "CourseScreen", "CourseContentScreen", "CourseWorkScreen", "CourseDiscussionsScreen", "CourseFilesScreen", "CourseNewsScreen", "CourseGradesScreen"];
+  // Nothing is shown while idle. Only a spinner while refreshing, and a short message if it fails.
   function refreshStrip() {
-    var txt = fresh.state === "refreshing" ? "Refreshing…" : fresh.state === "failed" ? "Could not refresh · showing saved data" : fresh.minutes === 0 ? "Updated just now" : "Updated " + fresh.minutes + " min ago";
-    return '<div class="rf-line ' + fresh.state + '"><span class="rf-text">' + txt + '</span><button class="rf-btn" data-refresh aria-label="Refresh">' + (fresh.state === "refreshing" ? '<span class="spin">↻</span>' : "↻") + "</button></div>";
+    if (fresh.state === "refreshing") { return '<div class="rf-spin"><span class="spin">↻</span></div>'; }
+    if (fresh.state === "failed") { return '<div class="rf-line failed"><span class="rf-text">Couldn\'t refresh · showing saved data</span></div>'; }
+    return "";
   }
   function doRefresh() {
     if (fresh.state === "refreshing") { return; }
@@ -1041,7 +1044,7 @@ button.group-title .icon { width: 16px; height: 16px; }
       var now = body.querySelector(".content"); if (now) { now.scrollTop = top; }
       positionHolds(body);
       // The connection check lives at the root of the app, so the pill is drawn once over whatever screen is showing.
-      if (REFRESHABLE.indexOf(el.dataset.screen) !== -1 && !el.classList.contains("static") && ["normal", "offline", "empty"].indexOf(el.dataset.state) !== -1) { var rc = body.querySelector(".content"); if (rc) { rc.insertAdjacentHTML("afterbegin", refreshStrip()); } }
+      if (REFRESHABLE.indexOf(el.dataset.screen) !== -1 && !el.classList.contains("static") && ["normal", "offline", "empty"].indexOf(el.dataset.state) !== -1) { var rc = body.querySelector(".content"), strip = refreshStrip(); if (rc && strip) { rc.insertAdjacentHTML("afterbegin", strip); } }
       if (offlineAll && !el.classList.contains("static")) { body.insertAdjacentHTML("beforeend", Design.ui.offlineNotice("B", { kind: "offline", minutes: 12, root: true })); }
     });
   }
@@ -1359,8 +1362,12 @@ button.group-title .icon { width: 16px; height: 16px; }
   });
   document.addEventListener("pointermove", function (event) {
     if (!pullFrom || fresh.state !== "idle") { return; }
-    var dy = event.clientY - pullFrom.y, t = pullFrom.cnt.querySelector(".rf-text");
-    if (t && dy > 24) { pullShown = true; t.textContent = dy > 80 ? "Release to refresh" : "Pull to refresh"; }
+    var dy = event.clientY - pullFrom.y;
+    if (dy > 24) {
+      pullShown = true; var ind = pullFrom.cnt.querySelector(".rf-pullind");
+      if (!ind) { pullFrom.cnt.insertAdjacentHTML("afterbegin", '<div class="rf-pullind"><span>↻</span></div>'); ind = pullFrom.cnt.querySelector(".rf-pullind"); }
+      ind.style.opacity = Math.min(1, dy / 80); ind.firstChild.style.transform = "rotate(" + Math.round(dy * 3) + "deg)"; ind.classList.toggle("ready", dy > 80);
+    }
   });
   ["pointerup", "pointercancel"].forEach(function (name) {
     document.addEventListener(name, function (event) {
@@ -4581,11 +4588,10 @@ Design.screen({
   }
 
   function freshnessSection() {
-    var strips = [["Idle", "Updated 12 min ago", ""], ["Pulling", "Pull to refresh", ""], ["Ready to release", "Release to refresh", ""], ["Refreshing", "Refreshing…", "refreshing"], ["Just updated", "Updated just now", ""], ["Could not refresh", "Could not refresh · showing saved data", "failed"]];
-    var out = '<p class="note">Every list says how fresh it is, and can be refreshed. In the viewer, <b>drag the top of any list down</b>, or press the arrow, to see it. With <b>Pretend offline</b> on, the refresh fails.</p><div class="ro-alts">';
-    strips.forEach(function (x) { out += '<div class="ro-alt" data-label="Freshness: ' + x[0] + '"><h4>' + x[0] + '</h4><div class="ro-stage"><div class="rf-line ' + x[2] + '"><span class="rf-text">' + x[1] + '</span><button class="rf-btn" tabindex="-1">' + (x[2] === "refreshing" ? '<span class="spin">↻</span>' : "↻") + "</button></div></div></div>"; });
-    out += "</div><h3>Rules</h3><ul><li><b>\"Updated\"</b> is the last time this screen's data was fetched successfully from Brightspace, not the time the phone last tried.</li><li>Opening the app and pulling down both check at once. A background check runs every 30 minutes by default, and the owner can change that in Notification settings.</li><li>A refresh that fails keeps the saved data on the screen and says so for a few seconds. The root-level offline pill appears too if the phone is offline.</li><li>A pull is cheap for the person and for Brightspace: it only asks for what changed, and never more than once every few seconds.</li><li>No list ever empties itself while refreshing.</li></ul><h3>Open decisions</h3><ul><li>Should the strip always show, or only when the data is older than a few minutes?</li><li>Should each screen show its own time, or one time for the whole app?</li></ul>";
-    return out;
+    var items = [["Pulling", '<div class="rf-pullind" style="position:static;opacity:.7"><span style="transform:rotate(120deg)">↻</span></div>'], ["Ready to release", '<div class="rf-pullind ready" style="position:static"><span style="transform:rotate(300deg)">↻</span></div>'], ["Refreshing", '<div class="rf-spin" style="position:static;margin:4px auto"><span class="spin">↻</span></div>'], ["Could not refresh", '<div class="rf-line failed"><span class="rf-text">Couldn\'t refresh · showing saved data</span></div>']];
+    var out = '<p class="note">Pull down on any list to check for new things. Nothing is shown when the list is at rest: there is no "updated" line. In the viewer, <b>drag the top of any list down</b> to see it. With <b>Pretend offline</b> on, the refresh fails.</p><div class="ro-alts">';
+    items.forEach(function (x) { out += '<div class="ro-alt" data-label="Refresh: ' + x[0] + '"><h4>' + x[0] + '</h4><div class="ro-stage" style="min-height:56px;display:grid;place-items:center">' + x[1] + "</div></div>"; });
+    return out + "</div><h3>Rules</h3><ul><li>A <b>spinner</b> follows the finger while pulling, turns solid when it is far enough to let go, and spins while the app asks Brightspace. Then it goes, and the list is simply up to date.</li><li>A refresh that fails keeps the saved data and says so for a few seconds. The offline pill appears too if the phone is offline.</li><li>The app also checks when it opens, and in the background at the rate chosen in Notification settings.</li><li>Where the time of the last update shows: the offline pill (\"saved 12 min ago\") and Your data. Not on every list.</li><li>A pull is cheap for Brightspace: it asks only for what changed, and never more than once every few seconds. No list empties itself while refreshing.</li></ul>";
   }
 
   // ---- list rows: six ways every row in the app could be drawn, and specific designs for specific uses

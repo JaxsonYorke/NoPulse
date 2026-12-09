@@ -138,7 +138,7 @@ All are drafts for the owner to react to.
 - **File and topic viewers** (`screens/course/`): `FileViewerScreen` opens files in the app (PDF, slides, document, spreadsheet, image, video)
   and `TopicViewerScreen` opens pages, videos, outside links and the web view fallback (decision 0020).
 - **Your data** (`YourDataScreen`, from Profile): what is stored, backup to a file, restore, clean up and delete (decision 0022).
-- **Refresh, instructors, optional tabs, error help** (decision 0025): every list has an "Updated" line and pull to refresh, the course page
+- **Refresh, instructors, optional tabs, error help** (decision 0025): every list can be pulled down to refresh (no "updated" line), the course page
   has an Instructors widget with an email link, Attendance, Progress, Bookmarks and Completion are optional course tabs (+ Tab), and
   `ErrorScreen` has Copy details.
 - **Notifications** (decision 0023): the design system page has a Notifications section (anatomy, the nine kinds, grouping, lock screen
