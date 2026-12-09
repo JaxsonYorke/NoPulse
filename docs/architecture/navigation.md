@@ -32,6 +32,11 @@ flowchart LR
 - Screens currently show fake data from `src/utils/fakeData.ts` through one hook per screen (`useTodayData` and so
   on in `src/hooks/`). Replace the hook, then delete the matching fake function.
 
+- The course pages live in a sub-folder, `src/screens/course/` (the viewer mirrors it as `screens/course/`): `CourseScreen` is the course home
+  and its tabs open `CourseContentScreen`, `CourseWorkScreen`, `CourseDiscussionsScreen`, `CourseFilesScreen`, `CourseNewsScreen` and
+  `CourseGradesScreen`. Detail pages in the same folder: `AssignmentDetailScreen`, `QuizDetailScreen`, `DiscussionTopicScreen`, `AnnouncementScreen`. The tabs share one header and tab strip (a component), and each tab can be moved or hidden by the owner (decision 0014). The existing
+  `src/screens/CourseScreen.tsx` stub moves into that folder when the course home is built.
+
 - The web view opens pages the app does not support yet (quizzes, discussions, dropbox).
   It reuses the existing login, so the phone browser is never needed.
 - `Login` exists only when no session is found. `Main` and `Course` exist only when signed in. The

@@ -1,0 +1,29 @@
+name: Something is broken
+description: Something in NoPulse crashes, shows wrong information, or does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling me. **This page is public.** Please do not include your name, your grades, your course names, or screenshots of Brightspace.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong? Which screen were you on?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in Profile, About. The app can fill this in for you.
+  - type: input
+    id: android-version
+    attributes:
+      label: Android version and phone
+      description: For example Android 15, Samsung. The app can fill this in for you.

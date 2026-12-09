@@ -32,6 +32,10 @@ Item 1 worked on the owner's Samsung on 2026-11-30. Still to record: how long th
 ## Phase 4: Widgets (Android)
 Home screen widgets, likely with a small Kotlin piece.
 
+## To test early: session lifetime
+How long a Dal session lasts idle, whether a tiny check about every 15 minutes keeps it alive, and whether Android runs the checks on time.
+The plan is in decision 0024. It shapes the notifications (decision 0023), so it comes before building them.
+
 ## Later ideas (not scheduled)
 - **Check the grade weights.** Brightspace gives a weight for every grade item, but it is not yet confirmed that they match
   the syllabus. Compare a few by hand before the Grades screen is trusted for standing.

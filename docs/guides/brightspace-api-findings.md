@@ -60,3 +60,34 @@ minor extra, not the foundation. If it is ever turned on, treat the feed URL lik
 - Whether Microsoft sign-in with MFA works inside a WebView at Dal.
 - How long a session lasts, and when MFA is asked again.
 - Any `POST` or other write, and whether those need an XSRF token. Not tested on purpose (read-only rule).
+
+## Third round, 2026-12-01 (a read-only gap check)
+Read-only again: only `GET` requests and page loads, a few per course, spaced out. Only field names, counts and statuses were recorded.
+No course names, ids, titles, grades or people.
+
+What every course has in its navigation bar: Content, Discussions, Assignments, Quizzes, Grades, Calendar, Class Progress, Attendance, a
+course-evaluation link (an external link), and sometimes Announcements and extra links the instructor added (placement results, pay
+information, schedules). The home page also has institution-wide announcements ("Brightspace News"), a Student Supports widget and
+surveys. The course home shows Announcements and an Updates widget.
+
+| Call | Result |
+|---|---|
+| `le/1.100/{id}/content/toc` | 200. Each topic has **`Unread`**, `Bookmarked`, `IsLocked`, `IsHidden`, `StartDateTime`, `EndDateTime`, `CompletionType`, `ActivityType` (values seen: 1, 2, 4), `Url`, `ToolId`, `GradeItemId`, `LastModifiedDate`. `TopicType` was missing (every topic had `ActivityType` instead). One course had 160 topics. |
+| `le/1.100/{id}/content/root/` | 200. Modules with `Structure`, `ModuleDueDate`, `ModuleStartDate`, `ModuleEndDate`, `IsLocked`, `IsHidden`. |
+| `le/1.100/{id}/grades/values/myGradeValues/` | 200. Each grade has **`Comments`** (the instructor's written feedback), `PrivateComments`, `ReleasedDate`, `DisplayedGrade`, `PointsNumerator`, `PointsDenominator`, `WeightedNumerator`, `WeightedDenominator`. |
+| `le/1.100/{id}/dropbox/folders/` | 200. Each folder has `CustomInstructions`, `Attachments`, `SubmissionType`, `AllowableFileType`, `DueDate`, `Assessment` (with `Rubrics`), `UnreadFiles`, `TotalUsersWithFeedback`. |
+| `le/1.100/{id}/dropbox/folders/{folderId}/submissions/` | 200 for a student, and returned **the student's own submission**: `Status`, `Feedback`, `Submissions`, `CompletionDate`. |
+| `le/1.100/{id}/quizzes/` | 200. `AttemptsAllowed`, `SubmissionTimeLimit`, `SubmissionGracePeriod`, `StartDate`, `EndDate`, `DueDate`, `Instructions`. |
+| `le/1.100/{id}/discussions/forums/` | 200. `Name`, `Description`, `IsLocked`, `IsHidden`, `StartDate`, `EndDate`, `PostStartDate`, `PostEndDate`. The discussions page also lists threads, posts, unread and the last post per topic. |
+| `le/1.100/{id}/classlist/` | 200 (the content was not read: it holds other people's names). |
+| `lp/1.64/enrollments/myenrollments/` | Each item has `OrgUnit` (`Id`, `Name`, `Code`, `HomeUrl`, **`ImageUrl`**), `Access` (`IsActive`, `StartDate`, `EndDate`, `CanAccess`, **`ClasslistRoleName`**, `LISRoles`, `LastAccessed`) and `PinDate`. Only **1 of 11** items had an `EndDate`. No term name field: the term is in the course name. |
+| `lp/1.64/courses/{id}` | **403** for a student. |
+| `lp/1.64/profile/myProfile` | 200, but it holds addresses, phone numbers and more. The app must not read it. `.../image` was 404 (no picture), so initials stay the fallback. |
+| `le/1.100/notifications/instant/` | 404. `lp/1.64/feed/` 200 (empty). |
+
+What this changes:
+- **Brightspace does flag new content topics** (`Unread`), so "New in Content" does not have to be worked out from what was last seen.
+- **The course end date is rarely there**, and the term has to be read out of the course name. Courses can be combined (two course codes in one name).
+- **Grade feedback and assignment status and feedback are readable**, so the app can show them.
+- Some enrolments may not be as a student (`ClasslistRoleName`). The app is for students only, so it keeps the enrolments where the role is a
+  student and leaves the rest out (decision 0017).
