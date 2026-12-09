@@ -20,7 +20,7 @@ Times are Unix milliseconds. `item_key` is a stable text id, built as `kind:cour
 | Table | Columns | Holds | Used by |
 |---|---|---|---|
 | `settings` | `key` PK, `value` (JSON), `updated_at` | Appearance, notification, download, refresh and privacy choices, onboarding done | all settings pages |
-| `course_prefs` | `course_id` PK, `hue`, `pinned`, `pin_order`, `hidden`, `credit_hours`, `syllabus_url`, `layout` (JSON: tab order, hidden tabs, widgets, view style) | colours, pins, hiding, the page layout, the syllabus link, GPA credits | Courses, course pages, GPA |
+| `course_prefs` | `course_id` PK, `hue`, `pinned`, `pin_order`, `hidden`, `nickname`, `title_override`, `code_override`, `term_override`, `past_override` (null = follow Brightspace), `credit_hours`, `syllabus_url`, `layout` (JSON: tab order, hidden tabs, widgets, view style) | colours, pins, hiding, the details you typed over Brightspace's, the page layout, the syllabus link, GPA credits | Courses, course pages, GPA |
 | `item_state` | `item_key` PK, `kind`, `course_id`, `done_at`, `read_state`, `note`, `updated_at` | done ticks, unread overrides, your notes on a row | Today, Notifications, Inbox, Completion |
 | `reminders` | `id` PK, `title`, `item_key`, `course_id`, `due_at`, `status`, `notification_id`, `created_at` | what you asked to be reminded about | Reminders, Today, Notifications |
 | `bookmarks` | `id` PK, `course_id`, `title`, `url`, `created_at` | your own bookmarks (Brightspace's are read, not stored here) | Bookmarks tab |

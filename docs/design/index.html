@@ -417,6 +417,8 @@ body.comment-mode .phone-body { cursor: crosshair; }
 .sheet .p-row .icon { color: var(--muted); }
 .sheet-sub { padding: 10px 16px 2px; font-size: var(--text-s); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .note-input { display: block; width: calc(100% - 32px); margin: 8px 16px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; }
+.edit-check { display: flex; align-items: center; gap: 10px; padding: 12px 16px 6px; font-size: var(--text-m); }
+.edit-check input { width: 18px; height: 18px; }
 .sheet .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px; }
 .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; }
 .swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; padding: 0; }
@@ -1611,9 +1613,29 @@ button.group-title .icon { width: 16px; height: 16px; }
   A.hues = A.hues || {};                                  // colours the owner chose, by course. Saved with the viewer state.
   A.PALETTE = [0, 25, 45, 90, 150, 185, 215, 260, 300, 335];
   // A fake course. The code always has its number (SMPL 3101), because several courses in one faculty share the letters.
+  A.edits = A.edits || {};   // details the owner typed in, by course: { nickname, title, code, term, past }. Only kept for this look.
   A.course = function (i) {
-    var idx = i % BASES.length, b = BASES[idx];
-    return { index: idx, name: b[0], prefix: b[1], number: b[2], code: b[1] + " " + b[2], hue: A.hues[idx] !== undefined ? A.hues[idx] : (idx * 47) % 360 };
+    var idx = i % BASES.length, b = BASES[idx], e = A.edits[idx] || {};
+    var code = e.code || b[1] + " " + b[2];
+    return { index: idx, name: e.nickname || e.title || b[0], title: e.title || b[0], nickname: e.nickname || "", edited: !!A.edits[idx], term: e.term || "",
+      prefix: e.code ? code.split(" ")[0] : b[1], number: b[2], code: code, hue: A.hues[idx] !== undefined ? A.hues[idx] : (idx * 47) % 360, isEditedCode: !!e.code };
+  };
+  // The "Edit details" sheet. Hide and Pin are not here: they are in the hold menu. Boxes left empty mean "use what Brightspace says".
+  A.editSheet = function (idx, isPast) {
+    var b = BASES[idx], e = A.edits[idx] || {}, past = e.past !== undefined ? e.past : isPast;
+    function field(label, key, placeholder) { return '<div class="sheet-sub">' + label + '</div><input class="note-input edit-field" type="text" data-field="' + key + '" value="' + Design.esc(e[key] || "") + '" placeholder="' + Design.esc(placeholder) + '">'; }
+    return A.sheet("Edit details", '<div class="cnote muted">Your own wording, kept on this phone. Brightspace is not changed. Leave a box empty to use what Brightspace says.</div>' +
+      field("Nickname", "nickname", "Shown instead of the title, for example Algorithms") + field("Title", "title", b[0]) + field("Course code", "code", b[1] + " " + b[2]) + field("Term", "term", "For example Fall 2026") +
+      '<label class="edit-check"><input type="checkbox" class="edit-past"' + (past ? " checked" : "") + "> Count this as a past course</label>" +
+      A.sheetRow("courses", "Change colour", "editColour") +
+      '<div class="actions">' + (A.edits[idx] ? '<button class="text-btn" data-act="editReset">Use Brightspace\'s</button>' : "") + '<button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="editSave" style="margin:0">Save</button></div>');
+  };
+  A.saveEdit = function (idx, el, isPast) {
+    var body = el.closest(".phone-body"), e = {}, any = false;
+    Array.prototype.forEach.call(body.querySelectorAll(".edit-field"), function (f) { var v = f.value.trim(); if (v) { e[f.dataset.field] = v; any = true; } });
+    var chk = body.querySelector(".edit-past");
+    if (chk && chk.checked !== isPast) { e.past = chk.checked; any = true; }
+    if (any) { A.edits[idx] = e; } else { delete A.edits[idx]; }
   };
   A.setHue = function (idx, hue) { if (hue === null) { delete A.hues[idx]; } else { A.hues[idx] = hue; } Design.saveState(); };
   A.swatches = function (hue, act, arg) {
@@ -2066,8 +2088,8 @@ Design.screen({
       prof: ["Prof. Rivera", "Dr. Chen", "Prof. Okafor", "Dr. Singh", "Prof. Tremblay", "Dr. Lee", "Prof. Haddad", "Dr. Moreau", "Prof. Ito", "Dr. Novak", "Prof. Silva", "Dr. Park"][base.index % 12],
       id: (past ? "p" : "c") + i, idx: base.index, past: past, hue: base.hue,
       name: base.name + (round ? " " + (ROMAN[round - 1] || round + 1) : "") + (d.longNames ? " and Professional Practice in Contemporary Settings" : ""),
-      code: base.prefix + " " + (base.number + round), prefix: base.prefix,
-      term: past ? PAST_TERMS[i % PAST_TERMS.length] : "Fall 2026",
+      code: base.isEditedCode ? base.code : base.prefix + " " + (base.number + round), prefix: base.prefix,
+      term: base.term || (past ? PAST_TERMS[i % PAST_TERMS.length] : "Fall 2026"),
       dueCount: due ? 1 + (i % 3) : 0, unreadCount: unread ? 1 + (i % 5) : 0,
       next: due ? NEXT[i % NEXT.length] + " · " + WHEN[i % WHEN.length] : ""
     };
@@ -2112,19 +2134,23 @@ Design.screen({
       { id: "longNames", label: "Long course names", type: "toggle", value: false }
     ],
     onDataChange: function (ui) { ui.pins = null; ui.hid = null; },
-    ui: function () { return { filter: "current", layout: "cards", sort: "name", menu: false, colorFor: null, pins: null, hid: null, showHidden: false }; },
+    ui: function () { return { filter: "current", layout: "cards", sort: "name", menu: false, colorFor: null, editFor: null, pins: null, hid: null, showHidden: false }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, cards = ui.layout === "cards";
       var current = [], past = [], i;
       for (i = 0; i < d.courses; i++) { current.push(makeCourse(i, false, d)); }
       for (i = 0; i < d.past; i++) { past.push(makeCourse(i, true, d)); }
+      // "Count this as a past course" in Edit details moves a course between the two lists.
+      var movedDown = current.filter(function (x) { return A.edits[x.idx] && A.edits[x.idx].past === true; });
+      current = current.filter(function (x) { return movedDown.indexOf(x) === -1; });
+      past = movedDown.map(function (x) { x.past = true; return x; }).concat(past);
       // Your own pins and hidden courses, kept on the phone. The first few are pinned or hidden at the start so the design shows them.
       if (ui.pins === null) { ui.pins = {}; for (i = 0; i < d.pinned; i++) { ui.pins["c" + i] = true; } }
       if (ui.hid === null) { ui.hid = {}; for (i = 0; i < d.hidden; i++) { ui.hid["c" + (d.courses - 1 - i)] = true; } }
       current.concat(past).forEach(function (cr) { cr.pinned = !!ui.pins[cr.id]; cr.hidden = !!ui.hid[cr.id]; });
       var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Courses" });
-      html += '<div class="chips"><button class="chip" data-act="filter" data-arg="current" aria-pressed="' + (ui.filter === "current") + '">Current ' + d.courses + '</button>' +
-        '<button class="chip" data-act="filter" data-arg="past" aria-pressed="' + (ui.filter === "past") + '">Past ' + d.past + '</button><span class="spacer"></span>' + A.moreBtn("View options") + "</div>";
+      html += '<div class="chips"><button class="chip" data-act="filter" data-arg="current" aria-pressed="' + (ui.filter === "current") + '">Current ' + current.length + '</button>' +
+        '<button class="chip" data-act="filter" data-arg="past" aria-pressed="' + (ui.filter === "past") + '">Past ' + past.length + '</button><span class="spacer"></span>' + A.moreBtn("View options") + "</div>";
       html += '<div class="content">';
       var shownAll = (ui.filter === "current" ? current : past), hiddenList = shownAll.filter(function (x) { return x.hidden; });
       var list = shownAll.filter(function (x) { return !x.hidden; }), make = cards ? card : row;
@@ -2158,16 +2184,21 @@ Design.screen({
       }
       if (ui.held != null) {
         var hc = A.course(parseInt(ui.held.slice(1), 10));
-        html += A.holdMenu(ui.held, [{ label: ui.pins[ui.held] ? "Unpin" : "Pin to the top", act: "holdPin", icon: "pin" }, { label: "Hide this course", act: "holdHide", icon: "close" }, { label: "Change colour of " + hc.prefix + " " + hc.number, act: "holdColor", icon: "courses" }, { label: "Open course", act: "holdOpen", icon: "forward" }]);
+        html += A.holdMenu(ui.held, [{ label: ui.pins[ui.held] ? "Unpin" : "Pin to the top", act: "holdPin", icon: "pin" }, { label: "Hide this course", act: "holdHide", icon: "close" }, { label: "Edit details", act: "holdEdit", icon: "settings" }, { label: "Change colour of " + hc.code, act: "holdColor", icon: "courses" }, { label: "Open course", act: "holdOpen", icon: "forward" }]);
       }
       if (ui.colorFor !== null) {
         var cc = A.course(ui.colorFor);
         html += A.sheet("Colour for " + cc.code, A.swatches(A.hues[cc.index], "setHue", cc.index));
       }
+      if (ui.editFor !== null) { html += A.editSheet(ui.editFor, ui.filter === "past"); }
       return html;
     },
     act: function (action, el, c) {
       var ui = c.ui;
+      if (action === "holdEdit") { ui.editFor = courseIndexOf(ui.held); }
+      if (action === "editColour") { ui.colorFor = ui.editFor; ui.editFor = null; }
+      if (action === "editSave") { Design.ui.saveEdit(ui.editFor, el, ui.filter === "past"); ui.editFor = null; c.toast("Saved on this phone."); }
+      if (action === "editReset") { delete Design.ui.edits[ui.editFor]; ui.editFor = null; c.toast("Back to what Brightspace says."); }
       if (action === "holdColor") { ui.colorFor = courseIndexOf(ui.held); }
       if (action === "holdPin") { if (ui.pins[ui.held]) { delete ui.pins[ui.held]; } else { ui.pins[ui.held] = true; } }
       if (action === "holdHide") { ui.hid[ui.held] = true; delete ui.pins[ui.held]; c.toast("Hidden. It is under Hidden at the bottom of the list."); }
@@ -2181,12 +2212,13 @@ Design.screen({
       if (action === "layout") { ui.layout = el.dataset.arg; ui.menu = false; }
       if (action === "sort") { ui.sort = el.dataset.arg; ui.menu = false; }
       if (action === "color") { ui.colorFor = parseInt(el.dataset.arg, 10); }
-      if (action === "closeSheet") { ui.colorFor = null; }
+      if (action === "closeSheet") { ui.colorFor = null; ui.editFor = null; }
       if (action === "setHue") { var p = el.dataset.arg.split(":"); Design.ui.setHue(parseInt(p[0], 10), p[1] === "auto" ? null : parseInt(p[1], 10)); ui.colorFor = null; }
     },
     notes:
       '<h2>Purpose</h2><p>The list of the owner\'s courses, so any of them is one tap away, with a hint of what needs attention in each. Bottom tab 2. Tapping a course opens <code>CourseScreen</code>.</p>' +
       '<h2>What changed after review</h2><ul><li>Cards versus a compact list is now a <b>setting in the ⋯ menu</b> (top right of the list), not two variants. The menu also sorts by name or by what is due next. The choice would be remembered on the phone.</li><li>The <b>course colour can be changed</b>: tap Colour on a card, or the coloured tile in the compact list. The colour follows the course on every screen. The code always shows the <b>number</b> (SMPL 3101).</li></ul>' +
+      '<h2>Edit details (decision 0029)</h2><p>Holding a course offers <b>Pin</b>, <b>Hide</b>, <b>Edit details</b>, <b>Change colour</b> and <b>Open course</b>. Pin and Hide stay only in the hold menu. <b>Edit details</b> opens a sheet with a nickname, title, course code, term, a "Count this as a past course" box and a link to the colour sheet. A box left empty means "use what Brightspace says", and "Use Brightspace\'s" clears every change. The same sheet is in the Course page ⋯ menu. In this look the changes are not saved after a reload.</p>' +
       '<h2>Pinning and hiding</h2><p><b>Pin</b> a course by <b>holding it</b> and choosing Pin to the top. A pinned course shows a small pin and sits at the top, under "Pinned". The app <b>ignores Brightspace\'s own pins</b> (decision 0016), so pins are only yours and live on the phone. <b>Hide</b> a course the same way, or from its own ⋯ menu. Hidden courses leave the list and collect in a folded <b>Hidden</b> section at the bottom, where each can be unhidden.</p>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>The courses (name, code, dates)</td><td><code>myenrollments</code> with <code>orgUnitTypeId=3&amp;isActive=true&amp;canAccess=true</code></td><td>Verified on Dal: 11 current courses.</td></tr>' +
@@ -2911,7 +2943,7 @@ Design.screen({
       { id: "endKnown", label: "Brightspace gives an end date", type: "toggle", value: false },
       { id: "autoLink", label: "Syllabus found automatically", type: "toggle", value: false }
     ],
-    ui: function () { return { syl: null, sylCleared: false, sylSheet: null, tab: null, menu: false, colorFor: null, edit: false, sheet: null, tabOrder: DEFAULT_TABS.slice(), hiddenTabs: DEFAULT_HIDDEN.slice(), office: {}, widgets: DEFAULT_WIDGETS.slice() }; },
+    ui: function () { return { syl: null, sylCleared: false, sylSheet: null, tab: null, menu: false, colorFor: null, editFor: null, edit: false, sheet: null, tabOrder: DEFAULT_TABS.slice(), hiddenTabs: DEFAULT_HIDDEN.slice(), office: {}, widgets: DEFAULT_WIDGETS.slice() }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, edit = ui.edit && (st === "normal" || st === "offline" || st === "empty");
       var course = A.course(d.course), shown = ui.tabOrder.filter(function (t) { return ui.hiddenTabs.indexOf(t) === -1; });
@@ -2925,7 +2957,7 @@ Design.screen({
       if (st === "signedout") { return html + A.topBar({ kind: "pushed", title: "Course", back: "CoursesScreen" }) + '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see this course.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
       // The heading is the top of the screen: back arrow and menu sit on the colour, there is no separate bar.
       html += '<div class="course-head" style="background:hsl(' + course.hue + ' 48% 38%)"><div class="ch-top"><button class="icon-btn" data-goto="CoursesScreen" aria-label="Back">' + A.icon("back") + '</button><span class="spacer"></span>' +
-        Design.feedbackBtn() + (edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Course options")) + '</div><div class="ch-code">' + Design.courseCodes() + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026' + (d.endKnown ? " · ends Dec 18" : "") + (d.instructors > 0 ? " · " + INSTR[0][0] : "") + '</div><button class="syl-btn" data-act="syllabus">' + A.icon(syl ? "assignment" : "search") + (syl ? "Syllabus" : "Find syllabus") + "</button></div>";
+        Design.feedbackBtn() + (edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Course options")) + '</div><div class="ch-code">' + Design.courseCodes() + "</div><h2>" + name + '</h2><div class="ch-sub">' + (course.term || "Fall 2026") + (d.endKnown ? " · ends Dec 18" : "") + (d.instructors > 0 ? " · " + INSTR[0][0] : "") + '</div><button class="syl-btn" data-act="syllabus">' + A.icon(syl ? "assignment" : "search") + (syl ? "Syllabus" : "Find syllabus") + "</button></div>";
       if (edit) { html += '<div class="edit-hint"><span>Rearranging. Move, hide or add things.</span><button class="text-btn small" data-act="resetLayout">Reset</button></div>'; }
       html += '<div class="ctabs' + (edit ? " editing" : "") + '" role="tablist">';
       if (edit) {
@@ -2964,8 +2996,9 @@ Design.screen({
           A.sheetRow("search", "None of these, I will choose it", "sylChoose") + A.sheetRow("external", "Paste a web address", "sylPaste") + (syl ? A.sheetRow("close", "Unlink the syllabus", "sylUnlink") : ""));
       } else if (ui.sylSheet === "choose") { html += A.sheet("Choose the syllabus", PICK.map(function (x, i) { return A.sheetRow("assignment", x, "sylPick2", String(i)); }).join("")); }
       else if (ui.sylSheet === "paste") { html += A.sheet("Paste a web address", '<input class="note-input" type="text" placeholder="https://"><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="sylSaveUrl" style="margin:0">Save</button></div>'); }
-      if (ui.menu) { html += A.menu([{ label: "Rearrange this page", act: "editOpen", icon: "settings" }, { label: syl ? "Change the syllabus" : "Find the syllabus", act: "sylChange", icon: "search" }, { label: "Change colour", act: "colorOpen", icon: "courses" }, { label: "Open in browser", act: "toast", arg: "Would open this course in the phone's browser (not designed yet)", icon: "external" }, { label: "Hide this course", act: "hideCourse", icon: "close" }]); }
+      if (ui.menu) { html += A.menu([{ label: "Rearrange this page", act: "editOpen", icon: "settings" }, { label: syl ? "Change the syllabus" : "Find the syllabus", act: "sylChange", icon: "search" }, { label: "Edit details", act: "editOpen", icon: "settings" }, { label: "Change colour", act: "colorOpen", icon: "courses" }, { label: "Open in browser", act: "toast", arg: "Would open this course in the phone's browser (not designed yet)", icon: "external" }, { label: "Hide this course", act: "hideCourse", icon: "close" }]); }
       if (ui.colorFor !== null) { html += A.sheet("Colour for " + course.code, A.swatches(A.hues[course.index], "setHue", course.index)); }
+      if (ui.editFor !== null) { html += A.editSheet(ui.editFor, false); }
       if (ui.sheet === "widget") {
         var free = Object.keys(WIDGETS).filter(function (id) { return ui.widgets.indexOf(id) === -1; });
         html += A.sheet("Add to Overview", free.length ? free.map(function (id) { return '<button class="p-row" data-act="wAdd" data-arg="' + id + '">' + A.icon(WIDGETS[id].icon) + '<span class="p-label">' + WIDGETS[id].title + '<small class="p-sub">' + WIDGETS[id].about + "</small></span></button>"; }).join("") : '<div class="cnote muted">Everything is already on your Overview.</div>');
@@ -2981,8 +3014,12 @@ Design.screen({
       else if (a === "menu") { ui.menu = !ui.menu; }
       else if (a === "closeMenu") { ui.menu = false; }
       else if (a === "colorOpen") { ui.menu = false; ui.colorFor = Design.ui.course(c.data.course).index; }
+      else if (a === "editOpen") { ui.menu = false; ui.editFor = Design.ui.course(c.data.course).index; }
+      else if (a === "editColour") { ui.colorFor = ui.editFor; ui.editFor = null; }
+      else if (a === "editSave") { Design.ui.saveEdit(ui.editFor, el, false); ui.editFor = null; c.toast("Saved on this phone."); }
+      else if (a === "editReset") { delete Design.ui.edits[ui.editFor]; ui.editFor = null; c.toast("Back to what Brightspace says."); }
       else if (a === "setHue") { var p = id.split(":"); Design.ui.setHue(parseInt(p[0], 10), p[1] === "auto" ? null : parseInt(p[1], 10)); ui.colorFor = null; }
-      else if (a === "closeSheet") { ui.colorFor = null; ui.sheet = null; ui.sylSheet = null; }
+      else if (a === "closeSheet") { ui.colorFor = null; ui.editFor = null; ui.sheet = null; ui.sylSheet = null; }
       else if (a === "hideCourse") {
         // Hidden courses are kept by CoursesScreen, in its folded Hidden section.
         var cu = Design.sessionOf("CoursesScreen"), dd = cu.data, ci = Design.ui.course(c.data.course).index;
