@@ -29,7 +29,8 @@ Still open:
 - Answered on 2026-11-30 by the owner's device test ("it worked"): Microsoft sign-in with MFA works inside the
   WebView, and the app reached the tabs afterwards, which means `fetch` shares the WebView's cookies on Android.
   Still to write down from `guides/login-device-test.md`: staying signed in after closing the app, and airplane mode.
-- How long a Dal session stays valid, and how long before MFA is asked again
+- How long a Dal session stays valid, and how long before MFA is asked again. **The owner wants it kept alive as far as possible, and
+  this is to be tested** (the test plan is in decision 0024).
 - Sign-out: how to clear the WebView session. The owner approved a cookie library, but the usual one (`@react-native-cookies/cookies`)
   is unmaintained and unsupported on the New Architecture (checked with `expo-doctor`, 2026-11-30), so it was not installed.
   Candidate: `@preeternal/react-native-cookie-manager` 7.0.0 (MIT, a drop-in replacement made for the New Architecture, updated

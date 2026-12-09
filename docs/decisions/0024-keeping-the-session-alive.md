@@ -1,6 +1,6 @@
 # 0024: Finding out that the Dal session ended, and keeping it from ending
 
-Date: 2026-12-09. Status: proposed, for the owner to choose. Nothing is built. It follows decisions 0003, 0009 and 0023.
+Date: 2026-12-09. Status: accepted by the owner (2026-12-09): do whatever can be done to keep the session alive, and **test it**. Nothing is built. It follows decisions 0003, 0009 and 0023.
 
 ## The problem
 The app should know quickly when the Dal sign-in has ended, so it can ask the person to sign in again and keep checking for grades and
@@ -31,10 +31,36 @@ announcements. But Brightspace does not tell the app when a session ends. The ap
   not added without asking.
 - iOS: background checks are decided by iOS and are much less frequent, so keeping the session alive works poorly there.
 
+## Decision
+The owner wants the app to **try everything reasonable to keep the Dal session alive**: the keep-alive check, the warning before it ends, and
+Live mode if testing says it helps. How well each works is **not known, so it has to be tested** before it is relied on.
+
+## Test plan (on the owner's own phone, with the owner's own account)
+Run these once the first build can make the checks. Each one only records **times and yes or no results**. It never records cookie values,
+tokens, addresses of pages, or anything from Brightspace.
+1. **Idle timeout.** Sign in, make no checks, and ask "who am I" at growing gaps (15 minutes, 30, 1 hour, 2, 4, 8) until it says signed out.
+   Record how long it took.
+2. **Does a keep-alive check help?** Repeat with a check every 15 minutes. If the session outlives the idle time, checks reset the timer.
+3. **Longest total length.** With checks running, note when the session still ends (for example after some hours or a day), and whether
+   Microsoft sign-in and MFA are asked again. This is the end that cannot be prevented, and the one the "warn me" alert is for.
+4. **Which cookies are involved.** Note only their **names and expiry times** (whether they are session cookies or have a date), never values.
+5. **Does Android keep to 15 minutes?** Log the real gap between background checks over a few days, with battery saver on and off, with the
+   screen locked overnight, and in Doze. Record how late they get.
+6. **Live mode.** Check that a foreground service (a permanent notification) keeps checks every few minutes, and what it costs in battery
+   over a day.
+7. **How often it fails in daily use.** Count the "sign-in needed" notifications per week with keep-alive on and off.
+
+Results go in `guides/brightspace-api-findings.md` (the session lifetime) and back into this decision. The log lives in the app's own
+storage on the phone, and the owner can look at it (a diagnostics page, not part of the normal settings).
+
+## Rules while testing
+- Keep the request rate low: one cheap call about every 15 minutes (4 an hour), not a loop. Back off on any error or HTTP 429.
+- Never print or save cookies, tokens or passwords, in logs, chat or commits.
+- Follow the device rules in `AGENTS.md`: check the app is the focused window before any `adb` tap on the phone.
+
 ## Still open
-- Whether keeping the session alive is acceptable. It is a normal use of the same call the app already makes at a low rate, but it is a
-  choice about how the account is used, so the owner decides.
-- Whether Live mode is worth building.
+- Whether Live mode is worth building (decided after test 6).
+- The warning alert needs the real session length from tests 1 to 3.
 
 ## Where to see it
 `docs/design/index.html`: `NotificationSettingsScreen` (Staying signed in) and the design system page, Notifications (timing, sign-in ended).
