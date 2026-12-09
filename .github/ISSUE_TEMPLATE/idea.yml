@@ -1,0 +1,19 @@
+name: I have an idea
+description: A feature or a change you would like in NoPulse.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. **This page is public.** Please do not include your name, your grades, your course names, or screenshots of Brightspace.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like the app to do?
+      description: Describe what you wish you could do, rather than how it should work.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
