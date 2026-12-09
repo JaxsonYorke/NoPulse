@@ -813,6 +813,12 @@ button.group-title .icon { width: 16px; height: 16px; }
 .sn-empty { text-align: center; padding: 40px 0; opacity: .8; } .sn-empty small { display: block; margin-top: 6px; opacity: .8; }
 .sn-banner { padding: 8px 12px; } .sn-banner .sn-card { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); } .sn-dim { flex: 1; filter: brightness(.7); }
 .sn-card.ios { border-radius: 22px; background: rgba(245, 245, 247, .92); color: #1d1d1f; border: 0; padding: 12px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .15); } .sn-card.ios .sn-text, .sn-card.ios .sn-time { color: #555; } .sn-ihead { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .05em; color: #666; } .sn-ihead .appicon { border-radius: 5px; } .sn-iapp { flex: 1; } .sn-iacts { display: flex; gap: 8px; margin-top: 8px; } .sn-iacts button { flex: 1; border: 0; background: rgba(120, 120, 128, .16); border-radius: 12px; padding: 8px; font-weight: 600; font-size: 13px; color: #1d1d1f; } .ios-stage { background: linear-gradient(160deg, #6b7a99, #3a4a63); }
+.up-head { display: flex; gap: 14px; align-items: center; padding: 16px; } .up-ver { display: grid; } .up-ver small { color: var(--muted); } .up-ok { display: flex; gap: 10px; align-items: center; margin: 4px 16px 12px; padding: 12px 14px; background: var(--surface-2); border-radius: var(--radius-m); } .up-ok small { display: block; color: var(--muted); } .up-card { margin: 4px 16px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); } .up-new { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .up-new small { color: var(--muted); width: 100%; } .up-notes { margin: 0; padding-left: 18px; line-height: 1.6; } .up-prog { padding: 12px 16px 4px; display: grid; gap: 6px; } .up-prog .bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .up-prog .bar i { display: block; height: 100%; background: var(--accent); } .up-prog small { color: var(--muted); }
+.up-banner { display: flex; gap: 12px; align-items: center; width: calc(100% - 32px); margin: 8px 16px; padding: 12px 14px; border: 0; border-radius: var(--radius-m); background: var(--accent); color: var(--accent-text); text-align: left; font: inherit; } .up-banner span:nth-child(2) { flex: 1; display: grid; } .up-banner small { opacity: .8; }
+.sr-box { flex: 1; min-width: 0; } .searchbar.flush { margin: 0; } .sr-note { padding: 10px 16px; color: var(--muted); display: flex; gap: 8px; align-items: center; } .sr-deep { padding: 14px 16px; } mark { background: var(--accent); color: var(--accent-text); border-radius: 3px; padding: 0 1px; }
+.gp-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; padding: 14px 16px; align-items: center; } .gp-big { display: grid; gap: 2px; } .gp-big small, .gp-pair small { color: var(--muted); } .gp-big b { font-size: 44px; line-height: 1; } .gp-big span { color: var(--muted); font-size: 12px; } .gp-pair { display: grid; gap: 10px; } .gp-pair b { font-size: 22px; display: block; }
+.gp-goal { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px; } .gp-step { display: inline-flex; align-items: center; gap: 6px; } .gp-step button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 16px; } .gp-step b { min-width: 30px; text-align: center; } .gp-step b.wi { color: var(--accent-ink); } .gp-row .seg { margin-left: 8px; }
+.hw-stage { margin: 12px; border-radius: 22px; min-height: 280px; padding: 18px 14px 10px; display: grid; align-content: start; justify-items: start; gap: 10px; } .hw-tip { color: rgba(255, 255, 255, .8); font-size: 12px; } .hw { border-radius: 24px; padding: 12px 14px; background: var(--surface); box-shadow: 0 4px 14px rgba(0, 0, 0, .3); display: grid; gap: 6px; align-content: start; } .hw.clear { background: rgba(0, 0, 0, .18); box-shadow: none; backdrop-filter: blur(6px); } .hw.sq { width: 168px; min-height: 168px; } .hw.wide { width: 100%; min-height: 168px; box-sizing: border-box; } .hw.strip { width: 100%; box-sizing: border-box; border-radius: 28px; padding: 10px 16px; } .hw-h { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; } .hw-h small { font-weight: 400; opacity: .7; font-size: 11px; } .hw-r { display: flex; gap: 8px; align-items: center; font-size: 13px; } .hw-r span { display: grid; } .hw-r small, .hw-f { opacity: .7; font-size: 11px; } .hw-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; } .hw-cfg { padding: 8px 0; }
 .rf-pullind { display: grid; place-items: center; height: 40px; color: var(--accent-ink); font-size: 20px; } .rf-pullind.ready { color: var(--grade); } .rf-spin { display: grid; place-items: center; width: 34px; height: 34px; margin: 6px auto 2px; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); color: var(--accent-ink); font-size: 18px; }
 .rf-line { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 12px; font-size: 12px; color: var(--muted); } .rf-line.failed { color: var(--due); font-weight: 600; } .rf-btn { border: 0; background: none; color: var(--accent-ink); font-size: 16px; line-height: 1; padding: 2px 6px; }
 .er-icon { color: var(--muted); } .er-code { font: 12px/1 ui-monospace, Menlo, monospace; background: var(--surface-2); border-radius: 6px; padding: 4px 8px; color: var(--muted); } .er-details { text-align: left; width: 100%; } .er-details pre { margin: 6px 0 0; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; } .er-card { margin: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 20px 16px; display: grid; gap: 10px; justify-items: center; text-align: center; } .er-card h2, .er-page h2 { margin: 0; font-size: var(--text-l); } .er-card p, .er-page p { margin: 0; color: var(--muted); line-height: 1.5; font-size: var(--text-m); }
@@ -834,7 +840,7 @@ button.group-title .icon { width: 16px; height: 16px; }
 .item:hover { background: var(--surface-2); }
 .badge { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); }
 .badge .icon { width: 20px; height: 20px; }
-.badge.due { color: var(--due); } .badge.grade { color: var(--grade); } .badge.news { color: var(--news); }
+.badge.due { color: var(--due); } .badge.grade { color: var(--grade); } .badge.news { color: var(--news); } .badge.reminder { color: var(--accent-ink); }
 .item-body { flex: 1; min-width: 0; }
 .item-title { font-size: var(--text-l); line-height: 1.3; }
 .item-sub { font-size: var(--text-s); color: var(--muted); margin-top: 2px; }
@@ -1478,6 +1484,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     getIconLib: function () { return iconLib; },
     getAppIcon: function () { return appIconChoice; },
     getRowStyle: function () { return rowStyle; },
+    setRowStyle: function (r) { setRowStyle(r); },
     rootOffline: function () { return offlineAll; },
     saveState: function () { save(); },
     sessionOf: function (name) { var sc = byName(name); return sc ? session(sc) : null; },
@@ -1551,7 +1558,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (o.kind === "main") {
       left = '<button class="icon-btn" data-goto="ProfileScreen" aria-label="Profile">' + avatar() + "</button>" +
         '<button class="icon-btn feedback-btn" data-goto="FeedbackModeScreen" aria-label="Send feedback">' + icon("forum", { size: 20 }) + "</button>";
-      right = '<button class="icon-btn" data-goto="RemindersScreen" aria-label="Reminders">' + icon("clock") + reminderBadge() + '</button><button class="icon-btn" data-goto="NotificationsScreen" aria-label="Notifications">' + icon("bell") + bellBadge() + "</button>";
+      right = '<button class="icon-btn" data-goto="SearchScreen" aria-label="Search">' + icon("search") + '</button><button class="icon-btn" data-goto="RemindersScreen" aria-label="Reminders">' + icon("clock") + reminderBadge() + '</button><button class="icon-btn" data-goto="NotificationsScreen" aria-label="Notifications">' + icon("bell") + bellBadge() + "</button>";
     } else {
       left = '<button class="icon-btn" data-goto="' + (o.back || "TodayScreen") + '" aria-label="Back">' + icon("back") + "</button>";
       right = o.action || "";
@@ -1828,7 +1835,7 @@ Design.screen({
       var user = "astudent" + (d.pronouns ? " · they/them" : "");
       var notif = Design.sessionOf("NotificationSettingsScreen"), appr = Design.sessionOf("AppearanceScreen");
       var onCount = Object.keys(notif.ui.cat).filter(function (k) { return notif.ui.cat[k]; }).length;
-      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen" }) + '<div class="content">';
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen", action: Design.feedbackBtn() }) + '<div class="content">';
       if (st === "loading") {
         html += skeleton(c.variant);
       } else if (st === "error") {
@@ -1839,6 +1846,8 @@ Design.screen({
         html += c.variant === "A"
           ? '<div class="p-head">' + A.avatar({ large: true, picture: d.hasPicture }) + '<div class="p-name">' + name + '</div><div class="p-user">' + user + '</div><div class="p-chip"><i></i>Signed in to Dal Brightspace</div></div>'
           : '<div class="p-compact">' + A.avatar({ picture: d.hasPicture }) + '<div style="min-width:0"><div class="p-name">' + name + '</div><div class="p-user">' + user + "</div></div></div>";
+        var upSt = Design.sessionOf("UpdateScreen").state;
+        if (["available", "downloading", "ready"].indexOf(upSt) !== -1) { html += '<button class="up-banner" data-goto="UpdateScreen">' + A.icon("refresh") + '<span><b>Update available</b><small>NoPulse 1.1.0 is ready</small></span><span class="p-val">' + A.icon("forward") + "</span></button>"; }
         html += '<div class="group-title">Settings</div>' +
           navRow("bell", "Notifications", onCount + " on", "NotificationSettingsScreen") +
           navRow("moon", "Appearance", appr.ui.theme, "AppearanceScreen") +
@@ -1846,7 +1855,7 @@ Design.screen({
           navRow("lock", "Your data", "", "YourDataScreen") +
           navRow("forum", "Send feedback", "", "FeedbackScreen") +
           navRow("refresh", "Set up the app again", "", "OnboardingScreen") +
-          navRow("info", "About", "", "AboutScreen") +
+          navRow("info", "About", ["available", "downloading", "ready"].indexOf(Design.sessionOf("UpdateScreen").state) !== -1 ? "Update available" : "", "AboutScreen") +
           '<div class="p-foot"><button class="danger-btn" data-act="signout">Sign out</button></div>';
       }
       html += "</div>";
@@ -1943,6 +1952,9 @@ Design.screen({
       dateFormat: ["Mon, Nov 30", "30 Nov 2026", "2026-11-30"], weekStart: ["Sunday", "Monday"], motion: ["Full", "Reduced", "Off"], gradeAnim: ["Pop", "Fade", "Confetti", "None"],
       appIcon: ["Half sun", "Fan of rays", "Sunrise on the horizon", "Dal is the sun"]
     };
+    // List style is kept by the viewer itself (it restyles every screen), so it is read from there.
+    var LIST_STYLES = [["lines", "Lines"], ["inset", "Inset lines"], ["cards", "Cards"], ["tiles", "Soft tiles"], ["accent", "Accent edge"], ["airy", "Airy"]];
+    var listNow = LIST_STYLES.filter(function (x) { return x[0] === Design.getRowStyle(); })[0][1];
     var TOGGLE_DEFAULT = { black: false, contrast: false, colourBlind: false, followFont: true, bold: false, dividers: true, shadows: false, feedbackBubble: true, relative: true, haptics: true, censor: false, hideNotif: true, blurSwitcher: false };
     function get(k) { return V[k] !== undefined ? V[k] : (TOGGLE_DEFAULT[k] !== undefined ? TOGGLE_DEFAULT[k] : 0); }
     function opt(k) { return OPT[k][get(k)]; }
@@ -1973,7 +1985,7 @@ Design.screen({
       '<div class="segmented ap-seg">' + ["S", "M", "L", "XL", "XXL"].map(function (t, i) { return '<button data-act="size" data-arg="' + i + '" aria-pressed="' + (ui.fontSize === i) + '" style="font-size:' + (11 + i * 2) + 'px">A</button>'; }).join("") + "</div>" +
       toggle("followFont", "Also follow my phone\'s font size", "Both multiply together") + choice("fontFamily", "Font") + toggle("bold", "Bold text") + choice("lineSpacing", "Line spacing");
     html += group("Layout and density") + choice("density", "Row spacing") + choice("corners", "Corners") + toggle("dividers", "Lines between rows") + toggle("shadows", "Shadows on buttons and cards") +
-      choice("tabLabels", "Labels under the bottom tabs") + choice("startScreen", "Open the app on") + choice("coursesLayout", "Courses are shown as");
+      choice("tabLabels", "Labels under the bottom tabs") + '<button class="p-row" data-act="pick" data-arg="listStyle"><span class="p-label">List style<span class="p-sub">How every list row is drawn</span></span><span class="p-val">' + listNow + A.icon("forward") + "</span></button>" + choice("startScreen", "Open the app on") + choice("coursesLayout", "Courses are shown as");
     html += group("Top bar and badges") + choice("bell", "Notification badge", "On the bell") + toggle("feedbackBubble", "Show the feedback bubble", "Next to your picture") + choice("picture", "Profile picture");
     html += group("Dates and times") + choice("timeFormat", "Time") + choice("dateFormat", "Date") + choice("weekStart", "The week starts on") + toggle("relative", "Say \"tomorrow\" and \"in 3 days\"", "Instead of dates");
     html += group("Motion and feel") + choice("motion", "Animations") + toggle("haptics", "Small vibrations", "When you tick something off or press and hold") + choice("gradeAnim", "When you open a new grade");
@@ -1982,7 +1994,8 @@ Design.screen({
     html += '<div style="padding:20px 16px"><button class="danger-btn" data-act="reset" style="width:100%">Reset all appearance settings</button></div></div>';
     if (ui.sheet) {
       var k = ui.sheet;
-      html += A.sheet(k === "appIcon" ? "App icon" : "Choose", OPT[k].map(function (o, i) { return A.sheetRow(null, o, "set", k + ":" + i, get(k) === i); }).join("") + (k === "schedule" ? '<div class="cnote muted">Dark from sunset to sunrise, using your phone\'s location setting (none stored).</div>' : "") + (k === "fontFamily" ? '<div class="cnote muted">Easy to read is a font made for low vision and dyslexia.</div>' : ""));
+      if (k === "listStyle") { html += A.sheet("List style", LIST_STYLES.map(function (x) { return A.sheetRow(null, x[1], "listStyle", x[0], Design.getRowStyle() === x[0]); }).join("") + '<div class="cnote muted">Every list in the app changes at once. See them side by side on the design system page.</div>'); }
+      else html += A.sheet(k === "appIcon" ? "App icon" : "Choose", OPT[k].map(function (o, i) { return A.sheetRow(null, o, "set", k + ":" + i, get(k) === i); }).join("") + (k === "schedule" ? '<div class="cnote muted">Dark from sunset to sunrise, using your phone\'s location setting (none stored).</div>' : "") + (k === "fontFamily" ? '<div class="cnote muted">Easy to read is a font made for low vision and dyslexia.</div>' : ""));
     }
     return html;
   },
@@ -1992,6 +2005,7 @@ Design.screen({
     else if (a === "size") { ui.fontSize = parseInt(id, 10); }
     else if (a === "toggle") { var cur = ui.v[id] !== undefined ? ui.v[id] : { black: false, contrast: false, colourBlind: false, followFont: true, bold: false, dividers: true, shadows: false, feedbackBubble: true, relative: true, haptics: true, censor: false, hideNotif: true, blurSwitcher: false }[id]; ui.v[id] = !cur; }
     else if (a === "pick") { ui.sheet = id; }
+    else if (a === "listStyle") { ui.sheet = null; Design.setRowStyle(id); }
     else if (a === "set") { var p = id.split(":"); ui.v[p[0]] = parseInt(p[1], 10); ui.sheet = null; }
     else if (a === "closeSheet") { ui.sheet = null; }
     else if (a === "accent") { var q = id.split(":"); ui.accent = q[1] === "auto" ? null : parseInt(q[1], 10); }
@@ -1999,7 +2013,7 @@ Design.screen({
   },
   notes:
     '<h2>Purpose</h2><p>Where the owner changes <b>how the whole app looks and feels</b>. It follows decision 0014: the app is configurable, and Pulse\'s lack of options is the reason this app exists. Opened from Profile, Appearance. Everything is kept on the phone, and the defaults are sensible, so nothing has to be set.</p>' +
-    '<h2>What can be changed</h2><ul><li><b>Theme:</b> system, light or dark; pure black for OLED screens; an automatic dark schedule.</li><li><b>Colours:</b> the accent colour (Dal gold by default, or any of ten), high contrast, colour-blind friendly colours (blue and orange plus shapes instead of red and green), and where course colours are used.</li><li><b>Text:</b> five sizes, also following the phone\'s font size, the font (phone default, serif, rounded, easy to read), bold, and line spacing.</li><li><b>Layout and density:</b> row spacing, corner roundness, lines between rows, shadows, bottom tab labels, which screen opens first, and cards or a list for Courses.</li><li><b>Top bar and badges:</b> the bell badge (count, dot, off), the feedback bubble, and picture or initials.</li><li><b>Dates and times:</b> 12 or 24 hour, the date format, the first day of the week, and "tomorrow" versus a date.</li><li><b>Motion and feel:</b> animations (full, reduced, off), small vibrations, and what happens when a new grade opens (the brainstorm from the notifications comments).</li><li><b>Privacy:</b> start Grades in Censor mode, hide grades in notifications, and hide the app in the recent apps view.</li><li><b>App icon:</b> the four drafts, if more than one is shipped.</li></ul>' +
+    '<h2>What can be changed</h2><ul><li><b>Theme:</b> system, light or dark; pure black for OLED screens; an automatic dark schedule.</li><li><b>Colours:</b> the accent colour (Dal gold by default, or any of ten), high contrast, colour-blind friendly colours (blue and orange plus shapes instead of red and green), and where course colours are used.</li><li><b>Text:</b> five sizes, also following the phone\'s font size, the font (phone default, serif, rounded, easy to read), bold, and line spacing.</li><li><b>Layout and density:</b> <b>list style</b> (six ways to draw every row, the same choice as the design system page), row spacing, corner roundness, lines between rows, shadows, bottom tab labels, which screen opens first, and cards or a list for Courses.</li><li><b>Top bar and badges:</b> the bell badge (count, dot, off), the feedback bubble, and picture or initials.</li><li><b>Dates and times:</b> 12 or 24 hour, the date format, the first day of the week, and "tomorrow" versus a date.</li><li><b>Motion and feel:</b> animations (full, reduced, off), small vibrations, and what happens when a new grade opens (the brainstorm from the notifications comments).</li><li><b>Privacy:</b> start Grades in Censor mode, hide grades in notifications, and hide the app in the recent apps view.</li><li><b>App icon:</b> the four drafts, if more than one is shipped.</li></ul>' +
     '<h2>The live preview</h2><p>The card at the top follows every choice (theme, accent, text size, font, spacing, corners, shadows, dates), so the effect is seen before leaving the page.</p>' +
     '<h2>What it would take</h2><ul><li>One <b>settings value for each row</b> in the local database, read by a single theme hook, so every screen follows without being touched one by one.</li><li><b>Fonts:</b> "Easy to read" needs a font file shipped with the app (an open-licence one such as Atkinson Hyperlegible). The others are on every phone.</li><li><b>Accent colours:</b> the text on the accent is chosen automatically so contrast stays readable.</li><li><b>Alternate app icons</b> on Android need extra native setup, so that row may come later.</li><li>The dark schedule needs the phone\'s sunrise and sunset (or just fixed hours).</li></ul>' +
     '<h2>Open questions</h2><ul><li>Is this one long page right, or should it split into sub-pages (Colours, Text, Layout)?</li><li>Which of these matter, and which are noise? Anything to add (sounds, per-screen settings)?</li><li>Should some settings (Courses layout, Censor mode) live here and in the screen\'s own ⋯ menu?</li><li>Should the whole set be shareable, as an export to a friend?</li></ul>'
@@ -2019,6 +2033,7 @@ Design.screen({
       '<div class="group-title">More</div>' +
       '<div class="p-row"><span class="p-label">Signed in as</span><span class="p-val">astudent</span></div>' +
       '<button class="p-row" data-act="toast" data-arg="Dal Brightspace in the browser"><span class="p-label">Open Brightspace in the browser</span>' + A.icon("external") + "</button>" +
+      '<button class="p-row" data-act="nav" data-arg="UpdateScreen">' + A.icon("refresh") + '<span class="p-label">App updates</span><span class="p-val">' + ({ available: "1.1.0 available", downloading: "Downloading", ready: "Ready to install" }[Design.sessionOf("UpdateScreen").state] || "Up to date") + A.icon("forward") + "</span></button>" +
       '<button class="p-row" data-act="nav" data-arg="FeedbackScreen">' + A.icon("forum") + '<span class="p-label">Send feedback</span><span class="p-val">' + A.icon("forward") + "</span></button>" +
       '<button class="p-row" data-act="toast" data-arg="the project on GitHub"><span class="p-label">The project on GitHub</span>' + A.icon("external") + "</button>" +
       '<button class="p-row" data-act="toast" data-arg="Open source licenses"><span class="p-label">Open source licenses</span><span class="p-val">' + A.icon("forward") + "</span></button></div>";
@@ -2187,15 +2202,16 @@ Design.screen({
   var TITLES = {
     due:   ["Assignment %n is due tonight", "Quiz %n opens tomorrow", "Essay draft is due Friday", "Lab report %n is due soon", "Reading response is due", "Group project milestone is due"],
     grade: ["New grade: Quiz %n", "New grade: Lab report %n", "New grade: Assignment %n", "Midterm grade posted", "New grade: Participation", "Final project graded"],
+    reminder: ["Reminder: email the TA about the lab", "Reminder: submit Assignment 3", "Reminder: I need the notes from Sam first"],
     news:  ["Midterm room has changed", "Reading list updated", "Office hours moved", "Class cancelled on Monday", "New study guide posted", "Reminder about the exam"]
   };
   var LONG = " — please read the full details posted by the instructor, including the updated rubric and the changes to the submission rules";
-  var OPENS = { due: "CourseScreen", grade: "GradesScreen", news: "InboxScreen" };
-  var KIND_ICON = { due: "clock", grade: "check", news: "news" };
+  var OPENS = { due: "CourseScreen", grade: "GradesScreen", news: "InboxScreen", reminder: "RemindersScreen" };
+  var KIND_ICON = { due: "clock", grade: "check", news: "news", reminder: "bell" };
 
   function makeItems(d) {
     var keyed = [];
-    ["due", "grade", "news"].forEach(function (kind, k) {
+    ["due", "grade", "news", "reminder"].forEach(function (kind, k) {
       for (var i = 0; i < d[kind]; i++) { keyed.push({ kind: kind, key: (i + 0.5) / d[kind] + k * 0.0001, n: i }); }
     });
     keyed.sort(function (a, b) { return a.key - b.key; });
@@ -2238,6 +2254,7 @@ Design.screen({
       { id: "due", label: "Due soon", type: "number", min: 0, max: 500, value: 3 },
       { id: "grade", label: "Grades", type: "number", min: 0, max: 500, value: 2 },
       { id: "news", label: "News", type: "number", min: 0, max: 500, value: 2 },
+      { id: "reminder", label: "Your reminders", type: "number", min: 0, max: 50, value: 2 },
       { id: "unread", label: "Unread (%)", type: "number", min: 0, max: 100, value: 43 },
       { id: "longText", label: "Long titles", type: "toggle", value: false }
     ],
@@ -2248,9 +2265,9 @@ Design.screen({
       var all = makeItems(c.data);
       var items = all.filter(function (i) { return ui.filter === "all" || i.kind === ui.filter; });
       var live = st === "normal" || st === "offline";
-      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Notifications", back: "TodayScreen", action: live ? '<button class="text-btn" data-act="markAll">Mark all read</button>' + A.moreBtn() : "" });
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Notifications", back: "TodayScreen", action: live ? '<button class="text-btn" data-act="markAll">Mark all read</button>' + Design.feedbackBtn() + A.moreBtn() : Design.feedbackBtn() });
       if (live || st === "loading") {
-        html += '<div class="chips">' + [["all", "All"], ["due", "Due soon"], ["grade", "Grades"], ["news", "News"]].map(function (f) {
+        html += '<div class="chips">' + [["all", "All"], ["due", "Due soon"], ["reminder", "Reminders"], ["grade", "Grades"], ["news", "News"]].map(function (f) {
           return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>";
         }).join("") + "</div>";
       }
@@ -2283,7 +2300,7 @@ Design.screen({
       if (a !== "open") { ui.justRevealed = null; }
       if (a === "filter") { ui.filter = id; }
       else if (a === "markAll") { ui.readAll = true; ui.unread = {}; ui.menu = false; }
-      else if (a === "open") { ui.read[id] = true; delete ui.unread[id]; ui.revealed[id] = true; ui.justRevealed = id; var it0 = makeItems(c.data).filter(function (x) { return x.id === id; })[0]; c.toast("Would open " + OPENS[it0.kind] + " (not designed yet)"); }
+      else if (a === "open") { ui.read[id] = true; delete ui.unread[id]; ui.revealed[id] = true; ui.justRevealed = id; var it0 = makeItems(c.data).filter(function (x) { return x.id === id; })[0]; if (it0.kind === "reminder") { c.goto("RemindersScreen"); } else { c.toast("Would open " + OPENS[it0.kind] + " (not designed yet)"); } }
       else if (a === "more") { ui.sheet = id; ui.noteMode = false; }
       else if (a === "holdRead") { var h0 = makeItems(c.data).filter(function (x) { return x.id === ui.held; })[0]; if (isUnread(h0, ui)) { ui.read[ui.held] = true; delete ui.unread[ui.held]; } else { ui.unread[ui.held] = true; delete ui.read[ui.held]; } }
       else if (Design.ui.holdAct(a, c)) { /* note or reminder from the hold menu */ }
@@ -2298,7 +2315,7 @@ Design.screen({
     },
     notes:
       '<h2>Purpose</h2><p>One list of things the owner should know about, across all courses: work due soon, new grades, and new announcements. Nothing here is created by Brightspace. The app works it out. A real in-app screen, opened from the bell at the top right (decision 0011).</p>' +
-      '<h2>What changed after review</h2><ul><li><b>Grades are hidden until opened.</b> A new grade shows "•••" instead of the score, so you are not surprised on a list. Tap the row to open it: the score pops in (a placeholder for the grade-reveal animation to brainstorm later). The ⋯ menu has <b>Hide grades until opened</b>: switched off, grades you have already read show their score, unread ones stay hidden.</li><li>Each row has a <b>⋯</b>: <b>mark as unread</b>, <b>add a note</b> (for example "I need the notes from Sam first") and <b>set a reminder</b>. Notes and reminders show under the row.</li><li>The top ⋯ menu also has Mark all read and a link to the notification settings.</li></ul>' +
+      '<h2>What changed after review</h2><ul><li><b>Grades are hidden until opened.</b> A new grade shows "•••" instead of the score, so you are not surprised on a list. Tap the row to open it: the score pops in (a placeholder for the grade-reveal animation to brainstorm later). The ⋯ menu has <b>Hide grades until opened</b>: switched off, grades you have already read show their score, unread ones stay hidden.</li><li>Each row has a <b>⋯</b>: <b>mark as unread</b>, <b>add a note</b> (for example "I need the notes from Sam first") and <b>set a reminder</b>. Notes and reminders show under the row.</li><li>The top ⋯ menu also has Mark all read and a link to the notification settings.</li><li><b>Your reminders</b> show here when they ring (a bell badge, its own <b>Reminders</b> filter), and tapping one opens the Reminders page. The feedback bubble is in the top bar, as on the main screens.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>Due soon</td><td>Dropbox, quizzes, calendar and <code>content/myItems/due/</code> merged (see <code>guides/brightspace-api-findings.md</code>)</td></tr><tr><td>New grade</td><td><code>grades/values/myGradeValues/</code>: new when <code>LastModified</code> is newer than last seen</td></tr><tr><td>News</td><td><code>news/</code>, new by id</td></tr><tr><td>Read, unread, notes, reminders</td><td>Local database (phase 3). Brightspace\'s notifications call returned 404, so the app tracks this itself.</td></tr><tr><td>The reminder alert</td><td>A scheduled phone notification (Expo notifications, not yet added). It works offline.</td></tr></table>' +
       '<h2>Open questions</h2><ul><li>What should the grade-opening animation be? (To brainstorm.)</li><li>Should "hide grades" apply to the Grades screen too (see its Censor mode)?</li><li>Do notes and reminders also belong on grades, or only on work and announcements?</li></ul>'
   });
@@ -2347,6 +2364,15 @@ Design.screen({
       '<div class="todo-meta"><button class="cdot" data-act="color" data-arg="' + it.course.index + '"><i style="background:hsl(' + it.course.hue + ' 48% 45%)"></i>' + it.course.code + "</button><span>" + A.icon(TYPE_ICON[it.type]) + " " + TYPE_LABEL[it.type] + "</span>" +
       (it.submitted ? '<span class="pill ok">' + A.icon("check") + "Submitted " + it.subDate + "</span>" : "") + (done ? '<span class="pill sub">' + A.icon("check") + "Done " + done + "</span>" : "") + "</div>" + A.rowExtras(ui.notes[it.id], ui.remind[it.id]) + "</div>" +
       '<button class="item-more" data-act="more" data-arg="' + it.id + '" aria-label="More">' + A.icon("more") + "</button></div>";
+  }
+  // Reminders the owner made, because they are things to do too. Only today's and missed ones, from the Reminders page.
+  function remindersCard(ui) {
+    var A = Design.ui, rs = Design.sessionOf("RemindersScreen"), list = rs ? rs.ui.items.filter(function (r) { return r.group === "Missed" || r.group === "Today"; }) : [];
+    if (!list.length || ui.hideRem) { return ""; }
+    return '<div class="group-title"><span>Reminders · ' + list.length + '</span><button class="text-btn small" data-goto="RemindersScreen">See all</button></div>' + list.map(function (r) {
+      var co = A.course(r.course);
+      return '<div class="rem' + (r.group === "Missed" ? " missed" : "") + '"><button class="check" data-act="remDone" data-arg="' + r.id + '" aria-label="Done"><i></i></button><div class="rem-body"><div class="rem-title">' + Design.esc(r.title) + '</div><div class="rem-meta"><span class="cdot"><i style="background:hsl(' + co.hue + ' 48% 45%)"></i>' + co.code + "</span><span>" + A.icon("clock", { size: 13 }) + " " + r.when + "</span></div></div></div>";
+    }).join("");
   }
   function listView(items, c) {
     var A = Design.ui, ui = c.ui, html = "", last = "", counts = {};
@@ -2451,7 +2477,8 @@ Design.screen({
         html += '<div class="centered"><p>Nothing of this kind.</p></div>';
       } else if (ui.view === "timeline") { html += timelineView(items, ui); }
       else if (ui.view === "calendar") { html += calendarView(items, c); }
-      else { html += listView(items, c); }
+      else { html += remindersCard(ui) + listView(items, c); }
+      if (ui.view !== "list") { /* timeline and calendar show reminders in their own days */ }
       html += '<div style="height:12px"></div></div>' + A.tabBar("today");
       if (ui.held != null) {
         var hit = all.filter(function (x) { return x.id === ui.held; })[0];
@@ -2470,6 +2497,7 @@ Design.screen({
     act: function (a, el, c) {
       var ui = c.ui, id = el.dataset.arg;
       if (a === "filter") { ui.filter = id; }
+      else if (a === "remDone") { var rs2 = Design.sessionOf("RemindersScreen"); rs2.ui.items = rs2.ui.items.filter(function (r) { return r.id !== id; }); }
       else if (a === "view") { ui.view = id; }
       else if (a === "collapse") { ui.collapsed[id] = !ui.collapsed[id]; }
       else if (a === "selDay") { ui.selDay = parseInt(id, 10); }
@@ -2486,7 +2514,7 @@ Design.screen({
     },
     notes:
       '<h2>Purpose</h2><p>The screen Pulse does worst and the main reason this app exists: <b>everything due, across every course, soonest first</b>. Bottom tab 1, and the home of the app.</p>' +
-      '<h2>What changed after review</h2><ul><li><b>Three views</b> (the switch at the top): <b>List</b>, a vertical <b>Timeline</b> laid out by the clock: each day has its times down the left and what is due at each time, with a Now line in today, and a <b>Calendar</b> of the next five weeks with coloured dots, where tapping a day lists it.</li><li><b>Groups collapse</b>: tap a heading such as "Today".</li><li>The course shows its <b>full code with the number</b> (SMPL 3101), and tapping it lets you <b>choose the course colour</b>, which follows the course everywhere.</li><li>Each row has a <b>⋯</b> for a <b>personal note</b> ("I need X from Y first"), a <b>reminder</b>, mark done, and the course colour.</li><li>The tick circle is smaller (the touch area is still 48 px). A ticked item says <b>when it was done</b>, and the Submitted badge says <b>when it was submitted</b>.</li></ul>' +
+      '<h2>What changed after review</h2><ul><li><b>Three views</b> (the switch at the top): <b>List</b>, a vertical <b>Timeline</b> laid out by the clock: each day has its times down the left and what is due at each time, with a Now line in today, and a <b>Calendar</b> of the next five weeks with coloured dots, where tapping a day lists it.</li><li><b>Groups collapse</b>: tap a heading such as "Today".</li><li>The course shows its <b>full code with the number</b> (SMPL 3101), and tapping it lets you <b>choose the course colour</b>, which follows the course everywhere.</li><li><b>Your reminders</b> that are missed or due today sit at the top of the List view, with a circle to finish them and <b>See all</b> to open the Reminders page. They are the same ones as there, so finishing one here removes it there.</li><li>Each row has a <b>⋯</b> for a <b>personal note</b> ("I need X from Y first"), a <b>reminder</b>, mark done, and the course colour.</li><li>The tick circle is smaller (the touch area is still 48 px). A ticked item says <b>when it was done</b>, and the Submitted badge says <b>when it was submitted</b>.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>What is due</td><td>Dropbox, quizzes and <code>content/myItems/due/</code> merged per course, duplicates removed</td><td>Verified, but no single call is complete.</td></tr>' +
       '<tr><td>"Submitted" and its date</td><td>Dropbox <code>mysubmissions</code> (status and <code>SubmissionDate</code>)</td><td>Docs only, untested.</td></tr>' +
@@ -2547,7 +2575,7 @@ Design.screen({
       }
       var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "main", title: "Grades" });
       html += '<div class="chips">' + (c.variant === "B" ? '<button class="chip" data-act="filter" data-arg="all" aria-pressed="' + (ui.filter === "all") + '">All</button><button class="chip" data-act="filter" data-arg="new" aria-pressed="' + (ui.filter === "new") + '">New</button>' : "") +
-        '<button class="chip" data-act="censor" aria-pressed="' + ui.censor + '">Censor mode</button><span class="spacer"></span>' + A.moreBtn("Options") + "</div>";
+        '<button class="chip" data-act="censor" aria-pressed="' + ui.censor + '">Censor mode</button><button class="chip" data-goto="GpaScreen">GPA</button><span class="spacer"></span>' + A.moreBtn("Options") + "</div>";
       html += '<div class="content">';
       if (st === "loading") { for (var k = 0; k < 4; k++) { html += A.skel.gradeCourse(k); } }
       else if (st === "error") { html += '<div class="centered"><h2>Could not load your grades</h2><p>Brightspace did not answer. Your saved grades are still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
@@ -2606,7 +2634,7 @@ Design.screen({
     },
     notes:
       '<h2>Purpose</h2><p>How you are doing in each course, and what was graded recently. Bottom tab 3. A grade calculator (what do I need on the final?) is planned for phase 3.</p>' +
-      '<h2>What changed after review</h2><ul><li><b>Censor mode</b> (the chip, or the ⋯ menu): percentages, letter grades and item scores turn into "•••". <b>Tap one to show it</b>, with a small pop. Turning censor mode off or on again hides them all again.</li><li><b>Weights</b>: each graded item shows its weight. Where it is unknown it says "Set weight", and you <b>enter it by hand</b> from the syllabus. The course standing is then <b>weighted</b>; with any weight missing it is a plain average marked "estimate".</li></ul>' +
+      '<h2>GPA</h2><p>The <b>GPA</b> chip opens <code>GpaScreen</code>: your average by term and overall, with a what-if (decision 0026).</p><h2>What changed after review</h2><ul><li><b>Censor mode</b> (the chip, or the ⋯ menu): percentages, letter grades and item scores turn into "•••". <b>Tap one to show it</b>, with a small pop. Turning censor mode off or on again hides them all again.</li><li><b>Weights</b>: each graded item shows its weight. Where it is unknown it says "Set weight", and you <b>enter it by hand</b> from the syllabus. The course standing is then <b>weighted</b>; with any weight missing it is a plain average marked "estimate".</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>Graded items</td><td><code>grades/values/myGradeValues/</code>: name, points, <code>LastModified</code></td><td>Verified: 6 of 11 courses had grades.</td></tr>' +
       '<tr><td>Weights</td><td>Entered by hand, kept on the phone. Brightspace\'s grade items (<code>grades/</code>) include a weight a student can read (tested: every item in 7 courses had one; 4 courses had no items yet). Hand entry is only for items without one. Whether they match the syllabus is not checked yet. Future work (roadmap): compare by hand, and maybe read syllabi with OCR for general course information.</td><td>Answered, accuracy to check.</td></tr>' +
@@ -3874,10 +3902,10 @@ Design.screen({
 
 /* ---- screens/OnboardingScreen  (mirrors src/screens/OnboardingScreen.tsx) ---- */
 (function () {
-  var STEPS = [["welcome", "1. Welcome"], ["theme", "2. Theme and colours"], ["text", "3. Text and lists"], ["layout", "4. Your layout"], ["downloads", "5. Downloads"], ["alerts", "6. Alerts"], ["privacy", "7. Privacy"], ["done", "8. All set"]];
-  var DEFAULTS = { theme: "System", accent: null, size: 1, font: 0, rows: 0, start: 0, coursesAs: 0, tabLabels: 0, content: 0, dl: 0, wifi: true, due: true, grades: true, news: true, remind: true, censor: false, hideNotif: true, blur: false };
-  var OPT = { font: ["Phone default", "Serif", "Easy to read"], rows: ["Lines", "Cards", "Soft tiles", "Accent edge"], start: ["Today", "Courses", "Grades", "Inbox"], coursesAs: ["Cards", "Compact list"], tabLabels: ["Always", "Selected only", "Never"], content: ["List", "One at a time", "Sliding strip", "Picker"], dl: ["Ask me later", "In the app only", "Save to my phone"] };
-  var CHECKLIST = [["Appearance", "Theme, colours, text, spacing, dates", "AppearanceScreen", "moon"], ["Downloads", "Where files go when you open them", "DownloadsScreen", "assignment"], ["Notifications", "What can ring, and when", "NotificationSettingsScreen", "bell"], ["Privacy", "Censor mode and hiding grades", "AppearanceScreen", "lock"], ["Your course colours", "Pick a colour for each course", "CoursesScreen", "courses"]];
+  var STEPS = [["welcome", "1. Welcome"], ["theme", "2. Theme and colours"], ["text", "3. Text and lists"], ["layout", "4. Your layout"], ["downloads", "5. Downloads"], ["alerts", "6. Alerts"], ["privacy", "7. Privacy"], ["backup", "8. Backup"], ["done", "9. All set"]];
+  var DEFAULTS = { theme: "System", accent: null, size: 1, font: 0, rows: 0, start: 0, coursesAs: 0, tabLabels: 0, content: 0, dl: 0, wifi: true, due: true, grades: true, news: true, remind: true, censor: false, hideNotif: true, blur: false, freq: 1, lead: 1, quiet: true, backup: true };
+  var OPT = { freq: ["Every 15 minutes", "Every 30 minutes", "Every hour", "Only when I open the app"], lead: ["1 hour before", "1 day before", "2 days before"], font: ["Phone default", "Serif", "Easy to read"], rows: ["Lines", "Cards", "Soft tiles", "Accent edge"], start: ["Today", "Courses", "Grades", "Inbox"], coursesAs: ["Cards", "Compact list"], tabLabels: ["Always", "Selected only", "Never"], content: ["List", "One at a time", "Sliding strip", "Picker"], dl: ["Ask me later", "In the app only", "Save to my phone"] };
+  var CHECKLIST = [["Appearance", "Theme, colours, text, spacing, dates", "AppearanceScreen", "moon"], ["Downloads", "Where files go when you open them", "DownloadsScreen", "assignment"], ["Notifications", "What can ring, and when", "NotificationSettingsScreen", "bell"], ["Privacy", "Censor mode and hiding grades", "AppearanceScreen", "lock"], ["Your course colours", "Pick a colour for each course", "CoursesScreen", "courses"], ["Backup", "Keep your notes and reminders safe", "YourDataScreen", "lock"]];
   Design.screen({
     name: "OnboardingScreen", folder: "screens",
     summary: "A first-time walk-through that sets the app up the way you like. Opened after the first sign-in, and from Profile any time.",
@@ -3913,11 +3941,13 @@ Design.screen({
       } else if (st === "downloads") {
         html2 += head("Downloads", "When you open a file from a course, should it stay in the app, or be saved on your phone?") + '<div class="ob-choices">' + OPT.dl.map(function (o, k) { return '<button class="p-row" data-act="pick" data-arg="dl:' + k + '"><span class="p-label">' + o + '<span class="p-sub">' + ["You will be asked the first time you open one", "Kept inside NoPulse. Other apps cannot see them.", "In the Downloads folder, so other apps can open them."][k] + "</span></span>" + (get("dl") === k ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>"; }).join("") + "</div>" + tog("wifi", "Only download on Wi-Fi", "Saves your mobile data");
       } else if (st === "alerts") {
-        html2 += head("Alerts", "What may ring on your phone. You decide, and they stay on this phone.") + tog("due", "Things due soon") + tog("grades", "New grades") + tog("news", "New announcements") + tog("remind", "My reminders") + '<div style="padding:12px 16px"><button class="seg" data-act="perm">Allow notifications on this phone</button><div class="p-note" style="padding:6px 0 0">Android asks for permission once. You can say no and still use everything else.</div></div>';
+        html2 += head("Alerts", "What may ring on your phone. You decide, and they stay on this phone.") + tog("due", "Things due soon") + tog("grades", "New grades") + tog("news", "New announcements") + tog("remind", "My reminders") + '<div class="group-title">Remind me before something is due</div>' + opts("lead") + '<div class="group-title">Check for new things</div>' + opts("freq") + tog("quiet", "Quiet hours", "No sound from 10:00 PM to 7:00 AM") + '<div style="padding:12px 16px"><button class="seg" data-act="perm">Allow notifications on this phone</button><div class="p-note" style="padding:6px 0 0">Android asks for permission once. You can say no and still use everything else.</div></div>';
       } else if (st === "privacy") {
         html2 += head("Privacy", "Grades can be private. Choose how careful the app should be.") + tog("censor", "Start Grades in Censor mode", "Marks stay hidden until you tap them") + tog("hideNotif", "Hide grades in notifications until opened") + tog("blur", "Hide the app in the recent apps view", "Shows a blank card instead");
+      } else if (st === "backup") {
+        html2 += head("Keep your things safe", "Your notes, reminders, colours and layouts live only on this phone. If the phone is lost or reset, they are gone, unless you keep a copy.") + tog("backup", "Remind me to back up", "A gentle nudge once a month") + '<div style="padding:12px 16px"><button class="seg" data-act="backupNow">Back up now to a file</button><div class="p-note" style="padding:6px 0 0">You choose where the file goes. It is yours: nothing is sent to anyone. Restore and delete are in Profile, Your data.</div></div>';
       } else {
-        html2 += '<div class="ob-hero ok">' + A.icon("check", { size: 44 }) + "</div>" + head("You're all set", "Here is what you chose. All of it can be changed in Profile.") + '<div class="ob-sum">' + [["Theme", get("theme")], ["Text size", ["Small", "Default", "Large", "Extra large", "Huge"][get("size")]], ["Lists", OPT.rows[get("rows")]], ["Opens on", OPT.start[get("start")]], ["Courses", OPT.coursesAs[get("coursesAs")]], ["Files", OPT.dl[get("dl")]], ["Censor mode", get("censor") ? "On" : "Off"]].map(function (r) { return '<div class="p-row"><span class="p-label">' + r[0] + '</span><span class="p-val">' + r[1] + "</span></div>"; }).join("") + "</div>";
+        html2 += '<div class="ob-hero ok">' + A.icon("check", { size: 44 }) + "</div>" + head("You're all set", "Here is what you chose. All of it can be changed in Profile.") + '<div class="ob-sum">' + [["Theme", get("theme")], ["Text size", ["Small", "Default", "Large", "Extra large", "Huge"][get("size")]], ["Lists", OPT.rows[get("rows")]], ["Opens on", OPT.start[get("start")]], ["Courses", OPT.coursesAs[get("coursesAs")]], ["Files", OPT.dl[get("dl")]], ["Censor mode", get("censor") ? "On" : "Off"], ["Checks", OPT.freq[get("freq")]], ["Backup reminder", get("backup") ? "Monthly" : "Off"]].map(function (r) { return '<div class="p-row"><span class="p-label">' + r[0] + '</span><span class="p-val">' + r[1] + "</span></div>"; }).join("") + "</div>";
       }
       html2 += "</div>" + '<div class="ob-foot">' + (first ? "<span></span>" : '<button class="text-btn" data-act="back">Back</button>') + '<span class="ob-count">' + (i + 1) + " of " + STEPS.length + "</span>" + '<button class="primary-btn" style="margin:0" data-act="' + (last ? "finish" : "next") + '">' + (first ? "Start" : last ? "Open NoPulse" : "Next") + "</button></div>";
       return html2;
@@ -3934,10 +3964,11 @@ Design.screen({
       else if (a === "accent") { var q = id.split(":"); ui.v.accent = q[1] === "auto" ? null : parseInt(q[1], 10); }
       else if (a === "tick") { ui.done[id] = !ui.done[id]; }
       else if (a === "perm") { c.toast("Would show Android's permission question for notifications"); }
+      else if (a === "backupNow") { c.toast("Would ask where to save the backup file"); }
     },
     notes:
       '<h2>Purpose</h2><p>A walk-through for a first-time user, so the app is set up the way they like before they use it, and nothing has to be hunted for in Profile. It opens <b>after the first sign-in</b>, and any time from <b>Profile, Set up the app again</b> (decision 0019). It can be skipped at any step, and every choice is the same one the real settings pages have.</p>' +
-      '<h2>Variant A: guided pages</h2><p>Eight short pages with progress dots, Back and Next:</p><ol><li><b>Welcome.</b> What this is and that it takes about two minutes.</li><li><b>Theme and colours.</b> Light, dark or system, and the accent colour, with a live sample.</li><li><b>Text and lists.</b> Text size, font, and <b>how lists look</b> (the row styles in the design system), with a sample.</li><li><b>Your layout.</b> Which screen opens first, Courses as cards or a list, tab labels, and the course content view.</li><li><b>Downloads.</b> Keep files in the app or save them to the phone, and Wi-Fi only.</li><li><b>Alerts.</b> What may ring, with the Android permission question (the app asks only here, and only if the person agrees).</li><li><b>Privacy.</b> Censor mode, hiding grades in notifications, and hiding the app in recents.</li><li><b>All set.</b> A summary of what was chosen.</li></ol>' +
+      '<h2>Variant A: guided pages</h2><p>Nine short pages with progress dots, Back and Next:</p><ol><li><b>Welcome.</b> What this is and that it takes about two minutes.</li><li><b>Theme and colours.</b> Light, dark or system, and the accent colour, with a live sample.</li><li><b>Text and lists.</b> Text size, font, and <b>how lists look</b> (the row styles in the design system), with a sample.</li><li><b>Your layout.</b> Which screen opens first, Courses as cards or a list, tab labels, and the course content view.</li><li><b>Downloads.</b> Keep files in the app or save them to the phone, and Wi-Fi only.</li><li><b>Alerts.</b> What may ring, how long before something is due, how often to check for new things, quiet hours, and the Android permission question (the app asks only here, and only if the person agrees).</li><li><b>Privacy.</b> Censor mode, hiding grades in notifications, and hiding the app in recents.</li><li><b>Backup.</b> Says plainly that notes and reminders live only on the phone, offers a monthly nudge, and <b>Back up now</b> (decision 0022).</li><li><b>All set.</b> A summary of what was chosen.</li></ol>' +
       '<h2>Variant B: a checklist</h2><p>One page that lists the <b>real settings pages</b> (Appearance, Downloads, Notifications, Privacy, course colours). Tapping a row opens that page, and each can be ticked off. Better for a returning person who only wants to change one thing, and the way <b>Profile, Set up the app again</b> would work.</p>' +
       '<h2>Open questions</h2><ul><li>Variant A for the first time and B from Profile, or one of them for both?</li><li>Which steps are worth keeping? Anything missing (language, signing in to a calendar)?</li><li>Should the first-time version also say, plainly, that the app is unofficial and where the data goes (the same words as About)?</li></ul>'
   });
@@ -4335,6 +4366,237 @@ Design.screen({
     '<h2>Variants</h2><ul><li><b>A: a full page</b> for a crash.</li><li><b>B: a card inside a screen</b> when only one part failed and the rest of the app works. The existing "Could not load" messages would get a small <b>Copy details</b> link too.</li></ul>' +
     '<h2>Open questions</h2><ul><li>Should the app keep a small log of recent errors, to attach to feedback? (On the phone only, and clearable in Your data.)</li><li>Should the crash page offer to send the details by email too, for people without GitHub?</li></ul>'
 });
+
+/* ---- screens/UpdateScreen  (mirrors src/screens/UpdateScreen.tsx) ---- */
+(function () {
+  var NOTES = ["Pull down to refresh any list", "Instructors on the course page", "Four optional course tabs (Attendance, Progress, Bookmarks, Completion)", "Fixes for the sign-in screen on small phones"];
+  Design.screen({
+    name: "UpdateScreen", folder: "screens",
+    summary: "Finds a newer version of the app on GitHub, shows what changed, and installs it.",
+    states: [{ id: "uptodate", label: "Up to date" }, { id: "checking", label: "Checking" }, { id: "available", label: "Update available" }, { id: "downloading", label: "Downloading" }, { id: "ready", label: "Ready to install" }, { id: "permission", label: "Needs permission to install" }, { id: "offline", label: "Offline" }, { id: "failed", label: "Could not check or download" }],
+    variants: [{ id: "A", label: "A: one page" }],
+    controls: [{ id: "major", label: "Big update (needs sign-in again)", type: "toggle", value: false }],
+    ui: function () { return { auto: true, pre: false, skipped: false, pct: 62 }; },
+    render: function (c) {
+      var A = Design.ui, ui = c.ui, st = c.state, d = c.data;
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "App updates", back: "AboutScreen" }) + '<div class="content">';
+      var ver = '<div class="up-head">' + A.appIcon(null, 64) + '<div class="up-ver"><b>NoPulse 1.0.0</b><small>Installed</small></div></div>';
+      if (st === "uptodate") { html += ver + '<div class="up-ok">' + A.icon("check", { size: 22 }) + "<span>You have the latest version.<small>Checked today, 9:41 AM</small></span></div>" + '<div style="padding:0 16px"><button class="seg" data-set-state="checking">Check now</button></div>'; }
+      else if (st === "checking") { html += ver + '<div class="up-ok"><span class="spin">↻</span><span>Looking for a newer version…</span></div>'; }
+      else if (st === "offline") { html += ver + '<div class="centered"><h2>You are offline</h2><p>The app checks for updates again when it is back online.</p></div>'; }
+      else if (st === "failed") { html += ver + '<div class="centered"><h2>Could not check for updates</h2><p>GitHub did not answer. This does not affect the app.</p><button class="primary-btn" data-set-state="checking">Try again</button><button class="text-btn small" data-goto="ErrorScreen">What happened?</button></div>'; }
+      else {
+        html += ver + '<div class="up-card"><div class="up-new"><span class="pill new">New</span><b>NoPulse 1.1.0</b><small>Released Dec 14 · 38 MB</small></div>' +
+          '<div class="group-title" style="padding:10px 0 4px">What is new</div><ul class="up-notes">' + NOTES.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>" +
+          (d.major ? '<div class="notice-card" style="margin:8px 0 0"><b>You will sign in again after this update</b>It changes how the app stores your sign-in. Your notes, reminders and settings stay.</div>' : "") + "</div>";
+        if (st === "available") { html += '<div style="padding:12px 16px;display:grid;gap:8px"><button class="primary-btn" style="margin:0" data-act="get">Download and install</button><button class="text-btn" data-act="skip">Skip this version</button><button class="text-btn small" data-act="notes">Read the full notes on GitHub</button></div>'; }
+        if (st === "downloading") { html += '<div class="up-prog"><div class="bar"><i style="width:' + ui.pct + '%"></i></div><small>Downloading… ' + ui.pct + "% of 38 MB</small></div>" + '<div style="padding:0 16px"><button class="text-btn" data-act="cancel">Cancel</button></div>'; }
+        if (st === "ready") { html += '<div class="up-ok">' + A.icon("check", { size: 22 }) + "<span>Downloaded and checked.<small>The file matches the one published on GitHub.</small></span></div>" + '<div style="padding:12px 16px"><button class="primary-btn" style="margin:0;width:100%" data-act="install">Install</button><div class="p-note" style="padding:6px 0 0">Android shows its own installer. Your data stays on the phone.</div></div>'; }
+        if (st === "permission") { html += '<div class="notice-card" style="margin:12px 16px"><b>Android needs your permission first</b>To install an update, NoPulse must be allowed to install apps. This is a one-time switch in Android settings, and it only lets NoPulse update itself here.<br><button class="text-btn" data-act="perm">Open Android settings</button></div>'; }
+      }
+      html += '<div class="group-title">Settings</div><div class="p-row"><span class="p-label">Check for updates automatically<span class="p-sub">When you open the app, at most once a day. Only asks GitHub, never Brightspace.</span></span>' + A.switchHtml(ui.auto, "auto", "", "Check automatically") + '</div><div class="p-row"><span class="p-label">Include test versions<span class="p-sub">Early versions that may have bugs.</span></span>' + A.switchHtml(ui.pre, "pre", "", "Include test versions") + "</div></div>";
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui;
+      if (a === "get") { Design.setScreenState("UpdateScreen", "downloading"); }
+      else if (a === "cancel") { Design.setScreenState("UpdateScreen", "available"); }
+      else if (a === "skip") { ui.skipped = true; Design.setScreenState("UpdateScreen", "uptodate"); c.toast("Skipped 1.1.0. You will hear about the next one."); }
+      else if (a === "notes") { c.toast("Would open the release page on GitHub in the browser"); }
+      else if (a === "install") { c.toast("Would open Android's installer"); }
+      else if (a === "perm") { c.toast("Would open Android's Install unknown apps settings"); }
+      else if (a === "auto") { ui.auto = !ui.auto; } else if (a === "pre") { ui.pre = !ui.pre; }
+    },
+    notes:
+      '<h2>Purpose</h2><p>The app is shared as an APK, not through the Play Store, so it has to find its own updates. It looks at the project\'s <b>GitHub Releases</b>, shows what changed, and installs the new version (decision 0026). Opened from About, <b>App updates</b>, and from the card on Profile when one is waiting.</p>' +
+      '<h2>How it works</h2><ul><li>The owner publishes a <b>GitHub Release</b> for each version: a tag such as <code>v1.1.0</code>, notes written for people, and the signed APK as a file on the release.</li><li>The app asks GitHub for the <b>latest release</b> (a public call, no sign-in, nothing about the person sent), compares its tag with the installed version, and shows the notes. Test versions are marked pre-release and only shown if the switch is on.</li><li><b>Download and install</b> fetches the APK, checks it against the <b>SHA-256 published in the release</b> so a damaged or swapped file is refused, then hands it to Android\'s installer. The person taps Install once.</li><li>Android only installs the update if it is <b>signed with the same key</b> as the installed app. Keep the release key safe and out of the repo, or every friend would have to uninstall first and lose their notes (see Your data, Backup).</li></ul>' +
+      '<h2>States</h2><ul><li>Up to date, Checking, Update available (with Skip this version), Downloading (cancellable), Ready to install, Needs permission (Android\'s <b>Install unknown apps</b> switch, asked once), Offline, Could not check.</li><li>A <b>big update</b> (the toggle) warns if the person will have to sign in again.</li></ul>' +
+      '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>Latest version, notes, APK link, size</td><td><code>GET api.github.com/repos/JaxsonYorke/NoPulse/releases/latest</code>. Public repo, no key. Limit 60 an hour per phone, far more than needed.</td></tr><tr><td>Installed version</td><td>The app\'s own version number</td></tr><tr><td>Skipped version, switches</td><td>Local database</td></tr></table>' +
+      '<h2>Open questions</h2><ul><li>Should GitHub Actions build and publish the signed APK when a tag is pushed? It needs the key stored as a repository secret, so it is the owner\'s call.</li><li>Install automatically in the background, or always ask? (Android does not allow silent installs for a sideloaded app.)</li><li>How loud: a card on Profile only, or also a notification?</li></ul>'
+  });
+})();
+
+/* ---- screens/SearchScreen  (mirrors src/screens/SearchScreen.tsx) ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var ITEMS = [
+    ["course", "Sample Course", "SMPL 3101 · Fall 2026", 0], ["course", "Data Structures", "DRHS 2400 · Fall 2026", 1], ["course", "Research Methods", "RSCH 3050 · Fall 2026", 2],
+    ["work", "Assignment 3", "SMPL 3101 · due tomorrow", 0], ["work", "Quiz 4", "DRHS 2400 · Friday, 9:00 AM", 1], ["work", "Research proposal", "RSCH 3050 · due Dec 8", 2], ["work", "Lab report 2", "DRHS 2400 · submitted", 1],
+    ["news", "Midterm room has changed", "SMPL 3101 · Announcement · Nov 27", 0], ["news", "Office hours moved", "RSCH 3050 · Announcement · Nov 25", 2], ["news", "Study guide posted", "DRHS 2400 · Announcement · Nov 24", 1],
+    ["file", "Lecture 6 notes.pdf", "SMPL 3101 · Week 6 · 3.1 MB", 0], ["file", "Midterm rules.pdf", "SMPL 3101 · News attachment", 0], ["file", "Data set.xlsx", "DRHS 2400 · Files · 480 KB", 1], ["file", "Method diagram.png", "RSCH 3050 · Week 2 · 210 KB", 2],
+    ["mine", "I need the notes from Sam first", "Your note on Assignment 3", 0], ["mine", "Email the TA about the lab", "Your reminder · yesterday", 1], ["mine", "Midterm study group", "Your note on SMPL 3101", 0]
+  ];
+  var DEEP = [["content", "Week 6: Lecture slides", "SMPL 3101 · Content", 0], ["content", "Reading 4: Midterm preparation", "SMPL 3101 · Content", 0], ["content", "Week 2: Methods overview", "RSCH 3050 · Content", 2]];
+  var GROUPS = { course: ["Courses", "courses"], work: ["Work", "assignment"], news: ["Announcements", "news"], file: ["Files", "assignment"], content: ["Course content", "forward"], mine: ["Yours", "forum"] };
+  var SCOPES = [["all", "All"], ["course", "Courses"], ["work", "Work"], ["news", "News"], ["file", "Files"], ["mine", "Yours"]];
+  var RECENT = ["midterm", "lab report", "Sam"];
+  function mark(text, q) { var t = Design.esc(text); if (!q) { return t; } var i = text.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? t : Design.esc(text.slice(0, i)) + "<mark>" + Design.esc(text.slice(i, i + q.length)) + "</mark>" + Design.esc(text.slice(i + q.length)); }
+  Design.screen({
+    name: "SearchScreen", folder: "screens",
+    summary: "Find a course, an assignment, an announcement, a file, or one of your own notes from one box.",
+    states: [{ id: "normal", label: "Normal" }, { id: "loading", label: "Looking deeper" }, { id: "error", label: "Error" }, { id: "offline", label: "Offline" }],
+    variants: [{ id: "A", label: "A: results in groups" }, { id: "B", label: "B: one list, newest first" }],
+    controls: [],
+    ui: function () { return { q: "", scope: "all", deep: false, open: {} }; },
+    render: function (c) {
+      var A = Design.ui, ui = c.ui, st = c.state, q = ui.q.trim();
+      var html = (st === "offline" ? A.offlineBar() : "") + '<div class="topbar pushed"><button class="icon-btn" data-goto="TodayScreen" aria-label="Back">' + A.icon("back") + '</button><div class="sr-box">' + Design.searchBar(ui.q, "Search courses, work, files, notes").replace('class="searchbar"', 'class="searchbar flush"') + "</div></div>";
+      html += '<div class="chips">' + SCOPES.map(function (f) { return '<button class="chip" data-act="scope" data-arg="' + f[0] + '" aria-pressed="' + (ui.scope === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div><div class=\"content\">";
+      if (st === "error") { return html + '<div class="centered"><h2>Search is not working</h2><p>Something went wrong while looking. Your data is safe.</p><button class="primary-btn" data-set-state="normal">Try again</button><button class="text-btn small" data-goto="ErrorScreen">What happened?</button></div></div>'; }
+      if (st === "loading") { html += '<div class="sr-note"><span class="spin">↻</span> Reading the content of your courses (3 of 11)…</div>'; for (var k = 0; k < 4; k++) { html += A.skel.notification(k); } return html + "</div>"; }
+      if (st === "offline") { html += '<div class="sr-note">Offline: searching what is saved on this phone.</div>'; }
+      var pool = ITEMS.concat(ui.deep ? DEEP : []).filter(function (x) { return ui.scope === "all" || x[0] === ui.scope; });
+      if (!q) {
+        html += '<div class="group-title">Recent</div>' + RECENT.map(function (r) { return '<button class="p-row" data-act="recent" data-arg="' + r + '">' + A.icon("clock") + '<span class="p-label">' + r + '</span><span class="p-val">' + A.icon("forward") + "</span></button>"; }).join("") +
+          '<div class="p-note">Searches stay on this phone. <button class="text-btn small" data-act="clear">Clear recent</button></div>';
+      } else {
+        var hits = pool.filter(function (x) { return (x[1] + " " + x[2]).toLowerCase().indexOf(q.toLowerCase()) !== -1; });
+        if (!hits.length) { html += '<div class="centered">' + A.icon("search", { size: 40 }) + "<h2>Nothing found</h2><p>Nothing saved matches \"" + Design.esc(q) + '".' + (ui.deep ? "" : " Try searching the content of your courses too.") + "</p></div>"; }
+        else if (c.variant === "A") {
+          Object.keys(GROUPS).forEach(function (g) {
+            var rows = hits.filter(function (x) { return x[0] === g; }); if (!rows.length) { return; }
+            var shown = ui.open[g] ? rows : rows.slice(0, 3);
+            html += '<div class="group-title"><span>' + GROUPS[g][0] + " · " + rows.length + "</span>" + (rows.length > 3 ? '<button class="text-btn small" data-act="more" data-arg="' + g + '">' + (ui.open[g] ? "Show fewer" : "See all") + "</button>" : "") + "</div>" + shown.map(function (x) { return row(x, q); }).join("");
+          });
+        } else { html += hits.map(function (x) { return row(x, q); }).join(""); }
+        if (!ui.deep && ui.scope !== "mine") { html += '<div class="sr-deep"><button class="seg" data-act="deep">Search inside course content too</button><div class="p-note" style="padding:6px 0 0">Reads each course\'s content list once (about one request per course) and keeps it on the phone.</div></div>'; }
+      }
+      return html + "</div>";
+      function row(x, q2) {
+        var co = A.course(x[3]), tile = x[0] === "course" ? '<span class="cdot"><i style="background:hsl(' + co.hue + ' 48% 45%)"></i></span>' : Design.fileTile(x[0] === "file" ? (/png/.test(x[1]) ? "img" : /xlsx/.test(x[1]) ? "xls" : "pdf") : x[0] === "work" ? "task" : x[0] === "news" ? "news" : x[0] === "mine" ? "task" : "pdf");
+        return '<button class="crow" data-act="open" data-arg="' + x[0] + '">' + tile + '<span class="crow-main"><div class="crow-title">' + mark(x[1], q2) + '</div><div class="crow-sub">' + Design.esc(x[2]) + "</div></span></button>";
+      }
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg;
+      if (a === "live") { ui.q = el.value; }
+      else if (a === "clearSearch") { ui.q = ""; }
+      else if (a === "scope") { ui.scope = id; }
+      else if (a === "recent") { ui.q = id; }
+      else if (a === "clear") { c.toast("Recent searches cleared"); }
+      else if (a === "more") { ui.open[id] = !ui.open[id]; }
+      else if (a === "deep") { ui.deep = true; Design.setScreenState("SearchScreen", "loading"); setTimeout(function () { Design.setScreenState("SearchScreen", "normal"); }, 1600); }
+      else if (a === "open") { c.goto({ course: "CourseScreen", work: "AssignmentDetailScreen", news: "AnnouncementScreen", file: "FileViewerScreen", content: "TopicViewerScreen", mine: "RemindersScreen" }[id]); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>One box for finding anything: a course, an assignment or quiz, an announcement, a file, a piece of course content, or one of your own notes and reminders. Opened from the <b>magnifier in the top bar</b> of the main screens.</p>' +
+      '<h2>What is on it</h2><ul><li>A search field, a row of <b>scope chips</b> (All, Courses, Work, News, Files, Yours), and the matching part of each result <b>highlighted</b>.</li><li>Empty: recent searches (kept on the phone, with a Clear button). Results are in <b>groups</b> of three with <b>See all</b>, or one list (variant B).</li><li><b>Search inside course content too</b> reads each course\'s content list once, keeps it on the phone, and adds a Course content group.</li><li>Offline it still works, on what is saved, and says so.</li></ul>' +
+      '<h2>Data and honest limits</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>Courses, work, announcements, files</td><td>What the app has already fetched and saved. The search is done on the phone, so it is instant and asks Brightspace for nothing.</td></tr><tr><td>Course content</td><td>The content table of contents of each course, fetched once on request (about one call per course) and cached. Untested at scale.</td></tr><tr><td>Notes and reminders</td><td>The local database</td></tr></table><p>Brightspace has a search of its own, but it was not tested and it would send what is typed to the school, so the app does not use it. <b>Grades are not searched</b>, so Censor mode cannot be bypassed.</p>' +
+      '<h2>Open questions</h2><ul><li>Is the magnifier the right place, or should it be a search box at the top of Today?</li><li>Should the text inside files (PDF text) ever be searched? It needs downloading everything, so probably not.</li><li>Variant A or B?</li></ul>'
+  });
+})();
+
+/* ---- screens/GpaScreen  (mirrors src/screens/GpaScreen.tsx) ---- */
+(function () {
+  var LETTERS = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D", "F"], PTS = [4.3, 4.0, 3.7, 3.3, 3.0, 2.7, 2.3, 2.0, 1.7, 1.0, 0];
+  function letterOf(p) { return p >= 90 ? 0 : p >= 85 ? 1 : p >= 80 ? 2 : p >= 77 ? 3 : p >= 73 ? 4 : p >= 70 ? 5 : p >= 65 ? 6 : p >= 60 ? 7 : p >= 55 ? 8 : p >= 50 ? 9 : 10; }
+  // FAKE data only. The repo is public. now: standing as a percentage; letter: final grade for finished terms.
+  var TERMS = [
+    { id: "f26", name: "Fall 2026", current: true, rows: [[0, 88], [1, 76], [2, 92], [3, 69], [4, 81]] },
+    { id: "w26", name: "Winter 2026", rows: [[5, 1], [6, 3], [7, 2], [8, 5], [9, 1]] },
+    { id: "f25", name: "Fall 2025", rows: [[10, 2], [11, 4], [0, 1], [1, 3], [2, 2]] }
+  ];
+  function gpa(list) { var cr = 0, pts = 0; list.forEach(function (r) { cr += r.credit; pts += r.credit * PTS[r.letter]; }); return { cr: cr, gpa: cr ? pts / cr : null, pts: pts }; }
+  function f2(x) { return x === null ? "—" : x.toFixed(2); }
+  Design.screen({
+    name: "GpaScreen", folder: "screens",
+    summary: "Your grade point average by term and overall, with a what-if for this term.",
+    states: [{ id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "No finished terms" }, { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }],
+    variants: [{ id: "A", label: "A: numbers on top, then courses" }],
+    controls: [{ id: "censor", label: "Censor mode on", type: "toggle", value: false }],
+    ui: function () { return { term: "f26", credit: {}, wi: {}, goal: 3.5 }; },
+    render: function (c) {
+      var A = Design.ui, ui = c.ui, st = c.state, d = c.data;
+      var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "GPA", back: "GradesScreen", action: Design.feedbackBtn() }) + '<div class="content">';
+      function msg(t, p, b) { return html + '<div class="centered"><h2>' + t + "</h2><p>" + p + "</p>" + (b || "") + "</div></div>"; }
+      if (st === "loading") { for (var k = 0; k < 6; k++) { html += A.skel.notification(k); } return html + "</div>"; }
+      if (st === "error") { return msg("Could not work out your GPA", "Brightspace did not answer. Your saved grades are safe.", '<button class="primary-btn" data-set-state="normal">Try again</button>'); }
+      if (st === "signedout") { return msg("Signed out of Brightspace", "Sign in again to see your grades.", '<button class="primary-btn" data-goto="LoginScreen">Sign in</button>'); }
+      // Build every term's courses with credits and letters (a what-if letter replaces the standing).
+      var terms = TERMS.map(function (t) {
+        return { id: t.id, name: t.name, current: !!t.current, rows: t.rows.map(function (r, i) {
+          var key = t.id + i, co = A.course(r[0]), actual = t.current ? letterOf(r[1]) : r[1], wi = ui.wi[key];
+          return { key: key, co: co, pct: t.current ? r[1] : null, actual: actual, letter: wi !== undefined ? wi : actual, whatif: wi !== undefined && wi !== actual, credit: ui.credit[key] || 3 };
+        }) };
+      });
+      if (st === "empty") { terms = terms.filter(function (t) { return t.current; }); }
+      var cur = terms[0], done = terms.filter(function (t) { return !t.current; });
+      var doneAll = []; done.forEach(function (t) { doneAll = doneAll.concat(t.rows); });
+      var gDone = gpa(doneAll), gTerm = gpa(cur.rows), gAll = gpa(doneAll.concat(cur.rows));
+      var cens = d.censor ? '<span class="mask">•••</span>' : null;
+      function num(v) { return cens || f2(v); }
+      html += '<div class="gp-top"><div class="gp-big"><small>Cumulative</small><b>' + num(gAll.gpa) + '</b><span>with this term as it stands</span></div><div class="gp-pair"><div><small>This term</small><b>' + num(gTerm.gpa) + '</b></div><div><small>Finished terms</small><b>' + num(gDone.gpa) + "</b></div></div></div>";
+      var need = gTerm.cr ? (ui.goal * (gDone.cr + gTerm.cr) - gDone.pts) / gTerm.cr : null;
+      html += '<div class="gp-goal"><span>Goal for the cumulative GPA</span><span class="gp-step"><button data-act="goal" data-arg="-0.1" aria-label="Lower the goal">−</button><b>' + ui.goal.toFixed(1) + '</b><button data-act="goal" data-arg="0.1" aria-label="Raise the goal">+</button></span></div>' +
+        '<div class="p-note" style="padding:0 16px 8px">' + (cens ? "Hidden in Censor mode." : need === null ? "" : need > 4.3 ? "Out of reach this term: it would need more than 4.3." : need <= 0 ? "Already safe: any passing term keeps you above it." : "You need a term GPA of about <b>" + Math.max(need, 0).toFixed(2) + "</b> this term to reach " + ui.goal.toFixed(1) + ".") + "</div>";
+      html += '<div class="chips">' + terms.map(function (t) { return '<button class="chip" data-act="term" data-arg="' + t.id + '" aria-pressed="' + (ui.term === t.id) + '">' + t.name + (t.current ? " · now" : "") + "</button>"; }).join("") + "</div>";
+      var sel = terms.filter(function (t) { return t.id === ui.term; })[0] || cur, g = gpa(sel.rows);
+      html += '<div class="group-title" style="display:flex;justify-content:space-between"><span>' + sel.name + " · " + g.cr + " credit hours</span><span>" + num(g.gpa) + "</span></div>";
+      sel.rows.forEach(function (r) {
+        html += '<div class="crow gp-row"><span class="cdot"><i style="background:hsl(' + r.co.hue + ' 48% 45%)"></i></span><span class="crow-main"><div class="crow-title">' + r.co.code + '</div><div class="crow-sub">' + r.co.name + (sel.current ? " · now " + (cens || r.pct + "%") : "") + '</div></span>' +
+          (sel.current ? '<span class="gp-step"><button data-act="wi" data-arg="' + r.key + ':1" aria-label="Lower the letter">−</button><b class="' + (r.whatif ? "wi" : "") + '">' + (cens || LETTERS[r.letter]) + '</b><button data-act="wi" data-arg="' + r.key + ':-1" aria-label="Raise the letter">+</button></span>' : '<span class="pill sub">' + (cens || LETTERS[r.letter]) + "</span>") +
+          '<button class="seg" data-act="credit" data-arg="' + r.key + '" aria-label="Credit hours">' + r.credit + " cr</button></div>";
+      });
+      if (sel.current) { html += '<div class="p-note">Tap − and + to try another letter and watch the numbers above change. A changed letter is marked, and nothing is saved. <button class="text-btn small" data-act="resetWi">Reset</button></div>'; }
+      else { html += '<div class="p-note">Final grades of a finished term, as Brightspace shows them.</div>'; }
+      html += '<div class="p-note">Credit hours are not in Brightspace, so each course starts at 3. Tap to change it (3, 4 or 6). Points: A+ 4.3, A 4.0, A- 3.7 down to D 1.0 and F 0.</div></div>';
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg;
+      if (a === "term") { ui.term = id; }
+      else if (a === "goal") { ui.goal = Math.max(2, Math.min(4.3, Math.round((ui.goal + parseFloat(id)) * 10) / 10)); }
+      else if (a === "credit") { var cr = ui.credit[id] || 3; ui.credit[id] = cr === 3 ? 4 : cr === 4 ? 6 : 3; }
+      else if (a === "wi") { var p = id.split(":"), row = null, cur = ui.wi[p[0]]; TERMS[0].rows.forEach(function (r, i) { if (TERMS[0].id + i === p[0]) { row = letterOf(r[1]); } }); if (cur === undefined) { cur = row; } ui.wi[p[0]] = Math.max(0, Math.min(10, cur + parseInt(p[1], 10))); }
+      else if (a === "resetWi") { ui.wi = {}; }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Your grade point average in three numbers: <b>this term as it stands</b>, <b>finished terms</b>, and <b>cumulative with this term</b>, plus a <b>what-if</b> for the current term. It is the term view that sits above the per-course calculator on <code>CourseGradesScreen</code>. Opened from the Grades tab (the GPA button).</p>' +
+      '<h2>What is on it</h2><ul><li>Big numbers, then a <b>goal</b>: pick a cumulative GPA and it says what term GPA is needed this term, or that it is already safe or out of reach.</li><li>Term chips. The current term lists each course with its standing and a <b>letter stepper</b> (− and +) to try another letter. Finished terms show the final letter.</li><li>A <b>credit hours</b> button on each course (3, 4 or 6), because Brightspace does not say.</li><li><b>Censor mode</b> hides every number and letter, as everywhere else.</li></ul>' +
+      '<h2>Data and honest limits</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Current standings</td><td>Worked out in the app from the weights and scores (see the Grades tab)</td><td>Design only</td></tr><tr><td>Past terms\' final grades</td><td>Past enrolments and their final grade values</td><td><b>Untested.</b> Finished courses may lose access, so older terms may be missing.</td></tr><tr><td>Credit hours</td><td>Typed by the owner, kept on the phone</td><td>Not in Brightspace</td></tr><tr><td>Letter to points</td><td>Dal\'s 4.3 scale</td><td>The percentage scale was read from a Dal page. <b>Check the points against the Registrar before trusting the numbers.</b></td></tr></table><p>It is an estimate for the owner only, never an official transcript, and it says so.</p>' +
+      '<h2>Open questions</h2><ul><li>Should older terms Brightspace no longer shows be typed in by hand (kept on the phone)?</li><li>Dal counts some courses differently (pass or fail, transfer credits). Worth handling?</li><li>Should the what-if also let a single assignment score be tried (the course calculator does that)?</li></ul>'
+  });
+})();
+
+/* ---- components/HomeScreenWidgets  (mirrors android/ app widget providers) ---- */
+(function () {
+  var KINDS = [["due", "Due soon (small)"], ["today", "Today (wide)"], ["next", "Next up (strip)"], ["reminders", "Reminders (small)"], ["grades", "New grades (small)"], ["configure", "Adding a widget"]];
+  var ROWS = [["Assignment 3", "SMPL 3101", "Tomorrow, 11:59 PM", 0], ["Quiz 4", "DRHS 2400", "Fri, 9:00 AM", 1], ["Research proposal", "RSCH 3050", "Dec 8", 2], ["Lab report 2", "DRHS 2400", "Dec 10", 1], ["Reading response", "SMPL 3101", "Dec 11", 0], ["Group milestone", "RSCH 3050", "Dec 12", 2]];
+  Design.screen({
+    name: "HomeScreenWidgets", folder: "components",
+    summary: "Small panels on the phone's home screen that show what is due, without opening the app.",
+    states: KINDS.map(function (k) { return { id: k[0], label: k[1] }; }),
+    variants: [{ id: "A", label: "A: solid, follows the theme" }, { id: "B", label: "B: transparent over the wallpaper" }],
+    controls: [{ id: "items", label: "Items shown", type: "number", min: 1, max: 6, value: 3 }, { id: "dark", label: "Dark wallpaper", type: "toggle", value: true }, { id: "censor", label: "Censor mode on", type: "toggle", value: false }],
+    ui: function () { return { course: "all", showDone: false }; },
+    render: function (c) {
+      var A = Design.ui, st = c.state, d = c.data, ui = c.ui, clear = c.variant === "B";
+      var wp = d.dark ? "linear-gradient(160deg,#1c2a3a,#3b2f4a 55%,#6b3f4f)" : "linear-gradient(160deg,#9fc5e8,#cfe2f3 55%,#fce5cd)";
+      var inkOn = clear ? (d.dark ? "#fff" : "#1d1d1d") : "var(--text)";
+      function shell(cls, body) { return '<div class="hw ' + cls + (clear ? " clear" : "") + '" style="color:' + inkOn + '">' + body + "</div>"; }
+      function dot(h) { var co = A.course(h); return '<i class="hw-dot" style="background:hsl(' + co.hue + ' 48% 45%)"></i>'; }
+      var list = ROWS.slice(0, d.items);
+      var body;
+      if (st === "due") { body = shell("sq", '<div class="hw-h">Due soon<b>' + ROWS.length + "</b></div>" + list.slice(0, Math.min(d.items, 3)).map(function (r) { return '<div class="hw-r">' + dot(r[3]) + "<span>" + r[0] + "</span></div>"; }).join("") + '<div class="hw-f">Next: ' + ROWS[0][2] + "</div>"); }
+      else if (st === "today") { body = shell("wide", '<div class="hw-h">Today · Mon Nov 30<small>Updated 9:41</small></div>' + list.map(function (r) { return '<div class="hw-r">' + dot(r[3]) + "<span>" + r[0] + "<small>" + r[1] + " · " + r[2] + "</small></span></div>"; }).join("")); }
+      else if (st === "next") { body = shell("strip", '<div class="hw-r">' + dot(0) + "<span><small>Next up</small>" + ROWS[0][0] + " · " + ROWS[0][2] + "</span></div>"); }
+      else if (st === "reminders") { body = shell("sq", '<div class="hw-h">Reminders<b>2</b></div><div class="hw-r"><span>Submit Assignment 3<small>Today, 6:00 PM</small></span></div><div class="hw-r"><span>Email the TA<small>Missed</small></span></div>'); }
+      else if (st === "grades") { body = shell("sq", '<div class="hw-h">New grades<b>2</b></div><div class="hw-r"><span>Quiz 3 · DRHS 2400<small>' + (d.censor ? "•••" : "tap to open") + '</small></span></div><div class="hw-f">The grade itself is never shown here</div>'); }
+      else { body = ""; }
+      var stage = st === "configure"
+        ? '<div class="hw-cfg"><h3>Today widget</h3><div class="p-row"><span class="p-label">Courses<span class="p-sub">' + (ui.course === "all" ? "All of them" : "SMPL 3101 only") + '</span></span><button class="seg" data-act="course">' + (ui.course === "all" ? "Choose" : "All") + '</button></div><div class="p-row"><span class="p-label">Show things I have ticked off</span>' + A.switchHtml(ui.showDone, "done", "", "Show ticked") + '</div><div class="p-row"><span class="p-label">Background<span class="p-sub">Solid or transparent</span></span><span class="p-val">' + (clear ? "Transparent" : "Solid") + '</span></div><div class="p-row"><span class="p-label">Show grades<span class="p-sub">Never. A grade is only announced, not shown.</span></span><span class="p-val">Off</span></div><div style="padding:12px 16px;display:flex;gap:8px;justify-content:flex-end"><button class="text-btn" data-act="cancel">Cancel</button><button class="primary-btn" style="margin:0" data-act="add">Add widget</button></div></div>'
+        : '<div class="hw-stage" style="background:' + wp + '">' + body + '<div class="hw-tip">Tap anywhere on it to open the app on that item.</div></div>';
+      return '<div class="content">' + stage + "</div>";
+    },
+    act: function (a, el, c) { var ui = c.ui; if (a === "course") { ui.course = ui.course === "all" ? "one" : "all"; } else if (a === "done") { ui.showDone = !ui.showDone; } else if (a === "add") { c.toast("Would place the widget on the home screen"); Design.setScreenState("HomeScreenWidgets", "today"); } else if (a === "cancel") { Design.setScreenState("HomeScreenWidgets", "today"); } },
+    notes:
+      '<h2>Purpose</h2><p>Home screen widgets so the next thing due is visible <b>without opening the app</b>. Pulse has none. They are part of the phone, not a screen of the app, so they live in <code>components/</code> in this viewer.</p>' +
+      '<h2>The five widgets</h2><ul><li><b>Due soon</b> (2×2): how many things are due, the first three, and the next time.</li><li><b>Today</b> (4×2, resizable): the list for today and tomorrow, each with its course colour dot.</li><li><b>Next up</b> (4×1): one line, the next thing due.</li><li><b>Reminders</b> (2×2): your reminders that are due or missed.</li><li><b>New grades</b> (2×2): how many new grades there are. <b>It never shows the grade</b> (same rule as notifications). Censor mode shows dots.</li></ul>' +
+      '<h2>When one is added</h2><p>Android asks for a few choices (the "Adding a widget" state): which courses, whether to show ticked items, solid or transparent. Tapping a widget opens the app on that item.</p>' +
+      '<h2>What it would take</h2><ul><li>Android widgets are <b>native Kotlin</b> panels, not React Native screens. A community package (<code>react-native-android-widget</code>) can draw them from React code, but it is <b>unvetted</b>. The plain alternative is a small Kotlin widget provider committed in <code>android/</code>. <b>Not added. This needs the owner\'s decision.</b></li><li>The widget cannot ask Brightspace. The app writes a <b>snapshot of what is due</b> after each check, and the widget draws it. The Android refresh is at best every 30 minutes, plus whenever the app updates the snapshot.</li><li>A snapshot on the home screen can be seen by anyone holding the phone, so the <b>privacy rules</b> apply: no grades, ever. A "hide titles" switch in the widget\'s settings could show only counts.</li><li>iOS widgets are a separate native extension and are not the focus (decision 0009).</li></ul>' +
+      '<h2>Open questions</h2><ul><li>Which widgets are worth building first? Probably Today.</li><li>Should the widget show titles at all, or have a "counts only" setting for privacy?</li><li>Solid or transparent as the default?</li></ul>'
+  });
+})();
 
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {

@@ -141,6 +141,7 @@ All are drafts for the owner to react to.
 - **Refresh, instructors, optional tabs, error help** (decision 0025): every list can be pulled down to refresh (no "updated" line), the course page
   has an Instructors widget with an email link, Attendance, Progress, Bookmarks and Completion are optional course tabs (+ Tab), and
   `ErrorScreen` has Copy details.
+- **Updates, search, GPA, widgets** (decision 0026): `UpdateScreen` (GitHub releases), `SearchScreen`, `GpaScreen`, and `components/HomeScreenWidgets`.
 - **Notifications** (decision 0023): the design system page has a Notifications section (anatomy, the nine kinds, grouping, lock screen
   privacy, timing, rules), `components/SystemNotifications` shows them in the shade, on the lock screen and as a heads-up, and
   `NotificationSettingsScreen` has the choices.
