@@ -794,6 +794,31 @@ button.group-title .icon { width: 16px; height: 16px; }
 .wv-page { flex: 1; min-height: 0; overflow: auto; background: #fff; color: #222; padding: 16px; } .wv-h { font-size: 20px; font-weight: 700; margin-bottom: 12px; border-bottom: 2px solid #1a73a8; padding-bottom: 6px; } .wv-q { margin: 12px 0; display: grid; gap: 8px; } .wv-q label { display: flex; align-items: center; gap: 8px; font-size: 14px; } .wv-r { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #777; display: inline-block; }
 .wv-foot { display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: var(--surface); border-top: 1px solid var(--line); flex: none; }
 
+/* ---- notifications ---- */
+.sn-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px; margin: 6px 0; text-align: left; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.sn-head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.sn-ic { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; flex: none; } .sn-ic .icon { width: 11px; height: 11px; }
+.sn-app { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sn-time { white-space: nowrap; }
+.sn-title { font-weight: 700; font-size: 14px; margin-top: 4px; line-height: 1.3; } .sn-text { font-size: 13px; color: var(--muted); margin-top: 1px; line-height: 1.35; }
+.sn-lines { margin-top: 4px; font-size: 12.5px; color: var(--muted); display: grid; gap: 1px; }
+.sn-actions { display: flex; gap: 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); } .sn-actions button { background: none; border: 0; padding: 0; color: var(--accent-ink); font-weight: 700; font-size: 13px; }
+.sn-wall { flex: 1; min-height: 0; overflow: auto; background: linear-gradient(160deg, #3a4a63, #1f2733 60%, #151a22); color: #fff; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.sn-wall.lock { align-items: stretch; } .sn-wall.home { background: var(--bg); padding: 0; } .sn-wall .p-note { padding: 4px 4px; }
+.sn-qs { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; } .sn-tiles { display: flex; gap: 6px; } .sn-tiles i { width: 30px; height: 30px; border-radius: 10px; background: rgba(255, 255, 255, .18); }
+.sn-list { display: grid; gap: 8px; align-content: start; } .sn-wall .sn-card { background: rgba(250, 250, 250, .96); color: #1d1d1d; border: 0; margin: 4px 0; } .sn-wall .sn-card .sn-text, .sn-wall .sn-card .sn-head, .sn-wall .sn-card .sn-lines { color: #555; } .sn-wall .sn-card .sn-actions { border-top-color: #ddd; } .sn-wall .sn-card .sn-actions button { color: #8a6500; }
+.sn-wall .sn-group { background: rgba(255, 255, 255, .12); } .sn-wall .sn-gh { background: none; border: 0; color: #fff; width: 100%; }
+.sn-wrap { cursor: pointer; } .sn-clear { text-align: right; } .sn-clear .seg { background: rgba(255, 255, 255, .15); color: #fff; border-color: transparent; }
+.sn-clock { text-align: center; padding: 28px 0 8px; } .sn-clock b { display: block; font-size: 64px; font-weight: 300; line-height: 1; } .sn-clock span { opacity: .85; }
+.sn-hint { text-align: center; font-size: 12px; opacity: .7; } .sn-swipe { text-align: center; margin-top: auto; padding: 16px 0 6px; opacity: .75; font-size: 13px; }
+.sn-empty { text-align: center; padding: 40px 0; opacity: .8; } .sn-empty small { display: block; margin-top: 6px; opacity: .8; }
+.sn-banner { padding: 8px 12px; } .sn-banner .sn-card { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); } .sn-dim { flex: 1; filter: brightness(.7); }
+.sn-anatomy { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 20px; align-items: start; margin: 8px 0 16px; } .sn-legend { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: var(--text-m); }
+.sn-demo { background: var(--bg); border-radius: 12px; padding: 6px 10px; margin: 8px 0; }
+.sn-group { background: var(--surface-2); border-radius: 18px; padding: 8px 10px; } .sn-gh { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 4px; font-size: 13px; } .sn-gh span { background: var(--accent); color: var(--accent-text); border-radius: 999px; font-size: 11px; font-weight: 800; padding: 1px 8px; }
+.ds-table { width: 100%; border-collapse: collapse; font-size: var(--text-m); margin: 8px 0 16px; } .ds-table th, .ds-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; } .ds-table th { color: var(--muted); font-size: var(--text-s); text-transform: uppercase; letter-spacing: .04em; }
+.do-dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 8px 0 16px; } .do-dont ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+@media (max-width: 760px) { .sn-anatomy { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---- GradesScreen: weights ---- */
 .wchip { font-size: 11px; color: var(--muted); background: var(--surface-2); border: 0; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 .wchip.add { color: var(--accent-ink); font-weight: 700; }
@@ -1684,6 +1709,33 @@ Design.screen({
     '<h2>Open questions</h2><ul><li>The pill (B) is the choice. A and C stay here for comparison.</li><li>It shows on every screen, including ones that work offline like the settings pages. Is that right, or should it hide on those?</li><li>Tapping it could explain what offline means. Worth it?</li></ul>'
 });
 
+/* ---- shared: how a notification is built. Used by the design system and the SystemNotifications page. ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var TYPES = {
+    due: { label: "Due soon", icon: "clock", hue: 25, title: "Assignment 3 is due tomorrow", text: "SMPL 3101 · Tomorrow, 11:59 PM", actions: ["Mark done", "Snooze 1 hour"], importance: "High within 3 hours (heads-up), otherwise Default", sound: "Sound and vibration when High", lock: "Shows the title and course", tap: "AssignmentDetailScreen or QuizDetailScreen", from: "A scheduled local alarm" },
+    quiz: { label: "Quiz opens or closes", icon: "quiz", hue: 40, title: "Quiz 4 opens in 1 hour", text: "DRHS 2400 · Opens 9:00 AM", actions: ["Open in Brightspace", "Remind me"], importance: "High (heads-up)", sound: "Sound and vibration", lock: "Shows the title and course", tap: "QuizDetailScreen", from: "A scheduled local alarm" },
+    grade: { label: "New grade", icon: "grades", hue: 150, title: "New grade in SMPL 3101", text: "Open to see it", actions: ["Open"], importance: "Default", sound: "Sound, no vibration", lock: "Content hidden: never shows the score", tap: "CourseGradesScreen, or the assignment if it has feedback", from: "A background check (a newer LastModified)" },
+    feedback: { label: "New feedback", icon: "assignment", hue: 215, title: "Feedback on Assignment 3", text: "Your instructor left a comment", actions: ["Open"], importance: "Default", sound: "Sound, no vibration", lock: "Content hidden", tap: "AssignmentDetailScreen", from: "A background check" },
+    news: { label: "Announcement", icon: "inbox", hue: 48, title: "Midterm room has changed", text: "Prof. Rivera · SMPL 3101", big: "The midterm will now be held in the larger lecture hall on the second floor. Please arrive ten minutes early.", actions: ["Mark read", "Open"], importance: "Default", sound: "Sound, no vibration", lock: "Shows the title", tap: "AnnouncementScreen", from: "A background check (a new id)" },
+    reminder: { label: "My reminder", icon: "clock", hue: 48, title: "Reminder", text: "I need the notes from Sam first", actions: ["Done", "Snooze 1 hour"], importance: "High (heads-up)", sound: "Sound and vibration", lock: "Shows the text you wrote", tap: "RemindersScreen", from: "A scheduled local alarm" },
+    unlock: { label: "Content opened", icon: "news", hue: 200, title: "Week 6 is now open", text: "SMPL 3101 · 4 new topics", actions: ["Open"], importance: "Low (silent)", sound: "Silent", lock: "Shows the title", tap: "CourseContentScreen", from: "A background check" },
+    summary: { label: "Daily summary", icon: "today", hue: 0, title: "Your day: 3 due, 2 new", text: "Assignment 3, Quiz 4 and 1 more are due today", lines: ["Due today: Assignment 3", "Due today: Quiz 4", "Due today: Lab report 2", "New: Midterm room has changed", "New: Reading list updated"], actions: ["Open Today"], importance: "Low (silent)", sound: "Silent", lock: "Shows the counts", tap: "TodayScreen", from: "One alarm each morning, instead of the separate ones" },
+    account: { label: "Sign-in needed", icon: "lock", hue: 355, title: "Sign in to Brightspace", text: "Your session ended, so NoPulse cannot check for new things", actions: ["Sign in"], importance: "Default, stays until fixed", sound: "Sound once", lock: "Shows the title", tap: "LoginScreen", from: "A failed check that said signed out" }
+  };
+  function glyph(t) { return Design.ui.icon(TYPES[t].icon, { size: 14 }); }
+  // One notification as Android draws it. o: { expanded, hideContent, time, course }
+  function card(t, o) {
+    o = o || {}; var T = TYPES[t];
+    var text = o.text || (o.hideContent && (t === "grade" || t === "feedback") ? "Open to see it" : T.text);
+    var title = o.title || (o.hideContent && t === "grade" ? "New grade" : T.title);
+    return '<div class="sn-card" data-label="Notification: ' + T.label + '"><div class="sn-head"><span class="sn-ic" style="background:hsl(' + T.hue + ' 55% 40%)">' + glyph(t) + '</span><span class="sn-app">NoPulse · ' + T.label + '</span><span class="sn-time">' + (o.time || "now") + "</span></div>" +
+      '<div class="sn-title">' + title + '</div><div class="sn-text">' + (o.expanded && T.big ? T.big : text) + "</div>" + (o.expanded && T.lines ? '<div class="sn-lines">' + T.lines.map(function (l) { return "<div>" + l + "</div>"; }).join("") + "</div>" : "") +
+      (o.expanded ? '<div class="sn-actions">' + T.actions.map(function (a) { return '<button data-act="nact" data-arg="' + a + '">' + a + "</button>"; }).join("") + "</div>" : "") + "</div>";
+  }
+  Design.notif = { TYPES: TYPES, card: card, order: ["due", "quiz", "reminder", "grade", "feedback", "news", "unlock", "summary", "account"] };
+})();
+
 /* ---- screens/ProfileScreen  (mirrors src/screens/ProfileScreen.tsx) ---- */
 (function () {
   function sk(cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; }
@@ -1720,7 +1772,7 @@ Design.screen({
       var name = d.longName ? "Alexandria Montgomery-Featherstonehaugh Student" : "Alex Student";
       var user = "astudent" + (d.pronouns ? " · they/them" : "");
       var notif = Design.sessionOf("NotificationSettingsScreen"), appr = Design.sessionOf("AppearanceScreen");
-      var onCount = ["due", "grade", "news"].filter(function (k) { return notif.ui.notify[k]; }).length;
+      var onCount = Object.keys(notif.ui.cat).filter(function (k) { return notif.ui.cat[k]; }).length;
       var html = (st === "offline" ? A.offlineBar() : "") + A.topBar({ kind: "pushed", title: "Profile", back: "TodayScreen" }) + '<div class="content">';
       if (st === "loading") {
         html += skeleton(c.variant);
@@ -1771,42 +1823,46 @@ Design.screen({
 /* ---- screens/NotificationSettingsScreen  (mirrors src/screens/NotificationSettingsScreen.tsx) ---- */
 Design.screen({
   name: "NotificationSettingsScreen", folder: "screens",
-  summary: "Which things the app tells you about, and when.",
+  summary: "Which alerts the app sends, when, how they are grouped, and what shows on the lock screen.",
   states: [{ id: "normal", label: "Normal" }, { id: "blocked", label: "Phone permission off" }],
-  variants: [{ id: "A", label: "A: switches and a reminder choice" }],
-  ui: function () { return { notify: { due: true, grade: true, news: true }, lead: "1 day" }; },
+  variants: [{ id: "A", label: "A: one page of sections" }],
+  ui: function () { return { cat: { due: true, quiz: true, reminder: true, grade: true, feedback: true, news: true, unlock: false, summary: false, account: true }, lead: { "1 hour": false, "3 hours": true, "1 day": true, "2 days": false }, quiet: true, hideGrades: true, group: "kind", mute: {}, sheet: null }; },
   render: function (c) {
-    var A = Design.ui, ui = c.ui, blocked = c.state === "blocked";
-    var KINDS = [["due", "Due soon", "Assignments, quizzes and other work coming due"], ["grade", "New grades", "When a grade is posted"], ["news", "Announcements", "New posts from your instructors"]];
+    var A = Design.ui, ui = c.ui, blocked = c.state === "blocked", N = Design.notif;
+    var off = blocked ? " off" : "";
     var html = A.topBar({ kind: "pushed", title: "Notification settings", back: "ProfileScreen" }) + '<div class="content">';
-    if (blocked) {
-      html += '<div class="notice-card"><b>Notifications are off for NoPulse on this phone</b>Turn them on in Android settings to get alerts. Your choices below are saved, but nothing is shown until then.<br><button class="text-btn" data-act="phone">Open phone settings</button></div>';
-    }
+    if (blocked) { html += '<div class="notice-card"><b>Notifications are off for NoPulse on this phone</b>Turn them on in Android settings to get alerts. Your choices below are saved, but nothing is shown until then.<br><button class="text-btn" data-act="phone">Open phone settings</button></div>'; }
     html += '<div class="group-title">Tell me about</div>';
-    KINDS.forEach(function (k) {
-      html += '<div class="p-row' + (blocked ? " off" : "") + '"><span class="p-label">' + k[1] + '<span class="p-sub">' + k[2] + "</span></span>" + A.switchHtml(ui.notify[k[0]], "toggle", k[0], k[1]) + "</div>";
-    });
-    if (ui.notify.due) {
+    N.order.forEach(function (t) { var T = N.TYPES[t]; html += '<div class="p-row' + off + '"><span class="p-label">' + T.label + '<span class="p-sub">' + T.title.replace(/^Assignment 3/, "An assignment").replace(/^Quiz 4/, "A quiz") + "</span></span>" + A.switchHtml(ui.cat[t], "cat", t, T.label) + "</div>"; });
+    if (ui.cat.due) {
       html += '<div class="group-title">Remind me before something is due</div>';
-      ["1 hour", "3 hours", "1 day", "2 days"].forEach(function (opt) {
-        html += '<button class="p-row' + (blocked ? " off" : "") + '" data-act="lead" data-arg="' + opt + '"><span class="p-label">' + opt + ' before</span>' + (ui.lead === opt ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>";
-      });
+      Object.keys(ui.lead).forEach(function (k) { html += '<div class="p-row' + off + '"><span class="p-label">' + k + " before</span>" + A.switchHtml(ui.lead[k], "lead", k, k) + "</div>"; });
     }
-    return html + '<div class="p-note">Checking for new grades and announcements while the app is closed only works while your sign-in is still valid.</div></div>';
+    html += '<div class="group-title">Quiet</div><div class="p-row' + off + '"><span class="p-label">Quiet hours<span class="p-sub">No sound or banner from 10:00 PM to 7:00 AM. They wait for the morning. Your own reminders still ring.</span></span>' + A.switchHtml(ui.quiet, "quiet", "", "Quiet hours") + "</div>" +
+      '<div class="p-row' + off + '"><span class="p-label">Daily summary instead<span class="p-sub">One quiet notification at 8:00 AM, in place of the separate due-soon and announcement ones.</span></span>' + A.switchHtml(ui.cat.summary, "cat", "summary", "Daily summary") + "</div>";
+    html += '<div class="group-title">How they look</div><button class="p-row' + off + '" data-act="groupOpen"><span class="p-label">Group by</span><span class="p-val">' + (ui.group === "kind" ? "Kind" : "Course") + A.icon("forward") + "</span></button>" +
+      '<div class="p-row' + off + '"><span class="p-label">Hide grade scores on the lock screen<span class="p-sub">A grade notification says only that there is a new one.</span></span>' + A.switchHtml(ui.hideGrades, "hide", "", "Hide grade scores") + "</div>" +
+      '<button class="p-row' + off + '" data-goto="SystemNotifications"><span class="p-label">See how they look</span><span class="p-val">' + A.icon("forward") + "</span></button>";
+    html += '<div class="group-title">Courses</div>' + [0, 1, 2, 3, 4].map(function (i) { var co = A.course(i); return '<div class="p-row' + off + '"><span class="p-label"><span class="cdot"><i style="background:hsl(' + co.hue + ' 48% 45%)"></i><b>' + co.code + "</b></span><span class=\"p-sub\">" + co.name + "</span></span>" + A.switchHtml(!ui.mute[i], "mute", String(i), co.code) + "</div>"; }).join("") + '<div class="p-note">Switch a course off to stop alerts about it. It still shows in the app.</div>';
+    html += '<div class="group-title">Check</div><button class="p-row' + off + '" data-act="test"><span class="p-label">Send a test notification<span class="p-sub">To see how one looks and sounds on this phone.</span></span></button>' +
+      '<button class="p-row" data-act="phone"><span class="p-label">Sound and vibration per kind<span class="p-sub">Opens Android\'s own settings for NoPulse.</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
+    html += '<div class="p-note">Grades, feedback and announcements are noticed when the app checks Brightspace (about every 30 minutes, and when you open it). That only works while your Dal sign-in is valid. Due-soon alerts and reminders are scheduled on the phone, so they work offline.</div></div>';
+    if (ui.sheet === "group") { html += A.sheet("Group notifications by", A.sheetRow(null, "Kind (due soon, new, reminders)", "setGroup", "kind", ui.group === "kind") + A.sheetRow(null, "Course (one stack for each course)", "setGroup", "course", ui.group === "course")); }
+    return html;
   },
-  act: function (action, el, c) {
-    if (action === "toggle") { c.ui.notify[el.dataset.arg] = !c.ui.notify[el.dataset.arg]; }
-    if (action === "lead") { c.ui.lead = el.dataset.arg; }
-    if (action === "phone") { c.toast("Would open the phone's own settings for NoPulse"); }
+  act: function (a, el, c) {
+    var ui = c.ui, id = el.dataset.arg;
+    if (a === "cat") { ui.cat[id] = !ui.cat[id]; } else if (a === "lead") { ui.lead[id] = !ui.lead[id]; } else if (a === "quiet") { ui.quiet = !ui.quiet; } else if (a === "hide") { ui.hideGrades = !ui.hideGrades; }
+    else if (a === "mute") { ui.mute[id] = !ui.mute[id]; } else if (a === "groupOpen") { ui.sheet = "group"; } else if (a === "setGroup") { ui.group = id; ui.sheet = null; } else if (a === "closeSheet") { ui.sheet = null; }
+    else if (a === "test") { c.toast("Would send a test notification now"); } else if (a === "phone") { c.toast("Would open the phone's own settings for NoPulse"); }
   },
   notes:
-    '<h2>Purpose</h2><p>Chooses which kinds of notification the app sends, and how early to remind about due dates. Opened from Profile, Notifications.</p>' +
-    '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>The switches and the reminder time</td><td>Local database (phase 3)</td></tr>' +
-    '<tr><td>Phone permission</td><td>The notifications permission on the phone (the Expo notifications module, not yet added)</td></tr>' +
-    '<tr><td>What triggers a notification</td><td>The app compares what Brightspace returns with what it saw last time: new grades by <code>LastModified</code>, new announcements by id, due dates by time.</td></tr></table>' +
-    '<h2>Honest limit</h2><p>New grades and announcements are only noticed when the app checks Brightspace. That works while the app is open, and in the background only while the sign-in is still valid (decision 0003). Due-soon reminders can be scheduled on the phone, so they work offline.</p>' +
-    '<h2>States</h2><ul><li><b>Normal</b>. <b>Phone permission off</b>: a card explains, with a button to the phone settings, and the options are greyed.</li></ul>' +
-    '<h2>Open questions</h2><ul><li>Per-course control later (mute one course)?</li><li>Quiet hours (no alerts at night)?</li><li>Should there be a test notification button?</li></ul>'
+    '<h2>Purpose</h2><p>Chooses which alerts the app sends, how early to remind about due dates, when to be quiet, how they are grouped, and what may show on the lock screen. Opened from Profile, Notifications (decision 0023).</p>' +
+    '<h2>What is on it</h2><ul><li><b>Tell me about:</b> one switch for each kind (due soon, quiz opens, my reminders, new grades, new feedback, announcements, content opened, daily summary, sign-in needed). Defaults are in the design system page.</li><li><b>Remind me before something is due:</b> any of 1 hour, 3 hours, 1 day, 2 days. More than one can be on.</li><li><b>Quiet hours</b> and the <b>daily summary</b>.</li><li><b>How they look:</b> group by kind or by course, hide grade scores on the lock screen (on by default), and a link to the Notifications page showing how they look.</li><li><b>Courses:</b> mute a course so nothing is sent about it.</li><li><b>Check:</b> a test notification, and a link to Android\'s own per-kind sound and vibration settings.</li></ul>' +
+    '<h2>States</h2><p><b>Phone permission off:</b> a card explains it, with a button to the phone settings, and the options are greyed (they are still saved).</p>' +
+    '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>The choices</td><td>Local database on the phone</td></tr><tr><td>Phone permission</td><td>The notifications permission (Expo notifications module, not yet added)</td></tr><tr><td>What triggers one</td><td>The app compares what Brightspace returns with what it saw last time: grades by <code>LastModified</code>, announcements by id, content by <code>Unread</code>, due dates by time.</td></tr></table>' +
+    '<h2>Honest limit</h2><p>There is no server, so no real push. Grades, feedback and announcements are noticed when the app checks, and Android decides when a background check runs, so they can be late. Due-soon alerts, quiz alerts and reminders are scheduled on the phone and are on time.</p>' +
+    '<h2>Open questions</h2><ul><li>Are nine kinds too many switches? Some could be grouped (grades and feedback together).</li><li>Should quiet hours have times the owner can change?</li><li>Should a course be mutable for only some kinds?</li></ul>'
 });
 
 /* ---- screens/AppearanceScreen  (mirrors src/screens/AppearanceScreen.tsx) ---- */
@@ -4003,6 +4059,64 @@ Design.screen({
   });
 })();
 
+/* ---- components/SystemNotifications  (how the alerts look in Android; the app only supplies their content) ---- */
+(function () {
+  var NAV = { due: "AssignmentDetailScreen", quiz: "QuizDetailScreen", grade: "CourseGradesScreen", feedback: "AssignmentDetailScreen", news: "AnnouncementScreen", reminder: "RemindersScreen", unlock: "CourseContentScreen", summary: "TodayScreen", account: "LoginScreen" };
+  function wrap(t, o, dismissed) {
+    if (dismissed[t + (o.tag || "")]) { return ""; }
+    return '<div class="sn-wrap" data-act="open" data-arg="' + t + '">' + Design.notif.card(t, o) + "</div>";
+  }
+  Design.screen({
+    name: "SystemNotifications", folder: "components",
+    summary: "How NoPulse's alerts look in the Android shade, on the lock screen, as a heads-up and as a summary.",
+    states: [{ id: "shade", label: "Notification shade" }, { id: "lock", label: "Lock screen" }, { id: "heads", label: "Heads-up banner" }, { id: "expanded", label: "One expanded" }, { id: "summary", label: "Daily summary" }],
+    variants: [{ id: "A", label: "A: grouped by kind" }, { id: "B", label: "B: grouped by course" }],
+    controls: [{ id: "hideGrades", label: "Hide grade scores on the lock screen", type: "toggle", value: true }],
+    ui: function () { return { dismissed: {}, shut: {} }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, st = c.state, ui = c.ui, N = Design.notif, byKind = c.variant === "A", html = "";
+      var hide = !!d.hideGrades;
+      if (st === "shade") {
+        html += '<div class="sn-wall shade"><div class="sn-qs"><b>Mon, Dec 9</b><div class="sn-tiles"><i></i><i></i><i></i><i></i></div></div><div class="sn-list">';
+        var groups = byKind ? [["Due soon", [["due", { time: "now" }], ["due", { time: "2h", tag: "2", title: "Quiz 4 is due Friday", text: "DRHS 2400 · Friday, 9:00 AM" }]]], ["My reminders", [["reminder", { time: "9:00" }]]], ["New", [["grade", { time: "1d", hideContent: true }], ["news", { time: "2h" }], ["unlock", { time: "3d" }]]]] :
+          [["SMPL 3101", [["due", { time: "now" }], ["news", { time: "2h" }], ["grade", { time: "1d", hideContent: true }]]], ["DRHS 2400", [["quiz", { time: "1h" }], ["feedback", { time: "2d", hideContent: true }]]], ["NoPulse", [["reminder", { time: "9:00" }]]]];
+        groups.forEach(function (g) {
+          var cards = g[1].map(function (x, i) { var o = Object.assign({}, x[1], { expanded: i === 0 }); return wrap(x[0], o, ui.dismissed); }).join("");
+          if (!cards) { return; }
+          var n = g[1].filter(function (x) { return !ui.dismissed[x[0] + (x[1].tag || "")]; }).length;
+          html += '<div class="sn-group"><button class="sn-gh" data-act="fold" data-arg="' + g[0] + '"><b>' + g[0] + "</b><span>" + n + "</span></button>" + (ui.shut[g[0]] ? "" : cards) + "</div>";
+        });
+        if (html.indexOf("sn-group") === -1) { html += '<div class="sn-empty">No notifications<small>Use Reset data (left) to bring them back.</small></div>'; }
+        html += '<div class="sn-clear"><button class="seg" data-act="clearAll">Clear all</button></div></div></div>';
+      } else if (st === "lock") {
+        html += '<div class="sn-wall lock"><div class="sn-clock"><b>9:41</b><span>Monday, December 9</span></div><div class="sn-list">' +
+          wrap("due", { time: "now" }, {}) + wrap("grade", { time: "1d", hideContent: hide }, {}) + wrap("news", { time: "2h" }, {}) + '</div><div class="sn-hint">' + (hide ? "Grade scores are hidden here" : "Grade scores are shown here (you allowed it)") + '</div><div class="sn-swipe">Swipe up to unlock</div></div>';
+      } else if (st === "heads") {
+        html += '<div class="sn-wall home"><div class="sn-banner">' + N.card("due", { expanded: true, time: "now" }) + '</div><div class="sn-dim">' + '<div class="todo"><span class="check"><i></i></span><div class="todo-body"><div class="todo-title">Assignment 3</div><div class="todo-meta"><span class="cdot"><i style="background:hsl(0 48% 45%)"></i>SMPL 3101</span></div></div></div></div></div>';
+      } else if (st === "expanded") {
+        html += '<div class="sn-wall shade"><div class="sn-list" style="padding-top:24px">' + wrap("news", { expanded: true, time: "2h" }, {}) + '<div class="p-note" style="color:#ddd">Pulled down: the full text and the two buttons.</div></div></div>';
+      } else {
+        html += '<div class="sn-wall shade"><div class="sn-list" style="padding-top:24px">' + wrap("summary", { expanded: true, time: "8:00" }, {}) + '<div class="p-note" style="color:#ddd">One silent notification each morning, when the daily summary is on, in place of the separate ones.</div></div></div>';
+      }
+      return html;
+    },
+    act: function (a, el, c) {
+      var ui = c.ui, id = el.dataset.arg;
+      if (a === "open") { if (Design.notif.TYPES[id]) { c.toast("Tapping it opens " + NAV[id].replace("Screen", "")); c.goto(NAV[id]); } }
+      else if (a === "nact") { c.toast("Would " + id.toLowerCase() + " without opening the app"); }
+      else if (a === "fold") { ui.shut[id] = !ui.shut[id]; }
+      else if (a === "clearAll") { ["due", "due2", "reminder", "grade", "news", "unlock", "quiz", "feedback"].forEach(function (k) { ui.dismissed[k] = true; }); c.toast("Cleared"); }
+    },
+    notes:
+      '<h2>Purpose</h2><p>Shows how NoPulse\'s alerts look in the places Android puts them. The <b>phone draws them</b>, and the app only supplies the content, the colours, the buttons and the grouping, so this is what the app can and cannot control. The look and rules are on the <b>Design system</b> page (Notifications), and the choices are in <b>Notification settings</b> (decision 0023).</p>' +
+      '<h2>The states</h2><ul><li><b>Notification shade:</b> pulled down from the top. The top notification of each group is open and shows its buttons. Tapping a header folds the group, and tapping a notification opens the page it is about.</li><li><b>Lock screen:</b> shorter, with <b>grade scores hidden</b> unless the owner allowed them (the switch in the panel).</li><li><b>Heads-up banner:</b> a quiet slide-in over whatever app is open, used only for the urgent kinds (something due within three hours, a quiz opening, your own reminders).</li><li><b>One expanded:</b> the full text of an announcement and its buttons.</li><li><b>Daily summary:</b> one silent notification a morning with the day in short lines.</li></ul>' +
+      '<h2>Variants</h2><ul><li><b>A: grouped by kind</b> (default): all due-soon items together, then reminders, then everything new. Quick to clear a kind.</li><li><b>B: grouped by course:</b> one stack for each course, so everything about SMPL 3101 is in one place.</li></ul>' +
+      '<h2>Where a tap goes</h2><table><tr><th>Notification</th><th>Opens</th></tr><tr><td>Due soon</td><td>The assignment or quiz page</td></tr><tr><td>Quiz opens or closes</td><td>The quiz page</td></tr><tr><td>New grade, new feedback</td><td>The course Grades, or the assignment with its feedback</td></tr><tr><td>Announcement</td><td>The announcement page</td></tr><tr><td>My reminder</td><td>Reminders</td></tr><tr><td>Content opened</td><td>The course Content tab</td></tr><tr><td>Daily summary</td><td>Today</td></tr><tr><td>Sign-in needed</td><td>The sign-in page</td></tr></table>' +
+      '<h2>What it would take</h2><ul><li>NoPulse has <b>no server</b> (decision 0009), so there is <b>no real push</b>. Every notification is made on the phone: due-soon, quiz and reminder ones are <b>scheduled alarms</b>, and grades, feedback and announcements come from a <b>background check</b> that compares what Brightspace says with what the app saw last time. Android decides when a background check runs, so those can arrive late.</li><li>This needs Expo\'s notifications module and a background task module, <b>neither added yet</b>. Nothing is added without asking. Android 13 and later asks the person for permission to show notifications, and exact reminder times need the exact alarm permission.</li><li>The check only works while the Dal sign-in is valid. When it ends, a "Sign in to Brightspace" notification says so.</li></ul>' +
+      '<h2>Open questions</h2><ul><li>A or B for the default grouping?</li><li>Are heads-up banners wanted at all, or too loud?</li><li>Should a notification disappear by itself when the thing is done in the app (the plan says yes)?</li></ul>'
+  });
+})();
+
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
   var REPO = "github.com/JaxsonYorke/NoPulse";
@@ -4237,6 +4351,23 @@ Design.screen({
     return out + "</div><h3>Open decisions</h3><ul><li>Which concept?</li><li>Gold square, or a charcoal one with a gold shape?</li><li>These are first drafts for direction. A final icon would be drawn properly in a design tool.</li></ul>";
   }
 
+  // ---- notifications: what they look like, what each kind does, and the rules
+  function notificationsSection() {
+    var N = Design.notif, out = '<p class="note">The look and rules for the alerts NoPulse puts in the Android notification shade. Everything here is a proposal. Press <b>Add comment</b> and click any card or rule.</p>';
+    out += '<h3>Anatomy</h3><div class="sn-anatomy"><div class="sn-demo">' + N.card("due", { expanded: true }) + '</div><ol class="sn-legend"><li><b>Small icon</b>: a white shape on a colour. Android only allows a single-colour shape, so the colour is what tells the kinds apart.</li><li><b>App and kind</b>: "NoPulse · Due soon". The kind is the Android <i>channel</i>, so the phone\'s own settings can mute one kind.</li><li><b>Time</b>: when it was posted.</li><li><b>Title</b>: the one thing that matters, in 40 characters or fewer, with the course code including its number.</li><li><b>Text</b>: one line of context: the course and the time.</li><li><b>Actions</b>: at most two buttons. The ones that save opening the app (Mark done, Snooze, Mark read).</li></ol></div>';
+    out += '<h3>The kinds</h3><div class="lib-grid">';
+    N.order.forEach(function (t) {
+      var T = N.TYPES[t];
+      out += '<div class="lib-card" data-label="Notification kind: ' + T.label + '"><h4>' + T.label + '</h4><div class="sn-demo">' + N.card(t, { expanded: true }) + '</div><dl><dt>Importance</dt><dd>' + T.importance + "</dd><dt>Sound</dt><dd>" + T.sound + "</dd><dt>Lock screen</dt><dd>" + T.lock + "</dd><dt>Tapping it opens</dt><dd>" + T.tap + "</dd><dt>Made by</dt><dd>" + T.from + "</dd></dl></div>";
+    });
+    out += "</div>";
+    out += '<h3>Grouping</h3><p class="note">Android stacks a few notifications under one header. Two ways, chosen in Notification settings:</p><div class="ro-alts"><div class="ro-alt" data-label="Grouping: by kind"><h4>A: by kind (default)</h4><div class="ro-stage"><div class="sn-group"><div class="sn-gh"><b>Due soon</b><span>3</span></div>' + N.card("due", { time: "2h", title: "Quiz 4 is due Friday", text: "DRHS 2400 · Friday, 9:00 AM" }) + N.card("due", { time: "now" }) + '</div></div></div><div class="ro-alt" data-label="Grouping: by course"><h4>B: by course</h4><div class="ro-stage"><div class="sn-group"><div class="sn-gh"><b>SMPL 3101</b><span>3</span></div>' + N.card("due", { time: "now" }) + N.card("news", { time: "2h" }) + N.card("grade", { time: "1d", hideContent: true }) + "</div></div></div></div>";
+    out += '<h3>Lock screen privacy</h3><p class="note">Grades can be private, and anyone can see a lock screen. By default a grade never shows its score or letter: it says only that there is a new one. The setting <b>Hide grade scores on the lock screen</b> in Notification settings can be switched off.</p><div class="ro-alts"><div class="ro-alt" data-label="Lock screen: hidden"><h4>Hidden (default)</h4><div class="ro-stage">' + N.card("grade", { hideContent: true }) + '</div></div><div class="ro-alt" data-label="Lock screen: shown"><h4>Shown (if allowed)</h4><div class="ro-stage">' + N.card("grade").replace("Open to see it", "Assignment 3: 41 / 50 (A-)") + "</div></div></div>";
+    out += '<h3>Timing and limits</h3><table class="ds-table"><tr><th>Rule</th><th>Value</th></tr><tr><td>Lead time for due soon</td><td>1 hour, 3 hours, 1 day (default) or 2 days before. More than one can be on.</td></tr><tr><td>Quiet hours</td><td>No sound or heads-up between 10:00 PM and 7:00 AM by default. They wait and arrive as a silent summary line at 7:00 AM. A reminder you set yourself still rings.</td></tr><tr><td>Daily summary</td><td>Off by default. When on, one silent notification at 8:00 AM replaces the separate due-soon and announcement ones.</td></tr><tr><td>Snooze choices</td><td>1 hour, until this evening (6:00 PM), until tomorrow (9:00 AM).</td></tr><tr><td>Checking for new things</td><td>About every 30 minutes in the background, and when the app opens. Android decides the exact time, so a new grade can arrive late.</td></tr><tr><td>Rate limit</td><td>At most 5 notifications an hour. More than that are folded into one "N new things".</td></tr><tr><td>Never notify for</td><td>Things you did yourself, things you marked done, courses you muted, or something already seen in the app.</td></tr></table>';
+    out += '<h3>Rules</h3><div class="do-dont"><div><b>Do</b><ul><li>Say what and when in the title: "Quiz 4 opens in 1 hour".</li><li>Use the course code with its number (SMPL 3101).</li><li>Let one tap open the exact page (the assignment, the announcement).</li><li>Clear a notification when the thing is dealt with in the app.</li></ul></div><div><b>Do not</b><ul><li>Show a grade, a score or someone else\'s name on the lock screen by default.</li><li>Use emoji, exclamation marks or "Don\'t forget!".</li><li>Repeat the same alert. Snooze is the owner\'s choice, not ours.</li><li>Send anything that is not about the owner\'s courses.</li></ul></div></div>';
+    return out + "<h3>Open decisions</h3><ul><li>Which lead times are on by default?</li><li>Is the 30 minute check frequent enough, or too often for the battery?</li><li>Should a grade notification ever show the score, if the owner allows it?</li><li>Should quiet hours be on by default?</li></ul>";
+  }
+
   // ---- list rows: six ways every row in the app could be drawn, and specific designs for specific uses
   function rowsSection() {
     var cur = Design.getRowStyle(), A = Design.ui;
@@ -4281,9 +4412,9 @@ Design.screen({
 
   Design.systemPage = function () {
     return '<div class="ds"><div class="screen-title"><h1>Design system <span class="tag template">DRAFT</span></h1></div>' +
-      '<div class="ds-sec"><p class="note">Everything here is a proposal for you to react to. Press <b>Add comment</b> (left) and click any swatch, icon, type sample or component. Jump to: <a href="#" data-jump="ds-icons">Icons</a> · <a href="#" data-jump="ds-colors">Colors</a> · <a href="#" data-jump="ds-type">Type</a> · <a href="#" data-jump="ds-space">Spacing</a> · <a href="#" data-jump="ds-rows">List rows</a> · <a href="#" data-jump="ds-appicon">App icon</a> · <a href="#" data-jump="ds-comp">Components</a></p></div>' +
+      '<div class="ds-sec"><p class="note">Everything here is a proposal for you to react to. Press <b>Add comment</b> (left) and click any swatch, icon, type sample or component. Jump to: <a href="#" data-jump="ds-icons">Icons</a> · <a href="#" data-jump="ds-colors">Colors</a> · <a href="#" data-jump="ds-type">Type</a> · <a href="#" data-jump="ds-space">Spacing</a> · <a href="#" data-jump="ds-rows">List rows</a> · <a href="#" data-jump="ds-notif">Notifications</a> · <a href="#" data-jump="ds-appicon">App icon</a> · <a href="#" data-jump="ds-comp">Components</a></p></div>' +
       section("ds-icons", "Icon library", iconLibrarySection()) + section("ds-colors", "Colors", colorsSection()) + section("ds-type", "Typography", typeSection()) +
-      section("ds-space", "Spacing and shape", spacingSection()) + section("ds-rows", "List rows", rowsSection()) + section("ds-appicon", "App icon", appIconSection()) + section("ds-comp", "Components", componentsSection()) + "</div>";
+      section("ds-space", "Spacing and shape", spacingSection()) + section("ds-rows", "List rows", rowsSection()) + section("ds-notif", "Notifications", notificationsSection()) + section("ds-appicon", "App icon", appIconSection()) + section("ds-comp", "Components", componentsSection()) + "</div>";
   };
 })();
 
