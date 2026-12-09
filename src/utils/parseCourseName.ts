@@ -3,28 +3,49 @@ export type ParsedCourseName = {
   prefix: string;
   // The letters and number as people say them, for example "CSCI 1110".
   code: string;
+  // The name with the code, the section and the term taken out. The whole name when nothing else is left.
   title: string;
-  // For example "Fall 2024".
+  // For example "Fall 2024", or an empty string when the name has no term in it.
   term: string;
 };
 
-// Dal names a course "CSCI1110 - Intro to Computer Science (Sec 1 & 2) - 2024/2025 Fall". Brightspace's own "Code" field is
-// only a registration number and a term code (like 10763.202510), so the code, title and term are read out of the name.
-const courseNamePattern =
-  /^([A-Z]{2,5})\s?(\d{3,4}[A-Z]?)\s*-\s*(.+?)(?:\s*\(Sec[^)]*\))?\s*-\s*(\d{4})\/(\d{4})\s+(Fall|Winter|Summer)\s*$/;
+// Four letters and four digits anywhere in the name (CSCI1110, or CSCI 1110). Dal names usually start with it, but not all do.
+const courseCodePattern = /\b([A-Z]{4})\s?(\d{4})\b/;
+// "2024/2025 Fall" at the end of the name.
+const termPattern = /\b(\d{4})\/(\d{4})\s+(Fall|Winter|Summer)\b/;
+const sectionPattern = /\(Sec[^)]*\)/;
 
-// Returns null when a name does not follow Dal's pattern, so the caller can show the name as it is.
+// Returns null when there is no course code in the name, so the caller can show the name as it is.
+// Everything besides the code is optional: a name with only a code still gives a code, and the title is the rest of the name.
 // UNVERIFIED: Summer is placed in the second year of the academic year (2024/2025 Summer is summer 2025).
 export function parseCourseName(name: string): ParsedCourseName | null {
-  const match = courseNamePattern.exec(name.trim());
-  if (!match) {
+  const codeMatch = courseCodePattern.exec(name);
+  if (!codeMatch) {
     return null;
   }
-  const [, prefix, number, title, firstYear, secondYear, season] = match;
+  const [codeText, prefix, number] = codeMatch;
+
+  const termMatch = termPattern.exec(name);
+  const term = termMatch
+    ? `${termMatch[3]} ${termMatch[3] === "Fall" ? termMatch[1] : termMatch[2]}`
+    : "";
+
+  // Take the pieces out of the name, then tidy the dashes and spaces left behind.
+  let title = name.replace(codeText, " ").replace(sectionPattern, " ");
+  if (termMatch) {
+    title = title.replace(termMatch[0], " ");
+  }
+  title = title
+    .replace(/\s+/g, " ")
+    .replace(/(^|\s)-(\s|$)/g, " ")
+    .replace(/^[\s\-–:]+|[\s\-–:]+$/g, "")
+    .replace(/\s+-\s+-\s+/g, " - ")
+    .trim();
+
   return {
     prefix,
     code: `${prefix} ${number}`,
-    title: title.trim(),
-    term: `${season} ${season === "Fall" ? firstYear : secondYear}`,
+    title: title === "" ? name.trim() : title,
+    term,
   };
 }

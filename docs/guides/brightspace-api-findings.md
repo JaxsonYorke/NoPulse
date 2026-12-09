@@ -92,6 +92,7 @@ What this changes:
 - Some enrolments may not be as a student (`ClasslistRoleName`). The app is for students only, so it keeps the enrolments where the role is a
   student and leaves the rest out (decision 0017).
 - **`OrgUnit.Code` is not the course code people use.** It is a registration number plus a term code (for example `10763.202510`). The
-  name has the real one: `CSCI1110 - Intro to Computer Science (Sec 1 & 2) - 2024/2025 Fall`. `src/utils/parseCourseName.ts` reads the
-  code (`CSCI 1110`), title and term (`Fall 2024`) out of the name, and a name that does not match is shown whole with no code or term.
+  name has the real one: `CSCI1110 - Intro to Computer Science (Sec 1 & 2) - 2024/2025 Fall`. `src/utils/parseCourseName.ts` looks for four letters
+  and four digits (`CSCI1110` or `CSCI 1110`) **anywhere** in the name, since not every course follows the format above. The section
+  and the "2024/2025 Fall" term are optional extras: with no term the term is blank, and a name with no code is shown whole.
   Summer terms are an unverified guess (placed in the second year of the academic year).
