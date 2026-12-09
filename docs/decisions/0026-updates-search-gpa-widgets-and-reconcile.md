@@ -13,7 +13,7 @@ Date: 2026-12-09. Status: accepted as designs. None of this is built yet. It fol
 - **GPA** (`GpaScreen`): term, finished-terms and cumulative GPA, a goal, and a what-if for the current term. Reached from a GPA chip on
   Grades. Credit hours are typed by the owner. It is an estimate, never a transcript.
 - **Home screen widgets** (`components/HomeScreenWidgets`): Due soon, Today, Next up, Reminders and New grades, solid or transparent.
-  They never show a grade. They draw a snapshot the app writes after each check.
+  They never show a grade. They draw a snapshot the app writes after each check. They are added from the phone's home screen (touch and hold, Widgets), never inside the app. The viewer shows those steps, and solid or transparent is an option on each widget, not a variant.
 - **Reconcile fixes done:** list style is now a row on the Appearance page (the same six styles as the design system page); the feedback
   bubble is on Profile and Notifications; reminders show at the top of Today (missed and due today) and in Notifications (own filter);
   onboarding gained a Backup page and, on Alerts, due lead time, how often to check, and quiet hours.
