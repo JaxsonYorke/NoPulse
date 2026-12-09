@@ -7,7 +7,7 @@ only the owner's own data. Screens read from both.
 flowchart TD
   Dal[Dal Brightspace<br/>Valence REST API] --> Client[Login + API client<br/>session cookies, Zod]
   Client --> Cache[Query cache<br/>TanStack Query]
-  Client --> Db[Local SQLite<br/>Drizzle, personal data]
+  Client --> Db[Local SQLite<br/>plain expo-sqlite, personal data]
   Cache --> Screens[Screens<br/>Today, Courses, Grades, Inbox]
   Db --> Screens
   Screens --> Calendar[Calendar sync]

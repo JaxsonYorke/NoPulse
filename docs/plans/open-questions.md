@@ -19,7 +19,7 @@ Questions to settle with the owner before or during building.
 - How the app is run during development: emulator or the owner's phone
 
 ## Stack
-- Drizzle or plain `expo-sqlite`. Decided when Phase 3 starts, see decision 0006.
+- Settled on 2026-12-09: plain `expo-sqlite`, no Drizzle (decision 0027).
 
 ## Technical unknowns
 Answered on 2026-11-30 in `guides/brightspace-api-findings.md`: which endpoints Dal allows, and that a
