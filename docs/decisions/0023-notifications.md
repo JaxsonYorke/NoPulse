@@ -10,7 +10,7 @@ Date: 2026-12-09. Status: accepted as designs. None of this is built yet. It fol
   heads-up. The rest are quiet.
 - **Grades never show their score on the lock screen by default.** A grade notification says only that there is a new one. A setting can
   allow the score.
-- **Quiet hours** (off by default: on) hold sound and banners from 10:00 PM to 7:00 AM, and a **daily summary** can replace the separate
+- **Quiet hours** (on by default in the design) hold sound and banners from 10:00 PM to 7:00 AM, and a **daily summary** can replace the separate
   alerts. Reminders the owner set still ring.
 - **Grouping** is by kind (default) or by course, and a course can be muted.
 - **Buttons** are at most two and save opening the app (Mark done, Snooze, Mark read).
