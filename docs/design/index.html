@@ -1898,7 +1898,7 @@ Design.screen({
   render: function (c) {
     var A = Design.ui, ui = c.ui, blocked = c.state === "blocked", N = Design.notif;
     var off = blocked ? " off" : "";
-    var html = A.topBar({ kind: "pushed", title: "Notification settings", back: "ProfileScreen" }) + '<div class="content">';
+    var html = A.topBar({ kind: "pushed", title: "Notification settings", back: "ProfileScreen", action: Design.feedbackBtn() }) + '<div class="content">';
     if (blocked) { html += '<div class="notice-card"><b>Notifications are off for NoPulse on this phone</b>Turn them on in Android settings to get alerts. Your choices below are saved, but nothing is shown until then.<br><button class="text-btn" data-act="phone">Open phone settings</button></div>'; }
     html += '<div class="group-title">Tell me about</div>';
     N.order.forEach(function (t) { var T = N.TYPES[t]; html += '<div class="p-row' + off + '"><span class="p-label">' + T.label + '<span class="p-sub">' + T.title.replace(/^Assignment 3/, "An assignment").replace(/^Quiz 4/, "A quiz") + "</span></span>" + A.switchHtml(ui.cat[t], "cat", t, T.label) + "</div>"; });
@@ -1980,7 +1980,7 @@ Design.screen({
       }).join("") +
       '<div style="padding:' + pad + 'px 14px"><span style="display:inline-block;background:' + acc + ";color:" + accText + ";border-radius:" + rad + "px;padding:.45em 1.1em;font-weight:700" + (get("shadows") ? ";box-shadow:0 3px 8px rgba(0,0,0,.35)" : "") + '">Mark done</span></div></div>';
 
-    var html = A.topBar({ kind: "pushed", title: "Appearance", back: "ProfileScreen" }) + '<div class="content">' + '<div class="ap-wrap">' + prev + "</div>";
+    var html = A.topBar({ kind: "pushed", title: "Appearance", back: "ProfileScreen", action: Design.feedbackBtn() }) + '<div class="content">' + '<div class="ap-wrap">' + prev + "</div>";
     html += group("Theme") + '<div class="segmented ap-seg">' + ["System", "Light", "Dark"].map(function (t) { return '<button data-act="theme" data-arg="' + t + '" aria-pressed="' + (ui.theme === t) + '">' + t + "</button>"; }).join("") + "</div>" +
       toggle("black", "Pure black in dark mode", "Saves battery on OLED screens. Off is the softer charcoal.") + choice("schedule", "Dark mode schedule", "Switch automatically");
     html += group("Colours") + '<div class="p-row stack"><span class="p-label">Accent colour<span class="p-sub">' + (ui.accent === null ? "Dal gold (default)" : "Your colour") + "</span></span></div>" + A.swatches(ui.accent, "accent", "a") +
@@ -2031,7 +2031,7 @@ Design.screen({
   variants: [{ id: "A", label: "A: header and a few rows" }],
   render: function (c) {
     var A = Design.ui;
-    return A.topBar({ kind: "pushed", title: "About", back: "ProfileScreen" }) + '<div class="content">' +
+    return A.topBar({ kind: "pushed", title: "About", back: "ProfileScreen", action: Design.feedbackBtn() }) + '<div class="content">' +
       '<div class="p-head"><div style="margin:0 auto 12px;width:88px">' + A.appIcon(null, 88) + '</div><div class="p-name">NoPulse</div><div class="p-user">Version 1.0.0</div><div class="p-chip">An unofficial app. Not made by Dal or D2L.</div></div>' +
       '<div class="notice-card"><b>Your data</b>Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone. Nothing is sent to any other server, and the app never sees your password.</div>' +
       '<div class="group-title">More</div>' +
@@ -2040,7 +2040,7 @@ Design.screen({
       '<button class="p-row" data-act="nav" data-arg="UpdateScreen">' + A.icon("refresh") + '<span class="p-label">App updates</span><span class="p-val">' + ({ available: "1.1.0 available", downloading: "Downloading", ready: "Ready to install" }[Design.sessionOf("UpdateScreen").state] || "Up to date") + A.icon("forward") + "</span></button>" +
       '<button class="p-row" data-act="nav" data-arg="FeedbackScreen">' + A.icon("forum") + '<span class="p-label">Send feedback</span><span class="p-val">' + A.icon("forward") + "</span></button>" +
       '<button class="p-row" data-act="toast" data-arg="the project on GitHub"><span class="p-label">The project on GitHub</span>' + A.icon("external") + "</button>" +
-      '<button class="p-row" data-act="toast" data-arg="Open source licenses"><span class="p-label">Open source licenses</span><span class="p-val">' + A.icon("forward") + "</span></button></div>";
+      '<button class="p-row" data-act="nav" data-arg="PrivacyScreen"><span class="p-label">Privacy</span><span class="p-val">' + A.icon("forward") + '</span></button><button class="p-row" data-act="nav" data-arg="LicensesScreen"><span class="p-label">Open source licenses</span><span class="p-val">' + A.icon("forward") + "</span></button></div>";
   },
   act: function (action, el, c) { if (action === "toast") { c.toast("Would open " + el.dataset.arg + " (not designed yet)"); } else if (action === "nav") { c.goto(el.dataset.arg); } },
   notes:
@@ -2335,8 +2335,8 @@ Design.screen({
     checklist: ["Weekly checklist", "Reading checklist"]
   };
   var TYPE_OF = ["assignment", "assignment", "assignment", "assignment", "quiz", "quiz", "quiz", "discussion", "discussion", "checklist"];
-  var TYPE_LABEL = { assignment: "Assignment", quiz: "Quiz", discussion: "Discussion", checklist: "Checklist" };
-  var TYPE_ICON = { assignment: "assignment", quiz: "quiz", discussion: "forum", checklist: "check" };
+  var TYPE_LABEL = { assignment: "Assignment", quiz: "Quiz", discussion: "Discussion", checklist: "Checklist", reminder: "Reminder" };
+  var TYPE_ICON = { assignment: "assignment", quiz: "quiz", discussion: "forum", checklist: "check", reminder: "clock" };
   var TIMES = { Today: ["9:00 AM", "1:30 PM", "11:59 PM"], Tomorrow: ["9:00 AM", "11:59 PM"], "This week": ["2:30 PM", "11:59 PM", "9:00 AM", "11:59 PM"], Later: ["11:59 PM", "9:00 AM", "5:00 PM"] };
   var BASE = new Date(2026, 10, 30), MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   function dayOf(off) { return new Date(BASE.getTime() + off * 864e5); }
@@ -2361,7 +2361,21 @@ Design.screen({
     return out;
   }
   function whenText(it) { return it.group === "Later" || it.group === "This week" ? dayLabel(it.off).split(",")[0] + " " + it.time : it.time; }
+  // Your reminders as items on the same days, so the timeline and the calendar show them too (they come from the Reminders page).
+  function remItems() {
+    var rs = Design.sessionOf("RemindersScreen"), out = [];
+    (rs ? rs.ui.items : []).forEach(function (r) {
+      var m = /(\d+:\d+ [AP]M)/.exec(r.when), off = r.group === "Missed" ? -1 : r.group === "Today" ? 0 : r.group === "Tomorrow" ? 1 : 4;
+      out.push({ id: "r" + r.id, reminder: true, rid: r.id, group: r.group, off: off, time: m ? m[1] : "2:10 PM", type: "reminder", title: r.title, when: r.when, course: Design.ui.course(r.course), overdue: off < 0 });
+    });
+    return out;
+  }
+  function remRow(it) {
+    var A = Design.ui;
+    return '<div class="rem' + (it.overdue ? " missed" : "") + '"><button class="check" data-act="remDone" data-arg="' + it.rid + '" aria-label="Done"><i></i></button><div class="rem-body"><div class="rem-title">' + Design.esc(it.title) + '</div><div class="rem-meta"><span class="cdot"><i style="background:hsl(' + it.course.hue + ' 48% 45%)"></i>' + it.course.code + "</span><span>" + A.icon("clock", { size: 13 }) + " " + it.when + "</span></div></div></div>";
+  }
   function rowHtml(it, ui) {
+    if (it.reminder) { return remRow(it); }
     var A = Design.ui, done = ui.done[it.id];
     return '<div class="todo' + (done ? " done" : "") + '" data-hold="' + it.id + '"><button class="check' + (done ? " on" : "") + '" data-act="done" data-arg="' + it.id + '" aria-label="Mark done"><i>' + (done ? A.icon("check") : "") + "</i></button>" +
       '<div class="todo-body"><button class="todo-open" data-act="open" data-arg="' + it.id + '"><span class="todo-title">' + it.title + '</span><span class="todo-when' + (it.overdue ? " over" : it.soon ? " soon" : "") + '">' + whenText(it) + "</span></button>" +
@@ -2479,8 +2493,8 @@ Design.screen({
         html += '<div class="centered">' + A.icon("check", { size: 40 }) + "<h2>Nothing due</h2><p>Nothing is due in the next two weeks, and nothing is overdue.</p></div>";
       } else if (items.length === 0 && ui.view === "list") {
         html += '<div class="centered"><p>Nothing of this kind.</p></div>';
-      } else if (ui.view === "timeline") { html += timelineView(items, ui); }
-      else if (ui.view === "calendar") { html += calendarView(items, c); }
+      } else if (ui.view === "timeline") { html += timelineView(items.concat(ui.filter === "all" ? remItems() : []), ui); }
+      else if (ui.view === "calendar") { html += calendarView(items.concat(ui.filter === "all" ? remItems() : []), c); }
       else { html += remindersCard(ui) + listView(items, c); }
       if (ui.view !== "list") { /* timeline and calendar show reminders in their own days */ }
       html += '<div style="height:12px"></div></div>' + A.tabBar("today");
@@ -2506,6 +2520,7 @@ Design.screen({
       else if (a === "collapse") { ui.collapsed[id] = !ui.collapsed[id]; }
       else if (a === "selDay") { ui.selDay = parseInt(id, 10); }
       else if (a === "done") { if (ui.done[id]) { delete ui.done[id]; } else { ui.done[id] = "Nov 30"; } ui.sheet = null; }
+      else if (a === "open" && id.charAt(0) === "r") { c.goto("RemindersScreen"); }
       else if (a === "open") { var oi = makeItems(c.data).filter(function (x) { return x.id === id; })[0]; if (oi && oi.type === "quiz") { c.goto("QuizDetailScreen"); } else if (oi && oi.type === "discussion") { c.goto("DiscussionTopicScreen"); } else if (oi && oi.type === "assignment") { c.goto("AssignmentDetailScreen"); } else { c.toast("Would open the checklist in the web view (not built yet)"); } }
       else if (a === "more") { ui.sheet = id; ui.noteMode = false; }
       else if (a === "holdDone") { if (ui.done[ui.held]) { delete ui.done[ui.held]; } else { ui.done[ui.held] = "Nov 30"; } }
@@ -2518,7 +2533,7 @@ Design.screen({
     },
     notes:
       '<h2>Purpose</h2><p>The screen Pulse does worst and the main reason this app exists: <b>everything due, across every course, soonest first</b>. Bottom tab 1, and the home of the app.</p>' +
-      '<h2>What changed after review</h2><ul><li><b>Three views</b> (the switch at the top): <b>List</b>, a vertical <b>Timeline</b> laid out by the clock: each day has its times down the left and what is due at each time, with a Now line in today, and a <b>Calendar</b> of the next five weeks with coloured dots, where tapping a day lists it.</li><li><b>Groups collapse</b>: tap a heading such as "Today".</li><li>The course shows its <b>full code with the number</b> (SMPL 3101), and tapping it lets you <b>choose the course colour</b>, which follows the course everywhere.</li><li><b>Your reminders</b> that are missed or due today sit at the top of the List view, with a circle to finish them and <b>See all</b> to open the Reminders page. They are the same ones as there, so finishing one here removes it there.</li><li>Each row has a <b>⋯</b> for a <b>personal note</b> ("I need X from Y first"), a <b>reminder</b>, mark done, and the course colour.</li><li>The tick circle is smaller (the touch area is still 48 px). A ticked item says <b>when it was done</b>, and the Submitted badge says <b>when it was submitted</b>.</li></ul>' +
+      '<h2>What changed after review</h2><ul><li><b>Three views</b> (the switch at the top): <b>List</b>, a vertical <b>Timeline</b> laid out by the clock: each day has its times down the left and what is due at each time, with a Now line in today, and a <b>Calendar</b> of the next five weeks with coloured dots, where tapping a day lists it.</li><li><b>Groups collapse</b>: tap a heading such as "Today".</li><li>The course shows its <b>full code with the number</b> (SMPL 3101), and tapping it lets you <b>choose the course colour</b>, which follows the course everywhere.</li><li><b>Your reminders</b> also appear in the <b>Timeline</b> (at their time, as a Reminder card) and the <b>Calendar</b> (a dot on their day, and a row when the day is opened). Missed ones sit under Overdue. They show only with the All filter. In the List view, the ones that are missed or due today sit at the top, with a circle to finish them and <b>See all</b> to open the Reminders page. They are the same ones as there, so finishing one here removes it there.</li><li>Each row has a <b>⋯</b> for a <b>personal note</b> ("I need X from Y first"), a <b>reminder</b>, mark done, and the course colour.</li><li>The tick circle is smaller (the touch area is still 48 px). A ticked item says <b>when it was done</b>, and the Submitted badge says <b>when it was submitted</b>.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>What is due</td><td>Dropbox, quizzes and <code>content/myItems/due/</code> merged per course, duplicates removed</td><td>Verified, but no single call is complete.</td></tr>' +
       '<tr><td>"Submitted" and its date</td><td>Dropbox <code>mysubmissions</code> (status and <code>SubmissionDate</code>)</td><td>Docs only, untested.</td></tr>' +
@@ -3453,7 +3468,7 @@ Design.screen({
   },
   render: function (c) {
     var A = Design.ui, ui = c.ui, st = c.state, items = st === "empty" ? [] : ui.items;
-    var html = A.topBar({ kind: "pushed", title: "Reminders", back: "TodayScreen", action: '<button class="text-btn" data-act="addOpen">+ New</button>' }) + '<div class="content">';
+    var html = A.topBar({ kind: "pushed", title: "Reminders", back: "TodayScreen", action: '<button class="text-btn" data-act="addOpen">+ New</button>' + Design.feedbackBtn() }) + '<div class="content">';
     if (!items.length) {
       html += '<div class="centered">' + A.icon("clock", { size: 40 }) + "<h2>No reminders</h2><p>Add one from the ⋯ on any row (Today, Notifications, Inbox), or with + New. They live on this phone.</p></div>";
     } else {
@@ -3513,7 +3528,7 @@ Design.screen({
       var A = Design.ui, ui = c.ui, st = c.state;
       var list = st === "empty" ? [] : COURSES.filter(function (x) { return !ui.removed[x[0]]; });
       var total = list.reduce(function (s, x) { return s + x[2]; }, 0), files = list.reduce(function (s, x) { return s + x[1]; }, 0);
-      var html = A.topBar({ kind: "pushed", title: "Downloads", back: "ProfileScreen" }) + '<div class="content">';
+      var html = A.topBar({ kind: "pushed", title: "Downloads", back: "ProfileScreen", action: Design.feedbackBtn() }) + '<div class="content">';
       html += '<div class="group-title">When I open a file</div>';
       [[null, "Ask me the first time", "A question appears when you first download or open a file."], ["app", "View in the app only", "Files stay inside NoPulse. Other apps cannot see them, and removing the app removes them."], ["phone", "Save to my phone", "Files go to the phone's Downloads folder, so other apps can open them."]].forEach(function (m) {
         html += '<button class="p-row" data-act="mode" data-arg="' + (m[0] || "ask") + '"><span class="p-label">' + m[1] + '<span class="p-sub">' + m[2] + "</span></span>" + (ui.mode === m[0] ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>";
@@ -4131,7 +4146,7 @@ Design.screen({
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, empty = st === "empty";
       var cache = empty || ui.cleared.cache ? 0 : d.cache, dl = empty || ui.cleared.dl ? 0 : d.downloads, notes = empty ? 0 : d.notes, rem = empty ? 0 : d.reminders;
       var rows = [["Notes", notes], ["Reminders", rem], ["Course colours", empty ? 0 : 9], ["Pinned courses", empty ? 0 : 2], ["Hidden courses", empty ? 0 : 2], ["Page layouts", empty ? 0 : 3]];
-      var html = A.topBar({ kind: "pushed", title: "Your data", back: "ProfileScreen" }) + '<div class="content">';
+      var html = A.topBar({ kind: "pushed", title: "Your data", back: "ProfileScreen", action: Design.feedbackBtn() }) + '<div class="content">';
       html += '<div class="notice-card"><b>It stays on this phone</b>Notes, reminders, colours, pins and layouts are kept only here. NoPulse sends nothing to any server. If the phone is lost or the app is deleted, so is all of this, unless you have a backup.</div>';
       html += '<div class="group-title">On this phone</div>' + rows.map(function (r) { return '<div class="p-row"><span class="p-label">' + r[0] + '</span><span class="p-val">' + r[1] + "</span></div>"; }).join("") +
         '<div class="p-row"><span class="p-label">Saved Brightspace data<span class="p-sub">' + (cache ? "Updated 12 min ago. Fetched again when needed." : "Nothing saved") + '</span></span><span class="p-val">' + mb(cache) + (cache ? '<button class="text-btn small" data-act="clearCache">Clear</button>' : "") + "</span></div>" +
@@ -4636,6 +4651,57 @@ Design.screen({
       '<h2>Open questions</h2><ul><li>Which widget first? Probably Today.</li><li>Solid or transparent as the default?</li><li>Should the questions page exist at all, or should the widgets just use the defaults and be changed in Appearance?</li></ul>'
   });
 })();
+
+/* ---- screens/LicensesScreen  (mirrors src/screens/LicensesScreen.tsx) ---- */
+Design.screen({
+  name: "LicensesScreen", folder: "screens",
+  summary: "The open source software NoPulse is built with, and the licence of each.",
+  states: [{ id: "normal", label: "Normal" }, { id: "detail", label: "One licence open" }],
+  variants: [{ id: "A", label: "A: a list" }],
+  controls: [],
+  ui: function () { return { q: "" }; },
+  render: function (c) {
+    var A = Design.ui, ui = c.ui, LIC = [["@preeternal/react-native-cookie-manager", "7.0.0", "MIT"], ["@react-native-vector-icons/ionicons", "14.0.0", "MIT"], ["@react-navigation/bottom-tabs", "7.22.0", "MIT"], ["@react-navigation/native", "7.5.2", "MIT"], ["@react-navigation/native-stack", "7.21.1", "MIT"], ["@tanstack/react-query", "5.108.4", "MIT"], ["expo", "58.1.0", "MIT"], ["expo-sqlite", "58.0.18", "MIT"], ["expo-status-bar", "58.0.5", "MIT"], ["react", "19.3.0", "MIT"], ["react-native", "0.88.1", "MIT"], ["react-native-safe-area-context", "5.11.1", "MIT"], ["react-native-screens", "4.30.1", "MIT"], ["react-native-webview", "14.0.1", "MIT"], ["zod", "4.6.7", "MIT"]];
+    var shown = LIC.filter(function (x) { return !ui.q || x[0].toLowerCase().indexOf(ui.q.toLowerCase()) !== -1; });
+    var html = A.topBar({ kind: "pushed", title: "Open source licenses", back: "AboutScreen", action: Design.feedbackBtn() }) + '<div class="content"><div class="p-note" style="padding:12px 16px">NoPulse is built on free software made by other people. Thank you to them. This list is made when the app is built, so it always matches what is inside.</div>' + Design.searchBar(ui.q, "Search") ;
+    if (c.state === "detail") {
+      return html + '<div class="group-title">MIT License</div><div class="cnote muted" style="white-space:pre-wrap">Copyright (c) the authors of the package\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software ... (the full text, as the package ships it, is shown here)</div><div style="padding:12px 16px"><button class="seg" data-set-state="normal">Back to the list</button></div></div>';
+    }
+    html += '<div class="group-title">' + shown.length + " packages</div>" + shown.map(function (x) { return '<button class="p-row" data-act="open" data-arg="' + x[0] + '"><span class="p-label">' + x[0] + '<span class="p-sub">' + x[1] + '</span></span><span class="p-val">' + x[2] + A.icon("forward") + "</span></button>"; }).join("");
+    return html + '<div class="p-note">Icons are Ionicons (MIT). The optional "Easy to read" font, if added, is Atkinson Hyperlegible (SIL Open Font License).</div></div>';
+  },
+  act: function (a, el, c) { if (a === "live") { c.ui.q = el.value; } else if (a === "clearSearch") { c.ui.q = ""; } else if (a === "open") { Design.setScreenState("LicensesScreen", "detail"); } },
+  notes:
+    '<h2>Purpose</h2><p>Open source licences oblige an app that ships other people\'s code to say so and to include each licence. This page does that. Opened from About, Open source licenses.</p>' +
+    '<h2>What is on it</h2><ul><li>Every package the app uses (these are the real ones from <code>package.json</code> and their real versions and licences), searchable. Tapping one shows its full licence text.</li><li>A note on the icon font and the optional reading font.</li></ul>' +
+    '<h2>What it would take</h2><ul><li>A small <b>script run at build time</b> that reads each package\'s <code>package.json</code> and licence file from <code>node_modules</code> and writes one JSON file the screen reads. No new dependency is needed. The plain alternative would be typing the list by hand, which goes out of date.</li><li>Only direct dependencies are listed here. Whether to list the hundreds of indirect ones too is open.</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Direct dependencies only, or all of them?</li></ul>'
+});
+
+/* ---- screens/PrivacyScreen  (mirrors src/screens/PrivacyScreen.tsx) ---- */
+Design.screen({
+  name: "PrivacyScreen", folder: "screens",
+  summary: "In plain words: what the app keeps, where it goes, and what it never does.",
+  states: [{ id: "normal", label: "Normal" }],
+  variants: [{ id: "A", label: "A: short sections" }],
+  render: function (c) {
+    var A = Design.ui;
+    function sec(t, body) { return '<div class="group-title">' + t + '</div><div class="cnote" style="padding:0 16px 8px">' + body + "</div>"; }
+    return A.topBar({ kind: "pushed", title: "Privacy", back: "AboutScreen", action: Design.feedbackBtn() }) + '<div class="content">' +
+      '<div class="notice-card"><b>The short version</b>Everything stays on your phone. There is no NoPulse server, no account, no ads and no tracking.</div>' +
+      sec("What the app keeps on your phone", "Your Brightspace courses, work, grades and announcements (so the app works offline), and what you add yourself: notes, reminders, colours, pins and settings. You can back it up or delete all of it in Profile, Your data.") +
+      sec("Who the app talks to", "<b>Dal Brightspace</b>, using your own sign-in, to read your courses. It only reads. It never changes anything in Brightspace.<br><b>GitHub</b>, only to look for a newer version of the app (App updates). Nothing about you is sent.<br>Nobody else.") +
+      sec("What it never does", "It never sees or stores your password (you sign in on Dal's own page). It never sends your grades, courses or notes anywhere. It does not use analytics, crash reporting or advertising.") +
+      sec("Permissions it asks for", "<b>Notifications</b>, to alert you about due dates and grades.<br><b>Install unknown apps</b>, only if you use App updates, so the app can update itself.<br><b>Files</b>, only if you choose to save downloads to your phone.") +
+      sec("Feedback", "Sending feedback opens a GitHub issue or an email that <b>you</b> write and send, so you see exactly what is shared. The error details contain no names, grades or course names.") +
+      sec("Who makes it", "NoPulse is an unofficial, personal project. It is not made, checked or endorsed by Dalhousie or D2L. Your Dal account rules still apply.") +
+      '<div style="padding:12px 16px"><button class="seg" data-goto="YourDataScreen">Your data</button> <button class="seg" data-goto="FeedbackScreen">Questions? Send feedback</button></div></div>';
+  },
+  notes:
+    '<h2>Purpose</h2><p>A plain-language privacy page for people the app is shared with. It restates decision 0009 (everything stays on the phone) and points to <b>Your data</b> for backup and delete. Opened from About, Privacy.</p>' +
+    '<h2>Rules for the words</h2><ul><li>Written for a student, not a lawyer: short sections, no jargon.</li><li>It must stay <b>true</b>. Any new network call (a library that sends crash reports, a new service) means this page changes in the same commit.</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Is this enough, or is a formal privacy policy needed before sharing widely (Dal may have rules on tools that use student sign-ins)?</li></ul>'
+});
 
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {

@@ -17,6 +17,10 @@ Date: 2026-12-09. Status: accepted as designs. None of this is built yet. It fol
 - **Reconcile fixes done:** list style is now a row on the Appearance page (the same six styles as the design system page); the feedback
   bubble is on Profile and Notifications; reminders show at the top of Today (missed and due today) and in Notifications (own filter);
   onboarding gained a Backup page and, on Alerts, due lead time, how often to check, and quiet hours.
+- **Second reconcile round:** the feedback bubble is on every pushed settings page (Appearance, Notification settings, Downloads, Your data,
+  About, Reminders, Licences, Privacy); reminders also show in Today's Timeline and Calendar; About links to two new pages, **Privacy**
+  (plain words, restating decision 0009) and **Open source licenses** (built from `package.json` at build time, no new dependency). The
+  View and Rearrange controls stay different on each page on purpose. Course tools such as groups and SCORM are left as they are.
 
 ## Still open
 - Whether GitHub Actions should build and publish the signed APK on a tag (needs the key as a repository secret).
