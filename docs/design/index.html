@@ -813,6 +813,8 @@ button.group-title .icon { width: 16px; height: 16px; }
 .sn-empty { text-align: center; padding: 40px 0; opacity: .8; } .sn-empty small { display: block; margin-top: 6px; opacity: .8; }
 .sn-banner { padding: 8px 12px; } .sn-banner .sn-card { box-shadow: 0 8px 24px rgba(0, 0, 0, .35); } .sn-dim { flex: 1; filter: brightness(.7); }
 .sn-card.ios { border-radius: 22px; background: rgba(245, 245, 247, .92); color: #1d1d1f; border: 0; padding: 12px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .15); } .sn-card.ios .sn-text, .sn-card.ios .sn-time { color: #555; } .sn-ihead { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .05em; color: #666; } .sn-ihead .appicon { border-radius: 5px; } .sn-iapp { flex: 1; } .sn-iacts { display: flex; gap: 8px; margin-top: 8px; } .sn-iacts button { flex: 1; border: 0; background: rgba(120, 120, 128, .16); border-radius: 12px; padding: 8px; font-weight: 600; font-size: 13px; color: #1d1d1f; } .ios-stage { background: linear-gradient(160deg, #6b7a99, #3a4a63); }
+.rf-line { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 12px; font-size: 12px; color: var(--muted); } .rf-line.failed { color: var(--due); font-weight: 600; } .rf-btn { border: 0; background: none; color: var(--accent-ink); font-size: 16px; line-height: 1; padding: 2px 6px; }
+.er-icon { color: var(--muted); } .er-code { font: 12px/1 ui-monospace, Menlo, monospace; background: var(--surface-2); border-radius: 6px; padding: 4px 8px; color: var(--muted); } .er-details { text-align: left; width: 100%; } .er-details pre { margin: 6px 0 0; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; } .er-card { margin: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 20px 16px; display: grid; gap: 10px; justify-items: center; text-align: center; } .er-card h2, .er-page h2 { margin: 0; font-size: var(--text-l); } .er-card p, .er-page p { margin: 0; color: var(--muted); line-height: 1.5; font-size: var(--text-m); }
 .sn-anatomy { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 20px; align-items: start; margin: 8px 0 16px; } .sn-legend { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: var(--text-m); }
 .sn-demo { background: var(--bg); border-radius: 12px; padding: 6px 10px; margin: 8px 0; }
 .sn-group { background: var(--surface-2); border-radius: 18px; padding: 8px 10px; } .sn-gh { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 4px; font-size: 13px; } .sn-gh span { background: var(--accent); color: var(--accent-text); border-radius: 999px; font-size: 11px; font-weight: 800; padding: 1px 8px; }
@@ -929,6 +931,21 @@ button.group-title .icon { width: 16px; height: 16px; }
   var ICON_LIBS = ["ionicons", "lucide", "material"];
   var iconLib = "ionicons";   // which icon library every screen draws with (chosen on the design system page)
   var ROW_STYLES = ["lines", "inset", "cards", "tiles", "accent", "airy"];
+  // Freshness: every list says when it was last updated, and can be refreshed with a pull down or the button.
+  var fresh = { minutes: 12, state: "idle" };   // state: idle, refreshing, failed
+  var REFRESHABLE = ["TodayScreen", "CoursesScreen", "GradesScreen", "InboxScreen", "NotificationsScreen", "CourseScreen", "CourseContentScreen", "CourseWorkScreen", "CourseDiscussionsScreen", "CourseFilesScreen", "CourseNewsScreen", "CourseGradesScreen"];
+  function refreshStrip() {
+    var txt = fresh.state === "refreshing" ? "Refreshing…" : fresh.state === "failed" ? "Could not refresh · showing saved data" : fresh.minutes === 0 ? "Updated just now" : "Updated " + fresh.minutes + " min ago";
+    return '<div class="rf-line ' + fresh.state + '"><span class="rf-text">' + txt + '</span><button class="rf-btn" data-refresh aria-label="Refresh">' + (fresh.state === "refreshing" ? '<span class="spin">↻</span>' : "↻") + "</button></div>";
+  }
+  function doRefresh() {
+    if (fresh.state === "refreshing") { return; }
+    var offline = offlineAll; fresh.state = "refreshing"; refreshPhones();
+    setTimeout(function () {
+      if (offline) { fresh.state = "failed"; refreshPhones(); setTimeout(function () { fresh.state = "idle"; refreshPhones(); }, 2600); }
+      else { fresh.state = "idle"; fresh.minutes = 0; refreshPhones(); }
+    }, 1100);
+  }
   var offlineAll = false;   // "pretend offline": the root-level offline pill, drawn over every screen
   var rowStyle = "lines";   // how list rows look in every screen (chosen on the design system page)
   var appIconChoice = "half";    // which app icon concept is shown (chosen on the design system page)
@@ -1024,6 +1041,7 @@ button.group-title .icon { width: 16px; height: 16px; }
       var now = body.querySelector(".content"); if (now) { now.scrollTop = top; }
       positionHolds(body);
       // The connection check lives at the root of the app, so the pill is drawn once over whatever screen is showing.
+      if (REFRESHABLE.indexOf(el.dataset.screen) !== -1 && !el.classList.contains("static") && ["normal", "offline", "empty"].indexOf(el.dataset.state) !== -1) { var rc = body.querySelector(".content"); if (rc) { rc.insertAdjacentHTML("afterbegin", refreshStrip()); } }
       if (offlineAll && !el.classList.contains("static")) { body.insertAdjacentHTML("beforeend", Design.ui.offlineNotice("B", { kind: "offline", minutes: 12, root: true })); }
     });
   }
@@ -1333,6 +1351,25 @@ button.group-title .icon { width: 16px; height: 16px; }
   });
   document.addEventListener("keydown", function (event) { if (event.key === "Escape" && cm.mode) { setCommentMode(false); refreshComments(); } });
 
+  // ---- pull to refresh: drag the top of a list down and let go
+  var pullFrom = null, pullShown = false;
+  document.addEventListener("pointerdown", function (event) {
+    var cnt = event.target.closest && event.target.closest(".phone-body .content"), ph = cnt && cnt.closest("[data-interactive]");
+    pullFrom = cnt && ph && cnt.scrollTop === 0 && REFRESHABLE.indexOf(ph.dataset.screen) !== -1 ? { y: event.clientY, cnt: cnt } : null; pullShown = false;
+  });
+  document.addEventListener("pointermove", function (event) {
+    if (!pullFrom || fresh.state !== "idle") { return; }
+    var dy = event.clientY - pullFrom.y, t = pullFrom.cnt.querySelector(".rf-text");
+    if (t && dy > 24) { pullShown = true; t.textContent = dy > 80 ? "Release to refresh" : "Pull to refresh"; }
+  });
+  ["pointerup", "pointercancel"].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+      if (!pullFrom) { return; }
+      var dy = event.clientY - pullFrom.y; pullFrom = null;
+      if (dy > 80) { doRefresh(); } else if (pullShown) { refreshPhones(); }
+    });
+  });
+
   // ---- press and hold: a row marked data-hold looks pressed straight away, and after half a second opens its hold menu
   var holdTimer = null, holdRow = null, holdFrom = null, swallowClick = false;
   function clearPress() { clearTimeout(holdTimer); holdTimer = null; if (holdRow) { holdRow.classList.remove("pressing"); holdRow = null; } }
@@ -1361,7 +1398,7 @@ button.group-title .icon { width: 16px; height: 16px; }
   // ---- events (one listener for each kind, using attributes)
   document.addEventListener("click", function (event) {
     var t = event.target;
-    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-row-style],[data-offline-toggle],[data-offline-retry],[data-jump],[data-app-icon],[data-hold-preview],[data-press-preview]");
+    var el = t.closest("[data-route],[data-theme-set],[data-set-state],[data-set-variant],[data-view],[data-reset],[data-goto],[data-act],[data-cm],[data-icon-lib],[data-row-style],[data-offline-toggle],[data-offline-retry],[data-refresh],[data-jump],[data-app-icon],[data-hold-preview],[data-press-preview]");
     if (!el) { return; }
     var screen = route.name ? byName(route.name) : null;
     if (el.hasAttribute("data-press-preview")) { pressPreview = !pressPreview; var yp = window.scrollY; renderRoute(); window.scrollTo(0, yp); return; }
@@ -1370,6 +1407,7 @@ button.group-title .icon { width: 16px; height: 16px; }
     if (el.dataset.jump) { event.preventDefault(); var jumpTo = document.getElementById(el.dataset.jump); if (jumpTo) { jumpTo.scrollIntoView({ block: "start" }); } return; }
     if (el.dataset.iconLib) { setIconLib(el.dataset.iconLib); return; }
     if (el.dataset.rowStyle) { setRowStyle(el.dataset.rowStyle); return; }
+    if (el.hasAttribute("data-refresh")) { doRefresh(); return; }
     if (el.hasAttribute("data-offline-toggle")) { offlineAll = !offlineAll; var yo = window.scrollY; renderRoute(); window.scrollTo(0, yo); return; }
     if (el.hasAttribute("data-offline-retry")) { offlineAll = false; toast("Back online"); var yr = window.scrollY; renderRoute(); window.scrollTo(0, yr); return; }
     if (el.dataset.appIcon) { appIconChoice = el.dataset.appIcon; save(); var yy = window.scrollY; renderRoute(); window.scrollTo(0, yy); return; }
@@ -1836,7 +1874,7 @@ Design.screen({
   summary: "Which alerts the app sends, when, how they are grouped, and what shows on the lock screen.",
   states: [{ id: "normal", label: "Normal" }, { id: "blocked", label: "Phone permission off" }],
   variants: [{ id: "A", label: "A: one page of sections" }],
-  ui: function () { return { cat: { due: true, quiz: true, reminder: true, grade: true, feedback: true, news: true, unlock: false, summary: false, account: true }, lead: { "1 hour": false, "3 hours": true, "1 day": true, "2 days": false }, quiet: true, group: "kind", mute: {}, sheet: null, keep: true, warn: true, live: false }; },
+  ui: function () { return { cat: { due: true, quiz: true, reminder: true, grade: true, feedback: true, news: true, unlock: false, summary: false, account: true }, lead: { "1 hour": false, "3 hours": true, "1 day": true, "2 days": false }, quiet: true, group: "kind", mute: {}, sheet: null, keep: true, warn: true, live: false, freq: "30", wifiOnly: false }; },
   render: function (c) {
     var A = Design.ui, ui = c.ui, blocked = c.state === "blocked", N = Design.notif;
     var off = blocked ? " off" : "";
@@ -1854,6 +1892,8 @@ Design.screen({
       '<div class="p-note" style="padding:8px 16px 0">Grade and feedback notifications never show the grade or the comment. They only say there is a new one.</div>' +
       '<button class="p-row' + off + '" data-goto="SystemNotifications"><span class="p-label">See how they look</span><span class="p-val">' + A.icon("forward") + "</span></button>";
     html += '<div class="group-title">Courses</div>' + [0, 1, 2, 3, 4].map(function (i) { var co = A.course(i); return '<div class="p-row' + off + '"><span class="p-label"><span class="cdot"><i style="background:hsl(' + co.hue + ' 48% 45%)"></i><b>' + co.code + "</b></span><span class=\"p-sub\">" + co.name + "</span></span>" + A.switchHtml(!ui.mute[i], "mute", String(i), co.code) + "</div>"; }).join("") + '<div class="p-note">Switch a course off to stop alerts about it. It still shows in the app.</div>';
+    html += '<div class="group-title">Checking for new things</div>' + [["15", "Every 15 minutes"], ["30", "Every 30 minutes"], ["60", "Every hour"], ["open", "Only when I open the app"]].map(function (f) { return '<button class="p-row' + off + '" data-act="freq" data-arg="' + f[0] + '"><span class="p-label">' + f[1] + (f[0] === "30" ? '<span class="p-sub">The default</span>' : f[0] === "15" ? '<span class="p-sub">Sooner, a little more battery</span>' : "") + "</span>" + (ui.freq === f[0] ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>"; }).join("") +
+      '<div class="p-row' + off + '"><span class="p-label">Only on Wi-Fi<span class="p-sub">Saves your mobile data</span></span>' + A.switchHtml(ui.wifiOnly, "wifi", "", "Only on Wi-Fi") + '</div><div class="p-note">Pull down on any list to check right now. The app also checks when you open it.</div>';
     html += '<div class="group-title">Staying signed in</div><div class="p-row' + off + '"><span class="p-label">Keep my Dal session active<span class="p-sub">A tiny check about every 15 minutes stops Dal signing you out for being idle. Very little data or battery.</span></span>' + A.switchHtml(ui.keep, "keep", "", "Keep my Dal session active") + '</div><div class="p-row' + off + '"><span class="p-label">Warn me before it ends<span class="p-sub">If the session is about to end, a quiet alert asks you to sign in while it is easy.</span></span>' + A.switchHtml(ui.warn, "warn", "", "Warn me before it ends") + '</div><div class="p-row' + off + '"><span class="p-label">Live mode<span class="p-sub">Checks every few minutes with a permanent notification. Uses more battery. For exam weeks.</span></span>' + A.switchHtml(ui.live, "live", "", "Live mode") + '</div>';
     html += '<div class="group-title">Check</div><button class="p-row' + off + '" data-act="test"><span class="p-label">Send a test notification<span class="p-sub">To see how one looks and sounds on this phone.</span></span></button>' +
       '<button class="p-row" data-act="phone"><span class="p-label">Sound and vibration per kind<span class="p-sub">Opens Android\'s own settings for NoPulse.</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
@@ -1865,12 +1905,12 @@ Design.screen({
     var ui = c.ui, id = el.dataset.arg;
     if (a === "cat") { ui.cat[id] = !ui.cat[id]; } else if (a === "lead") { ui.lead[id] = !ui.lead[id]; } else if (a === "quiet") { ui.quiet = !ui.quiet; }
     else if (a === "mute") { ui.mute[id] = !ui.mute[id]; } else if (a === "groupOpen") { ui.sheet = "group"; } else if (a === "setGroup") { ui.group = id; ui.sheet = null; var sn = Design.sessionOf("SystemNotifications"); if (sn) { sn.variant = ({ kind: "A", course: "B", none: "C" })[id]; } } else if (a === "closeSheet") { ui.sheet = null; }
-    else if (a === "keep") { ui.keep = !ui.keep; } else if (a === "warn") { ui.warn = !ui.warn; } else if (a === "live") { ui.live = !ui.live; }
+    else if (a === "freq") { ui.freq = id; } else if (a === "wifi") { ui.wifiOnly = !ui.wifiOnly; } else if (a === "keep") { ui.keep = !ui.keep; } else if (a === "warn") { ui.warn = !ui.warn; } else if (a === "live") { ui.live = !ui.live; }
     else if (a === "test") { c.toast("Would send a test notification now"); } else if (a === "phone") { c.toast("Would open the phone's own settings for NoPulse"); }
   },
   notes:
     '<h2>Purpose</h2><p>Chooses which alerts the app sends, how early to remind about due dates, when to be quiet, how they are grouped, and what may show on the lock screen. Opened from Profile, Notifications (decision 0023).</p>' +
-    '<h2>What is on it</h2><ul><li><b>Tell me about:</b> one switch for each kind (due soon, quiz opens, my reminders, new grades, new feedback, announcements, content opened, daily summary, sign-in needed). Defaults are in the design system page.</li><li><b>Remind me before something is due:</b> any of 1 hour, 3 hours, 1 day, 2 days. More than one can be on.</li><li><b>Quiet hours</b> and the <b>daily summary</b>.</li><li><b>How they look:</b> <b>Group by</b> kind, course, or not grouped, and a link to the page showing how they look. A line says that grade and feedback notifications never show the grade or the comment (there is no switch for it).</li><li><b>Staying signed in:</b> Dal ends an idle session, and the app is only told when it checks. <b>Keep my Dal session active</b> sends a tiny check about every 15 minutes so it is not idle, <b>Warn me before it ends</b> alerts on the predicted end, and <b>Live mode</b> checks every few minutes with a permanent notification (decision 0024).</li><li><b>Courses:</b> mute a course so nothing is sent about it.</li><li><b>Check:</b> a test notification, and a link to Android\'s own per-kind sound and vibration settings.</li></ul>' +
+    '<h2>What is on it</h2><ul><li><b>Tell me about:</b> one switch for each kind (due soon, quiz opens, my reminders, new grades, new feedback, announcements, content opened, daily summary, sign-in needed). Defaults are in the design system page.</li><li><b>Remind me before something is due:</b> any of 1 hour, 3 hours, 1 day, 2 days. More than one can be on.</li><li><b>Quiet hours</b> and the <b>daily summary</b>.</li><li><b>How they look:</b> <b>Group by</b> kind, course, or not grouped, and a link to the page showing how they look. A line says that grade and feedback notifications never show the grade or the comment (there is no switch for it).</li><li><b>Checking for new things:</b> how often the app checks in the background (every 15 or 30 minutes, every hour, or only when the app is opened), and Wi-Fi only. Pulling down on any list checks at once.</li><li><b>Staying signed in:</b> Dal ends an idle session, and the app is only told when it checks. <b>Keep my Dal session active</b> sends a tiny check about every 15 minutes so it is not idle, <b>Warn me before it ends</b> alerts on the predicted end, and <b>Live mode</b> checks every few minutes with a permanent notification (decision 0024).</li><li><b>Courses:</b> mute a course so nothing is sent about it.</li><li><b>Check:</b> a test notification, and a link to Android\'s own per-kind sound and vibration settings.</li></ul>' +
     '<h2>States</h2><p><b>Phone permission off:</b> a card explains it, with a button to the phone settings, and the options are greyed (they are still saved).</p>' +
     '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th></tr><tr><td>The choices</td><td>Local database on the phone</td></tr><tr><td>Phone permission</td><td>The notifications permission (Expo notifications module, not yet added)</td></tr><tr><td>What triggers one</td><td>The app compares what Brightspace returns with what it saw last time: grades by <code>LastModified</code>, announcements by id, content by <code>Unread</code>, due dates by time.</td></tr></table>' +
     '<h2>Honest limit</h2><p>There is no server, so no real push. Grades, feedback and announcements are noticed when the app checks, and Android decides when a background check runs, so they can be late. Due-soon alerts, quiz alerts and reminders are scheduled on the phone and are on time.</p>' +
@@ -1997,6 +2037,7 @@ Design.screen({
     var base = Design.ui.course(i), round = Math.floor(i / 12);
     var due = !past && ((i * 37) % 100) < d.duePct, unread = !past && ((i * 53) % 100) < d.unreadPct;
     return {
+      prof: ["Prof. Rivera", "Dr. Chen", "Prof. Okafor", "Dr. Singh", "Prof. Tremblay", "Dr. Lee", "Prof. Haddad", "Dr. Moreau", "Prof. Ito", "Dr. Novak", "Prof. Silva", "Dr. Park"][base.index % 12],
       id: (past ? "p" : "c") + i, idx: base.index, past: past, hue: base.hue,
       name: base.name + (round ? " " + (ROMAN[round - 1] || round + 1) : "") + (d.longNames ? " and Professional Practice in Contemporary Settings" : ""),
       code: base.prefix + " " + (base.number + round), prefix: base.prefix,
@@ -2017,13 +2058,13 @@ Design.screen({
     var A = Design.ui;
     return '<div class="course-card" data-hold="' + cr.id + '"><div class="cc-banner" style="background:hsl(' + cr.hue + ' 48% 38%)"><span>' + cr.code + "</span><span style=\"display:flex;gap:6px;align-items:center\">" + pinMark(cr, true) +
       '<button class="cdot" style="color:#fff" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour"><i style="background:#fff"></i>Colour</button></span></div>' +
-      '<button class="cc-body" data-act="open" data-arg="' + cr.id + '"><div class="cc-name">' + cr.name + '</div><div class="cc-term">' + cr.term + "</div>" +
+      '<button class="cc-body" data-act="open" data-arg="' + cr.id + '"><div class="cc-name">' + cr.name + '</div><div class="cc-term">' + cr.term + " · " + cr.prof + "</div>" +
       (pills(cr) ? '<div class="cc-meta">' + pills(cr) + "</div>" : "") + (cr.next ? '<div class="cc-next">Next: ' + cr.next + "</div>" : "") + "</button></div>";
   }
   function row(cr) {
     var A = Design.ui;
     return '<div class="course-row" data-hold="' + cr.id + '"><button class="cr-tile" style="background:hsl(' + cr.hue + ' 48% 38%)" data-act="color" data-arg="' + cr.idx + '" aria-label="Change colour">' + cr.prefix + "</button>" +
-      '<button class="cr-main" data-act="open" data-arg="' + cr.id + '"><span class="cr-name">' + cr.name + '</span><span class="cr-sub">' + cr.code + " · " + cr.term + "</span>" + (cr.next ? '<span class="cr-next">Next: ' + cr.next + "</span>" : "") + "</button>" +
+      '<button class="cr-main" data-act="open" data-arg="' + cr.id + '"><span class="cr-name">' + cr.name + '</span><span class="cr-sub">' + cr.code + " · " + cr.term + " · " + cr.prof + "</span>" + (cr.next ? '<span class="cr-next">Next: ' + cr.next + "</span>" : "") + "</button>" +
       '<span class="cr-badges">' + pinMark(cr, false) + pills(cr) + "</span></div>";
   }
 
@@ -2678,8 +2719,8 @@ Design.screen({
 
 /* ---- shared by the course pages: the compact course header and the tab strip ---- */
 (function () {
-  var TAB_NAMES = { overview: "Overview", content: "Content", work: "Work", discussions: "Discussions", files: "Files", news: "News", grades: "Grades" };
-  var TAB_SCREENS = { overview: "CourseScreen", content: "CourseContentScreen", work: "CourseWorkScreen", discussions: "CourseDiscussionsScreen", files: "CourseFilesScreen", news: "CourseNewsScreen", grades: "CourseGradesScreen" };
+  var TAB_NAMES = { overview: "Overview", content: "Content", work: "Work", discussions: "Discussions", files: "Files", news: "News", grades: "Grades", attendance: "Attendance", progress: "Progress", bookmarks: "Bookmarks", completion: "Completion" };
+  var TAB_SCREENS = { overview: "CourseScreen", content: "CourseContentScreen", work: "CourseWorkScreen", discussions: "CourseDiscussionsScreen", files: "CourseFilesScreen", news: "CourseNewsScreen", grades: "CourseGradesScreen", attendance: "CourseAttendanceScreen", progress: "CourseProgressScreen", bookmarks: "CourseBookmarksScreen", completion: "CourseCompletionScreen" };
   Design.courseTabs = TAB_SCREENS;
   // The course chosen on CourseScreen is the one every tab shows, so the panel there picks the colour and code for all of them.
   Design.currentCourse = function () { return Design.ui.course(Design.sessionOf("CourseScreen").data.course); };
@@ -2711,7 +2752,7 @@ Design.screen({
   Design.feedbackBtn = function () { return '<button class="icon-btn feedback-btn" data-goto="FeedbackModeScreen" aria-label="Send feedback">' + Design.ui.icon("forum", { size: 20 }) + "</button>"; };
   Design.courseSk = function (cls, style) { return '<div class="sk ' + cls + '" style="' + (style || "") + '"></div>'; };
   Design.courseMessage = function (st) {
-    if (st === "error") { return '<div class="centered"><h2>Could not load this</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button></div>'; }
+    if (st === "error") { return '<div class="centered"><h2>Could not load this</h2><p>Brightspace did not answer. Your saved data is still safe.</p><button class="primary-btn" data-set-state="normal">Try again</button><button class="text-btn small" data-goto="ErrorScreen">What happened?</button></div>'; }
     if (st === "signedout") { return '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to continue.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
     return "";
   };
@@ -2726,9 +2767,13 @@ Design.screen({
     ["Office hours moved", "Office hours this week move to Thursday afternoon because of a faculty meeting.", "2d"], ["Class cancelled on Monday", "Because of the storm warning, Monday's class is cancelled.", "4d"],
     ["Study guide posted", "The study guide for the final is in Content under Week 12.", "6d"], ["Welcome to the course", "Welcome everyone. The syllabus is in Content under Start here.", "3 wk"]];
   var FILES = [["Lecture 6 slides.pdf", "Uploaded 2 days ago · 1.2 MB"], ["Reading 4.pdf", "Uploaded 3 days ago · 640 KB"], ["Lab 2 handout.docx", "Uploaded last week · 85 KB"]];
-  var TAB_NAMES = { overview: "Overview", content: "Content", work: "Work", discussions: "Discussions", files: "Files", news: "News", grades: "Grades" };
-  var DEFAULT_TABS = ["overview", "content", "work", "discussions", "files", "news", "grades"];
-  var DEFAULT_WIDGETS = ["announcements", "due", "newContent", "grades", "links"];
+  var TAB_NAMES = { overview: "Overview", content: "Content", work: "Work", discussions: "Discussions", files: "Files", news: "News", grades: "Grades", attendance: "Attendance", progress: "Progress", bookmarks: "Bookmarks", completion: "Completion" };
+  // The last four are optional: hidden until the owner adds them with + Tab (Rearrange this page).
+  var DEFAULT_TABS = ["overview", "content", "work", "discussions", "files", "news", "grades", "attendance", "progress", "bookmarks", "completion"];
+  var DEFAULT_HIDDEN = ["attendance", "progress", "bookmarks", "completion"];
+  var DEFAULT_WIDGETS = ["announcements", "due", "newContent", "grades", "instructors", "links"];
+  var curUi = { office: {} };   // the page's own state, read by widgets
+  var INSTR = [["Prof. Rivera", "Instructor", "rivera@example.edu"], ["Sam Okafor", "Teaching assistant", "okafor.ta@example.edu"], ["Dr. Lee", "Instructor", "lee@example.edu"]];
   // Where a syllabus might be found: files and pages in the course whose names look like one.
   var CAND = [["Syllabus.pdf", "File in Start here", "Best match"], ["Course outline.docx", "File in Course information", "Likely"], ["Syllabus (web page)", "Page in Start here", "Possible"]];
   var PICK = ["Start here / Welcome message", "Start here / Syllabus.pdf", "Course information / Course outline.docx", "Week 1 / Lecture slides 1.pptx", "Assessments / Marking guide.pdf"];
@@ -2756,6 +2801,12 @@ Design.screen({
     } },
     grades: { title: "Grades", icon: "grades", about: "Your standing in this course", see: "grades", body: function (d) {
       return d.graded ? '<button class="crow gsum" data-act="tab" data-arg="grades"><span class="crow-main"><div class="gs-big">83%<small> weighted</small></div><div class="crow-sub">4 of 9 items graded · 1 new</div><div class="gbar"><i style="width:83%"></i></div></span></button>' : "";
+    } },
+    instructors: { title: "Instructors", icon: "person", about: "Who teaches this course, with an email link", see: null, body: function (d) {
+      return INSTR.slice(0, d.instructors).map(function (x, i) {
+        var ini = x[0].replace(/^(Prof\.|Dr\.)\s*/, "").split(" ").map(function (w) { return w.charAt(0); }).join("").slice(0, 2);
+        return '<div class="crow"><span class="av">' + ini + '</span><span class="crow-main"><div class="crow-title">' + x[0] + '</div><div class="crow-sub">' + x[1] + " · " + x[2] + "</div>" + (curUi.office[i] ? '<div class="item-note">' + Design.ui.icon("clock") + "<span>" + Design.esc(curUi.office[i]) + "</span></div>" : "") + '</span><button class="seg" data-act="mail" data-arg="' + i + '">Email</button><button class="item-more" data-act="instr" data-arg="' + i + '" aria-label="More">' + Design.ui.icon("more") + "</button></div>";
+      }).join("");
     } },
     links: { title: "Course links", icon: "external", about: "Links your instructor added, and the course evaluation", see: null, body: function () {
       return row("external", "Course evaluation", "Closes Dec 10 · opens in your browser", { right: '<span class="pill due">Open</span>', toast: "Would open the course evaluation in the phone's browser" }) + row("external", "Tutor schedule", "Added by your instructor", { toast: "Would open the link in the phone's browser" }) + row("external", "Reading list at the library", "Added by your instructor", { toast: "Would open the link in the phone's browser" });
@@ -2800,17 +2851,19 @@ Design.screen({
       { id: "news", label: "Announcements", type: "number", min: 0, max: 6, value: 3 },
       { id: "fresh", label: "New items in Content", type: "number", min: 0, max: 30, value: 3 },
       { id: "graded", label: "Has grades", type: "toggle", value: true },
+      { id: "instructors", label: "Instructors and TAs shown", type: "number", min: 0, max: 3, value: 2 },
       { id: "longName", label: "Long course name", type: "toggle", value: false },
       { id: "crossListed", label: "Combined course (two codes)", type: "toggle", value: false },
       { id: "endKnown", label: "Brightspace gives an end date", type: "toggle", value: false },
       { id: "autoLink", label: "Syllabus found automatically", type: "toggle", value: false }
     ],
-    ui: function () { return { syl: null, sylCleared: false, sylSheet: null, tab: null, menu: false, colorFor: null, edit: false, sheet: null, tabOrder: DEFAULT_TABS.slice(), hiddenTabs: [], widgets: DEFAULT_WIDGETS.slice() }; },
+    ui: function () { return { syl: null, sylCleared: false, sylSheet: null, tab: null, menu: false, colorFor: null, edit: false, sheet: null, tabOrder: DEFAULT_TABS.slice(), hiddenTabs: DEFAULT_HIDDEN.slice(), office: {}, widgets: DEFAULT_WIDGETS.slice() }; },
     render: function (c) {
       var A = Design.ui, d = c.data, st = c.state, ui = c.ui, edit = ui.edit && (st === "normal" || st === "offline" || st === "empty");
       var course = A.course(d.course), shown = ui.tabOrder.filter(function (t) { return ui.hiddenTabs.indexOf(t) === -1; });
       var tab = ui.tab && shown.indexOf(ui.tab) !== -1 ? ui.tab : shown[0];
       var name = course.name + (d.longName ? " and Professional Practice in Contemporary Settings" : "");
+      curUi = ui; if (!ui.office) { ui.office = {}; }
       var syl = ui.syl || (d.autoLink && !ui.sylCleared ? { name: CAND[0][0], where: CAND[0][1], auto: true } : null);
       var html = st === "offline" ? A.offlineBar() : "";
       if (st === "loading") { return html + skeleton(); }
@@ -2818,7 +2871,7 @@ Design.screen({
       if (st === "signedout") { return html + A.topBar({ kind: "pushed", title: "Course", back: "CoursesScreen" }) + '<div class="centered"><h2>Signed out of Brightspace</h2><p>Your session ended. Sign in again to see this course.</p><button class="primary-btn" data-goto="LoginScreen">Sign in</button></div>'; }
       // The heading is the top of the screen: back arrow and menu sit on the colour, there is no separate bar.
       html += '<div class="course-head" style="background:hsl(' + course.hue + ' 48% 38%)"><div class="ch-top"><button class="icon-btn" data-goto="CoursesScreen" aria-label="Back">' + A.icon("back") + '</button><span class="spacer"></span>' +
-        Design.feedbackBtn() + (edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Course options")) + '</div><div class="ch-code">' + Design.courseCodes() + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026' + (d.endKnown ? " · ends Dec 18" : "") + '</div><button class="syl-btn" data-act="syllabus">' + A.icon(syl ? "assignment" : "search") + (syl ? "Syllabus" : "Find syllabus") + "</button></div>";
+        Design.feedbackBtn() + (edit ? '<button class="done-btn" data-act="editDone">Done</button>' : A.moreBtn("Course options")) + '</div><div class="ch-code">' + Design.courseCodes() + "</div><h2>" + name + '</h2><div class="ch-sub">Fall 2026' + (d.endKnown ? " · ends Dec 18" : "") + (d.instructors > 0 ? " · " + INSTR[0][0] : "") + '</div><button class="syl-btn" data-act="syllabus">' + A.icon(syl ? "assignment" : "search") + (syl ? "Syllabus" : "Find syllabus") + "</button></div>";
       if (edit) { html += '<div class="edit-hint"><span>Rearranging. Move, hide or add things.</span><button class="text-btn small" data-act="resetLayout">Reset</button></div>'; }
       html += '<div class="ctabs' + (edit ? " editing" : "") + '" role="tablist">';
       if (edit) {
@@ -2847,6 +2900,10 @@ Design.screen({
         else if (!any) { html += '<div class="centered"><p>' + (ui.widgets.length ? "Nothing needs attention in this course." : "Your Overview is empty. Use ⋯ then Rearrange to add things to it.") + "</p></div>"; }
       }
       html += '<div style="height:16px"></div></div>';
+      if (ui.sheet && String(ui.sheet).indexOf("instr:") === 0) {
+        var ii = parseInt(String(ui.sheet).slice(6), 10), pp = INSTR[ii];
+        html += A.sheet(pp[0], '<div class="cnote muted">' + pp[1] + " · " + pp[2] + "</div>" + A.sheetRow("inbox", "Email " + pp[0].split(" ").pop(), "mail", String(ii)) + A.sheetRow("forward", "Copy the address", "copyAddr", String(ii)) + '<div class="sheet-sub">Office hours (kept on this phone)</div><input class="note-input" type="text" value="' + Design.esc(ui.office[ii] || "") + '" placeholder="For example: Tuesdays 2 to 4 PM, room 301"><div class="p-note" style="padding:0 16px 6px">Brightspace does not say when office hours are, so you can note them here.</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" style="margin:0" data-act="officeSave" data-arg="' + ii + '">Save</button></div>');
+      }
       if (ui.sylSheet === "find") {
         html += A.sheet(syl ? "Syllabus" : "Find the syllabus", (syl ? '<div class="cnote"><b>' + syl.name + "</b><br>" + syl.where + (syl.auto ? " · found automatically" : " · linked by you") + "</div>" : '<div class="cnote muted">Looked through this course\'s files and content for something called a syllabus or a course outline.</div>') +
           CAND.map(function (x, i) { return '<button class="p-row" data-act="sylPick" data-arg="' + i + '"><span class="p-label">' + x[0] + '<span class="p-sub">' + x[1] + " · " + x[2] + "</span></span>" + (syl && syl.name === x[0] ? '<span class="sel">' + A.icon("check") + "</span>" : "") + "</button>"; }).join("") +
@@ -2879,6 +2936,10 @@ Design.screen({
         cu.ui.hid["c" + ci] = true; ui.menu = false; c.toast("Hidden. It is under Hidden at the bottom of Courses."); c.goto("CoursesScreen");
       }
       else if (a === "go") { c.goto(id); }
+      else if (a === "mail") { var ip = INSTR[parseInt(id, 10)]; ui.sheet = null; c.toast("Would open your email app: to " + ip[2] + ', subject "' + Design.ui.course(c.data.course).code + '"'); }
+      else if (a === "instr") { ui.sheet = "instr:" + id; }
+      else if (a === "copyAddr") { ui.sheet = null; c.toast("Copied " + INSTR[parseInt(id, 10)][2]); }
+      else if (a === "officeSave") { var inp = el.closest(".phone-body").querySelector(".note-input"); var v = inp ? inp.value.trim() : ""; if (v) { ui.office[id] = v; } else { delete ui.office[id]; } ui.sheet = null; }
       else if (a === "syllabus") { var linked = ui.syl || (c.data.autoLink && !ui.sylCleared); if (linked) { c.toast("Would open the syllabus (a file would download and open)"); } else { ui.sylSheet = "find"; } }
       else if (a === "sylChange") { ui.menu = false; ui.sylSheet = "find"; }
       else if (a === "sylPick") { var cd = CAND[parseInt(id, 10)]; ui.syl = { name: cd[0], where: cd[1] }; ui.sylCleared = false; ui.sylSheet = null; c.toast("Linked " + cd[0] + " as the syllabus"); }
@@ -2889,7 +2950,7 @@ Design.screen({
       else if (a === "sylUnlink") { ui.syl = null; ui.sylCleared = true; ui.sylSheet = null; c.toast("Syllabus unlinked"); }
       else if (a === "editOpen") { ui.menu = false; ui.edit = true; }
       else if (a === "editDone") { ui.edit = false; ui.sheet = null; }
-      else if (a === "resetLayout") { ui.tabOrder = DEFAULT_TABS.slice(); ui.hiddenTabs = []; ui.widgets = DEFAULT_WIDGETS.slice(); }
+      else if (a === "resetLayout") { ui.tabOrder = DEFAULT_TABS.slice(); ui.hiddenTabs = DEFAULT_HIDDEN.slice(); ui.widgets = DEFAULT_WIDGETS.slice(); }
       else if (a === "wUp") { move(ui.widgets, id, -1); }
       else if (a === "wDown") { move(ui.widgets, id, 1); }
       else if (a === "wRemove") { ui.widgets = ui.widgets.filter(function (w) { return w !== id; }); }
@@ -2905,7 +2966,7 @@ Design.screen({
     notes:
       '<h2>Purpose</h2><p>One course on one screen. It opens from a course in <code>CoursesScreen</code> (or from a due item, an announcement or a grade) and is a pushed screen (decision 0011). It lives in <code>src/screens/course/</code> with the pages that its tabs open.</p>' +
       '<h2>The big idea: you arrange it</h2><p>Pulse\'s problem is that you cannot choose what you see. This screen is the first to show the answer, and the rest of the app should follow (decision 0014). From the <b>⋯ menu, Rearrange this page</b>:</p><ul><li><b>Tabs:</b> move each one left or right, hide it, or bring a hidden one back with <b>+ Tab</b>.</li><li><b>Overview widgets:</b> move each list up or down, remove it, or <b>Add to Overview</b> from a sheet that pops up from the bottom (due soon, announcements, new in content, grades, recent files, and more later).</li><li><b>Done</b> (top right) leaves the mode. <b>Reset</b> goes back to the default layout.</li></ul><p>The viewer uses arrows so it can be tried with a mouse. On the phone the same mode would use <b>press and drag</b> to move, with the arrows as an alternative for accessibility. The layout is kept on the phone.</p>' +
-      '<h2>The header, honestly (decision 0017)</h2><ul><li><b>Term:</b> there is no term field in Brightspace, so it is read out of the course name ("2026/2027 Fall" becomes "Fall 2026").</li><li><b>End date:</b> shown only when Brightspace gives one, which was true for 1 course in 11. Otherwise the line is just the term.</li><li><b>Combined courses</b> have two codes in one name, so both are shown (SMPL 3101 · SMPL 2601). The panel has switches for these two cases.</li><li><b>Students only:</b> courses where the person is not a student are left out of the app.</li></ul><h2>Syllabus</h2><p>The <b>Syllabus</b> button in the header opens the course\'s syllabus. If none is linked it says <b>Find syllabus</b> and the app looks through the course\'s files and content for names like syllabus or course outline, ranked by kind (a file or page), where it sits (Start here, Course information) and how close the name is. The person picks one of the guesses, <b>chooses any topic</b> themselves, or <b>pastes a web address</b>. The link is kept on the phone for that course, and the ⋯ menu can change or unlink it. A switch in the panel shows the case where one was found automatically.</p><h2>Course links</h2><p>A widget on the Overview with the links the instructor added and the course evaluation. They open in the browser.</p>' +
+      '<h2>The header, honestly (decision 0017)</h2><ul><li><b>Term:</b> there is no term field in Brightspace, so it is read out of the course name ("2026/2027 Fall" becomes "Fall 2026").</li><li><b>End date:</b> shown only when Brightspace gives one, which was true for 1 course in 11. Otherwise the line is just the term.</li><li><b>Combined courses</b> have two codes in one name, so both are shown (SMPL 3101 · SMPL 2601). The panel has switches for these two cases.</li><li><b>Students only:</b> courses where the person is not a student are left out of the app.</li></ul><h2>Syllabus</h2><p>The <b>Syllabus</b> button in the header opens the course\'s syllabus. If none is linked it says <b>Find syllabus</b> and the app looks through the course\'s files and content for names like syllabus or course outline, ranked by kind (a file or page), where it sits (Start here, Course information) and how close the name is. The person picks one of the guesses, <b>chooses any topic</b> themselves, or <b>pastes a web address</b>. The link is kept on the phone for that course, and the ⋯ menu can change or unlink it. A switch in the panel shows the case where one was found automatically.</p><h2>Instructors</h2><p>An Overview widget (and the name in the header and on each course card). Each instructor or teaching assistant has an <b>Email</b> button that opens the phone\'s email app with the address and the course code as the subject (a <code>mailto:</code> link). Nothing is sent by the app. The ⋯ gives <b>Copy the address</b> and a note for <b>office hours</b>, kept on the phone, because Brightspace does not say when they are. Only instructors and teaching assistants are shown, never classmates.</p><h2>Course links</h2><p>A widget on the Overview with the links the instructor added and the course evaluation. They open in the browser.</p>' +
       '<h2>What changed after review</h2><ul><li>No separate top bar. The <b>heading is the top</b>: the back arrow and ⋯ sit on the course colour above the code and name.</li><li><b>Announcements are first</b> by default (and you can move them).</li><li>No notes here. The ⋯ menu has <b>Open in browser</b>, which opens the real course page in the phone\'s default browser.</li></ul>' +
       '<h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr>' +
       '<tr><td>Name, code, term, end date</td><td><code>myenrollments</code> and <code>courses/parents</code></td><td>Name and code verified. Term docs only.</td></tr>' +
@@ -4138,6 +4199,136 @@ Design.screen({
   });
 })();
 
+/* ---- the four optional course tabs: Attendance, Progress, Bookmarks, Completion. Hidden until the owner adds them with + Tab. ---- */
+(function () {
+  // FAKE data only. The repo is public.
+  var STATES = [{ id: "normal", label: "Normal" }, { id: "loading", label: "Loading" }, { id: "empty", label: "Nothing here" }, { id: "error", label: "Error" }, { id: "signedout", label: "Signed out" }, { id: "offline", label: "Offline" }];
+  function skeleton(n) { var h = ""; for (var k = 0; k < n; k++) { h += '<div style="display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)">' + Design.courseSk("sk-circle", "width:28px;height:28px") + '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' + Design.courseSk("sk-line", "width:" + (50 + (k * 11) % 35) + "%;height:14px") + Design.courseSk("sk-line", "width:30%") + "</div></div>"; } return h; }
+  function frame(tab, c, body, chips) { return Design.courseShell({ tab: tab, chips: chips || "", body: body, bar: c.state === "offline" ? Design.ui.offlineBar() : "" }); }
+  function gate(c, empty) { var st = c.state; if (st === "loading") { return skeleton(6); } if (st === "error" || st === "signedout") { return Design.courseMessage(st); } if (st === "empty") { return empty; } return null; }
+
+  // ---------- Attendance
+  var SESS = [["Mon, Nov 24", "present"], ["Wed, Nov 26", "present"], ["Mon, Dec 1", "late"], ["Wed, Dec 3", "present"], ["Mon, Dec 8", "absent"], ["Wed, Dec 10", "present"], ["Mon, Nov 17", "present"], ["Wed, Nov 19", "excused"], ["Mon, Nov 10", "present"], ["Wed, Nov 12", "present"], ["Mon, Nov 3", "present"]];
+  var AT = { present: ["Present", "ok"], late: ["Late", "due"], absent: ["Absent", "bad"], excused: ["Excused", "sub"] };
+  Design.screen({
+    name: "CourseAttendanceScreen", folder: "screens", sub: "course",
+    summary: "Your attendance record for this course. An optional tab.",
+    states: STATES, variants: [{ id: "A", label: "A: summary, then sessions" }],
+    controls: [{ id: "sessions", label: "Sessions", type: "number", min: 0, max: 11, value: 11 }],
+    ui: function () { return { filter: "all" }; },
+    render: function (c) {
+      var A = Design.ui, d = c.data, ui = c.ui, list = SESS.slice(0, d.sessions), n = list.length;
+      var g = gate(c, '<div class="centered">' + A.icon("check", { size: 40 }) + "<h2>No attendance yet</h2><p>Your instructor has not taken attendance in this course.</p></div>"); if (n === 0 && !g && c.state === "normal") { g = '<div class="centered"><h2>No attendance yet</h2><p>Your instructor has not taken attendance in this course.</p></div>'; }
+      var body = g;
+      if (body === null) {
+        var cnt = { present: 0, late: 0, absent: 0, excused: 0 }; list.forEach(function (x) { cnt[x[1]]++; });
+        var pct = Math.round(100 * (cnt.present + cnt.late) / Math.max(1, n - cnt.excused)), rows = list.filter(function (x) { return ui.filter === "all" || x[1] === ui.filter; });
+        body = '<div class="stand"><div class="stand-big">' + pct + '%<small> attended</small></div><div class="crow-sub">' + (cnt.present + cnt.late) + " of " + (n - cnt.excused) + ' sessions counted (excused ones are left out)</div><div class="gbar"><i style="width:' + pct + '%"></i></div></div>' +
+          '<div class="chips" style="border:0">' + [["all", "All " + n], ["present", "Present " + cnt.present], ["late", "Late " + cnt.late], ["absent", "Absent " + cnt.absent], ["excused", "Excused " + cnt.excused]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+          '<div class="cbox">' + rows.map(function (x) { return '<div class="crow"><span class="crow-main"><div class="crow-title">' + x[0] + '</div><div class="crow-sub">Lecture</div></span><span class="pill ' + AT[x[1]][1] + '">' + AT[x[1]][0] + "</span></div>"; }).join("") + '</div><div class="p-note">Attendance comes from Brightspace\'s Attendance tool. If it cannot be read in the app, this tab opens the tool in the web view.</div>';
+      }
+      return frame("attendance", c, body);
+    },
+    act: function (a, el, c) { if (a === "filter") { c.ui.filter = el.dataset.arg; } },
+    notes: '<h2>Purpose</h2><p>An <b>optional tab</b>: the course\'s attendance record, for courses where the instructor takes attendance. Add it from <b>+ Tab</b> (decision 0025).</p><h2>What it shows</h2><p>The attendance percentage (excused sessions are left out), counts of present, late, absent and excused, and each session with its status. Filter by status.</p><h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Sessions and status</td><td>Brightspace\'s Attendance tool (<code>/d2l/lms/attendance/</code>)</td><td><b>No API found</b>. The tool exists in every course. If it cannot be read, the tab shows the tool in the web view.</td></tr></table><h2>Open questions</h2><ul><li>Is the web view enough for this tab, or is it worth reading the page and drawing it here?</li></ul>'
+  });
+
+  // ---------- Progress
+  Design.screen({
+    name: "CourseProgressScreen", folder: "screens", sub: "course",
+    summary: "How far through the course you are. An optional tab (Brightspace's Class Progress).",
+    states: STATES, variants: [{ id: "A", label: "A: overall, then each part" }],
+    controls: [{ id: "content", label: "Content viewed (%)", type: "number", min: 0, max: 100, value: 62 }],
+    ui: function () { return {}; },
+    render: function (c) {
+      var d = c.data, A = Design.ui, g = gate(c, '<div class="centered"><h2>No progress yet</h2><p>Nothing in this course has been set up to track.</p></div>'), body = g;
+      if (body === null) {
+        var parts = [["Content viewed", d.content, "Topics you have opened"], ["Assignments handed in", 67, "4 of 6"], ["Quizzes completed", 75, "3 of 4"], ["Discussions posted in", 67, "2 of 3"], ["Grades released", 50, "5 of 10 items"]];
+        var overall = Math.round(parts.reduce(function (s, p) { return s + p[1]; }, 0) / parts.length);
+        body = '<div class="stand"><div style="display:flex;align-items:center;gap:14px"><span class="rr" style="--p:' + overall + '"><b>' + overall + '%</b></span><div><div class="crow-title">Overall progress</div><div class="crow-sub">Averaged over the five parts below</div></div></div></div><div class="group-title">By part</div><div class="cbox">' +
+          parts.map(function (p) { return '<div class="crow"><span class="crow-main"><div class="crow-title">' + p[0] + '</div><div class="crow-sub">' + p[2] + '</div><div class="gbar" style="margin:6px 0 0"><i style="width:' + p[1] + '%"></i></div></span><b>' + p[1] + "%</b></div>"; }).join("") + '</div><div class="group-title">By section</div><div class="cbox">' + [["Start here", 100], ["Week 1: Introduction", 100], ["Week 2: Foundations", 80], ["Week 3: Methods", 40], ["Week 4: Case studies", 0]].map(function (m) { return '<div class="crow"><span class="crow-main"><div class="crow-title">' + m[0] + '</div><div class="gbar" style="margin:6px 0 0"><i style="width:' + m[1] + '%"></i></div></span><span class="crow-time">' + m[1] + "%</span></div>"; }).join("") + '</div><div class="p-note">Based on what Brightspace tracks. Parts your instructor has not set up to track do not count.</div>';
+      }
+      return frame("progress", c, body);
+    },
+    act: function () {},
+    notes: '<h2>Purpose</h2><p>An <b>optional tab</b> for Brightspace\'s <b>Class Progress</b>: how much of the course you have done. Add it from <b>+ Tab</b> (decision 0025).</p><h2>What it shows</h2><p>An overall ring, then each part (content viewed, assignments, quizzes, discussions, grades released) and each section of the course with a bar.</p><h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Progress</td><td>Brightspace\'s Class Progress page (<code>/d2l/le/userprogress/</code>), and worked out from the content, assignments and quizzes the app already reads</td><td>The page exists in every course. Its data is <b>not tested</b>. The parts the app already reads can be counted without it.</td></tr></table><h2>Open questions</h2><ul><li>Should the overall number be shown at all, or only the parts?</li></ul>'
+  });
+
+  // ---------- Bookmarks
+  Design.screen({
+    name: "CourseBookmarksScreen", folder: "screens", sub: "course",
+    summary: "Topics you or Brightspace have bookmarked in this course. An optional tab.",
+    states: STATES, variants: [{ id: "A", label: "A: one list" }],
+    controls: [{ id: "n", label: "Bookmarks", type: "number", min: 0, max: 8, value: 5 }],
+    ui: function () { return { filter: "all", removed: {} }; },
+    render: function (c) {
+      var d = c.data, ui = c.ui, A = Design.ui;
+      var ALL = [["Syllabus.pdf", "pdf", "Start here", "bd"], ["Lecture 3 slides", "sld", "Week 3: Methods", "me"], ["Practice problems 2", "doc", "Week 2: Foundations", "me"], ["Sampling methods", "web", "Week 3: Methods", "bd"], ["Study guide.pdf", "pdf", "Week 5: Review", "me"], ["Marking guide.pdf", "pdf", "Assessments", "bd"], ["Video lecture 4", "vid", "Week 4", "me"], ["Lab 2 handout", "doc", "Week 2", "me"]].slice(0, d.n).filter(function (x, i) { return !ui.removed[i]; });
+      var list = ALL.filter(function (x) { return ui.filter === "all" || x[3] === ui.filter; });
+      var body = gate(c, '<div class="centered">' + A.icon("pin", { size: 40 }) + "<h2>No bookmarks</h2><p>Press and hold a topic in Content to bookmark it. Bookmarks you made in Brightspace show here too.</p></div>");
+      if (body === null) { body = !ALL.length ? '<div class="centered">' + A.icon("pin", { size: 40 }) + "<h2>No bookmarks</h2><p>Press and hold a topic in Content to bookmark it. Bookmarks you made in Brightspace show here too.</p></div>" : '<div class="chips" style="border:0">' + [["all", "All"], ["bd", "In Brightspace"], ["me", "On this phone"]].map(function (f) { return '<button class="chip" data-act="filter" data-arg="' + f[0] + '" aria-pressed="' + (ui.filter === f[0]) + '">' + f[1] + "</button>"; }).join("") + '</div><div class="cbox">' + list.map(function (x) { var i = ALL.indexOf(x); return '<div class="crow">' + Design.fileTile(x[1]) + '<span class="crow-main"><div class="crow-title">' + x[0] + '</div><div class="crow-sub">' + x[2] + '</div></span><span class="pill ' + (x[3] === "bd" ? "" : "new") + '">' + (x[3] === "bd" ? "Brightspace" : "Yours") + "</span>" + (x[3] === "me" ? '<button class="item-more" data-act="remove" data-arg="' + i + '" aria-label="Remove bookmark">' + A.icon("close") + "</button>" : "") + "</div>"; }).join("") + '</div><div class="p-note">Bookmarks from Brightspace are only read. The app never changes them, so you can only remove your own.</div>'; }
+      return frame("bookmarks", c, body);
+    },
+    act: function (a, el, c) { if (a === "filter") { c.ui.filter = el.dataset.arg; } else if (a === "remove") { c.ui.removed[el.dataset.arg] = true; } },
+    notes: '<h2>Purpose</h2><p>An <b>optional tab</b> listing the topics worth coming back to. Add it from <b>+ Tab</b> (decision 0025).</p><h2>Two kinds</h2><ul><li><b>In Brightspace:</b> bookmarks made on the website, read from the <code>Bookmarked</code> flag of each topic (verified field). They are only read.</li><li><b>Yours:</b> bookmarks made in the app (press and hold a topic in Content), kept on the phone. These can be removed here.</li></ul><h2>Open questions</h2><ul><li>Should a bookmark made in the app also be written to Brightspace? That is a write, so no unless the owner approves it.</li></ul>'
+  });
+
+  // ---------- Completion
+  Design.screen({
+    name: "CourseCompletionScreen", folder: "screens", sub: "course",
+    summary: "Which required topics are complete. An optional tab.",
+    states: STATES, variants: [{ id: "A", label: "A: to do, then done" }],
+    controls: [{ id: "required", label: "Required topics", type: "number", min: 0, max: 20, value: 12 }, { id: "done", label: "Of those, complete", type: "number", min: 0, max: 20, value: 7 }],
+    ui: function () { return { mine: {} }; },
+    render: function (c) {
+      var d = c.data, ui = c.ui, A = Design.ui, body = gate(c, '<div class="centered">' + A.icon("check", { size: 40 }) + "<h2>No completion tracking</h2><p>This course does not mark topics as required or complete.</p></div>");
+      if (body === null) {
+        var items = []; for (var i = 0; i < d.required; i++) { items.push({ id: String(i), title: ["Syllabus", "Lecture 1 slides", "Reading 1", "Quiz 1", "Lecture 2 slides", "Reading 2", "Assignment 1", "Lecture 3 slides", "Reading 3", "Quiz 2", "Lecture 4 slides", "Reading 4"][i % 12] + (i >= 12 ? " (" + (Math.floor(i / 12) + 1) + ")" : ""), done: i < d.done, section: "Week " + (1 + Math.floor(i / 3)) }); }
+        var doneN = items.filter(function (x) { return x.done || ui.mine[x.id]; }).length, pct = items.length ? Math.round(100 * doneN / items.length) : 0;
+        var row = function (x) { var on = x.done || ui.mine[x.id]; return '<div class="crow"><button class="check' + (on ? " on" : "") + '"' + (x.done ? " disabled" : ' data-act="mine" data-arg="' + x.id + '"') + ' aria-label="' + (x.done ? "Complete in Brightspace" : "Mark done on this phone") + '" style="width:36px;height:36px;background:none;border:0;display:grid;place-items:center"><i style="width:22px;height:22px;border-radius:50%;border:2px solid ' + (on ? "var(--grade)" : "var(--muted)") + ";background:" + (on ? "var(--grade)" : "none") + ';display:grid;place-items:center;color:#fff">' + (on ? A.icon("check", { size: 12 }) : "") + '</i></button><span class="crow-main"><div class="crow-title">' + x.title + '</div><div class="crow-sub">' + x.section + (x.done ? " · complete in Brightspace" : ui.mine[x.id] ? " · done on this phone" : " · required") + "</div></span></div>"; };
+        var todo = items.filter(function (x) { return !(x.done || ui.mine[x.id]); }), done = items.filter(function (x) { return x.done || ui.mine[x.id]; });
+        body = '<div class="stand"><div class="stand-big">' + doneN + " of " + items.length + '<small> required topics complete</small></div><div class="gbar"><i style="width:' + pct + '%"></i></div></div>' + (todo.length ? '<div class="group-title">To do · ' + todo.length + '</div><div class="cbox">' + todo.map(row).join("") + "</div>" : "") + (done.length ? '<div class="group-title">Done · ' + done.length + '</div><div class="cbox">' + done.map(row).join("") + "</div>" : "") + '<div class="p-note">Brightspace marks most topics complete when you open them. A tick you make here is only on this phone, and does not change Brightspace.</div>';
+      }
+      return frame("completion", c, body);
+    },
+    act: function (a, el, c) { if (a === "mine") { var id = el.dataset.arg; c.ui.mine[id] = !c.ui.mine[id]; } },
+    notes: '<h2>Purpose</h2><p>An <b>optional tab</b> for courses that track completion: how many required topics are done and which are left. Add it from <b>+ Tab</b> (decision 0025).</p><h2>Two kinds of tick</h2><ul><li><b>Complete in Brightspace:</b> read from the topic\'s completion data. Read only.</li><li><b>Done on this phone:</b> a tick the owner makes. Marking a topic complete in Brightspace is a write, so it is not done.</li></ul><h2>Data</h2><table><tr><th>Item</th><th>Comes from</th><th>Status</th></tr><tr><td>Which topics are required</td><td><code>CompletionType</code> on each topic in <code>content/toc</code></td><td>Field verified.</td></tr><tr><td>Which are complete</td><td>The topic completion calls</td><td>Not tested.</td></tr></table><h2>Open questions</h2><ul><li>Is the difference between Brightspace\'s tick and the phone\'s tick clear enough?</li></ul>'
+  });
+})();
+
+/* ---- screens/ErrorScreen  (mirrors src/screens/ErrorScreen.tsx) ---- */
+Design.screen({
+  name: "ErrorScreen", folder: "screens",
+  summary: "What the app shows when something unexpected goes wrong, with a way to copy what happened for feedback.",
+  states: [{ id: "crash", label: "Something went wrong (a crash)" }, { id: "format", label: "Brightspace sent something unexpected" }, { id: "gone", label: "That page is gone" }],
+  variants: [{ id: "A", label: "A: a full page" }, { id: "B", label: "B: a card inside a screen" }],
+  controls: [],
+  ui: function () { return { open: false, copied: false }; },
+  render: function (c) {
+    var A = Design.ui, ui = c.ui, st = c.state, b = c.variant === "B";
+    var COPY = { crash: ["Something went wrong", "NoPulse hit a problem it did not expect. Nothing was lost, and your notes and settings are safe.", "E-APP-0417", "TodayScreen"], format: ["Brightspace sent something unexpected", "Brightspace answered, but not in a way NoPulse understands. It may have changed something. Your saved data is still safe.", "E-API-0231", "CourseGradesScreen"], gone: ["That page is gone", "It may have been removed, or hidden by your instructor.", "E-API-0404", "AssignmentDetailScreen"] }[st];
+    var details = "NoPulse 1.0.0 · Android 15\nCode: " + COPY[2] + "\nScreen: " + COPY[3] + "\nWhen: Dec 9, 4:12 PM\nWhat was happening: loading the screen";
+    var inner = '<div class="er-icon">' + A.icon(st === "gone" ? "search" : "info", { size: 40 }) + "</div><h2>" + COPY[0] + "</h2><p>" + COPY[1] + '</p><div class="er-code">' + COPY[2] + "</div>" +
+      '<button class="primary-btn" data-act="retry">' + (st === "crash" ? "Start again" : "Try again") + '</button><button class="seg" data-act="copy">' + (ui.copied ? "Copied" : "Copy details") + '</button><button class="text-btn" data-goto="FeedbackScreen">Send feedback</button><button class="text-btn small" data-act="peek" aria-expanded="' + ui.open + '">' + (ui.open ? "Hide" : "What is in the details?") + "</button>" +
+      (ui.open ? '<div class="er-details"><pre>' + Design.esc(details) + '</pre><div class="p-note" style="padding:6px 0 0">The details never include your name, grades, course names, addresses of pages, or anything from your sign-in.</div></div>' : "");
+    if (b) {
+      return A.topBar({ kind: "main", title: "Grades" }) + '<div class="content"><div class="er-card">' + inner + '</div><div class="p-note">This is how an error looks inside a screen, with the rest of the app still working.</div></div>' + A.tabBar("grades");
+    }
+    return '<div class="content er-page" style="display:grid;align-content:center;text-align:center;padding:24px;gap:10px;justify-items:center">' + inner + '<button class="text-btn" data-goto="TodayScreen">Go to Today</button></div>';
+  },
+  act: function (a, el, c) {
+    var ui = c.ui;
+    if (a === "copy") { ui.copied = true; c.toast("Copied. Paste it into the feedback form or a message."); } else if (a === "peek") { ui.open = !ui.open; } else if (a === "retry") { ui.copied = false; c.toast("Would try again"); }
+  },
+  notes:
+    '<h2>Purpose</h2><p>The one page the app shows when something it did not expect goes wrong, so the person is never left on a blank screen or a raw error. It says plainly what happened, offers a way forward, and gives a way to <b>copy the details</b> and send them as feedback (decision 0025).</p>' +
+    '<h2>What it has</h2><ul><li>A short title and one calm sentence, and an error <b>code</b> (for example E-API-0231) so a problem can be named.</li><li><b>Try again</b> (or Start again after a crash), <b>Copy details</b>, <b>Send feedback</b> (opens the feedback form, with the details ready to paste), and <b>Go to Today</b>.</li><li><b>What is in the details?</b> opens the exact text that would be copied, so nobody has to wonder.</li></ul>' +
+    '<h2>What the details are</h2><p>The app version and Android version, the code, the <b>name of the screen</b>, the time, and a few words about what was happening. <b>Never</b> the person\'s name, grades, course names, addresses of pages, cookies or anything from the Dal sign-in. Issues are public, so nothing private may be in them.</p>' +
+    '<h2>States</h2><ul><li><b>Something went wrong:</b> an unexpected crash in the app, caught by one error boundary at the root.</li><li><b>Brightspace sent something unexpected:</b> the reply did not match what the app expects (the checks on Brightspace\'s replies failed). This is the one that says Brightspace may have changed something.</li><li><b>That page is gone:</b> the item was removed or hidden.</li></ul>' +
+    '<h2>Variants</h2><ul><li><b>A: a full page</b> for a crash.</li><li><b>B: a card inside a screen</b> when only one part failed and the rest of the app works. The existing "Could not load" messages would get a small <b>Copy details</b> link too.</li></ul>' +
+    '<h2>Open questions</h2><ul><li>Should the app keep a small log of recent errors, to attach to feedback? (On the phone only, and clearable in Your data.)</li><li>Should the crash page offer to send the details by email too, for people without GitHub?</li></ul>'
+});
+
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
   var REPO = "github.com/JaxsonYorke/NoPulse";
@@ -4389,6 +4580,14 @@ Design.screen({
     return out + "<h3>Open decisions</h3><ul><li>Which lead times are on by default?</li><li>Is the 30 minute check frequent enough, or too often for the battery?</li><li>Should a grade notification ever show the score, if the owner allows it?</li><li>Should quiet hours be on by default?</li></ul>";
   }
 
+  function freshnessSection() {
+    var strips = [["Idle", "Updated 12 min ago", ""], ["Pulling", "Pull to refresh", ""], ["Ready to release", "Release to refresh", ""], ["Refreshing", "Refreshing…", "refreshing"], ["Just updated", "Updated just now", ""], ["Could not refresh", "Could not refresh · showing saved data", "failed"]];
+    var out = '<p class="note">Every list says how fresh it is, and can be refreshed. In the viewer, <b>drag the top of any list down</b>, or press the arrow, to see it. With <b>Pretend offline</b> on, the refresh fails.</p><div class="ro-alts">';
+    strips.forEach(function (x) { out += '<div class="ro-alt" data-label="Freshness: ' + x[0] + '"><h4>' + x[0] + '</h4><div class="ro-stage"><div class="rf-line ' + x[2] + '"><span class="rf-text">' + x[1] + '</span><button class="rf-btn" tabindex="-1">' + (x[2] === "refreshing" ? '<span class="spin">↻</span>' : "↻") + "</button></div></div></div>"; });
+    out += "</div><h3>Rules</h3><ul><li><b>\"Updated\"</b> is the last time this screen's data was fetched successfully from Brightspace, not the time the phone last tried.</li><li>Opening the app and pulling down both check at once. A background check runs every 30 minutes by default, and the owner can change that in Notification settings.</li><li>A refresh that fails keeps the saved data on the screen and says so for a few seconds. The root-level offline pill appears too if the phone is offline.</li><li>A pull is cheap for the person and for Brightspace: it only asks for what changed, and never more than once every few seconds.</li><li>No list ever empties itself while refreshing.</li></ul><h3>Open decisions</h3><ul><li>Should the strip always show, or only when the data is older than a few minutes?</li><li>Should each screen show its own time, or one time for the whole app?</li></ul>";
+    return out;
+  }
+
   // ---- list rows: six ways every row in the app could be drawn, and specific designs for specific uses
   function rowsSection() {
     var cur = Design.getRowStyle(), A = Design.ui;
@@ -4433,9 +4632,9 @@ Design.screen({
 
   Design.systemPage = function () {
     return '<div class="ds"><div class="screen-title"><h1>Design system <span class="tag template">DRAFT</span></h1></div>' +
-      '<div class="ds-sec"><p class="note">Everything here is a proposal for you to react to. Press <b>Add comment</b> (left) and click any swatch, icon, type sample or component. Jump to: <a href="#" data-jump="ds-icons">Icons</a> · <a href="#" data-jump="ds-colors">Colors</a> · <a href="#" data-jump="ds-type">Type</a> · <a href="#" data-jump="ds-space">Spacing</a> · <a href="#" data-jump="ds-rows">List rows</a> · <a href="#" data-jump="ds-notif">Notifications</a> · <a href="#" data-jump="ds-appicon">App icon</a> · <a href="#" data-jump="ds-comp">Components</a></p></div>' +
+      '<div class="ds-sec"><p class="note">Everything here is a proposal for you to react to. Press <b>Add comment</b> (left) and click any swatch, icon, type sample or component. Jump to: <a href="#" data-jump="ds-icons">Icons</a> · <a href="#" data-jump="ds-colors">Colors</a> · <a href="#" data-jump="ds-type">Type</a> · <a href="#" data-jump="ds-space">Spacing</a> · <a href="#" data-jump="ds-rows">List rows</a> · <a href="#" data-jump="ds-notif">Notifications</a> · <a href="#" data-jump="ds-fresh">Refresh</a> · <a href="#" data-jump="ds-appicon">App icon</a> · <a href="#" data-jump="ds-comp">Components</a></p></div>' +
       section("ds-icons", "Icon library", iconLibrarySection()) + section("ds-colors", "Colors", colorsSection()) + section("ds-type", "Typography", typeSection()) +
-      section("ds-space", "Spacing and shape", spacingSection()) + section("ds-rows", "List rows", rowsSection()) + section("ds-notif", "Notifications", notificationsSection()) + section("ds-appicon", "App icon", appIconSection()) + section("ds-comp", "Components", componentsSection()) + "</div>";
+      section("ds-space", "Spacing and shape", spacingSection()) + section("ds-rows", "List rows", rowsSection()) + section("ds-notif", "Notifications", notificationsSection()) + section("ds-fresh", "Freshness and refresh", freshnessSection()) + section("ds-appicon", "App icon", appIconSection()) + section("ds-comp", "Components", componentsSection()) + "</div>";
   };
 })();
 
