@@ -1,0 +1,41 @@
+# Local database
+
+Your own data, on the phone, in one SQLite file made with `expo-sqlite` and plain SQL (decision 0027). Brightspace data is **not** in these
+tables except the cache, which is a single table. Nothing here is ever sent anywhere (decision 0009). Backup and delete are
+`YourDataScreen` (decision 0022).
+
+## Migrations
+- `PRAGMA user_version` holds the schema version. `src/db/migrations.ts` is an ordered list of SQL strings, one per version, never edited
+  after release. On start, run the ones newer than `user_version`, each in a transaction. A failed one stops the app with the error page
+  and leaves the file unchanged.
+- Helper functions in `src/db/` (for example `getSetting`, `setSetting`, `listReminders`) return typed objects. Screens never write SQL.
+- Backup is a **JSON export of these tables** (plus the schema version). Restore checks the version and refuses a newer one.
+
+## Tables (version 1)
+Times are Unix milliseconds. `item_key` is a stable text id, built as `kind:courseId:thingId`, for example `dropbox:12345:678`.
+
+| Table | Columns | Holds | Used by |
+|---|---|---|---|
+| `settings` | `key` PK, `value` (JSON), `updated_at` | Appearance, notification, download, refresh and privacy choices, onboarding done | all settings pages |
+| `course_prefs` | `course_id` PK, `hue`, `pinned`, `pin_order`, `hidden`, `credit_hours`, `syllabus_url`, `layout` (JSON: tab order, hidden tabs, widgets, view style) | colours, pins, hiding, the page layout, the syllabus link, GPA credits | Courses, course pages, GPA |
+| `item_state` | `item_key` PK, `kind`, `course_id`, `done_at`, `read_state`, `note`, `updated_at` | done ticks, unread overrides, your notes on a row | Today, Notifications, Inbox, Completion |
+| `reminders` | `id` PK, `title`, `item_key`, `course_id`, `due_at`, `status`, `notification_id`, `created_at` | what you asked to be reminded about | Reminders, Today, Notifications |
+| `bookmarks` | `id` PK, `course_id`, `title`, `url`, `created_at` | your own bookmarks (Brightspace's are read, not stored here) | Bookmarks tab |
+| `weights` | `course_id`, `item_id`, `weight` (PK on the first two) | weights typed in where Brightspace gave none | Grades |
+| `seen_items` | `item_key` PK, `fingerprint`, `first_seen_at`, `notified_at` | what has already been shown or announced | notification checks |
+| `recent_searches` | `query` PK, `used_at` | the last few searches | Search |
+| `api_cache` | `key` PK, `body`, `fetched_at` | the saved Brightspace responses | the data layer |
+| `meta` | `key` PK, `value` | the signed-in person's `Identifier`, last backup time, first-check done | sign-in, Your data |
+
+## Rules
+- **Keys, not copies.** Rows refer to Brightspace things by `item_key` or `course_id` and never copy titles or grades into your own
+  tables (a reminder keeps its own title because you typed it). So the data cannot go stale or leak a grade.
+- **Never store** passwords, cookies, tokens, or grade values in these tables. `seen_items` keeps a fingerprint, not the score.
+- **Deleting a course** from Brightspace leaves its `course_prefs` and notes in place for 90 days, then a clean-up removes them.
+- **Sign out** clears `api_cache`, `seen_items` and `meta.identifier`. Your own data stays.
+- **Delete everything** drops every table and signs out.
+- **Size:** everything but `api_cache` is tiny. `api_cache` is capped (see `architecture/data-layer.md`).
+
+## Open
+- A table for terms typed by hand for the GPA screen, if Brightspace no longer shows old terms.
+- Whether `layout` stays a JSON column or gets a table (only if a query needs it).

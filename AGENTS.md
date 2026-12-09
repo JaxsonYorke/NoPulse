@@ -58,7 +58,7 @@ Never press anything that sends or posts something.
   focus, so keep Android-only code out of shared screens and logic (decision 0009)
 - Expo modules and dev builds, but NOT Expo Router
 - React Navigation 7 (static API). Move to 8 once it is stable, see decision 0007
-- TanStack Query for fetched data, expo-sqlite for personal data (Drizzle is decided later, see decision 0006)
+- TanStack Query for fetched data, expo-sqlite for personal data (plain SQL, no Drizzle, see decision 0027)
 - Zod to validate Brightspace responses
 - Commit `android/` to the repo so leaving Expo later stays easy
 
