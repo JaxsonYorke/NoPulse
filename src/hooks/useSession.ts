@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getWhoAmI, WhoAmIUser } from '../api/getWhoAmI';
+import { getWhoAmI, WhoAmIUser } from '../repository/userRepository';
 
 export type SessionStatus = 'checking' | 'signedIn' | 'signedOut' | 'error';
 

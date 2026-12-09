@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { brightspaceBaseUrl } from './brightspaceConfig';
 import { FormatError, HttpError, OfflineError, SignedOutError } from './brightspaceErrors';
-import { getWhoAmI } from './getWhoAmI';
+import { requestWhoAmI } from './whoAmIRequest';
 import { enqueueRequest } from './requestQueue';
 
 // Waits before each retry of a busy or failing server. After the last one the error is shown, never looped.
@@ -29,7 +29,13 @@ async function fetchJson(path: string): Promise<unknown> {
     }
     if (response.status === 403) {
       // Brightspace also answers 403 for things a student may not read, so ask "who am I" before deciding the session ended.
-      if ((await getWhoAmI()) === null) {
+      let whoAmI: unknown | null;
+      try {
+        whoAmI = await requestWhoAmI();
+      } catch {
+        throw new OfflineError(`No connection for ${path}`);
+      }
+      if (whoAmI === null) {
         throw new SignedOutError(`Signed out (${path})`);
       }
       throw new HttpError(403, path);

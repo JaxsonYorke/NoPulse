@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getCourses } from '../api/getCourses';
+import { getCourses } from '../repository/courseRepository';
 
 // Courses rarely change, so they are asked for again only after an hour (or on a pull down).
 export function useCourses() {

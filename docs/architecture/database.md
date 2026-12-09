@@ -5,9 +5,12 @@ tables except the cache, which is a single table. Nothing here is ever sent anyw
 `YourDataScreen` (decision 0022).
 
 ## Migrations
-- `PRAGMA user_version` holds the schema version. `src/db/migrations.ts` is an ordered list of SQL strings, one per version, never edited
-  after release. On start, run the ones newer than `user_version`, each in a transaction. A failed one stops the app with the error page
-  and leaves the file unchanged.
+- Migrations are files in `src/db/migrations/`, named `YYYY-MM-DD-NN-what-it-does.ts` (the date, then a number for the day), each exporting
+  `{ name, sql }`. `migrations/index.ts` lists them. Never edit one after the app has been installed by anyone.
+- A `schema_migrations` table records the **name** of each one that has run. On start, run every listed migration not yet recorded, in
+  name order, each in a transaction. A failed one stops the app with the error page and leaves the file unchanged. Because names, not a
+  counter, are recorded, two branches that each add a migration merge without renumbering.
+- (The first two builds used `PRAGMA user_version`. The first migration uses `IF NOT EXISTS` so those phones carry on.)
 - Helper functions in `src/db/` (for example `getSetting`, `setSetting`, `listReminders`) return typed objects. Screens never write SQL.
 - Backup is a **JSON export of these tables** (plus the schema version). Restore checks the version and refuses a newer one.
 

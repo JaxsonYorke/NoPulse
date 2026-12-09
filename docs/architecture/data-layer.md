@@ -13,7 +13,7 @@ Screen --> hook (useCourses, useDueItems ...) --> TanStack Query (memory)
 ```
 
 ## 1. One door to Brightspace: `brightspaceGet`
-Every call goes through one function in `src/api/`. Nothing else uses `fetch` for Brightspace.
+Every call goes through one function in `src/api/`, and screens reach it through a repository (`src/repository/`). Nothing else uses `fetch` for Brightspace.
 - **Read only.** It only does `GET`. A write needs the owner's explicit approval for that specific write (AGENTS.md).
 - It adds the base address and the API version (`lp` 1.64, `le` 1.100), sends the session cookies, and asks for JSON.
 - It returns data or throws **one of four typed errors**, so every screen handles them the same way:
@@ -100,9 +100,8 @@ The app has no server, so it works out "new" itself by comparing a fresh respons
 - The session-lifetime tests and the keep-alive are in `decisions/0024-keeping-the-session-alive.md`.
 
 ## Built so far (slice 1)
-`src/api/`: `brightspaceGet`, `brightspaceErrors`, `requestQueue`, `cachedGet`, `queryClient`, `getCourses`. `src/db/`: `database`,
-`migrations` (version 1 has `api_cache` and `meta`), `apiCache`. `src/hooks/useCoursesData.ts` maps the result to the screen's own `Course`
-shape and says `offline` when the data came from the saved copy, which shows the existing `OfflineNotice` pill on the Courses screen.
+`src/api/`: `brightspaceGet`, `brightspaceErrors`, `requestQueue`, `cachedGet`, `queryClient`, `whoAmIRequest`. `src/repository/`:
+`courseRepository`, `userRepository`. `src/db/`: `database`, `migrations/` (the first creates `api_cache` and `meta`), `apiCache`. `courseRepository` returns the screen's own `Course` shape, and `src/hooks/useCoursesData.ts` says `offline` when the data came from the saved copy, which shows the existing `OfflineNotice` pill on the Courses screen.
 Differences from the plan above:
 - **No root-wide offline pill yet** (decision 0021): only the screens that read real data show the offline notice. The root pill comes
   when a second screen goes real.
@@ -110,7 +109,7 @@ Differences from the plan above:
   no new dependency. Query data is not restored into memory on start, so the first screen waits for one call or the saved copy.
 - **No connectivity package.** Offline is detected from a failed `fetch`, which is the truth that matters. A package such as
   `expo-network` is only needed for "Wi-Fi only" and for retrying the moment the connection returns, so it waits for slice 4.
-- **The session check works offline:** `getWhoAmI` returns the last signed-in person when the network is down.
+- **The session check works offline:** `userRepository.getWhoAmI` returns the last signed-in person when the network is down.
 
 ## Still untested (check before building the part that needs it)
 - Dropbox submissions (`Submitted` marks and dates), quiz attempts, `discussions` unread counts, bookmarks, class progress, attendance.

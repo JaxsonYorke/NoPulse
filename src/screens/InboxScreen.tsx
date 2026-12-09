@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import AnnouncementRow from '../components/AnnouncementRow';
-import CenteredMessage from '../components/CenteredMessage';
-import { Chip, ChipBar } from '../components/Chip';
-import GroupTitle from '../components/GroupTitle';
-import OfflineNotice from '../components/OfflineNotice';
-import RowSheet from '../components/RowSheet';
-import ScreenContainer from '../components/ScreenContainer';
-import { AnnouncementRowSkeleton, SkeletonGroupTitle } from '../components/Skeletons';
-import TextButton from '../components/TextButton';
-import TopBar from '../components/TopBar';
-import FakeDataBanner from '../components/FakeDataBanner';
+import AnnouncementRow from '../components/rows/AnnouncementRow';
+import CenteredMessage from '../components/layout/CenteredMessage';
+import { Chip, ChipBar } from '../components/ui/Chip';
+import GroupTitle from '../components/ui/GroupTitle';
+import OfflineNotice from '../components/layout/OfflineNotice';
+import RowSheet from '../components/overlays/RowSheet';
+import ScreenContainer from '../components/layout/ScreenContainer';
+import { AnnouncementRowSkeleton, SkeletonGroupTitle } from '../components/ui/Skeletons';
+import TextButton from '../components/ui/TextButton';
+import TopBar from '../components/layout/TopBar';
+import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useInboxData } from '../hooks/useInboxData';
 import { useRowNotes } from '../hooks/useRowNotes';

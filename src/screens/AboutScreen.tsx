@@ -1,10 +1,10 @@
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import GroupTitle from '../components/GroupTitle';
-import Icon from '../components/Icon';
-import ScreenContainer from '../components/ScreenContainer';
-import SettingsRow from '../components/SettingsRow';
-import TopBar from '../components/TopBar';
+import GroupTitle from '../components/ui/GroupTitle';
+import Icon from '../components/ui/Icon';
+import ScreenContainer from '../components/layout/ScreenContainer';
+import SettingsRow from '../components/rows/SettingsRow';
+import TopBar from '../components/layout/TopBar';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';

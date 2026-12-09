@@ -3,8 +3,8 @@
 Questions to settle with the owner before or during building.
 
 ## Code organization
-- Exact folder names inside `src/`. The scaffold uses the proposed ones; still to be confirmed.
-- Where do screen-specific small components live, in `components/` or beside the screen?
+- Folder names inside `src/`: settled in decision 0028 (repository, dated migrations, components by kind).
+- Settled in 0028: every component lives in `components/<kind>/`, none beside a screen.
 - Navigation typing: the scaffold puts it in `src/navigation/Navigation.tsx`. Confirm or move.
 
 ## Style and tooling

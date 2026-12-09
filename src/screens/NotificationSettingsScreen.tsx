@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
-import GroupTitle from '../components/GroupTitle';
-import ScreenContainer from '../components/ScreenContainer';
-import SettingsRow from '../components/SettingsRow';
-import TextButton from '../components/TextButton';
-import TopBar from '../components/TopBar';
+import GroupTitle from '../components/ui/GroupTitle';
+import ScreenContainer from '../components/layout/ScreenContainer';
+import SettingsRow from '../components/rows/SettingsRow';
+import TextButton from '../components/ui/TextButton';
+import TopBar from '../components/layout/TopBar';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';

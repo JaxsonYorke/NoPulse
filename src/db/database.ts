@@ -6,14 +6,23 @@ let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 async function openAndMigrate(): Promise<SQLite.SQLiteDatabase> {
   const database = await SQLite.openDatabaseAsync('nopulse.db');
-  const row = await database.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  const currentVersion = row?.user_version ?? 0;
+  await database.execAsync(
+    'CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY NOT NULL, applied_at INTEGER NOT NULL)',
+  );
+  const appliedRows = await database.getAllAsync<{ name: string }>('SELECT name FROM schema_migrations');
+  const appliedNames = new Set(appliedRows.map((row) => row.name));
 
   // Each migration runs in its own transaction, so a failed one leaves the file as it was.
-  for (let version = currentVersion; version < migrations.length; version += 1) {
+  for (const migration of migrations) {
+    if (appliedNames.has(migration.name)) {
+      continue;
+    }
     await database.withTransactionAsync(async () => {
-      await database.execAsync(migrations[version]);
-      await database.execAsync(`PRAGMA user_version = ${version + 1}`);
+      await database.execAsync(migration.sql);
+      await database.runAsync('INSERT INTO schema_migrations (name, applied_at) VALUES (?, ?)', [
+        migration.name,
+        Date.now(),
+      ]);
     });
   }
   return database;

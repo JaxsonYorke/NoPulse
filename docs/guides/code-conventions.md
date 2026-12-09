@@ -6,15 +6,30 @@ These rules exist so the code stays consistent when the owner and AI both work i
 ```
 src/
   screens/       one file per full-screen view (TodayScreen.tsx)
-  components/    reusable pieces used by screens (CourseCard.tsx)
+  components/    reusable pieces used by screens, grouped by kind (see below)
   hooks/         reusable logic that uses React (useCourses.ts)
-  api/           talking to Brightspace (getCourses.ts)
-  db/            local database setup and tables
+  repository/    what the app knows about each thing (courseRepository.ts), see below
+  api/           the plumbing for talking to Brightspace (brightspaceGet.ts, errors, queue, cache)
+  db/            local database: setup, dated migrations in db/migrations/, and the cache
   navigation/    the navigator setup and route names
   utils/         small plain helper functions (formatDueDate.ts)
   types/         shared TypeScript types (course.ts)
 ```
-This layout is a first proposal. Final folder names are still open, see `plans/open-questions.md`.
+### components/ by kind (decision 0028)
+- `ui/`: small building blocks with no screen meaning (Icon, buttons, Pill, Chip, skeletons).
+- `layout/`: the frame of a screen (ScreenContainer, TopBar, CenteredMessage, OfflineNotice, FakeDataBanner).
+- `overlays/`: things drawn over a screen (BottomSheet, Menu, ConfirmDialog, RowSheet, CourseColourSheet).
+- `rows/`: every row or card that shows one item (CourseCard, DueItemRow, AnnouncementRow, SettingsRow).
+- `views/`: bigger ways to show a whole list (CalendarView, TimelineView).
+A new component goes in the folder that says what it *is*, not which screen uses it.
+
+### repository/ (decision 0028)
+One file per thing the app knows about, named `<thing>Repository.ts` (`courseRepository.ts`, `userRepository.ts`), with plain exported
+functions (`getCourses`, `getWhoAmI`). A repository file holds that thing's Zod schema, asks `api/` (and later `db/`) for the data, and
+**returns the app's own types** (`Course`), never Brightspace's raw shape. Hooks call repositories. Screens and hooks never use `api/` or
+`db/` directly, and `api/` never imports from `repository/`.
+
+This layout was settled in decision 0028. File names inside `src/` beyond these folders are still open, see `plans/open-questions.md`.
 
 ## Naming
 - Components and screens: PascalCase file and function name. `CourseList.tsx`, `TodayScreen.tsx`.
