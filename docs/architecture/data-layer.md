@@ -21,7 +21,7 @@ Every call goes through one function in `src/api/`. Nothing else uses `fetch` fo
 | Error | When | What the app does |
 |---|---|---|
 | `OfflineError` | `fetch` fails with no response | Show saved data with the offline pill. Retry when the connection returns. |
-| `SignedOutError` | 401 or 403, or HTML where JSON was expected (as `getWhoAmI` already does) | Stop the queue, set the session to signed out, show the sign-in banner, send the one "sign in needed" notification. |
+| `SignedOutError` | 401, or HTML where JSON was expected (as `getWhoAmI` already does), or a 403 after which "who am I" also says signed out (Brightspace answers 403 for things a student may not read, so a bare 403 is an `HttpError`) | Stop the queue, set the session to signed out, show the sign-in banner, send the one "sign in needed" notification. |
 | `HttpError` | any other non-OK status (404, 429, 5xx) | The screen's error state for that part, with "What happened?". 429 and 5xx back off (see 3). |
 | `FormatError` | Zod rejects the shape | Same as HttpError, and the details say which call and field. Other parts of the screen still show. |
 
@@ -98,6 +98,16 @@ The app has no server, so it works out "new" itself by comparing a fresh respons
 - Signing in again resumes the queue and refreshes what is stale. If the signed-in person's `Identifier` differs from the stored one, ask
   before keeping the old person's own data (default: keep nothing of theirs).
 - The session-lifetime tests and the keep-alive are in `decisions/0024-keeping-the-session-alive.md`.
+
+## Built so far (slice 1)
+`src/api/`: `brightspaceGet`, `brightspaceErrors`, `requestQueue`, `cachedGet`, `queryClient`, `getCourses`. `src/db/`: `database`,
+`migrations` (version 1 has `api_cache` and `meta`), `apiCache`. `src/utils/connectionState.ts` and `src/components/OfflinePill.tsx` give the
+root offline pill. Two differences from the plan above:
+- **No TanStack persister package.** `cachedGet` writes each response to `api_cache` itself and reads it back when offline. Same result with
+  no new dependency. Query data is not restored into memory on start, so the first screen waits for one call or the saved copy.
+- **No connectivity package.** Offline is detected from a failed `fetch`, which is the truth that matters. A package such as
+  `expo-network` is only needed for "Wi-Fi only" and for retrying the moment the connection returns, so it waits for slice 4.
+- **The session check works offline:** `getWhoAmI` returns the last signed-in person when the network is down.
 
 ## Still untested (check before building the part that needs it)
 - Dropbox submissions (`Submitted` marks and dates), quiz attempts, `discussions` unread counts, bookmarks, class progress, attendance.
