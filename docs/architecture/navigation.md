@@ -24,7 +24,13 @@ flowchart LR
 
 - Every main screen has the same top bar: profile picture left, page title centred, notifications button right.
   Pushed screens (Profile, Notifications, Course) show a back arrow instead of the profile picture (decision 0011).
-  These screens are designed in `docs/design/index.html` and not built yet.
+  These screens are designed in `docs/design/index.html`. Their layouts are built with fake data (see below).
+- Routes in `src/navigation/RootStack.tsx` (all need a session): `Main` (the tabs), `Course`, and the pushed
+  screens `Notifications`, `Profile`, `NotificationSettings`, `Appearance` and `About`. The pushed screens and the
+  tabs draw their own top bar (`components/TopBar.tsx`), so the native header is off. `Navigation.tsx` passes the
+  design's light and dark colours to the navigator.
+- Screens currently show fake data from `src/utils/fakeData.ts` through one hook per screen (`useTodayData` and so
+  on in `src/hooks/`). Replace the hook, then delete the matching fake function.
 
 - The course pages live in a sub-folder, `src/screens/course/` (the viewer mirrors it as `screens/course/`): `CourseScreen` is the course home
   and its tabs open `CourseContentScreen`, `CourseWorkScreen`, `CourseDiscussionsScreen`, `CourseFilesScreen`, `CourseNewsScreen` and

@@ -1,0 +1,23 @@
+import { CourseSummary } from './course';
+
+export type DueItemType = 'assignment' | 'quiz' | 'discussion' | 'checklist';
+
+export type DueItemGroup = 'Overdue' | 'Today' | 'Tomorrow' | 'This week' | 'Later';
+
+export type DueItem = {
+  id: string;
+  title: string;
+  type: DueItemType;
+  course: CourseSummary;
+  group: DueItemGroup;
+  // Days from today. Negative means overdue.
+  dayOffset: number;
+  // Short text for the right side of the row, for example "11:59 PM" or "Wed 2:30 PM" or "2 days ago".
+  dueLabel: string;
+  // Time only, for the timeline cards.
+  dueTime: string;
+  isOverdue: boolean;
+  isSoon: boolean;
+  // For example "Nov 21". Empty when not submitted.
+  submittedDate: string;
+};
