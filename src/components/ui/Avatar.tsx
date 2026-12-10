@@ -8,7 +8,9 @@ type AvatarProps = { initials: string; size?: number };
 export default function Avatar({ initials, size = 34 }: AvatarProps) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.accent }]}>
+    <View
+      style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.accent }]}
+    >
       <Text style={{ color: colors.accentText, fontWeight: '700', fontSize: size > 50 ? 30 : 13 }}>{initials}</Text>
     </View>
   );

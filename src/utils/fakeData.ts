@@ -16,10 +16,18 @@ export const fakeMinutesSinceUpdate = 12;
 export const fakeUnreadNotificationCount = 3;
 
 const courseBases: [string, string, number][] = [
-  ['Sample Course', 'SMPL', 3101], ['Example Studies', 'EXST', 2000], ['Fake Science', 'FKSC', 3000],
-  ['Demo Arts', 'DMAR', 1500], ['Mock Maths', 'MKMT', 2200], ['Test Language', 'TSLG', 1100],
-  ['Draft History', 'DRHS', 2400], ['Trial Biology', 'TRBI', 1300], ['Pilot Economics', 'PLEC', 2100],
-  ['Model Physics', 'MDPH', 1900], ['Dummy Computing', 'DMCP', 1600], ['Placeholder Music', 'PHMU', 1200],
+  ['Sample Course', 'SMPL', 3101],
+  ['Example Studies', 'EXST', 2000],
+  ['Fake Science', 'FKSC', 3000],
+  ['Demo Arts', 'DMAR', 1500],
+  ['Mock Maths', 'MKMT', 2200],
+  ['Test Language', 'TSLG', 1100],
+  ['Draft History', 'DRHS', 2400],
+  ['Trial Biology', 'TRBI', 1300],
+  ['Pilot Economics', 'PLEC', 2100],
+  ['Model Physics', 'MDPH', 1900],
+  ['Dummy Computing', 'DMCP', 1600],
+  ['Placeholder Music', 'PHMU', 1200],
 ];
 
 function fakeCourseSummary(index: number): CourseSummary {
@@ -48,7 +56,9 @@ export function getFakeCourses(): Course[] {
       isPinned: index < 2,
       dueCount: hasDue ? 1 + (index % 3) : 0,
       unreadCount: hasUnread ? 1 + (index % 5) : 0,
-      nextDue: hasDue ? `${nextDueTitles[index % nextDueTitles.length]} · ${nextDueTimes[index % nextDueTimes.length]}` : '',
+      nextDue: hasDue
+        ? `${nextDueTitles[index % nextDueTitles.length]} · ${nextDueTimes[index % nextDueTimes.length]}`
+        : '',
       isPast: false,
     });
   }
@@ -73,7 +83,18 @@ const dueTitles: Record<DueItemType, string[]> = {
   discussion: ['Week 6 discussion post', 'Reply to two classmates', 'Case study discussion'],
   checklist: ['Weekly checklist', 'Reading checklist'],
 };
-const dueTypeCycle: DueItemType[] = ['assignment', 'assignment', 'assignment', 'assignment', 'quiz', 'quiz', 'quiz', 'discussion', 'discussion', 'checklist'];
+const dueTypeCycle: DueItemType[] = [
+  'assignment',
+  'assignment',
+  'assignment',
+  'assignment',
+  'quiz',
+  'quiz',
+  'quiz',
+  'discussion',
+  'discussion',
+  'checklist',
+];
 const dueTimes: Record<string, string[]> = {
   Today: ['9:00 AM', '1:30 PM', '11:59 PM'],
   Tomorrow: ['9:00 AM', '11:59 PM'],
@@ -100,7 +121,14 @@ export function getFakeDueItems(): DueItem[] {
     } else {
       const position = (index - overdueCount) / Math.max(1, itemCount - overdueCount);
       group = position < 0.2 ? 'Today' : position < 0.4 ? 'Tomorrow' : position < 0.75 ? 'This week' : 'Later';
-      dayOffset = group === 'Today' ? 0 : group === 'Tomorrow' ? 1 : group === 'This week' ? 2 + (index % 5) : 7 + ((index * 3) % 28);
+      dayOffset =
+        group === 'Today'
+          ? 0
+          : group === 'Tomorrow'
+            ? 1
+            : group === 'This week'
+              ? 2 + (index % 5)
+              : 7 + ((index * 3) % 28);
       const times = dueTimes[group];
       dueTime = times[index % times.length];
       const weekday = weekdayNames[new Date(today.getTime() + dayOffset * 86400000).getDay()];
@@ -126,9 +154,30 @@ export function getFakeDueItems(): DueItem[] {
 }
 
 const notificationTitles: Record<NotificationKind, string[]> = {
-  due: ['Assignment %n is due tonight', 'Quiz %n opens tomorrow', 'Essay draft is due Friday', 'Lab report %n is due soon', 'Reading response is due', 'Group project milestone is due'],
-  grade: ['New grade: Quiz %n', 'New grade: Lab report %n', 'New grade: Assignment %n', 'Midterm grade posted', 'New grade: Participation', 'Final project graded'],
-  news: ['Midterm room has changed', 'Reading list updated', 'Office hours moved', 'Class cancelled on Monday', 'New study guide posted', 'Reminder about the exam'],
+  due: [
+    'Assignment %n is due tonight',
+    'Quiz %n opens tomorrow',
+    'Essay draft is due Friday',
+    'Lab report %n is due soon',
+    'Reading response is due',
+    'Group project milestone is due',
+  ],
+  grade: [
+    'New grade: Quiz %n',
+    'New grade: Lab report %n',
+    'New grade: Assignment %n',
+    'Midterm grade posted',
+    'New grade: Participation',
+    'Final project graded',
+  ],
+  news: [
+    'Midterm room has changed',
+    'Reading list updated',
+    'Office hours moved',
+    'Class cancelled on Monday',
+    'New study guide posted',
+    'Reminder about the exam',
+  ],
 };
 
 export function getFakeNotifications(): NotificationItem[] {
@@ -174,9 +223,27 @@ export function getFakeNotifications(): NotificationItem[] {
   });
 }
 
-const gradeNames = ['Quiz 1', 'Assignment 1', 'Lab 1', 'Midterm', 'Quiz 2', 'Assignment 2', 'Lab 2', 'Participation', 'Quiz 3', 'Project'];
+const gradeNames = [
+  'Quiz 1',
+  'Assignment 1',
+  'Lab 1',
+  'Midterm',
+  'Quiz 2',
+  'Assignment 2',
+  'Lab 2',
+  'Participation',
+  'Quiz 3',
+  'Project',
+];
 const gradeOutOf = [20, 10, 50, 100, 25];
-const gradeWeights: Record<string, number> = { Quiz: 5, Assignment: 10, Lab: 10, Midterm: 25, Participation: 5, Project: 20 };
+const gradeWeights: Record<string, number> = {
+  Quiz: 5,
+  Assignment: 10,
+  Lab: 10,
+  Midterm: 25,
+  Participation: 5,
+  Project: 20,
+};
 
 export function getFakeGradeCourses(): GradeCourse[] {
   const courses: GradeCourse[] = [];
@@ -199,7 +266,15 @@ export function getFakeGradeCourses(): GradeCourse[] {
         weightedPercentSum += weight * percent;
       }
       percentSum += percent;
-      items.push({ key: `${courseIndex}-${itemIndex}`, name, score, outOf, percent, weight, isNew: (courseIndex * 7 + itemIndex * 3) % 100 < 25 });
+      items.push({
+        key: `${courseIndex}-${itemIndex}`,
+        name,
+        score,
+        outOf,
+        percent,
+        weight,
+        isNew: (courseIndex * 7 + itemIndex * 3) % 100 < 25,
+      });
     }
     const isWeighted = allWeightsKnown && weightSum > 0;
     courses.push({
@@ -212,14 +287,28 @@ export function getFakeGradeCourses(): GradeCourse[] {
   return courses;
 }
 
-const announcementTitles = ['Midterm room has changed', 'Reading list updated', 'Office hours moved', 'Class cancelled on Monday', 'New study guide posted', 'Reminder about the exam', 'Lab groups are posted', 'Welcome to the course'];
+const announcementTitles = [
+  'Midterm room has changed',
+  'Reading list updated',
+  'Office hours moved',
+  'Class cancelled on Monday',
+  'New study guide posted',
+  'Reminder about the exam',
+  'Lab groups are posted',
+  'Welcome to the course',
+];
 const announcementPreviews = [
   'The midterm will now be held in the larger lecture hall on the second floor. Please bring your student card and arrive ten minutes early.',
   'I added three readings for next week and moved one to the following week. The updated list is in the content area under Week 7.',
   'Office hours this week move to Thursday afternoon because of a faculty meeting. The usual time is back next week.',
   "Because of the storm warning, Monday's class is cancelled. We will cover the material on Wednesday, and the quiz moves with it.",
 ];
-const announcementTimes: Record<Announcement['group'], string[]> = { Today: ['2h', '5h', '9h'], Yesterday: ['1d'], 'This week': ['3d', '4d', '5d'], Earlier: ['2w', '3w', '5w'] };
+const announcementTimes: Record<Announcement['group'], string[]> = {
+  Today: ['2h', '5h', '9h'],
+  Yesterday: ['1d'],
+  'This week': ['3d', '4d', '5d'],
+  Earlier: ['2w', '3w', '5w'],
+};
 
 export function getFakeAnnouncements(): Announcement[] {
   const count = 9;
@@ -228,7 +317,8 @@ export function getFakeAnnouncements(): Announcement[] {
   let pinsGiven = 0;
   for (let index = 0; index < count; index++) {
     const position = index / count;
-    const group: Announcement['group'] = position < 0.25 ? 'Today' : position < 0.45 ? 'Yesterday' : position < 0.75 ? 'This week' : 'Earlier';
+    const group: Announcement['group'] =
+      position < 0.25 ? 'Today' : position < 0.45 ? 'Yesterday' : position < 0.75 ? 'This week' : 'Earlier';
     const isPinned = index % 4 === 1 && pinsGiven < 1;
     if (isPinned) {
       pinsGiven++;

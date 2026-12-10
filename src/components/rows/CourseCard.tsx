@@ -26,7 +26,12 @@ export default function CourseCard({ course, hue, menuItems, onPress, onPressCol
           <Text style={styles.code}>{course.code}</Text>
           <View style={styles.bannerRight}>
             {course.isPinned ? <Icon name="pin" filled size={16} color="#ffffff" /> : null}
-            <Pressable accessibilityRole="button" accessibilityLabel="Change colour" onPress={onPressColour} style={styles.colourButton}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Change colour"
+              onPress={onPressColour}
+              style={styles.colourButton}
+            >
               <View style={styles.whiteDot} />
               <Text style={styles.colourText}>Colour</Text>
             </Pressable>
@@ -41,7 +46,11 @@ export default function CourseCard({ course, hue, menuItems, onPress, onPressCol
               {course.unreadCount ? <Pill tone="new" label={`${course.unreadCount} new`} /> : null}
             </View>
           ) : null}
-          {course.nextDue ? <Text style={{ color: colors.muted, fontSize: textSizes.small, marginTop: 10 }}>Next: {course.nextDue}</Text> : null}
+          {course.nextDue ? (
+            <Text style={{ color: colors.muted, fontSize: textSizes.small, marginTop: 10 }}>
+              Next: {course.nextDue}
+            </Text>
+          ) : null}
         </View>
       </View>
     </LongPressMenu>
@@ -51,7 +60,14 @@ export default function CourseCard({ course, hue, menuItems, onPress, onPressCol
 const styles = StyleSheet.create({
   margin: { marginHorizontal: 16, marginVertical: 12 },
   card: { borderWidth: 1, borderRadius: radius.medium, overflow: 'hidden' },
-  banner: { height: 64, paddingHorizontal: 14, paddingTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  banner: {
+    height: 64,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
   code: { color: '#ffffff', fontWeight: '700', fontSize: textSizes.small, letterSpacing: 0.5 },
   bannerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   colourButton: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 2 },

@@ -30,7 +30,10 @@ export default function CourseColourSheet({ course, onClose }: CourseColourSheet
             key={hue}
             accessibilityLabel={`Colour ${hue}`}
             onPress={() => choose(hue)}
-            style={[styles.swatch, { backgroundColor: courseColour(hue, 40), borderColor: currentHue === hue ? colors.text : 'transparent' }]}
+            style={[
+              styles.swatch,
+              { backgroundColor: courseColour(hue, 40), borderColor: currentHue === hue ? colors.text : 'transparent' },
+            ]}
           />
         ))}
         <TextButton label="Automatic" onPress={() => choose(null)} />
@@ -40,6 +43,13 @@ export default function CourseColourSheet({ course, onClose }: CourseColourSheet
 }
 
 const styles = StyleSheet.create({
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  swatches: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
   swatch: { width: 40, height: 40, borderRadius: 20, borderWidth: 3 },
 });

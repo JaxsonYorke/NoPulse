@@ -27,7 +27,12 @@ import { quickReminder } from '../utils/reminderOptions';
 
 type TodayView = 'list' | 'timeline' | 'calendar';
 
-const typeChipLabels: Record<DueItemType, string> = { assignment: 'Assignments', quiz: 'Quizzes', discussion: 'Discussions', checklist: 'Checklists' };
+const typeChipLabels: Record<DueItemType, string> = {
+  assignment: 'Assignments',
+  quiz: 'Quizzes',
+  discussion: 'Discussions',
+  checklist: 'Checklists',
+};
 
 export default function TodayScreen() {
   const { colors } = useTheme();
@@ -84,7 +89,11 @@ export default function TodayScreen() {
           { label: isDone ? 'Mark as not done' : 'Mark as done', icon: 'check', onPress: () => toggleDone(item.id) },
           { label: 'Add a note', icon: 'assignment', onPress: () => setSheetItem(item) },
           { label: 'Remind me tomorrow', icon: 'clock', onPress: () => setReminder(item.id, quickReminder) },
-          { label: `Change colour of ${item.course.code}`, icon: 'courses', onPress: () => setColourCourse(item.course) },
+          {
+            label: `Change colour of ${item.course.code}`,
+            icon: 'courses',
+            onPress: () => setColourCourse(item.course),
+          },
         ]}
         // Opening an item will go to its course page, which is not designed yet.
         onPress={() => undefined}
@@ -132,10 +141,23 @@ export default function TodayScreen() {
       ));
     }
     if (status === 'error') {
-      return <CenteredMessage title="Could not load what is due" message="Brightspace did not answer. Your saved data is still safe." buttonLabel="Try again" onButtonPress={() => undefined} />;
+      return (
+        <CenteredMessage
+          title="Could not load what is due"
+          message="Brightspace did not answer. Your saved data is still safe."
+          buttonLabel="Try again"
+          onButtonPress={() => undefined}
+        />
+      );
     }
     if (items.length === 0) {
-      return <CenteredMessage icon="check" title="Nothing due" message="Nothing is due in the next two weeks, and nothing is overdue." />;
+      return (
+        <CenteredMessage
+          icon="check"
+          title="Nothing due"
+          message="Nothing is due in the next two weeks, and nothing is overdue."
+        />
+      );
     }
     if (view === 'timeline') {
       return <TimelineView items={visibleItems} getHue={(item) => getHue(item.course)} onPressItem={() => undefined} />;
@@ -145,7 +167,12 @@ export default function TodayScreen() {
       const selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + selectedOffset);
       return (
         <>
-          <CalendarView items={visibleItems} getHue={(item) => getHue(item.course)} selectedOffset={selectedOffset} onSelectDay={setSelectedOffset} />
+          <CalendarView
+            items={visibleItems}
+            getHue={(item) => getHue(item.course)}
+            selectedOffset={selectedOffset}
+            onSelectDay={setSelectedOffset}
+          />
           <GroupTitle label={`${formatShortDate(selectedDate)} · ${dayItems.length}`} />
           {dayItems.length ? dayItems.map(renderRow) : <CenteredMessage message="Nothing due this day." />}
         </>
@@ -163,7 +190,9 @@ export default function TodayScreen() {
     <ScreenContainer>
       <TopBar kind="main" title="Today" />
       <FakeDataBanner what="THE TASK LIST" />
-      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
+      {status === 'offline' ? (
+        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
+      ) : null}
       <View style={[styles.dateLine, { backgroundColor: colors.surface }]}>
         <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatLongDate(today)}</Text>
         <SegmentedControl
@@ -200,8 +229,16 @@ export default function TodayScreen() {
         extraActions={
           sheetItem
             ? [
-                { label: doneDates[sheetItem.id] ? 'Mark as not done' : 'Mark as done', icon: 'check', onPress: () => toggleDone(sheetItem.id) },
-                { label: `Change the colour of ${sheetItem.course.code}`, icon: 'courses', onPress: () => setColourCourse(sheetCourse) },
+                {
+                  label: doneDates[sheetItem.id] ? 'Mark as not done' : 'Mark as done',
+                  icon: 'check',
+                  onPress: () => toggleDone(sheetItem.id),
+                },
+                {
+                  label: `Change the colour of ${sheetItem.course.code}`,
+                  icon: 'courses',
+                  onPress: () => setColourCourse(sheetCourse),
+                },
               ]
             : []
         }
@@ -216,6 +253,14 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  dateLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 16, paddingTop: 2, paddingBottom: 10 },
+  dateLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 2,
+    paddingBottom: 10,
+  },
   content: { flexGrow: 1, paddingBottom: 12 },
 });

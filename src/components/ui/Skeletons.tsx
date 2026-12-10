@@ -125,7 +125,10 @@ export function ProfileSkeleton() {
       </View>
       <SkeletonGroupTitle />
       {[150, 120, 90].map((width) => (
-        <View key={width} style={[styles.settingsRow, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}>
+        <View
+          key={width}
+          style={[styles.settingsRow, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}
+        >
           <SkeletonBox width={28} height={28} rounding={14} />
           <SkeletonBox width={width} height={14} />
           <SkeletonBox width={48} style={{ marginLeft: 'auto' }} />
@@ -140,18 +143,60 @@ export function ProfileSkeleton() {
 
 const styles = StyleSheet.create({
   lines: { flex: 1, gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
-  todayRow: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 4, paddingVertical: 2, borderBottomWidth: 1 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+  },
+  todayRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderBottomWidth: 1,
+  },
   todayCheck: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   todayText: { flex: 1, paddingTop: 10, paddingBottom: 12, paddingRight: 12, gap: 9 },
   card: { marginHorizontal: 16, marginVertical: 12, borderWidth: 1, borderRadius: radius.medium, overflow: 'hidden' },
   cardBody: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14, gap: 9 },
   pillRow: { flexDirection: 'row', gap: 8 },
-  courseRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
-  gradeHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
+  courseRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+  },
+  gradeHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 10,
+  },
   gradeScore: { alignItems: 'flex-end', gap: 8 },
   gradeItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderTopWidth: 1 },
-  profileHead: { alignItems: 'center', gap: 10, paddingTop: 24, paddingBottom: 18, paddingHorizontal: 16, borderBottomWidth: 1 },
-  settingsRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 52, borderBottomWidth: 1 },
+  profileHead: {
+    alignItems: 'center',
+    gap: 10,
+    paddingTop: 24,
+    paddingBottom: 18,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+  },
+  settingsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    minHeight: 52,
+    borderBottomWidth: 1,
+  },
   signOut: { alignItems: 'center', padding: 24 },
 });

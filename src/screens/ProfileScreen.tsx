@@ -29,7 +29,14 @@ export default function ProfileScreen() {
       return <ProfileSkeleton />;
     }
     if (status === 'error') {
-      return <CenteredMessage title="Could not load your profile" message="Brightspace did not answer. Your settings are still saved on this phone." buttonLabel="Try again" onButtonPress={() => undefined} />;
+      return (
+        <CenteredMessage
+          title="Could not load your profile"
+          message="Brightspace did not answer. Your settings are still saved on this phone."
+          buttonLabel="Try again"
+          onButtonPress={() => undefined}
+        />
+      );
     }
     return (
       <>
@@ -46,8 +53,20 @@ export default function ProfileScreen() {
           </View>
         </View>
         <GroupTitle label="Settings" />
-        <SettingsRow icon="bell" label="Notifications" value={profile.notificationsSummary} showArrow onPress={() => navigation.navigate('NotificationSettings')} />
-        <SettingsRow icon="moon" label="Appearance" value={profile.appearanceSummary} showArrow onPress={() => navigation.navigate('Appearance')} />
+        <SettingsRow
+          icon="bell"
+          label="Notifications"
+          value={profile.notificationsSummary}
+          showArrow
+          onPress={() => navigation.navigate('NotificationSettings')}
+        />
+        <SettingsRow
+          icon="moon"
+          label="Appearance"
+          value={profile.appearanceSummary}
+          showArrow
+          onPress={() => navigation.navigate('Appearance')}
+        />
         <SettingsRow icon="info" label="About" showArrow onPress={() => navigation.navigate('About')} />
         <View style={styles.footer}>
           <PrimaryButton danger label="Sign out" onPress={() => setIsConfirmingSignOut(true)} />
@@ -60,7 +79,9 @@ export default function ProfileScreen() {
     <ScreenContainer>
       <TopBar kind="pushed" title="Profile" />
       <FakeDataBanner what="THE SETTINGS BELOW THE NAME" />
-      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
+      {status === 'offline' ? (
+        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
+      ) : null}
       <ScrollView style={{ backgroundColor: colors.background }}>{renderContent()}</ScrollView>
       <ConfirmDialog
         visible={isConfirmingSignOut}
@@ -78,7 +99,15 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   header: { alignItems: 'center', paddingTop: 24, paddingBottom: 16, paddingHorizontal: 16, borderBottomWidth: 1 },
   name: { fontSize: textSizes.title, fontWeight: '700', marginTop: 12, textAlign: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
   chipDot: { width: 8, height: 8, borderRadius: 4 },
   footer: { alignItems: 'center', padding: 24 },
 });

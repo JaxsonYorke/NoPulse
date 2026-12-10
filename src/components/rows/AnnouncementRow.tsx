@@ -23,7 +23,17 @@ type AnnouncementRowProps = {
 };
 
 // One announcement: course dot and code, when, the title, and two lines of the text.
-export default function AnnouncementRow({ announcement, courseHue, isUnread, isPinnedByOwner, note, reminder, menuItems, onPress, onPressMore }: AnnouncementRowProps) {
+export default function AnnouncementRow({
+  announcement,
+  courseHue,
+  isUnread,
+  isPinnedByOwner,
+  note,
+  reminder,
+  menuItems,
+  onPress,
+  onPressMore,
+}: AnnouncementRowProps) {
   const { colors } = useTheme();
   return (
     <LongPressMenu onPress={onPress} menuItems={menuItems}>
@@ -32,7 +42,9 @@ export default function AnnouncementRow({ announcement, courseHue, isUnread, isP
           <View style={styles.top}>
             <View style={[styles.dot, { backgroundColor: courseColour(courseHue, 45) }]} />
             <Text style={{ color: colors.muted, fontSize: textSizes.small }}>{announcement.course.code}</Text>
-            {announcement.isPinnedByInstructor ? <Text style={{ color: colors.muted, fontSize: textSizes.small }}>· Pinned by instructor</Text> : null}
+            {announcement.isPinnedByInstructor ? (
+              <Text style={{ color: colors.muted, fontSize: textSizes.small }}>· Pinned by instructor</Text>
+            ) : null}
             {isPinnedByOwner ? (
               <View style={styles.ownerPin}>
                 <Icon name="pin" filled size={12} color={colors.accentInk} />
@@ -41,7 +53,9 @@ export default function AnnouncementRow({ announcement, courseHue, isUnread, isP
             ) : null}
             <Text style={[styles.when, { color: colors.muted }]}>{announcement.timeLabel}</Text>
           </View>
-          <Text style={[styles.title, { color: colors.text, fontWeight: isUnread ? '700' : '400' }]}>{announcement.title}</Text>
+          <Text style={[styles.title, { color: colors.text, fontWeight: isUnread ? '700' : '400' }]}>
+            {announcement.title}
+          </Text>
           <Text numberOfLines={2} style={{ color: colors.muted, fontSize: textSizes.medium, marginTop: 2 }}>
             {announcement.preview}
           </Text>
@@ -55,7 +69,15 @@ export default function AnnouncementRow({ announcement, courseHue, isUnread, isP
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingLeft: 16, paddingRight: 4, paddingVertical: 8, borderBottomWidth: 1 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    paddingLeft: 16,
+    paddingRight: 4,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+  },
   main: { flex: 1, minWidth: 0, paddingVertical: 4 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },

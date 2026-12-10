@@ -58,7 +58,12 @@ export default function InboxScreen() {
     .map((announcement, index) => ({ announcement, index }))
     .sort((a, b) => Number(isPinned(b.announcement)) - Number(isPinned(a.announcement)) || a.index - b.index)
     .map((entry) => entry.announcement);
-  const shown = sorted.filter((announcement) => filter === 'all' || (filter === 'unread' && isUnread(announcement)) || (filter === 'pinned' && isPinned(announcement)));
+  const shown = sorted.filter(
+    (announcement) =>
+      filter === 'all' ||
+      (filter === 'unread' && isUnread(announcement)) ||
+      (filter === 'pinned' && isPinned(announcement)),
+  );
 
   function renderRow(announcement: Announcement) {
     return (
@@ -71,8 +76,16 @@ export default function InboxScreen() {
         note={notes[announcement.id]}
         reminder={reminders[announcement.id]}
         menuItems={[
-          { label: ownerPins[announcement.id] ? 'Remove your pin' : 'Pin to the top', icon: 'pin', onPress: () => togglePin(announcement) },
-          { label: isUnread(announcement) ? 'Mark as read' : 'Mark as unread', icon: isUnread(announcement) ? 'check' : 'inbox', onPress: () => setUnread(announcement, !isUnread(announcement)) },
+          {
+            label: ownerPins[announcement.id] ? 'Remove your pin' : 'Pin to the top',
+            icon: 'pin',
+            onPress: () => togglePin(announcement),
+          },
+          {
+            label: isUnread(announcement) ? 'Mark as read' : 'Mark as unread',
+            icon: isUnread(announcement) ? 'check' : 'inbox',
+            onPress: () => setUnread(announcement, !isUnread(announcement)),
+          },
           { label: 'Add a note', icon: 'assignment', onPress: () => setSheetAnnouncement(announcement) },
           { label: 'Remind me tomorrow', icon: 'clock', onPress: () => setReminder(announcement.id, quickReminder) },
         ]}
@@ -95,10 +108,23 @@ export default function InboxScreen() {
       ));
     }
     if (status === 'error') {
-      return <CenteredMessage title="Could not load announcements" message="Brightspace did not answer. Your saved announcements are still safe." buttonLabel="Try again" onButtonPress={() => undefined} />;
+      return (
+        <CenteredMessage
+          title="Could not load announcements"
+          message="Brightspace did not answer. Your saved announcements are still safe."
+          buttonLabel="Try again"
+          onButtonPress={() => undefined}
+        />
+      );
     }
     if (announcements.length === 0) {
-      return <CenteredMessage icon="inbox" title="No announcements" message="Announcements from your instructors show up here." />;
+      return (
+        <CenteredMessage
+          icon="inbox"
+          title="No announcements"
+          message="Announcements from your instructors show up here."
+        />
+      );
     }
     if (shown.length === 0) {
       return <CenteredMessage message="Nothing of this kind." />;
@@ -126,10 +152,17 @@ export default function InboxScreen() {
     <ScreenContainer>
       <TopBar kind="main" title="Inbox" />
       <FakeDataBanner what="THESE MESSAGES" />
-      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
+      {status === 'offline' ? (
+        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
+      ) : null}
       <ChipBar trailing={<TextButton small label="Mark all read" onPress={markAllRead} />}>
         {filters.map((item) => (
-          <Chip key={item.value} label={item.label} selected={filter === item.value} onPress={() => setFilter(item.value)} />
+          <Chip
+            key={item.value}
+            label={item.label}
+            selected={filter === item.value}
+            onPress={() => setFilter(item.value)}
+          />
         ))}
       </ChipBar>
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
@@ -140,7 +173,13 @@ export default function InboxScreen() {
         onClose={() => setSheetAnnouncement(null)}
         extraActions={
           sheetAnnouncement
-            ? [{ label: ownerPins[sheetAnnouncement.id] ? 'Unpin from the top' : 'Pin to the top', icon: 'pin', onPress: () => togglePin(sheetAnnouncement) }]
+            ? [
+                {
+                  label: ownerPins[sheetAnnouncement.id] ? 'Unpin from the top' : 'Pin to the top',
+                  icon: 'pin',
+                  onPress: () => togglePin(sheetAnnouncement),
+                },
+              ]
             : []
         }
         isRead={sheetAnnouncement ? !isUnread(sheetAnnouncement) : undefined}

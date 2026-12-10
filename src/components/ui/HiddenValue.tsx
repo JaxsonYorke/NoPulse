@@ -28,7 +28,19 @@ export default function HiddenValue({ isHidden, onReveal, children, style }: Hid
   if (isHidden) {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel="Show value" onPress={onReveal}>
-        <Text style={[style, { backgroundColor: colors.surfaceRaised, color: colors.muted, letterSpacing: 2, paddingHorizontal: 8, borderRadius: 6, overflow: 'hidden' }]}>
+        <Text
+          style={[
+            style,
+            {
+              backgroundColor: colors.surfaceRaised,
+              color: colors.muted,
+              letterSpacing: 2,
+              paddingHorizontal: 8,
+              borderRadius: 6,
+              overflow: 'hidden',
+            },
+          ]}
+        >
           •••
         </Text>
       </Pressable>

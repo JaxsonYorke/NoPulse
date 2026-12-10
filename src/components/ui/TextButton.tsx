@@ -9,7 +9,13 @@ export default function TextButton({ label, onPress, color, small = false }: Tex
   const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={[styles.button, small && styles.small]}>
-      <Text style={{ color: color ?? colors.accentInk, fontWeight: '600', fontSize: small ? textSizes.small : textSizes.medium }}>
+      <Text
+        style={{
+          color: color ?? colors.accentInk,
+          fontWeight: '600',
+          fontSize: small ? textSizes.small : textSizes.medium,
+        }}
+      >
         {label}
       </Text>
     </Pressable>

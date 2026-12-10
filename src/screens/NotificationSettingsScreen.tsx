@@ -33,9 +33,12 @@ export default function NotificationSettingsScreen() {
       <ScrollView style={{ backgroundColor: colors.background }}>
         {isBlocked ? (
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-            <Text style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700', marginBottom: 2 }}>Notifications are off for NoPulse on this phone</Text>
+            <Text style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700', marginBottom: 2 }}>
+              Notifications are off for NoPulse on this phone
+            </Text>
             <Text style={{ color: colors.text, fontSize: textSizes.medium, lineHeight: 21 }}>
-              Turn them on in Android settings to get alerts. Your choices below are saved, but nothing is shown until then.
+              Turn them on in Android settings to get alerts. Your choices below are saved, but nothing is shown until
+              then.
             </Text>
             {/* Opening the phone's own settings needs a native call that is not added yet. */}
             <TextButton label="Open phone settings" onPress={() => undefined} />
@@ -62,12 +65,19 @@ export default function NotificationSettingsScreen() {
           <>
             <GroupTitle label="Remind me before something is due" />
             {leadTimes.map((option) => (
-              <SettingsRow key={option} label={`${option} before`} isDimmed={isBlocked} isSelected={leadTime === option} onPress={() => setLeadTime(option)} />
+              <SettingsRow
+                key={option}
+                label={`${option} before`}
+                isDimmed={isBlocked}
+                isSelected={leadTime === option}
+                onPress={() => setLeadTime(option)}
+              />
             ))}
           </>
         ) : null}
         <Text style={[styles.note, { color: colors.muted }]}>
-          Checking for new grades and announcements while the app is closed only works while your sign-in is still valid.
+          Checking for new grades and announcements while the app is closed only works while your sign-in is still
+          valid.
         </Text>
       </ScrollView>
     </ScreenContainer>

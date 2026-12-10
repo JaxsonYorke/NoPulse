@@ -10,8 +10,18 @@ import LongPressMenu from '../overlays/LongPressMenu';
 import Pill from '../ui/Pill';
 import RowExtras from './RowExtras';
 
-const typeLabels: Record<DueItemType, string> = { assignment: 'Assignment', quiz: 'Quiz', discussion: 'Discussion', checklist: 'Checklist' };
-const typeIcons: Record<DueItemType, IconName> = { assignment: 'assignment', quiz: 'quiz', discussion: 'forum', checklist: 'check' };
+const typeLabels: Record<DueItemType, string> = {
+  assignment: 'Assignment',
+  quiz: 'Quiz',
+  discussion: 'Discussion',
+  checklist: 'Checklist',
+};
+const typeIcons: Record<DueItemType, IconName> = {
+  assignment: 'assignment',
+  quiz: 'quiz',
+  discussion: 'forum',
+  checklist: 'check',
+};
 
 type DueItemRowProps = {
   item: DueItem;
@@ -28,7 +38,18 @@ type DueItemRowProps = {
 };
 
 // One thing that is due: a tick, the title, when, the course (colour dot and full code), and the kind of work.
-export default function DueItemRow({ item, courseHue, doneDate, note, reminder, menuItems, onPress, onToggleDone, onPressCourse, onPressMore }: DueItemRowProps) {
+export default function DueItemRow({
+  item,
+  courseHue,
+  doneDate,
+  note,
+  reminder,
+  menuItems,
+  onPress,
+  onToggleDone,
+  onPressCourse,
+  onPressMore,
+}: DueItemRowProps) {
   const { colors } = useTheme();
   const isDone = doneDate !== undefined;
   const whenColour = item.isOverdue ? colors.danger : item.isSoon ? colors.due : colors.muted;
@@ -43,21 +64,42 @@ export default function DueItemRow({ item, courseHue, doneDate, note, reminder, 
           onPress={onToggleDone}
           style={styles.check}
         >
-          <View style={[styles.circle, { borderColor: isDone ? colors.grade : colors.muted, backgroundColor: isDone ? colors.grade : 'transparent' }]}>
+          <View
+            style={[
+              styles.circle,
+              {
+                borderColor: isDone ? colors.grade : colors.muted,
+                backgroundColor: isDone ? colors.grade : 'transparent',
+              },
+            ]}
+          >
             {isDone ? <Icon name="check" size={12} color={colors.accentText} /> : null}
           </View>
         </Pressable>
         <View style={styles.body}>
           <View style={styles.titleLine}>
             <Text
-              style={[styles.title, { color: isDone ? colors.muted : colors.text }, isDone && { textDecorationLine: 'line-through' }]}
+              style={[
+                styles.title,
+                { color: isDone ? colors.muted : colors.text },
+                isDone && { textDecorationLine: 'line-through' },
+              ]}
             >
               {item.title}
             </Text>
-            <Text style={[styles.when, { color: whenColour, fontWeight: item.isOverdue || item.isSoon ? '700' : '400' }]}>{item.dueLabel}</Text>
+            <Text
+              style={[styles.when, { color: whenColour, fontWeight: item.isOverdue || item.isSoon ? '700' : '400' }]}
+            >
+              {item.dueLabel}
+            </Text>
           </View>
           <View style={styles.meta}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Change course colour" onPress={onPressCourse} style={styles.course}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Change course colour"
+              onPress={onPressCourse}
+              style={styles.course}
+            >
               <View style={[styles.dot, { backgroundColor: courseColour(courseHue, 45) }]} />
               <Text style={{ color: colors.muted, fontSize: textSizes.small }}>{item.course.code}</Text>
             </Pressable>
@@ -77,7 +119,13 @@ export default function DueItemRow({ item, courseHue, doneDate, note, reminder, 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 4, paddingVertical: 2, borderBottomWidth: 1 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderBottomWidth: 1,
+  },
   check: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   circle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, minWidth: 0, paddingTop: 10, paddingBottom: 8 },

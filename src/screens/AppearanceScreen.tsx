@@ -33,7 +33,9 @@ export default function AppearanceScreen() {
             onPress={() => setSelectedTheme(choice.label)}
           />
         ))}
-        <Text style={[styles.note, { color: colors.muted }]}>Text size follows the font size you set in your phone's settings.</Text>
+        <Text style={[styles.note, { color: colors.muted }]}>
+          Text size follows the font size you set in your phone's settings.
+        </Text>
       </ScrollView>
     </ScreenContainer>
   );

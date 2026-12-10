@@ -13,10 +13,11 @@ export async function readCache(key: string): Promise<CachedBody | null> {
 
 export async function writeCache(key: string, body: string): Promise<void> {
   const database = await getDatabase();
-  await database.runAsync(
-    'INSERT OR REPLACE INTO api_cache (key, body, fetched_at) VALUES (?, ?, ?)',
-    [key, body, Date.now()],
-  );
+  await database.runAsync('INSERT OR REPLACE INTO api_cache (key, body, fetched_at) VALUES (?, ?, ?)', [
+    key,
+    body,
+    Date.now(),
+  ]);
 }
 
 // Used when signing out, so the next person to sign in finds nothing of the last one's.

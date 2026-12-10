@@ -48,7 +48,11 @@ export default function CoursesScreen() {
   function renderCourse(course: Course) {
     const menuItems = [
       { label: 'Edit details', icon: 'settings' as const, onPress: () => setDetailsCourse(course) },
-      { label: `Change colour of ${course.code || course.name}`, icon: 'courses' as const, onPress: () => setColourCourse(course) },
+      {
+        label: `Change colour of ${course.code || course.name}`,
+        icon: 'courses' as const,
+        onPress: () => setColourCourse(course),
+      },
       { label: 'Open course', icon: 'forward' as const, onPress: () => navigation.navigate('Course') },
     ];
     const common = {
@@ -68,13 +72,30 @@ export default function CoursesScreen() {
         : [0, 1, 2, 3, 4, 5, 6, 7].map((index) => <CourseRowSkeleton key={index} index={index} />);
     }
     if (status === 'error') {
-      return <CenteredMessage title="Could not load your courses" message="Brightspace did not answer. Your saved data is still safe." buttonLabel="Try again" onButtonPress={refresh} />;
+      return (
+        <CenteredMessage
+          title="Could not load your courses"
+          message="Brightspace did not answer. Your saved data is still safe."
+          buttonLabel="Try again"
+          onButtonPress={refresh}
+        />
+      );
     }
     if (shownCourses.length === 0) {
       return showPast ? (
-        <CenteredMessage icon="courses" title="No past courses" message="Courses from earlier terms will be listed here." />
+        <CenteredMessage
+          icon="courses"
+          title="No past courses"
+          message="Courses from earlier terms will be listed here."
+        />
       ) : (
-        <CenteredMessage icon="courses" title="No current courses" message="Courses for a new term show up here when they open." buttonLabel="Show past courses" onButtonPress={() => setShowPast(true)} />
+        <CenteredMessage
+          icon="courses"
+          title="No current courses"
+          message="Courses for a new term show up here when they open."
+          buttonLabel="Show past courses"
+          onButtonPress={() => setShowPast(true)}
+        />
       );
     }
     return (

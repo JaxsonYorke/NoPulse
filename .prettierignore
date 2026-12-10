@@ -1,8 +1,9 @@
-# Native projects, build output and the hand-written design viewer (one big file with its own layout).
+# Native projects and build output. The docs are hand-written and decision files are never rewritten, so Prettier leaves them alone.
 android/
 ios/
 node_modules/
 .expo/
 dist/
 package-lock.json
-docs/design/index.html
+docs/
+*.md

@@ -1,6 +1,6 @@
 name: Something is broken
 description: Something in NoPulse crashes, shows wrong information, or does not work.
-labels: ["bug"]
+labels: ['bug']
 body:
   - type: markdown
     attributes:

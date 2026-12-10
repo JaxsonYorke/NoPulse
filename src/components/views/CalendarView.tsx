@@ -44,7 +44,13 @@ export default function CalendarView({ items, getHue, selectedOffset, onSelectDa
         style={[styles.day, offset === selectedOffset && { backgroundColor: colors.surfaceRaised }]}
       >
         <View style={[styles.number, isToday && { backgroundColor: colors.accent }]}>
-          <Text style={{ fontSize: 13, color: isToday ? colors.accentText : colors.text, fontWeight: isToday ? '800' : '500' }}>
+          <Text
+            style={{
+              fontSize: 13,
+              color: isToday ? colors.accentText : colors.text,
+              fontWeight: isToday ? '800' : '500',
+            }}
+          >
             {addDays(today, offset).getDate()}
           </Text>
         </View>

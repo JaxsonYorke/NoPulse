@@ -23,14 +23,28 @@ export default function TimelineView({ items, getHue, onPressItem }: TimelineVie
   function renderColumn(key: string, label: string, columnItems: DueItem[], isToday: boolean) {
     return (
       <View key={key} style={styles.column}>
-        <Text style={[styles.heading, { color: isToday ? colors.accentInk : colors.muted, fontWeight: isToday ? '800' : '700' }]}>{label.toUpperCase()}</Text>
+        <Text
+          style={[
+            styles.heading,
+            { color: isToday ? colors.accentInk : colors.muted, fontWeight: isToday ? '800' : '700' },
+          ]}
+        >
+          {label.toUpperCase()}
+        </Text>
         {columnItems.length === 0 ? <Text style={[styles.empty, { color: colors.muted }]}>Nothing due</Text> : null}
         {columnItems.map((item) => (
           <Pressable
             key={item.id}
             accessibilityRole="button"
             onPress={() => onPressItem(item)}
-            style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, borderLeftColor: courseColour(getHue(item), 45) }]}
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.line,
+                borderLeftColor: courseColour(getHue(item), 45),
+              },
+            ]}
           >
             <Text style={{ color: colors.text, fontSize: 13 }}>{item.title}</Text>
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>
@@ -44,8 +58,16 @@ export default function TimelineView({ items, getHue, onPressItem }: TimelineVie
 
   const days = [];
   for (let offset = 0; offset < daysShown; offset++) {
-    const label = offset === 0 ? `Today · ${formatShortDate(today).split(', ')[1]}` : formatShortDate(addDays(today, offset));
-    days.push(renderColumn(`day-${offset}`, label, items.filter((item) => item.dayOffset === offset), offset === 0));
+    const label =
+      offset === 0 ? `Today · ${formatShortDate(today).split(', ')[1]}` : formatShortDate(addDays(today, offset));
+    days.push(
+      renderColumn(
+        `day-${offset}`,
+        label,
+        items.filter((item) => item.dayOffset === offset),
+        offset === 0,
+      ),
+    );
   }
 
   return (
@@ -61,5 +83,12 @@ const styles = StyleSheet.create({
   column: { width: 156 },
   heading: { fontSize: 12, letterSpacing: 0.5, marginBottom: 8 },
   empty: { fontSize: 12, paddingVertical: 4 },
-  card: { borderWidth: 1, borderLeftWidth: 4, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, marginBottom: 8 },
+  card: {
+    borderWidth: 1,
+    borderLeftWidth: 4,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginBottom: 8,
+  },
 });

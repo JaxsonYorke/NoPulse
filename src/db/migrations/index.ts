@@ -5,4 +5,6 @@ import { Migration } from './types';
 // To add a migration: make a new file in this folder named YYYY-MM-DD-NN-what-it-does.ts and add it to this list.
 // Never edit one after the app has been installed by anyone. The list is sorted by name when it runs, so two branches
 // that each add a migration still merge cleanly. The tables are described in docs/architecture/database.md.
-export const migrations: Migration[] = [createCacheTables, createCoursePrefs].sort((a, b) => a.name.localeCompare(b.name));
+export const migrations: Migration[] = [createCacheTables, createCoursePrefs].sort((a, b) =>
+  a.name.localeCompare(b.name),
+);

@@ -23,7 +23,9 @@ export default function GradesScreen() {
   const { colors } = useTheme();
   const { status, minutesSinceUpdate, gradeCourses } = useGradesData();
   const { getHue } = useCourseColours();
-  const [openCourseIds, setOpenCourseIds] = useState<Record<string, boolean>>(() => (gradeCourses[0] ? { [gradeCourses[0].course.id]: true } : {}));
+  const [openCourseIds, setOpenCourseIds] = useState<Record<string, boolean>>(() =>
+    gradeCourses[0] ? { [gradeCourses[0].course.id]: true } : {},
+  );
   // In censor mode a grade is hidden until tapped. Turning the mode off and on again hides them all again.
   const [isCensored, setIsCensored] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
@@ -65,10 +67,23 @@ export default function GradesScreen() {
       return [0, 1, 2, 3].map((index) => <GradeCourseSkeleton key={index} index={index} />);
     }
     if (status === 'error') {
-      return <CenteredMessage title="Could not load your grades" message="Brightspace did not answer. Your saved grades are still safe." buttonLabel="Try again" onButtonPress={() => undefined} />;
+      return (
+        <CenteredMessage
+          title="Could not load your grades"
+          message="Brightspace did not answer. Your saved grades are still safe."
+          buttonLabel="Try again"
+          onButtonPress={() => undefined}
+        />
+      );
     }
     if (gradeCourses.length === 0) {
-      return <CenteredMessage icon="grades" title="No grades yet" message="Grades show up here when your instructors post them." />;
+      return (
+        <CenteredMessage
+          icon="grades"
+          title="No grades yet"
+          message="Grades show up here when your instructors post them."
+        />
+      );
     }
     return (
       <>
@@ -82,14 +97,17 @@ export default function GradesScreen() {
             isCensored={isCensored}
             revealedKeys={revealedKeys}
             weightOverrides={weightOverrides}
-            onToggleOpen={() => setOpenCourseIds((current) => ({ ...current, [gradeCourse.course.id]: !current[gradeCourse.course.id] }))}
+            onToggleOpen={() =>
+              setOpenCourseIds((current) => ({ ...current, [gradeCourse.course.id]: !current[gradeCourse.course.id] }))
+            }
             onReveal={(key) => setRevealedKeys((current) => ({ ...current, [key]: true }))}
             onPressWeight={openWeightSheet}
           />
         ))}
         {status === 'ready' || status === 'offline' ? (
           <Text style={[styles.note, { color: colors.muted }]}>
-            Standing uses the weights from Brightspace, plus any you entered. Where a weight is missing it is a plain average, marked "estimate". Final grades from Brightspace appear once released.
+            Standing uses the weights from Brightspace, plus any you entered. Where a weight is missing it is a plain
+            average, marked "estimate". Final grades from Brightspace appear once released.
           </Text>
         ) : null}
       </>
@@ -100,7 +118,9 @@ export default function GradesScreen() {
     <ScreenContainer>
       <TopBar kind="main" title="Grades" />
       <FakeDataBanner what="THESE GRADES" />
-      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
+      {status === 'offline' ? (
+        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
+      ) : null}
       <ChipBar trailing={<IconButton label="Options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />
       </ChipBar>
@@ -124,7 +144,10 @@ export default function GradesScreen() {
           keyboardType="numeric"
           placeholder="For example 20"
           placeholderTextColor={colors.muted}
-          style={[styles.input, { backgroundColor: colors.surfaceRaised, borderColor: colors.line, color: colors.text }]}
+          style={[
+            styles.input,
+            { backgroundColor: colors.surfaceRaised, borderColor: colors.line, color: colors.text },
+          ]}
         />
         <Text style={[styles.sheetNote, { color: colors.muted }]}>
           Brightspace gives the weight for most items. Type one only where it is missing, for example from the syllabus.
@@ -142,8 +165,23 @@ export default function GradesScreen() {
 const styles = StyleSheet.create({
   content: { flexGrow: 1 },
   note: { paddingHorizontal: 16, paddingVertical: 10, fontSize: textSizes.small, lineHeight: 17 },
-  sheetSub: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 2, fontSize: textSizes.small, fontWeight: '700', letterSpacing: 0.6 },
+  sheetSub: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 2,
+    fontSize: textSizes.small,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+  },
   sheetNote: { paddingHorizontal: 16, paddingBottom: 8, fontSize: textSizes.small },
-  input: { marginHorizontal: 16, marginVertical: 8, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderRadius: 10, fontSize: textSizes.medium },
+  input: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderRadius: 10,
+    fontSize: textSizes.medium,
+  },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingHorizontal: 16 },
 });

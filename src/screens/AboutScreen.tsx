@@ -23,19 +23,28 @@ export default function AboutScreen() {
           <Text style={[styles.name, { color: colors.text }]}>NoPulse</Text>
           <Text style={{ color: colors.muted, fontSize: textSizes.medium, marginTop: 2 }}>Version 1.0.0</Text>
           <View style={[styles.chip, { backgroundColor: colors.surfaceRaised }]}>
-            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>An unofficial app. Not made by Dal or D2L.</Text>
+            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
+              An unofficial app. Not made by Dal or D2L.
+            </Text>
           </View>
         </View>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-          <Text style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700', marginBottom: 2 }}>Your data</Text>
+          <Text style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700', marginBottom: 2 }}>
+            Your data
+          </Text>
           <Text style={{ color: colors.text, fontSize: textSizes.medium, lineHeight: 21 }}>
-            Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone. Nothing is sent to any other server, and the app never sees your password.
+            Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone.
+            Nothing is sent to any other server, and the app never sees your password.
           </Text>
         </View>
         <GroupTitle label="More" />
         <SettingsRow label="Signed in as" value={profile.userName} />
         {/* The two rows below open pages that are not designed yet. */}
-        <SettingsRow label="Open Brightspace in the browser" right={<Icon name="external" size={22} color={colors.muted} />} onPress={() => undefined} />
+        <SettingsRow
+          label="Open Brightspace in the browser"
+          right={<Icon name="external" size={22} color={colors.muted} />}
+          onPress={() => undefined}
+        />
         <SettingsRow label="Open source licenses" showArrow onPress={() => undefined} />
       </ScrollView>
     </ScreenContainer>

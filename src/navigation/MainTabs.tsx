@@ -10,7 +10,9 @@ import TodayScreen from '../screens/TodayScreen';
 // Tab colours come from the navigation theme (see useNavigationTheme).
 function tabOptions(iconName: IconName) {
   return {
-    tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => <Icon name={iconName} color={color} size={24} filled={focused} />,
+    tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
+      <Icon name={iconName} color={color} size={24} filled={focused} />
+    ),
   };
 }
 

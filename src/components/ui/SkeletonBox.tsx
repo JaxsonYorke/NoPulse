@@ -27,5 +27,9 @@ export default function SkeletonBox({ width = '100%', height = 12, rounding = 6,
     return () => loop.stop();
   }, [opacity]);
 
-  return <Animated.View style={[{ width, height, borderRadius: rounding, backgroundColor: colors.surfaceRaised, opacity }, style]} />;
+  return (
+    <Animated.View
+      style={[{ width, height, borderRadius: rounding, backgroundColor: colors.surfaceRaised, opacity }, style]}
+    />
+  );
 }
