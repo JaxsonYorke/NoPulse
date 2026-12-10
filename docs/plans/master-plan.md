@@ -91,7 +91,7 @@ and the design change in the same commit.
 | Widgets | Which first | "Due soon" list. |
 | Licenses | Direct or all | Direct dependencies, with a link to the full list. |
 | Privacy | Formal policy needed | A plain page now. A written note from Dal IT before friends install (section 7). |
-| Feedback | Email address | **Owner to choose** (the address will be public). Placeholder until then. |
+| Feedback | Email address | None. Feedback always goes to GitHub Issues (decided). The email option is removed from the design. |
 | Login | Welcome screen | Straight to the sign-in page. |
 | Appearance | One page or sub-pages | One page with grouped sections. |
 | Notification settings | Nine switches too many | Keep nine, in three groups. |
@@ -279,7 +279,7 @@ Screens: **AppearanceScreen**, **OnboardingScreen**, **YourDataScreen**, **Searc
 - Onboarding: sign-in, downloads, notifications, backup. One variant.
 - Your data: **backup file through the share sheet and restore from a file** (D1), clean up, delete everything. Format versioned, with a check before restoring.
 - Search: courses, assignments, announcements, files, notes, from the local cache. Local only (decided: no Brightspace search).
-- Feedback: GitHub Issues form with the app and Android version (the owner picks the email address).
+- Feedback: always a GitHub Issues form with the app and Android version. No email option (decided).
 - Error screen with the last 20 errors, copied to feedback only if the person agrees.
 - Privacy, Licenses (direct dependencies with a link to the full list), About with the version.
 - Optional: OneDrive sync after U13.
@@ -298,13 +298,12 @@ Done when: a friend installs the APK, signs in as themself, and later updates it
 ---
 
 ## 7. Things the owner needs to do or decide
-1. **Choose the feedback email address** (it will be public).
-2. **Write to Dal IT** (U15): ask whether a personal read-only app that uses the student's own session, including a periodic "who am I" check to keep the session alive, is acceptable. Do this before friends install. I can draft it.
-3. **Approve each package** when its phase starts (listed in section 5).
-4. **Say yes to each write test** (U9): one item, one call, with the call named first.
-5. **Compare two courses' grade weights with their syllabi** (U8).
-6. **Keep the phone for the session-lifetime test** (U1 to U3) for a few days, signed in and charging overnight at least once.
-7. Back up the signing key offline when it is created (Phase 10).
+1. **Write to Dal IT** (U15): ask whether a personal read-only app that uses the student's own session, including a periodic "who am I" check to keep the session alive, is acceptable. Do this before friends install. I can draft it.
+2. **Approve each package** when its phase starts (listed in section 5).
+3. **Say yes to each write test** (U9): one item, one call, with the call named first.
+4. **Compare two courses' grade weights with their syllabi** (U8).
+5. **Keep the phone for the session-lifetime test** (U1 to U3) for a few days, signed in and charging overnight at least once.
+6. Back up the signing key offline when it is created (Phase 10).
 
 ---
 

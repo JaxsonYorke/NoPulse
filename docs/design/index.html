@@ -3663,7 +3663,7 @@ Design.screen({
     '<h2>The flow</h2><ol><li><b>How it works.</b> A short popup: "Here\'s how to give feedback", with <b>Start</b>, Not now, and "Write it myself" (the <code>FeedbackScreen</code> form).</li><li><b>Pick something.</b> A <b>pill floats above the bottom tabs</b> saying "Tap what you want to comment on". Things that can be picked get a dashed outline as the finger moves over them.</li><li><b>Say what is wrong.</b> A sheet names what was tapped ("The row for Assignment 3") and asks for a line.</li><li><b>Ready to send.</b> The pill now says how many comments there are, with <b>Add another</b> and <b>Send</b>. Send lists them and offers <b>Open GitHub</b> or <b>Send by email</b>, with every comment written into the issue or the email.</li></ol>' +
     '<h2>What is recorded</h2><ul><li>The <b>screen</b>, a <b>name for the thing tapped</b> (the same idea as the "describe" this viewer\'s comments use), the <b>comment</b>, the app and Android version.</li><li><b>No screenshot by default.</b> A screenshot can show grades and course names, and issues are public, so it is off and explains why.</li></ul>' +
     '<h2>What it would take</h2><p>Every part of the app that can be picked needs a name, an <code>accessibilityLabel</code> or <code>testID</code>. That is good practice anyway, and it is what the pill reads. A pick mode flag turns taps into "pick this" instead of using the screen.</p>' +
-    '<h2>Open questions</h2><ul><li>Should the viewer-like outline also let a person pick a whole screen (not only a row)?</li><li>Is "Send by email" or the GitHub issue the default, if the person has no GitHub account?</li><li>Should comments be kept on the phone as a draft if the person leaves before sending?</li></ul>'
+    '<h2>Open questions</h2><ul><li>Should the viewer-like outline also let a person pick a whole screen (not only a row)?</li><li>Feedback always goes to GitHub (decision 0030). Is a GitHub account too much to ask of a friend? If so, the owner can add a friend to the repo as a reporter.</li><li>Should comments be kept on the phone as a draft if the person leaves before sending?</li></ul>'
 });
 
 /* ---- screens/course/CourseWorkScreen  (mirrors src/screens/course/CourseWorkScreen.tsx) ---- */
@@ -4420,7 +4420,7 @@ Design.screen({
     '<h2>What the details are</h2><p>The app version and Android version, the code, the <b>name of the screen</b>, the time, and a few words about what was happening. <b>Never</b> the person\'s name, grades, course names, addresses of pages, cookies or anything from the Dal sign-in. Issues are public, so nothing private may be in them.</p>' +
     '<h2>States</h2><ul><li><b>Something went wrong:</b> an unexpected crash in the app, caught by one error boundary at the root.</li><li><b>Brightspace sent something unexpected:</b> the reply did not match what the app expects (the checks on Brightspace\'s replies failed). This is the one that says Brightspace may have changed something.</li><li><b>That page is gone:</b> the item was removed or hidden.</li></ul>' +
     '<h2>Variants</h2><ul><li><b>A: a full page</b> for a crash.</li><li><b>B: a card inside a screen</b> when only one part failed and the rest of the app works. The existing "Could not load" messages would get a small <b>Copy details</b> link too.</li></ul>' +
-    '<h2>Open questions</h2><ul><li>Should the app keep a small log of recent errors, to attach to feedback? (On the phone only, and clearable in Your data.)</li><li>Should the crash page offer to send the details by email too, for people without GitHub?</li></ul>'
+    '<h2>Open questions</h2><ul><li>Should the app keep a small log of recent errors, to attach to feedback? (On the phone only, and clearable in Your data.)</li></ul>'
 });
 
 /* ---- screens/UpdateScreen  (mirrors src/screens/UpdateScreen.tsx) ---- */
@@ -4730,7 +4730,7 @@ Design.screen({
       sec("Who the app talks to", "<b>Dal Brightspace</b>, using your own sign-in, to read your courses. It only reads. It never changes anything in Brightspace.<br><b>GitHub</b>, only to look for a newer version of the app (App updates). Nothing about you is sent.<br>Nobody else.") +
       sec("What it never does", "It never sees or stores your password (you sign in on Dal's own page). It never sends your grades, courses or notes anywhere. It does not use analytics, crash reporting or advertising.") +
       sec("Permissions it asks for", "<b>Notifications</b>, to alert you about due dates and grades.<br><b>Install unknown apps</b>, only if you use App updates, so the app can update itself.<br><b>Files</b>, only if you choose to save downloads to your phone.") +
-      sec("Feedback", "Sending feedback opens a GitHub issue or an email that <b>you</b> write and send, so you see exactly what is shared. The error details contain no names, grades or course names.") +
+      sec("Feedback", "Sending feedback opens a GitHub issue that <b>you</b> write and send, so you see exactly what is shared. The error details contain no names, grades or course names.") +
       sec("Who makes it", "NoPulse is an unofficial, personal project. It is not made, checked or endorsed by Dalhousie or D2L. Your Dal account rules still apply.") +
       '<div style="padding:12px 16px"><button class="seg" data-goto="YourDataScreen">Your data</button> <button class="seg" data-goto="FeedbackScreen">Questions? Send feedback</button></div></div>';
   },
@@ -4743,7 +4743,6 @@ Design.screen({
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
   var REPO = "github.com/JaxsonYorke/NoPulse";
-  var EMAIL = "feedback@example.com";   // PLACEHOLDER. This file is public, so the owner chooses an address they are happy to publish.
   var KINDS = { bug: { label: "Something is broken", about: "Crashes, wrong information, things that do not work", icon: "info", template: "bug_report.yml", word: "bug" }, idea: { label: "I have an idea", about: "A feature or a change you would like", icon: "news", template: "idea.yml", word: "idea" } };
   function urlFor(kind) { return REPO + "/issues/new?template=" + KINDS[kind].template; }
 
@@ -4771,13 +4770,9 @@ Design.screen({
       if (b) { html += '<div style="padding:8px 16px 0"><button class="primary-btn" style="margin:0;width:100%" data-act="ask" data-arg="' + ui.kind + '">Continue on GitHub</button></div>'; }
       html += '<div class="notice-card" style="margin-top:16px"><b>Issues are public</b>Anyone can read them. Do not include your name, your grades, your course names or screenshots of Brightspace.</div>';
       html += '<div class="group-title">Other ways</div>' +
-        '<button class="p-row" data-act="ask" data-arg="list">' + A.icon("search") + '<span class="p-label">See what others reported<span class="p-sub">Check before you post, in case it is already there</span></span><span class="p-val">' + A.icon("external") + "</span></button>" +
-        '<button class="p-row" data-act="ask" data-arg="email">' + A.icon("inbox") + '<span class="p-label">No GitHub account? Send an email<span class="p-sub">Opens your email app with your message already written</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
+        '<button class="p-row" data-act="ask" data-arg="list">' + A.icon("search") + '<span class="p-label">See what others reported<span class="p-sub">Check before you post, in case it is already there</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
       html += '<div style="height:16px"></div></div>';
-      if (ui.sheet === "email") {
-        var body = (b && ui.text ? ui.text : "(write what happened, or what you would like, here)") + "\n\n" + (ui.details ? "NoPulse 1.0.0 · Android 15 · from the Feedback screen" : "");
-        html += A.sheet("Open your email app?", '<div class="cnote">This opens your email app with a message to <b>' + EMAIL + '</b> already written. Nothing is sent until you press send there.</div><div class="sheet-sub">The message</div><div class="cnote muted" style="padding-top:2px;white-space:pre-wrap">' + Design.esc("Subject: NoPulse feedback\n\n" + body) + '</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="open" data-arg="mailto:' + EMAIL + '?subject=NoPulse%20feedback&body=..." style="margin:0">Open email</button></div>');
-      } else if (ui.sheet) {
+      if (ui.sheet) {
         var isList = ui.sheet === "list", target = isList ? REPO + "/issues" : urlFor(ui.sheet);
         html += A.sheet(isList ? "Open the reports on GitHub?" : "Open GitHub to send this?", '<div class="cnote">This opens GitHub in your browser' + (isList ? "." : ", on a form for " + (ui.sheet === "bug" ? "a bug" : "an idea") + ", with the app version and Android version filled in" + (ui.details ? "" : " (switched off, so left out)") + ". Nothing is sent until you press the green button there.</div>") +
           '<div class="cnote muted" style="padding-top:0;word-break:break-all">' + target + '</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="open" data-arg="' + target + '" style="margin:0">Open GitHub</button></div>');

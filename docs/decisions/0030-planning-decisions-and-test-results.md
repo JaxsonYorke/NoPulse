@@ -21,6 +21,9 @@ Date: 2026-12-10. Status: accepted (the owner answered each in chat). The plan t
 9. **Censor mode is remembered and covers everywhere a grade appears:** Grades screens, notifications, feedback rows, GPA and widgets.
 10. **A course's page layout is the same for every course** (the design's per-course layout and "Use for all my courses" are dropped).
 
+11. **Feedback always goes to GitHub Issues.** There is no email address and no "send an email" option (owner, 2026-12-10). The design's email row
+    and email sheet are removed.
+
 ## What the tests on 2026-12-10 changed
 See "Fourth round" in `guides/brightspace-api-findings.md`. In short: the Past tab needs a different call; past terms' grades cannot be read;
 announcements have no read state; instructors have no email address; quiz attempts cannot be listed; downloads support ranges; page topics are

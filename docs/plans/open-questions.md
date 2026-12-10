@@ -40,9 +40,7 @@ Still open:
   (today it only checks on open and during sign-in)
 - Cross-course calendar: still 400 on 2026-12-10, so the app loops over courses (decided).
 - Dal's acceptable use policy was read in full on 2026-12-10: nothing about automated access, one clause (4.3.1.13) the keep-alive could touch. Ask Dal IT (master plan U15).
-- Feedback: friends without a GitHub account can send an email instead. Which address? The design uses a placeholder, and the
-  address will be public (the repo and the app are), so choose one you are happy to publish. Issues are public too, so the page warns
-  not to include names, grades or course names.
+- Feedback: always GitHub Issues, no email address (decision 0030). Issues are public, so the page warns not to include names, grades or course names.
 - Reminders ring at the right time only with scheduled local notifications (the Expo notifications module, not added yet), and Android 13 and
   later asks for permission.
 - Downloads: whether to add a first-run setup flow (sign-in, downloads, notifications) on top of the first-download question.
