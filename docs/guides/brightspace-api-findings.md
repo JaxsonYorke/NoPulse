@@ -96,3 +96,34 @@ What this changes:
   and four digits (`CSCI1110` or `CSCI 1110`) **anywhere** in the name, since not every course follows the format above. The section
   and the "2024/2025 Fall" term are optional extras: with no term the term is blank, and a name with no code is shown whole.
   Summer terms are an unverified guess (placed in the second year of the academic year).
+
+## Fourth round, 2026-12-10 (answers to the "untested" list in the designs)
+Read-only again, from the owner's signed-in desktop Chrome, one request at a time about 700 ms apart, about 60 requests in all. Only counts,
+field names, statuses and content types were recorded. Nothing personal was read, kept or written.
+
+| Question | Answer |
+|---|---|
+| Role wording | Every enrolment's `ClasslistRoleName` was **`Student`** (the filter in `courseRepository` matches). |
+| Past courses | `myenrollments` without filters returned 20 older course offerings with **`CanAccess` false**, `IsActive` true, an `EndDate` in the past and the term in the name. The app's current call (`canAccess=true`) hides them, so the **Past tab needs the unfiltered call**. Their grades return **403** and their final-grade call 400: **past terms' grades cannot be read from Brightspace**, so GPA over past terms has to come from what the app saved while the course was open, or be typed by hand. |
+| Current-term courses | Only 1 of the 11 accessible offerings had a term in its name. The rest are non-course offerings (no code, no term, no end date). Of 31 offerings, 21 had a code like `ABCD1234`. 21 had the term pattern. |
+| Time zone | `lp/1.64/organization/info` gives `TimeZone` **`America/Halifax`** (and `Identifier`, `Name`). Times are UTC. Convert for display. |
+| Terms and summer | Names use an academic year: `2026/2027 Fall` is Fall 2026. `2025/2026 Summer` exists, which fits "Summer is in the second year". Treat the summer rule as confirmed by pattern, not by a calendar. |
+| Discussions | `forums/{f}/topics/` 200. The thread calls (`.../threads/`) are 404, but **`.../topics/{t}/posts/` returns every post**: `PostId`, `ThreadId`, `ParentPostId`, `IsRead` (per student), `Message` (HTML), `DatePosted`, `PostingUserDisplayName`, attachments, `ReplyPostIds`. A thread is a post with no parent. Unread counts come from `IsRead`. Group restrictions return 403. |
+| Quiz attempts | `quizzes/{id}/attempts/` is **403** for a student. Results have to come from the grade value. The quiz list has a `Password` field: never read or store it. |
+| Announcement read state | Announcements (`news/`) have **no read or unread field**. "Unread" for announcements can only be kept on the phone. The org-level news at the **Organization** org unit works (19 items), so the "From Dal" card has a source. |
+| Content | `content/toc` had 161 topics: 101 files, 60 links (56 external, 3 inside Brightspace). File types by link: pdf 44, html 50, docx 8, pptx 2, xlsx 2, png 4, mp4 4. Every topic had the same `CompletionType` (2) and `Unread` was true on 159. |
+| Downloads | A file `GET` with the session works and **supports ranges** (`206`, `Accept-Ranges: bytes`) for pdf, docx, mp4 and png, with correct content types and a length. There was **no `Content-Disposition`**, so the file name comes from the topic title. Resumable downloads and video streaming are possible. |
+| Page topics | An html topic is a **full HTML document with scripts** (7 kB, 18 scripts in the sample). Show it in a WebView with the session, not as drawn text. `content/topics/{id}` gives `OpenAsExternalResource`, `TopicType`, `Url`, `GradeItemId`. |
+| Completion and bookmarks | `content/completions/`, `.../completion`, `.../mycompletions/` and `content/bookmarks/` are 400 or 404. The only read is the `Bookmarked` flag and `CompletionType` in the table of contents. The write calls for completing or bookmarking are **not tested** (writes need the owner's yes for one item). |
+| Banner image | An enrolment's `ImageUrl` loads with the session (200, `image/jpeg`). |
+| Instructors | `le/1.100/{id}/classlist/` returns every member with `RoleId` and `ClasslistRoleDisplayName` (`Instructor`, `Student`, `TA Full` seen), pronouns and when they were last online. The **`Email` field was empty for all 12**, so the Instructors widget **cannot offer an email address**. It can name the instructors and TAs, and send the person to Brightspace's own email tool in the web view. The app must keep only the instructors' and TAs' names, never the rest of the list (policy 4.3.1.17), and never their last-online times. |
+| Still no answer | The cross-course calendar call (400, tried before). The app loops over courses. |
+
+## Dal's Acceptable Use Policy (read 2026-12-10, version approved 2024-11-26)
+It says nothing about scripts, bots, scraping or third-party apps. Clauses the app should respect:
+- **4.3.1.3** use Dalhousie services only for Dalhousie business (a student's own coursework is that).
+- **4.3.1.6** never reveal your password or let others use your account. The app keeps everything on the owner's phone, and each friend signs in as themself.
+- **4.3.1.10 and 4.3.1.15** no disruption or denial of service. Hence the low request rate and the queue.
+- **4.3.1.13** "circumventing user authentication or security". The keep-alive check (decision 0024) is the one thing a reader could call this, because it
+  stops the idle timeout. **Risk, not a ruling.** Plan: ask Dal IT, in writing, before the app is given to friends.
+- **4.3.1.17** do not pass on lists of members. The app never reads the class list, and the author names in discussions stay on the phone.

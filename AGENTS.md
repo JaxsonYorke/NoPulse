@@ -40,7 +40,7 @@ option.
 - TypeScript everywhere. Avoid `any`.
 
 ## Safety rules for Brightspace
-- Read-only requests only, unless the owner explicitly approves a specific write.
+- Read-only requests only, unless the owner explicitly approves a specific write. Decision 0030 allows four writes (mark discussion posts read, bookmark a topic, mark a topic complete, mark an announcement read), each tested on one item with the owner's yes first. Never submit work.
 - Keep request rates low. Cache results.
 - Never commit session cookies, tokens, passwords, or `.env` files. Never print them in logs or chat.
 - Each person uses the app only with their own Dal account, on their own phone. Nothing is sent to a server

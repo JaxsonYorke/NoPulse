@@ -1,0 +1,401 @@
+# Master plan: from today to a finished NoPulse
+
+Written 2026-12-10 after the owner asked for one plan that covers **every feature in the design viewer** (`docs/design/index.html`), with the
+decisions made and the unknowns tested first. It replaces `build-order.md` as the working plan (that file stays as a short summary). Plans change:
+when one does, change this file in the same commit.
+
+How it was made, in three passes (the log is at the end):
+1. **Pass 1:** every screen and component in the viewer, and every "Open questions" and "untested" line in its notes.
+2. **Pass 2:** that list checked against the roadmap, `brightspace-gaps.md`, `open-questions.md`, decisions 0001 to 0029 and the code as it stands.
+3. **Pass 3:** every screen name checked against this file, so nothing is left without a phase.
+
+Related: decisions `0030` (what was decided for this plan), `guides/brightspace-api-findings.md` ("Fourth round" has today's test results),
+`architecture/data-layer.md`, `architecture/database.md`.
+
+---
+
+## 1. Where we are
+
+| Done | Notes |
+|---|---|
+| Design viewer, 43 screens and components | Fake data only in `docs/design/`. |
+| Sign-in in a WebView, session check that works offline | Decisions 0003, 0010. Sign-out not built (needs the cookie library, already installed). |
+| Data layer (decision 0027) | `brightspaceGet`, 4 typed errors, queue, `api_cache`, dated migrations. |
+| Repository layer (decision 0028) | `courseRepository`, `userRepository`. Components grouped by kind. |
+| Real Courses screen | Current courses only. Code, title and term read from the name. Edit details (decision 0029) built. Pull to refresh, offline pill. |
+| Fake data screens | Today, Grades, Inbox, Notifications and most of Profile, each with a red banner. |
+
+Nothing else is real yet. Everything below is still to build.
+
+---
+
+## 2. Decisions (all of them, one place)
+
+Settled earlier: see `decisions/0001` to `0029`. Settled while planning: `decisions/0030`. The ones that shape the plan:
+
+| Topic | Decision |
+|---|---|
+| Platform | Android first, iOS stays buildable (0009). Expo modules and dev builds, no Expo Router. React Navigation 7. |
+| Data | No server. Everything on the phone. TanStack Query, Zod, plain `expo-sqlite`, JSON cache table (0027). |
+| Reads | `brightspaceGet` is the one door. Low request rate. Cached. |
+| Writes | Read-only, **except four, one at a time and tested first**: mark discussion posts read, bookmark a topic, mark a topic complete, mark an announcement read (the announcement one turned out to have no API, so it is phone-only). Never submit work. |
+| Folders | `repository/`, dated migrations, components by kind (0028). |
+| Tooling | Prettier and ESLint (0030). |
+| Releases | GitHub Actions on a tag, signing key in a protected GitHub secret, GitHub-release update check in the app (0030, 0026). |
+| Backup | A file saved through the share sheet (works with OneDrive). Automatic OneDrive sync later, only after a consent test. No Google (0030). |
+| Today | Opens on the list. |
+| Courses | One Work tab. Same page layout for every course. Past courses are read-only entries (they cannot be opened, see section 4). |
+| Files | PDFs, images, video and text open inside the app. Office files open in another app. Page topics open in a WebView with the session. |
+| Censor mode | Remembered. Covers every place a grade appears. A grade never appears in a notification. |
+| Identity | App name NoPulse, id `com.jaxsonyorke.nopulse`. Final. |
+| Edit details | The owner can type over a course's nickname, title, code, term and past status (0029). |
+
+### Defaults I chose for the small questions
+These were "Open questions" in the design notes. They are not important enough to stop for. Change any of them by saying so, and the plan
+and the design change in the same commit.
+
+| Screen | Question | Default |
+|---|---|---|
+| Courses | Layout choice also in Appearance? | No. It stays in the ⋯ menu. |
+| Notifications | Grade-opening animation | A short fade, off with "reduce motion". |
+| Today | Timeline or calendar first | List first (decided). |
+| Grades | Censor remembered, and in notifications | Yes (decided). |
+| Inbox | Name: Inbox or News | Inbox. |
+| Course page | Layout per course | Same for all (decided). |
+| Course content | How long is "the same visit" for read marks | Until the app is closed. |
+| Course files | Variant A or B | A. |
+| News tab | Share one component with Inbox | Yes, with phone-only read marks shared. |
+| Course grades | Variant A or B | A. |
+| Reminders | Repeat weekly | No in version 1. |
+| Downloads | First-run flow | One question on the first download, plus a step in onboarding. |
+| Feedback mode | Pick a whole screen too | Yes, the outline picks a whole screen as well as a row. |
+| Work tab | One, two or none | One (decided). |
+| Discussions | "Required to post" on Today | Yes, as a due item when the topic has a `DueDate`. |
+| Assignment | Feedback and Censor mode | Yes, hidden until tapped. |
+| Quiz | Offer a reminder when a quiz is about to open | Yes, one tap. |
+| Discussion topic | Reading marks posts read in Brightspace | Yes, once the write is tested and approved (section 5). Until then, phone-only. |
+| Announcement | Links open where | In the phone's browser, except links into Brightspace, which open in the WebView. |
+| Onboarding | Variant | One variant for both first run and Profile. |
+| File viewer | Word, Excel, PowerPoint | Another app (decided). |
+| Topic viewer | Variant A or B | The WebView version for pages and anything with scripts. |
+| Your data | Google backup switch | Removed (decided). |
+| System notifications | Default grouping | By kind. |
+| Attendance | Web view or drawn | Web view. |
+| Class Progress | Show an overall number | Parts only, no overall number. |
+| Bookmarks | Write to Brightspace | Yes after the write test (section 5). |
+| Completion | Brightspace tick vs phone tick clear | Different icons, with the words "Brightspace" and "On this phone". |
+| Error screen | Keep a log | Yes, the last 20 errors, with no names, grades or course names, attached to feedback only if the person agrees. |
+| Update | GitHub Actions builds | Yes (decided). |
+| Search | Where | The magnifier in the top bar, as designed. |
+| GPA | Type in older terms by hand | Yes, and the app also saves a snapshot of each course's final standing while the course is open (past grades cannot be read later, see section 4). |
+| Widgets | Which first | "Due soon" list. |
+| Licenses | Direct or all | Direct dependencies, with a link to the full list. |
+| Privacy | Formal policy needed | A plain page now. A written note from Dal IT before friends install (section 7). |
+| Feedback | Email address | **Owner to choose** (the address will be public). Placeholder until then. |
+| Login | Welcome screen | Straight to the sign-in page. |
+| Appearance | One page or sub-pages | One page with grouped sections. |
+| Notification settings | Nine switches too many | Keep nine, in three groups. |
+
+---
+
+## 3. What was tested on 2026-12-10, and what it changed
+
+Full detail: `guides/brightspace-api-findings.md`, "Fourth round". Everything was read-only, about 60 requests, 700 ms apart, from the
+owner's signed-in Chrome. Only counts, field names and statuses were recorded.
+
+| # | Unknown | Answer | Effect on the plan |
+|---|---|---|---|
+| T1 | Student role wording | `Student` | The role filter in `courseRepository` is right. |
+| T2 | Past courses | 20 older offerings come back with `CanAccess` false and an end date. Their grades are **403**. | The Past tab needs the unfiltered call. **Past courses cannot be opened or read.** Past grades must be saved while open or typed in. |
+| T3 | Course code and term in names | 21 of 31 offerings fit the pattern. The rest are non-course offerings. Summer fits the "second year" rule. | The parser is right. Non-course offerings show with no code and no term. |
+| T4 | Time zone | `America/Halifax` from `organization/info`. | Convert UTC to Halifax for every date. |
+| T5 | Discussion calls | Topics 200. **Posts** (not threads) carry `IsRead`, `ThreadId`, `ParentPostId`, `Message`. Group restrictions 403. | Discussion screens are buildable. Unread counts come from `IsRead`. |
+| T6 | Quiz attempts | **403** for a student. | Quiz results come from the grade value. The attempts list in the design is cut down. The quiz list has a `Password` field: never read or store it. |
+| T7 | Announcement read state | **No field.** | Announcement "unread" is phone-only. Org-level news at the Organization unit works. |
+| T8 | Downloads | `GET` with the session works, with ranges (`206`). No filename header. | Resumable downloads, streamed video, name from the topic title. |
+| T9 | Page topics | Full HTML document with scripts. | WebView with the session. |
+| T10 | Completion and bookmarks reads | No read calls found. Only the `Bookmarked` flag and `CompletionType` in the table of contents. | Bookmarks and Completion tabs are built from `content/toc`. Writes are untested. |
+| T11 | Instructors | Classlist names instructors and TAs. **Email is empty.** | Instructors widget shows names and roles only. No email, no "copy address". Keep only instructors and TAs, never the rest. |
+| T12 | Banner image | `ImageUrl` loads with the session. | An optional course header image is possible later. |
+| T13 | Cross-course calendar | Still 400. | Loop over courses. |
+| T14 | Dal's Acceptable Use Policy | Silent on automated access. One clause (4.3.1.13) could be read against the keep-alive. | Ask Dal IT in writing before friends install (section 7). |
+
+---
+
+## 4. Design changes the tests and decisions force
+
+These are changes to `docs/design/index.html` and its notes. Each is made in the phase that builds the screen, so the design is never behind
+the code. The numbers are used in the phases below.
+
+| # | Change | Because |
+|---|---|---|
+| D1 | YourData and Onboarding: replace the Google Drive switch with "Save backup file" (share sheet, works with OneDrive) and "Restore from a file". | Decision 0030. |
+| D2 | CourseScreen: remove "Use for all my courses". One layout for every course. | Decision 0030. |
+| D3 | Instructors widget: remove "Email" and "Copy the address". Add "Open Brightspace email" (web view). Keep office hours. | T11. |
+| D4 | Past courses (Courses Past chip): rows are not openable. Tapping shows what the app saved (final standing if it was captured) and a note that Brightspace no longer lets the course be opened. | T2. |
+| D5 | GPA: "Past terms from Brightspace" becomes "Past terms the app saved, plus ones you type in". Add a "snapshot saved" state. | T2. |
+| D6 | QuizDetail: replace the attempts list with the score from the grade, plus the quiz's rules. | T6. |
+| D7 | Announcement "unread": say it is kept on this phone. No Brightspace tick. | T7. |
+| D8 | Discussion topic: reading a thread marks it read in Brightspace only after the write is approved. Show a small "marked read in Brightspace" state. | Decision 0030. |
+| D9 | Completion and Bookmarks tabs: built from the table of contents. Two icons for Brightspace's tick and the phone's tick. | T10. |
+| D10 | CourseContent and Topic viewer: html and scripted topics open in the WebView variant. | T9. |
+| D11 | CoursesScreen: non-course offerings show without a code or term. Hide stays the way to remove them. | T3. |
+| D12 | Add a "Dal news" card source note: organization news. | T7. |
+
+---
+
+## 5. The unknowns still to test, and how
+
+These need the phone, a library, or a yes from the owner for one item. Each has a place in a phase. Nothing here is guessed.
+
+| # | Unknown | How | When | Needs |
+|---|---|---|---|---|
+| U1 | How long a Dal session lasts idle, how long in total, and when MFA returns | Decision 0024 test plan, run on the owner's phone. Record times only. | Phase 3 | background task library, throwaway |
+| U2 | Does a 15 minute "who am I" keep the session alive | Same test, second run. | Phase 3 | same |
+| U3 | Does Android run a background check every 15 to 30 minutes in practice, with battery saver and overnight | Log real gaps over 3 days. | Phase 3 | same |
+| U4 | Does a foreground service (Live mode) work for this kind of app, and what does it cost in battery | Throwaway native test. | Phase 3, then only if U1 to U3 say it is needed | maybe a config plugin |
+| U5 | Notification permission on Android 13+, exact alarms for reminders, channels | Throwaway install, then the real thing. | Phase 6 | `expo-notifications` |
+| U6 | Does sign-out really sign out (clear the WebView session) | Build sign-out, test on the phone, sign in as a second account if available. | Phase 2 | cookie library (installed) |
+| U7 | Does the session survive closing the app and a phone restart | Device test, write the result into `guides/login-device-test.md`. | Phase 2 | none |
+| U8 | Is the grade weighting in Brightspace the same as the syllabus | Compare two courses by hand, owner and me. | Phase 7 | none |
+| U9 | Do the four writes work and what do they need (XSRF token, exact call) | One item at a time, each with the owner's yes. Read first, then one write, then confirm in the web page. | Phases 5 and 8 | none |
+| U10 | In-app PDF viewing: which library, how it handles a 100 page file | Throwaway install of two options, test on the phone. | Phase 8 | PDF viewer library |
+| U11 | Does an APK install and update flow work (permission "Install unknown apps", FileProvider) | Throwaway test with two APK versions. | Phase 10 | install helper |
+| U12 | Which widget library works with Expo 58 and the New Architecture | Throwaway test of `expo-widgets` and `react-native-android-widget`. | Phase 10 | widget library |
+| U13 | Does OneDrive sign-in work for a personal app in Dal's Microsoft tenant | Try a sign-in with Microsoft's consent page. If admin consent is needed, stop. | After Phase 9, optional | auth library |
+| U14 | How the app behaves with a 160 topic course and 11 courses (speed, memory) | Real data on the phone. | Phase 5 | none |
+| U15 | Will Dal IT accept the app, and the keep-alive in particular | The owner writes to Dal IT. | Before friends install | none |
+| U16 | Calendar sync to the phone's calendar: wanted at all? | Not designed. Decide after Today is built. | After Phase 4 | `expo-calendar` |
+
+The package choices (U5, U10 to U13) follow the rule in AGENTS.md: ask first, say what it does and the plain alternative, throwaway install,
+`npx expo-doctor`.
+
+Candidate packages, from today's search (all unproven on this project):
+- **Background checks:** `expo-background-task` (Android WorkManager, minimum interval 15 minutes, runs "sometime after", one worker for all tasks).
+- **Notifications:** `expo-notifications` (local scheduled notifications, channels, Android 13 permission).
+- **APK install:** `expo-intent-launcher` alone does not install an APK. A small helper such as `expo-apk-installer`, or a tiny native module with a FileProvider, is needed, plus the `REQUEST_INSTALL_PACKAGES` permission.
+- **Widgets:** Expo's `expo-widgets` (no native code, limited components) or `react-native-android-widget` (draws a picture of a React view, needs a config plugin).
+- **Network state:** `expo-network`.
+- **Files:** `expo-file-system`, `expo-sharing`, `expo-document-picker` (restore a backup).
+- **Fonts:** `expo-font` with an open font (Atkinson Hyperlegible).
+
+---
+
+## 6. The phases
+
+Each phase ends with something real on the owner's phone (decision 0027). In every phase: type-check, lint, run on the phone, update the docs, one
+commit per step (`guides/git-workflow.md`), remove the red FAKE DATA banner from any screen that goes real, and make every state in the viewer
+(loading, empty, error, signed out, offline).
+
+### Phase 1: Tooling and hygiene
+Small, done first so every later change is formatted the same way.
+- Add Prettier (single quotes, 120 wide, trailing commas) and ESLint with the Expo preset. Scripts `npm run format` and `npm run lint`. **Ask before installing** (the owner has approved both).
+- Format the whole repo once, in one commit that changes nothing else.
+- A `.github/workflows/check.yml` that runs type-check and lint on every pull request.
+- Unit tests for pure functions (`parseCourseName`, `applyCoursePrefs`, the request queue, the date helpers). **Ask before adding a test runner** (plain alternative: none).
+- Docs: `guides/code-conventions.md` gets the formatting rules.
+Done when: a pull request shows green checks.
+
+### Phase 2: Courses, complete
+Screens: **CoursesScreen**, **Course colour sheet**, **CourseDetailsSheet**, **ProfileScreen** (name and sign-out), **LoginScreen** (sign-out loop), **SessionCheckScreen**, **MainTopBar**.
+- **Past tab (D4, T2):** a second call without `canAccess` for the Past list. Past rows show the term and any saved final standing and are not openable.
+- Non-course offerings (D11, T3): shown with no code or term.
+- `course_prefs` grows the columns for colour (`hue`), `pinned`, `hidden`: Pin and Hide in the hold menu, the "Hidden" section, colours that survive closing the app. New dated migration.
+- Edit details on the Course page ⋯ menu (design done, decision 0029).
+- Sign-out (U6): clear the WebView session with the cookie library, clear `api_cache` and `meta`, keep the person's own data. Test the sign-out really signs out, and the second sign-in as another account if one is available.
+- Profile shows the real name, user name and initials (already) and the real Dal line. The rest stays hidden until built.
+- Session survives closing the app and a restart (U7). Write the result in `guides/login-device-test.md`.
+- Top bar: real unread count comes later (Phase 6). The bell shows no number until then.
+Data: `enrollments/myenrollments` (verified), `users/whoami` (verified), `organization/info` (verified, for the time zone).
+Tests: U6, U7. Fake data removed from: Courses, Profile (partly).
+Done when: pin, hide, colour and edited details all survive closing the app, past courses show, and sign-out works.
+
+### Phase 3: Session and background checks (spike)
+Screens: none visible except a small hidden "Session log" under About. This phase exists to answer U1 to U4 before notifications are built.
+- Throwaway install of `expo-background-task` (ask first). Register one task that asks "who am I" and appends the time and result to a small log table (`session_log`: time, result, gap since last).
+- Run the test plan in decision 0024 for several days, on the owner's phone, with and without the 15 minute keep-alive.
+- Record the numbers in `guides/session-lifetime.md` and update decisions 0023 and 0024 with what was found.
+- If the keep-alive or the check does not hold, change the notifications design (sign-in-needed alert, warn-before-it-ends) to match.
+- Live mode (U4): only built if the numbers show it is needed.
+Tests: U1 to U4. Done when: the notes say how long a session lasts and how reliable a check is.
+
+### Phase 4: Today
+Screens: **TodayScreen** (list, timeline, calendar), **CalendarScreen**, the **Reminders** entry points on Today, done ticks and notes (**RowSheet**).
+- Sources: dropbox folders (due dates, verified), quizzes (verified), per-course calendar events (verified), discussion topics with a `DueDate` (verified shape, topic list 200). Merge, remove duplicates, convert UTC to Halifax time (T4).
+- "Submitted" and its date from the submissions call (verified earlier).
+- Loop over the current courses, 2 at a time with the queue, caching each response. Pull to refresh.
+- Database: `settings`, `item_state` (done ticks, unread overrides, notes), `reminders` (created here, scheduled in Phase 6). New dated migrations.
+- Local reminders on Today and the Reminders screen are stored here. They ring in Phase 6.
+- Today opens on the list (decided). Timeline and calendar one tap away. The grouping, the overdue and "due soon" rules come from the design.
+- Decide after this phase whether calendar sync to the phone is wanted (U16).
+Tests: compare Today with Brightspace's own calendar for the same week, by hand. Done when: ticks survive closing the app and Today matches Brightspace.
+
+### Phase 5: The course page and its tabs
+Screens: **CourseScreen** (Overview and its widgets), **CourseContentScreen**, **CourseFilesScreen**, **CourseNewsScreen**, **CourseGradesScreen** (read only here, standing in Phase 7), **CourseWorkScreen**, **CourseDiscussionsScreen**, and the optional tabs **CourseAttendanceScreen**, **CourseProgressScreen**, **CourseBookmarksScreen**, **CourseCompletionScreen**.
+Also **InboxScreen** and the **From Dal** card, because the News tab and the Inbox share one component.
+- Overview widgets, built from the data of the other tabs. The Instructors widget uses the classlist, keeps only instructors and TAs (T11, D3).
+- Layout: one layout for every course, stored in `settings` (D2). Tabs rearrange, hide, add.
+- Content: `content/toc` (verified), with `Unread`, `Bookmarked`, `IsLocked`, dates. Locked and not-yet-open topics get the locked state. 160 topics must stay fast (U14): render modules lazily.
+- Files: derived from file topics. Download with the session and ranges, resumable (T8). Name from the topic title. Needs `expo-file-system`.
+- News: `news/` per course (verified), unread kept on the phone (D7). Org-level news for the From Dal card (T7).
+- Work: dropbox plus quizzes, with status and feedback badges.
+- Discussions: forums, topics, post counts, unread from `IsRead` (T5).
+- Attendance and Class Progress: a WebView (decided). Bookmarks and Completion: from the table of contents (D9, T10).
+- Header: term from the name, end date optional, banner image optional (T12).
+Writes (U9): bookmark a topic and mark a topic complete are tested here, one item each, with the owner's yes.
+Tests: U9 (two writes), U14. Fake data removed from: course pages, Inbox. Done when: a real course opens, tabs rearrange, and the Inbox lists real announcements.
+
+### Phase 6: Alerts, notifications and reminders
+Screens: **NotificationsScreen**, **NotificationSettingsScreen**, **SystemNotifications** (what Android shows), **RemindersScreen**, the top bar bell and unread count.
+- `seen_items` (what has already been shown) and a baseline check so a first run does not announce everything.
+- Install `expo-notifications` (ask first). Nine channels (decision 0023). Permission flow on Android 13+ (U5). Scheduled local notifications for due soon, quiz opens, reminders. Exact-alarm behaviour tested.
+- Background check using the result of Phase 3 for new grades, feedback and announcements. A grade never shows its value in a notification (decided).
+- Quiet hours, daily summary, grouping, the five an hour cap, per-course mute.
+- "Sign-in needed" notification, with the warn-before-it-ends alarm if Phase 3 found a session length.
+- A tap opens the exact page. Notifications clear when the thing is dealt with.
+Tests: U5, plus a real new announcement or due date gives one notification and no repeats. Done when: that test passes for a week.
+
+### Phase 7: Grades and GPA
+Screens: **GradesScreen**, **CourseGradesScreen** (standing, "what do I need"), **GpaScreen**, **GradeCourseCard**.
+- Grade values and weights (verified: weights are readable for courses with items). Comments (feedback) and release dates (verified).
+- Standing, projected, and "what do I need for a target". Weights typed by hand only where Brightspace gives none.
+- Check the maths against two syllabi by hand (U8) before trusting it.
+- GPA: current standings, **a snapshot saved while each course is open** (D5), past terms typed by hand, credit hours typed by hand (`course_prefs.credit_hours`). What-if for this term.
+- Censor mode, remembered, everywhere grades appear (decided).
+Tests: U8. Done when: standing matches a syllabus by hand for two courses.
+
+### Phase 8: Detail pages and viewers
+Screens: **AssignmentDetailScreen**, **QuizDetailScreen**, **DiscussionTopicScreen**, **AnnouncementScreen**, **FileViewerScreen**, **TopicViewerScreen**, **DownloadsScreen**.
+- Assignment: instructions, attachments, the student's own submission status and feedback (verified), rubric. Quiz: rules and the score from the grade (D6, T6).
+- Discussion topic: posts and replies (T5). Reading marks posts read in Brightspace only after the write is tested and approved (U9, D8).
+- Announcement: full text, links open in the phone's browser except Brightspace links (default).
+- File viewer: PDF, images, video and text inside the app, Office files hand off to another app (decided). Choose the PDF viewer by a throwaway test of two options (U10). Video uses the range support (T8).
+- Topic viewer: WebView for pages and scripts (D10, T9). Downloads screen: location, size, clear, the first-download question.
+Tests: U9 (read a post), U10. Done when: a real assignment, quiz, discussion, announcement and file all open and read.
+
+### Phase 9: Yours
+Screens: **AppearanceScreen**, **OnboardingScreen**, **YourDataScreen**, **SearchScreen**, **FeedbackScreen**, **FeedbackModeScreen**, **AboutScreen**, **PrivacyScreen**, **LicensesScreen**, **ErrorScreen**.
+- Appearance: theme, colours, text size, density, dates, motion, fonts (an open font file), row style. Stored in `settings`.
+- Onboarding: sign-in, downloads, notifications, backup. One variant.
+- Your data: **backup file through the share sheet and restore from a file** (D1), clean up, delete everything. Format versioned, with a check before restoring.
+- Search: courses, assignments, announcements, files, notes, from the local cache. Local only (decided: no Brightspace search).
+- Feedback: GitHub Issues form with the app and Android version (the owner picks the email address).
+- Error screen with the last 20 errors, copied to feedback only if the person agrees.
+- Privacy, Licenses (direct dependencies with a link to the full list), About with the version.
+- Optional: OneDrive sync after U13.
+Tests: backup, reinstall, restore works. Done when: that test passes.
+
+### Phase 10: Ship it
+Screens: **UpdateScreen**, **HomeScreenWidgets** (the real widgets), release process, accessibility pass.
+- Updates: check GitHub releases, show what changed, download the APK, install (U11). Skip this version. Needs the "Install unknown apps" permission, asked once.
+- Release pipeline: GitHub Actions on a tag builds the signed APK and publishes it (decision 0030). The signing key is a GitHub secret in a protected environment, tags are owner-only, the workflow never runs for forks, and the key is also backed up offline. Test with a throwaway tag.
+- Widgets (U12): "Due soon" list first, then others. Solid and transparent options, and the real Android add flow.
+- Accessibility and large-text pass on every screen (screen reader labels, contrast, touch targets). Reduce-motion respected.
+- Performance and battery review. A real release build tested in airplane mode (no Metro).
+- A written note from Dal IT (U15) and the privacy page updated.
+Done when: a friend installs the APK, signs in as themself, and later updates it from the app.
+
+---
+
+## 7. Things the owner needs to do or decide
+1. **Choose the feedback email address** (it will be public).
+2. **Write to Dal IT** (U15): ask whether a personal read-only app that uses the student's own session, including a periodic "who am I" check to keep the session alive, is acceptable. Do this before friends install. I can draft it.
+3. **Approve each package** when its phase starts (listed in section 5).
+4. **Say yes to each write test** (U9): one item, one call, with the call named first.
+5. **Compare two courses' grade weights with their syllabi** (U8).
+6. **Keep the phone for the session-lifetime test** (U1 to U3) for a few days, signed in and charging overnight at least once.
+7. Back up the signing key offline when it is created (Phase 10).
+
+---
+
+## 8. Risks
+
+| Risk | Why | What we do |
+|---|---|---|
+| Dal objects to automated access, or to the keep-alive | Policy 4.3.1.13 could be read that way. | U15. The keep-alive is a switch and can be removed. |
+| Android does not run background checks on time | Doze, battery saver, OEM limits (Samsung is strict). | Phase 3 measures it first. Notifications say they can be late. |
+| Session expires while idle and MFA is needed | Brightspace sends no warning. | Warn before it ends if the length is known, and the "sign-in needed" notification. |
+| Past terms cannot be read | Brightspace returns 403 for finished courses. | Snapshots while open, plus hand entry. Past tab is a list only. |
+| A write goes wrong on the real school record | Four writes allowed. | One item first, the owner's yes, confirm in the web page, and a "this is what will be sent" line. |
+| The Brightspace API changes | It is not ours. | Zod validation shows "format changed" instead of crashing, and the findings doc names the version used. |
+| Signing key leaks | Public repo. | GitHub secret in a protected environment, owner-only tags, offline backup. |
+| The scope is large | 43 screens and components. | Thin phases, each ending in something real. The order can change. |
+
+---
+
+## 9. Coverage: every screen and where it is built
+Pass 3 checks this list against the viewer. A name here appears in the phase named.
+
+| Screen or component | Phase |
+|---|---|
+| MainTopBar | 2 (bell count in 6) |
+| OfflineNotice | 1 (exists), used everywhere |
+| ProfileScreen | 2 |
+| NotificationSettingsScreen | 6 |
+| AppearanceScreen | 9 |
+| AboutScreen | 9 |
+| CoursesScreen | 2 |
+| NotificationsScreen | 6 |
+| TodayScreen | 4 |
+| CalendarScreen | 4 |
+| GradesScreen | 7 |
+| InboxScreen | 5 |
+| CourseScreen | 5 |
+| CourseContentScreen | 5 |
+| CourseFilesScreen | 5 |
+| CourseNewsScreen | 5 |
+| CourseGradesScreen | 5 (read) and 7 (standing) |
+| RemindersScreen | 6 (stored in 4) |
+| DownloadsScreen | 8 |
+| FeedbackModeScreen | 9 |
+| CourseWorkScreen | 5 |
+| CourseDiscussionsScreen | 5 |
+| AssignmentDetailScreen | 8 |
+| QuizDetailScreen | 8 |
+| DiscussionTopicScreen | 8 |
+| AnnouncementScreen | 8 |
+| OnboardingScreen | 9 |
+| FileViewerScreen | 8 |
+| TopicViewerScreen | 8 |
+| YourDataScreen | 9 |
+| SystemNotifications | 6 |
+| CourseAttendanceScreen | 5 |
+| CourseProgressScreen | 5 |
+| CourseBookmarksScreen | 5 |
+| CourseCompletionScreen | 5 |
+| ErrorScreen | 9 |
+| UpdateScreen | 10 |
+| SearchScreen | 9 |
+| GpaScreen | 7 |
+| HomeScreenWidgets | 10 |
+| LicensesScreen | 9 |
+| PrivacyScreen | 9 |
+| FeedbackScreen | 9 |
+| LoginScreen | 2 |
+| SessionCheckScreen | 2 |
+| Course colour sheet, Edit details | 2 |
+| Design system page (notifications, colours, rows) | used by 2 to 10 |
+
+Not designed, not planned: **calendar sync to the phone's own calendar** (roadmap phase 3, decided after Phase 4, U16), the **iCal feed** (off, left alone), **OCR of syllabi** (a later idea), and **institution surveys and Student Supports** (only the news is covered).
+
+---
+
+## 10. Pass log
+
+**Pass 1 (inventory).** Read the screen list and every notes block in the viewer. Found 43 screens and components, 45 "Open questions" and
+about 30 "untested" or "not yet" lines. All questions got a decision (section 2) or a test (section 5).
+
+**Pass 2 (cross-check).** Read the roadmap, `brightspace-gaps.md`, `open-questions.md`, `build-order.md`, decisions 0023 and 0024 and the code.
+Found and fixed:
+- The Past tab could not work with the current call (T2). Added to Phase 2, with D4 and D5.
+- The instructors widget promised email, which Brightspace does not give (T11). D3.
+- Announcements have no read state, so "mark announcements read" cannot be a write (T7). D7.
+- Quiz attempts cannot be listed (T6). D6.
+- The Google Drive backup contradicted the owner's Microsoft account (D1).
+- "Calendar sync" was in the roadmap but in no design. Listed as undecided (U16).
+- The roadmap's "Notifications" and "Phase 3 session test" had no home: Phases 3 and 6.
+- `open-questions.md` still listed answered items. Updated.
+- The AGENTS.md safety rule says "read-only unless approved". The four writes are approved by decision 0030. AGENTS.md is updated to point to it.
+
+**Pass 3 (coverage and gaps).** A script compared every screen name in the viewer with section 9, and every "untested" line with a test in
+section 5. All 43 names in the viewer are in section 9 (checked 2026-12-10, none missing), and every "untested" line has a test in section 5 or a result in section 3.

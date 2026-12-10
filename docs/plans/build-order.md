@@ -1,5 +1,7 @@
 # Build order
 
+**The working plan is now `master-plan.md` (every feature, phase by phase, with the tests). This file is the short summary and is kept for reference.**
+
 Thin slices: each ends with something real working on the owner's phone (decision 0027). Designs are in `docs/design/index.html`. Plans can
 change. After each slice: type-check, run on the phone, update the docs, one commit per step (`guides/git-workflow.md`).
 
