@@ -6,6 +6,7 @@ import CenteredMessage from '../components/layout/CenteredMessage';
 import { Chip, ChipBar } from '../components/ui/Chip';
 import CourseCard from '../components/rows/CourseCard';
 import CourseColourSheet from '../components/overlays/CourseColourSheet';
+import CourseDetailsSheet from '../components/overlays/CourseDetailsSheet';
 import CourseRow from '../components/rows/CourseRow';
 import GroupTitle from '../components/ui/GroupTitle';
 import IconButton from '../components/ui/IconButton';
@@ -25,7 +26,7 @@ type CourseSort = 'name' | 'due';
 export default function CoursesScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { status, minutesSinceUpdate, courses, refresh, isRefreshing } = useCoursesData();
+  const { status, minutesSinceUpdate, courses, originals, prefs, savePrefs, refresh, isRefreshing } = useCoursesData();
   const { getHue } = useCourseColours();
   const [showPast, setShowPast] = useState(false);
   // Cards or compact list is a setting in the ⋯ menu (decision 0013). It should be remembered on the phone later.
@@ -33,6 +34,7 @@ export default function CoursesScreen() {
   const [sort, setSort] = useState<CourseSort>('name');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [colourCourse, setColourCourse] = useState<CourseSummary | null>(null);
+  const [detailsCourse, setDetailsCourse] = useState<Course | null>(null);
 
   const currentCourses = courses.filter((course) => !course.isPast);
   const pastCourses = courses.filter((course) => course.isPast);
@@ -45,7 +47,8 @@ export default function CoursesScreen() {
 
   function renderCourse(course: Course) {
     const menuItems = [
-      { label: `Change colour of ${course.code}`, icon: 'courses' as const, onPress: () => setColourCourse(course) },
+      { label: 'Edit details', icon: 'settings' as const, onPress: () => setDetailsCourse(course) },
+      { label: `Change colour of ${course.code || course.name}`, icon: 'courses' as const, onPress: () => setColourCourse(course) },
       { label: 'Open course', icon: 'forward' as const, onPress: () => navigation.navigate('Course') },
     ];
     const common = {
@@ -112,6 +115,17 @@ export default function CoursesScreen() {
         ]}
       />
       <CourseColourSheet course={colourCourse} onClose={() => setColourCourse(null)} />
+      <CourseDetailsSheet
+        course={detailsCourse}
+        original={detailsCourse ? originals[detailsCourse.id] : undefined}
+        prefs={detailsCourse ? prefs[detailsCourse.id] : undefined}
+        onSave={(newPrefs) => detailsCourse && savePrefs(detailsCourse.id, newPrefs)}
+        onChangeColour={() => {
+          setColourCourse(detailsCourse);
+          setDetailsCourse(null);
+        }}
+        onClose={() => setDetailsCourse(null)}
+      />
     </ScreenContainer>
   );
 }

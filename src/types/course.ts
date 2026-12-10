@@ -10,6 +10,18 @@ export type CourseSummary = {
   hue: number;
 };
 
+// What the owner typed over Brightspace's wording (decision 0029). A field left out follows Brightspace.
+export type CoursePrefs = {
+  nickname?: string;
+  title?: string;
+  code?: string;
+  term?: string;
+  isPast?: boolean;
+};
+
+// What Brightspace's course name says, before the owner's changes. Shown in the edit sheet as the fallback.
+export type CourseDetails = { title: string; code: string; term: string; isPast: boolean };
+
 export type Course = CourseSummary & {
   term: string;
   isPinned: boolean;

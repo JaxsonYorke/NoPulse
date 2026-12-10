@@ -1,18 +1,35 @@
-import { useCourses } from './useCourses';
-import { Course } from '../types/course';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+
+import { applyCoursePrefs, getCoursePrefs, saveCoursePrefs } from '../repository/courseRepository';
+import { Course, CourseDetails, CoursePrefs } from '../types/course';
 import { ScreenStatus } from '../types/screenStatus';
+import { useCourses } from './useCourses';
 
 export type CoursesData = {
   status: ScreenStatus;
   minutesSinceUpdate: number;
   courses: Course[];
+  // What Brightspace's name says for each course id, before the owner's changes (shown in the edit sheet).
+  originals: Record<string, CourseDetails>;
+  // What the owner typed for each course id (decision 0029).
+  prefs: Record<string, CoursePrefs>;
+  savePrefs: (courseId: string, prefs: CoursePrefs) => Promise<void>;
   refresh: () => void;
   isRefreshing: boolean;
 };
 
-// REAL data (slice 1), through the course repository. This hook only turns the query state into the screen's status.
+const noPrefs: Record<string, CoursePrefs> = {};
+
+// REAL data (slice 1), through the course repository, with the owner's own wording laid over it.
+// This hook also turns the query state into the screen's status.
 export function useCoursesData(): CoursesData {
   const query = useCourses();
+  const queryClient = useQueryClient();
+  const prefsQuery = useQuery({ queryKey: ['coursePrefs'], queryFn: getCoursePrefs });
+  const prefs = prefsQuery.data ?? noPrefs;
+
+  const merged = useMemo(() => applyCoursePrefs(query.data?.data ?? [], prefs), [query.data, prefs]);
 
   let status: ScreenStatus = 'ready';
   if (query.isPending) {
@@ -26,7 +43,14 @@ export function useCoursesData(): CoursesData {
   return {
     status,
     minutesSinceUpdate: query.data ? Math.max(0, Math.round((Date.now() - query.data.fetchedAt) / 60000)) : 0,
-    courses: query.data?.data ?? [],
+    courses: merged.courses,
+    originals: merged.originals,
+    prefs,
+    // Only the saved prefs are read again, so an edit shows at once without asking Brightspace.
+    savePrefs: async (courseId, newPrefs) => {
+      await saveCoursePrefs(courseId, newPrefs);
+      await queryClient.invalidateQueries({ queryKey: ['coursePrefs'] });
+    },
     refresh: () => {
       query.refetch();
     },

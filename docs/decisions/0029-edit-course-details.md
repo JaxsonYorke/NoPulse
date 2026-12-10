@@ -1,6 +1,6 @@
 # 0029: Edit a course's details by hand
 
-Date: 2026-12-09. Status: accepted as a design (the owner asked for it). Built in a later slice.
+Date: 2026-12-09. Status: accepted. Built on Courses (hold menu → Edit details). Pin, Hide and the Course page entry are not built yet.
 
 ## Decision
 - Holding a course (Courses) opens the hold menu: **Pin**, **Hide**, **Edit details**, **Change colour**, **Open course**. Pin and Hide live

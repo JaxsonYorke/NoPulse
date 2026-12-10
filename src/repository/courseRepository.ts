@@ -1,9 +1,10 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { learningPlatformApiVersion } from "../api/brightspaceConfig";
-import { Cached, cachedGet } from "../api/cachedGet";
-import { Course } from "../types/course";
-import { parseCourseName } from "../utils/parseCourseName";
+import { learningPlatformApiVersion } from '../api/brightspaceConfig';
+import { Cached, cachedGet } from '../api/cachedGet';
+import { readAllCoursePrefs, writeCoursePrefs } from '../db/coursePrefs';
+import { Course, CourseDetails, CoursePrefs } from '../types/course';
+import { parseCourseName } from '../utils/parseCourseName';
 
 // Only the fields the app uses. Zod drops everything else the server sends.
 const enrollmentsSchema = z.object({
@@ -34,11 +35,10 @@ export async function getCourses(): Promise<Cached<Course[]>> {
 
   const courses: Course[] = result.data.Items.filter(
     (item) =>
-      item.OrgUnit.Type.Code === "Course Offering" &&
+      item.OrgUnit.Type.Code === 'Course Offering' &&
       item.Access.IsActive &&
       item.Access.CanAccess &&
-      (item.Access.ClasslistRoleName == null ||
-        item.Access.ClasslistRoleName.toLowerCase() === "student"),
+      (item.Access.ClasslistRoleName == null || item.Access.ClasslistRoleName.toLowerCase() === 'student'),
   ).map((item) => {
     // Brightspace's own Code field is a registration number, so the code, title and term come from the name instead.
     // A name that does not follow Dal's pattern is shown as it is, with no code and no term.
@@ -46,17 +46,52 @@ export async function getCourses(): Promise<Cached<Course[]>> {
     return {
       id: String(item.OrgUnit.Id),
       name: parsed ? parsed.title : item.OrgUnit.Name,
-      prefix: parsed ? parsed.prefix : "",
-      code: parsed ? parsed.code : "",
+      prefix: parsed ? parsed.prefix : '',
+      code: parsed ? parsed.code : '',
       hue: (item.OrgUnit.Id * 47) % 360,
-      term: parsed ? parsed.term : "",
+      term: parsed ? parsed.term : '',
       isPinned: false,
       dueCount: 0,
       unreadCount: 0,
-      nextDue: "",
+      nextDue: '',
       isPast: false,
     };
   });
 
   return { ...result, data: courses };
+}
+
+export function getCoursePrefs(): Promise<Record<string, CoursePrefs>> {
+  return readAllCoursePrefs();
+}
+
+// Pass an empty object to go back to what Brightspace says.
+export function saveCoursePrefs(courseId: string, prefs: CoursePrefs): Promise<void> {
+  return writeCoursePrefs(courseId, prefs);
+}
+
+// Puts the owner's own wording over Brightspace's (decision 0029). `originals` keeps Brightspace's version for the edit sheet.
+export function applyCoursePrefs(
+  courses: Course[],
+  prefsByCourse: Record<string, CoursePrefs>,
+): { courses: Course[]; originals: Record<string, CourseDetails> } {
+  const originals: Record<string, CourseDetails> = {};
+  const merged = courses.map((course) => {
+    originals[course.id] = { title: course.name, code: course.code, term: course.term, isPast: course.isPast };
+    const prefs = prefsByCourse[course.id];
+    if (!prefs) {
+      return course;
+    }
+    const code = prefs.code ?? course.code;
+    return {
+      ...course,
+      name: prefs.nickname ?? prefs.title ?? course.name,
+      code,
+      // The letters are the first word of the code, for example CSCI in "CSCI 1110".
+      prefix: prefs.code ? code.split(' ')[0] : course.prefix,
+      term: prefs.term ?? course.term,
+      isPast: prefs.isPast ?? course.isPast,
+    };
+  });
+  return { courses: merged, originals };
 }

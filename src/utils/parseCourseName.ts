@@ -26,26 +26,24 @@ export function parseCourseName(name: string): ParsedCourseName | null {
   const [codeText, prefix, number] = codeMatch;
 
   const termMatch = termPattern.exec(name);
-  const term = termMatch
-    ? `${termMatch[3]} ${termMatch[3] === "Fall" ? termMatch[1] : termMatch[2]}`
-    : "";
+  const term = termMatch ? `${termMatch[3]} ${termMatch[3] === 'Fall' ? termMatch[1] : termMatch[2]}` : '';
 
   // Take the pieces out of the name, then tidy the dashes and spaces left behind.
-  let title = name.replace(codeText, " ").replace(sectionPattern, " ");
+  let title = name.replace(codeText, ' ').replace(sectionPattern, ' ');
   if (termMatch) {
-    title = title.replace(termMatch[0], " ");
+    title = title.replace(termMatch[0], ' ');
   }
   title = title
-    .replace(/\s+/g, " ")
-    .replace(/(^|\s)-(\s|$)/g, " ")
-    .replace(/^[\s\-–:]+|[\s\-–:]+$/g, "")
-    .replace(/\s+-\s+-\s+/g, " - ")
+    .replace(/\s+/g, ' ')
+    .replace(/(^|\s)-(\s|$)/g, ' ')
+    .replace(/^[\s\-–:]+|[\s\-–:]+$/g, '')
+    .replace(/\s+-\s+-\s+/g, ' - ')
     .trim();
 
   return {
     prefix,
     code: `${prefix} ${number}`,
-    title: title === "" ? name.trim() : title,
+    title: title === '' ? name.trim() : title,
     term,
   };
 }

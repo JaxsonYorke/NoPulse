@@ -14,6 +14,7 @@ package, rebuild once, because the database is native code.
 | 2 | Pull down on Courses | A spinner, then the same list. |
 | 3 | Turn on airplane mode, close the app completely, open it again | The app opens (no "could not reach Brightspace" page) and Courses still shows. The existing "Offline" pill shows under the top bar, with how long ago the data was saved. |
 | 4 | Turn airplane mode off and tap Retry on the pill | The pill goes away. |
+| 5 | Hold a course, tap Edit details, type a nickname and a code, tap Save | The card shows the nickname and the code. Close and reopen the app: it is still there. Reopen the sheet and tap "Use Brightspace's": it goes back. **Close the app completely first, so the new database table is created.** |
 | 6 | Airplane mode on, **fresh install** (no saved data) | The old "Could not reach Brightspace" page, with Try again. That is expected: there is nothing saved to show. |
 
 Please write down, without names: how many courses showed, whether any course was missing or extra, and what the **Code** line looks
