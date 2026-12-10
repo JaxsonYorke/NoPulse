@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import Icon, { IconName } from '../components/Icon';
+import Icon, { IconName } from '../components/ui/Icon';
 import CoursesScreen from '../screens/CoursesScreen';
 import GradesScreen from '../screens/GradesScreen';
 import InboxScreen from '../screens/InboxScreen';

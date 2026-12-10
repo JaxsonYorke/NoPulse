@@ -1,10 +1,35 @@
+import { useCourses } from './useCourses';
 import { Course } from '../types/course';
 import { ScreenStatus } from '../types/screenStatus';
-import { fakeMinutesSinceUpdate, fakeStatus, getFakeCourses } from '../utils/fakeData';
 
-export type CoursesData = { status: ScreenStatus; minutesSinceUpdate: number; courses: Course[] };
+export type CoursesData = {
+  status: ScreenStatus;
+  minutesSinceUpdate: number;
+  courses: Course[];
+  refresh: () => void;
+  isRefreshing: boolean;
+};
 
-// Fake for now. Current and past courses are in one list, told apart by isPast.
+// REAL data (slice 1), through the course repository. This hook only turns the query state into the screen's status.
 export function useCoursesData(): CoursesData {
-  return { status: fakeStatus, minutesSinceUpdate: fakeMinutesSinceUpdate, courses: getFakeCourses() };
+  const query = useCourses();
+
+  let status: ScreenStatus = 'ready';
+  if (query.isPending) {
+    status = 'loading';
+  } else if (query.data === undefined) {
+    status = 'error';
+  } else if (query.data.fromCache) {
+    status = 'offline';
+  }
+
+  return {
+    status,
+    minutesSinceUpdate: query.data ? Math.max(0, Math.round((Date.now() - query.data.fetchedAt) / 60000)) : 0,
+    courses: query.data?.data ?? [],
+    refresh: () => {
+      query.refetch();
+    },
+    isRefreshing: query.isRefetching,
+  };
 }

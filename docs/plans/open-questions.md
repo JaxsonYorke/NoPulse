@@ -3,8 +3,8 @@
 Questions to settle with the owner before or during building.
 
 ## Code organization
-- Exact folder names inside `src/`. The scaffold uses the proposed ones; still to be confirmed.
-- Where do screen-specific small components live, in `components/` or beside the screen?
+- Folder names inside `src/`: settled in decision 0028 (repository, dated migrations, components by kind).
+- Settled in 0028: every component lives in `components/<kind>/`, none beside a screen.
 - Navigation typing: the scaffold puts it in `src/navigation/Navigation.tsx`. Confirm or move.
 
 ## Style and tooling
@@ -19,7 +19,7 @@ Questions to settle with the owner before or during building.
 - How the app is run during development: emulator or the owner's phone
 
 ## Stack
-- Drizzle or plain `expo-sqlite`. Decided when Phase 3 starts, see decision 0006.
+- Settled on 2026-12-09: plain `expo-sqlite`, no Drizzle (decision 0027).
 
 ## Technical unknowns
 Answered on 2026-11-30 in `guides/brightspace-api-findings.md`: which endpoints Dal allows, and that a

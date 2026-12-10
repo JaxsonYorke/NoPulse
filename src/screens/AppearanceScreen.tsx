@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
-import GroupTitle from '../components/GroupTitle';
-import ScreenContainer from '../components/ScreenContainer';
-import SettingsRow from '../components/SettingsRow';
-import TopBar from '../components/TopBar';
+import GroupTitle from '../components/ui/GroupTitle';
+import ScreenContainer from '../components/layout/ScreenContainer';
+import SettingsRow from '../components/rows/SettingsRow';
+import TopBar from '../components/layout/TopBar';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';
 

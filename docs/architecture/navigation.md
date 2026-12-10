@@ -31,6 +31,8 @@ flowchart LR
   design's light and dark colours to the navigator.
 - Screens currently show fake data from `src/utils/fakeData.ts` through one hook per screen (`useTodayData` and so
   on in `src/hooks/`). Replace the hook, then delete the matching fake function.
+  Every screen that still reads fake data shows a red `FakeDataBanner` under its top bar. Remove the banner when its hook goes real.
+  Courses is real since slice 1 (`useCoursesData`).
 
 - The course pages live in a sub-folder, `src/screens/course/` (the viewer mirrors it as `screens/course/`): `CourseScreen` is the course home
   and its tabs open `CourseContentScreen`, `CourseWorkScreen`, `CourseDiscussionsScreen`, `CourseFilesScreen`, `CourseNewsScreen` and

@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import BottomSheet from '../components/BottomSheet';
-import CenteredMessage from '../components/CenteredMessage';
-import { Chip, ChipBar } from '../components/Chip';
-import GradeCourseCard from '../components/GradeCourseCard';
-import IconButton from '../components/IconButton';
-import PopupMenu from '../components/Menu';
-import OfflineNotice from '../components/OfflineNotice';
-import PrimaryButton from '../components/PrimaryButton';
-import ScreenContainer from '../components/ScreenContainer';
-import { GradeCourseSkeleton } from '../components/Skeletons';
-import TextButton from '../components/TextButton';
-import TopBar from '../components/TopBar';
+import BottomSheet from '../components/overlays/BottomSheet';
+import CenteredMessage from '../components/layout/CenteredMessage';
+import { Chip, ChipBar } from '../components/ui/Chip';
+import GradeCourseCard from '../components/rows/GradeCourseCard';
+import IconButton from '../components/ui/IconButton';
+import PopupMenu from '../components/overlays/Menu';
+import OfflineNotice from '../components/layout/OfflineNotice';
+import PrimaryButton from '../components/ui/PrimaryButton';
+import ScreenContainer from '../components/layout/ScreenContainer';
+import { GradeCourseSkeleton } from '../components/ui/Skeletons';
+import TextButton from '../components/ui/TextButton';
+import TopBar from '../components/layout/TopBar';
+import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useGradesData } from '../hooks/useGradesData';
 import { useTheme } from '../hooks/useTheme';
@@ -98,6 +99,7 @@ export default function GradesScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Grades" />
+      <FakeDataBanner what="THESE GRADES" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
       <ChipBar trailing={<IconButton label="Options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />

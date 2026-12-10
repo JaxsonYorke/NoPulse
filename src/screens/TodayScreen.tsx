@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import CalendarView from '../components/CalendarView';
-import CenteredMessage from '../components/CenteredMessage';
-import { Chip, ChipBar } from '../components/Chip';
-import CourseColourSheet from '../components/CourseColourSheet';
-import DueItemRow from '../components/DueItemRow';
-import GroupTitle from '../components/GroupTitle';
-import OfflineNotice from '../components/OfflineNotice';
-import RowSheet from '../components/RowSheet';
-import ScreenContainer from '../components/ScreenContainer';
-import SegmentedControl from '../components/SegmentedControl';
-import { SkeletonGroupTitle, TodayRowSkeleton } from '../components/Skeletons';
-import TimelineView from '../components/TimelineView';
-import TopBar from '../components/TopBar';
+import CalendarView from '../components/views/CalendarView';
+import CenteredMessage from '../components/layout/CenteredMessage';
+import { Chip, ChipBar } from '../components/ui/Chip';
+import CourseColourSheet from '../components/overlays/CourseColourSheet';
+import DueItemRow from '../components/rows/DueItemRow';
+import GroupTitle from '../components/ui/GroupTitle';
+import OfflineNotice from '../components/layout/OfflineNotice';
+import RowSheet from '../components/overlays/RowSheet';
+import ScreenContainer from '../components/layout/ScreenContainer';
+import SegmentedControl from '../components/ui/SegmentedControl';
+import { SkeletonGroupTitle, TodayRowSkeleton } from '../components/ui/Skeletons';
+import TimelineView from '../components/views/TimelineView';
+import TopBar from '../components/layout/TopBar';
+import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useRowNotes } from '../hooks/useRowNotes';
 import { useTheme } from '../hooks/useTheme';
@@ -161,6 +162,7 @@ export default function TodayScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Today" />
+      <FakeDataBanner what="THE TASK LIST" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
       <View style={[styles.dateLine, { backgroundColor: colors.surface }]}>
         <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatLongDate(today)}</Text>
