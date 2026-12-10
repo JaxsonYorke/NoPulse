@@ -11,7 +11,7 @@ Questions to settle with the owner before or during building.
 - Formatting and linting: Prettier and ESLint, settled in decision 0030 (added in master plan phase 1).
 - TypeScript strictness: `strict` is on since the scaffold (decision 0008). Settled unless it gets in the way.
 - Whether to add file header comments (comment style itself is settled: why, not what, one or two sentences)
-- Tests: any, and where would they live?
+- Tests: Jest with `jest-expo`, beside the code as `*.test.ts` (master plan phase 1).
 
 ## Project habits
 - Final repo name

@@ -1,0 +1,43 @@
+import { Course } from '../types/course';
+import { applyCoursePrefs } from './courseRepository';
+
+// The repository imports the database and the network layer, which need a phone. These tests only use the merge.
+jest.mock('../db/coursePrefs', () => ({ readAllCoursePrefs: jest.fn(), writeCoursePrefs: jest.fn() }));
+jest.mock('../api/cachedGet', () => ({ cachedGet: jest.fn() }));
+
+const course: Course = {
+  id: '1',
+  name: 'Intro to Computer Science',
+  prefix: 'CSCI',
+  code: 'CSCI 1110',
+  hue: 10,
+  term: 'Fall 2024',
+  isPinned: false,
+  dueCount: 0,
+  unreadCount: 0,
+  nextDue: '',
+  isPast: false,
+};
+
+describe('applyCoursePrefs', () => {
+  it('leaves a course alone when nothing was typed', () => {
+    const { courses, originals } = applyCoursePrefs([course], {});
+    expect(courses[0]).toBe(course);
+    expect(originals['1']).toEqual({ title: course.name, code: course.code, term: course.term, isPast: false });
+  });
+
+  it('puts a nickname over the title and a typed code over the code', () => {
+    const { courses } = applyCoursePrefs([course], { '1': { nickname: 'Intro CS', code: 'COMP 1000' } });
+    expect(courses[0]).toMatchObject({ name: 'Intro CS', code: 'COMP 1000', prefix: 'COMP', term: 'Fall 2024' });
+  });
+
+  it('uses the typed title when there is no nickname, and the typed term and past status', () => {
+    const { courses } = applyCoursePrefs([course], { '1': { title: 'Computing', term: 'Winter 2027', isPast: true } });
+    expect(courses[0]).toMatchObject({ name: 'Computing', term: 'Winter 2027', isPast: true });
+  });
+
+  it('keeps what Brightspace said as the original', () => {
+    const { originals } = applyCoursePrefs([course], { '1': { nickname: 'X' } });
+    expect(originals['1'].title).toBe('Intro to Computer Science');
+  });
+});
