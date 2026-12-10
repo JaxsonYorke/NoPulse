@@ -1,0 +1,8 @@
+# Native projects, build output and the hand-written design viewer (one big file with its own layout).
+android/
+ios/
+node_modules/
+.expo/
+dist/
+package-lock.json
+docs/design/index.html
