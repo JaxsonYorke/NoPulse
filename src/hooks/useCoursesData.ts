@@ -5,6 +5,7 @@ import { applyCoursePrefs, getCoursePrefs, saveCoursePrefs } from '../repository
 import { Course, CourseDetails, CoursePrefs } from '../types/course';
 import { ScreenStatus } from '../types/screenStatus';
 import { useCourses } from './useCourses';
+import { useMinutesSince } from './useMinutesSince';
 
 export type CoursesData = {
   status: ScreenStatus;
@@ -28,6 +29,7 @@ export function useCoursesData(): CoursesData {
   const queryClient = useQueryClient();
   const prefsQuery = useQuery({ queryKey: ['coursePrefs'], queryFn: getCoursePrefs });
   const prefs = prefsQuery.data ?? noPrefs;
+  const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
 
   const merged = useMemo(() => applyCoursePrefs(query.data?.data ?? [], prefs), [query.data, prefs]);
 
@@ -42,7 +44,7 @@ export function useCoursesData(): CoursesData {
 
   return {
     status,
-    minutesSinceUpdate: query.data ? Math.max(0, Math.round((Date.now() - query.data.fetchedAt) / 60000)) : 0,
+    minutesSinceUpdate,
     courses: merged.courses,
     originals: merged.originals,
     prefs,

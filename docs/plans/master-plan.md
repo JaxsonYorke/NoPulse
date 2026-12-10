@@ -188,6 +188,7 @@ commit per step (`guides/git-workflow.md`), remove the red FAKE DATA banner from
 (loading, empty, error, signed out, offline).
 
 ### Phase 1: Tooling and hygiene
+**Status 2026-12-10: done except the test runner (waiting for the owner's answer).** Prettier, ESLint, the format commit, the lint fixes and the check workflow are in.
 Small, done first so every later change is formatted the same way.
 - Add Prettier (single quotes, 120 wide, trailing commas) and ESLint with the Expo preset. Scripts `npm run format` and `npm run lint`. **Ask before installing** (the owner has approved both).
 - Format the whole repo once, in one commit that changes nothing else.

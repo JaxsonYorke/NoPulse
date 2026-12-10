@@ -107,7 +107,7 @@ export default function GradesScreen() {
         {status === 'ready' || status === 'offline' ? (
           <Text style={[styles.note, { color: colors.muted }]}>
             Standing uses the weights from Brightspace, plus any you entered. Where a weight is missing it is a plain
-            average, marked "estimate". Final grades from Brightspace appear once released.
+            average, marked &quot;estimate&quot;. Final grades from Brightspace appear once released.
           </Text>
         ) : null}
       </>

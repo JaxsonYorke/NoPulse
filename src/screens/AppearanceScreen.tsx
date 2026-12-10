@@ -34,7 +34,7 @@ export default function AppearanceScreen() {
           />
         ))}
         <Text style={[styles.note, { color: colors.muted }]}>
-          Text size follows the font size you set in your phone's settings.
+          Text size follows the font size you set in your phone&apos;s settings.
         </Text>
       </ScrollView>
     </ScreenContainer>
