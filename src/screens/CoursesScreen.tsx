@@ -9,6 +9,7 @@ import CourseColourSheet from '../components/overlays/CourseColourSheet';
 import CourseDetailsSheet from '../components/overlays/CourseDetailsSheet';
 import CourseRow from '../components/rows/CourseRow';
 import GroupTitle from '../components/ui/GroupTitle';
+import HiddenCoursesSection from '../components/rows/HiddenCoursesSection';
 import IconButton from '../components/ui/IconButton';
 import PopupMenu from '../components/overlays/Menu';
 import OfflineNotice from '../components/layout/OfflineNotice';
@@ -26,7 +27,8 @@ type CourseSort = 'name' | 'due';
 export default function CoursesScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { status, minutesSinceUpdate, courses, originals, prefs, savePrefs, refresh, isRefreshing } = useCoursesData();
+  const { status, minutesSinceUpdate, courses, originals, prefs, saveDetails, changePrefs, refresh, isRefreshing } =
+    useCoursesData();
   const { getHue } = useCourseColours();
   const [showPast, setShowPast] = useState(false);
   // Cards or compact list is a setting in the ⋯ menu (decision 0013). It should be remembered on the phone later.
@@ -35,9 +37,13 @@ export default function CoursesScreen() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [colourCourse, setColourCourse] = useState<CourseSummary | null>(null);
   const [detailsCourse, setDetailsCourse] = useState<Course | null>(null);
+  const [showHidden, setShowHidden] = useState(false);
 
-  const currentCourses = courses.filter((course) => !course.isPast);
-  const pastCourses = courses.filter((course) => course.isPast);
+  // Hidden courses leave the lists and fold into a Hidden section at the bottom (design: CoursesScreen).
+  const hiddenCourses = courses.filter((course) => course.isHidden);
+  const visibleCourses = courses.filter((course) => !course.isHidden);
+  const currentCourses = visibleCourses.filter((course) => !course.isPast);
+  const pastCourses = visibleCourses.filter((course) => course.isPast);
   const shownCourses = (showPast ? pastCourses : currentCourses).slice();
   if (sort === 'due') {
     shownCourses.sort((a, b) => (b.dueCount ? 1 : 0) - (a.dueCount ? 1 : 0));
@@ -47,6 +53,12 @@ export default function CoursesScreen() {
 
   function renderCourse(course: Course) {
     const menuItems = [
+      {
+        label: course.isPinned ? 'Unpin' : 'Pin to the top',
+        icon: 'pin' as const,
+        onPress: () => changePrefs(course.id, { isPinned: course.isPinned ? undefined : true }),
+      },
+      { label: 'Hide', icon: 'close' as const, onPress: () => changePrefs(course.id, { isHidden: true }) },
       { label: 'Edit details', icon: 'settings' as const, onPress: () => setDetailsCourse(course) },
       {
         label: `Change colour of ${course.code || course.name}`,
@@ -123,6 +135,15 @@ export default function CoursesScreen() {
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
       >
         {renderContent()}
+        {status === 'loading' || status === 'error' ? null : (
+          <HiddenCoursesSection
+            courses={hiddenCourses}
+            hueFor={getHue}
+            isOpen={showHidden}
+            onToggle={() => setShowHidden(!showHidden)}
+            onUnhide={(course) => changePrefs(course.id, { isHidden: undefined })}
+          />
+        )}
       </ScrollView>
       <PopupMenu
         low
@@ -140,7 +161,7 @@ export default function CoursesScreen() {
         course={detailsCourse}
         original={detailsCourse ? originals[detailsCourse.id] : undefined}
         prefs={detailsCourse ? prefs[detailsCourse.id] : undefined}
-        onSave={(newPrefs) => detailsCourse && savePrefs(detailsCourse.id, newPrefs)}
+        onSave={(newPrefs) => detailsCourse && saveDetails(detailsCourse.id, newPrefs)}
         onChangeColour={() => {
           setColourCourse(detailsCourse);
           setDetailsCourse(null);

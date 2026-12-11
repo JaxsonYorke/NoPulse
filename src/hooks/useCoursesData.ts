@@ -15,7 +15,10 @@ export type CoursesData = {
   originals: Record<string, CourseDetails>;
   // What the owner typed for each course id (decision 0029).
   prefs: Record<string, CoursePrefs>;
-  savePrefs: (courseId: string, prefs: CoursePrefs) => Promise<void>;
+  // Replaces the typed details (Edit details). The colour, pin and hide choices are kept.
+  saveDetails: (courseId: string, details: CoursePrefs) => Promise<void>;
+  // Changes only the fields given (pin, hide). A field set to undefined goes back to not chosen.
+  changePrefs: (courseId: string, change: CoursePrefs) => Promise<void>;
   refresh: () => void;
   isRefreshing: boolean;
 };
@@ -49,8 +52,13 @@ export function useCoursesData(): CoursesData {
     originals: merged.originals,
     prefs,
     // Only the saved prefs are read again, so an edit shows at once without asking Brightspace.
-    savePrefs: async (courseId, newPrefs) => {
-      await saveCoursePrefs(courseId, newPrefs);
+    saveDetails: async (courseId, details) => {
+      const { hue, isPinned, isHidden } = prefs[courseId] ?? {};
+      await saveCoursePrefs(courseId, { ...details, hue, isPinned, isHidden });
+      await queryClient.invalidateQueries({ queryKey: ['coursePrefs'] });
+    },
+    changePrefs: async (courseId, change) => {
+      await saveCoursePrefs(courseId, { ...prefs[courseId], ...change });
       await queryClient.invalidateQueries({ queryKey: ['coursePrefs'] });
     },
     refresh: () => {

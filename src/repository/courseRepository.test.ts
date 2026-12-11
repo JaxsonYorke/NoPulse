@@ -13,6 +13,7 @@ const course: Course = {
   hue: 10,
   term: 'Fall 2024',
   isPinned: false,
+  isHidden: false,
   dueCount: 0,
   unreadCount: 0,
   nextDue: '',
@@ -39,5 +40,10 @@ describe('applyCoursePrefs', () => {
   it('keeps what Brightspace said as the original', () => {
     const { originals } = applyCoursePrefs([course], { '1': { nickname: 'X' } });
     expect(originals['1'].title).toBe('Intro to Computer Science');
+  });
+
+  it('applies the saved colour, pin and hide choices', () => {
+    const { courses } = applyCoursePrefs([course], { '1': { hue: 200, isPinned: true, isHidden: true } });
+    expect(courses[0]).toMatchObject({ hue: 200, isPinned: true, isHidden: true });
   });
 });

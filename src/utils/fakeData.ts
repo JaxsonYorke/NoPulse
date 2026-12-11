@@ -54,6 +54,7 @@ export function getFakeCourses(): Course[] {
       ...fakeCourseSummary(index),
       term: 'Fall 2026',
       isPinned: index < 2,
+      isHidden: false,
       dueCount: hasDue ? 1 + (index % 3) : 0,
       unreadCount: hasUnread ? 1 + (index % 5) : 0,
       nextDue: hasDue
@@ -68,6 +69,7 @@ export function getFakeCourses(): Course[] {
       id: `past-${index}`,
       term: pastTerms[index % pastTerms.length],
       isPinned: false,
+      isHidden: false,
       dueCount: 0,
       unreadCount: 0,
       nextDue: '',

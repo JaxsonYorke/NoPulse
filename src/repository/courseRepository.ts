@@ -51,6 +51,7 @@ export async function getCourses(): Promise<Cached<Course[]>> {
       hue: (item.OrgUnit.Id * 47) % 360,
       term: parsed ? parsed.term : '',
       isPinned: false,
+      isHidden: false,
       dueCount: 0,
       unreadCount: 0,
       nextDue: '',
@@ -91,6 +92,9 @@ export function applyCoursePrefs(
       prefix: prefs.code ? code.split(' ')[0] : course.prefix,
       term: prefs.term ?? course.term,
       isPast: prefs.isPast ?? course.isPast,
+      hue: prefs.hue ?? course.hue,
+      isPinned: prefs.isPinned ?? course.isPinned,
+      isHidden: prefs.isHidden ?? course.isHidden,
     };
   });
   return { courses: merged, originals };

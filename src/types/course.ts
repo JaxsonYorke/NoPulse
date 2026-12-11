@@ -17,6 +17,10 @@ export type CoursePrefs = {
   code?: string;
   term?: string;
   isPast?: boolean;
+  // The owner's own choices for the course (see useCourseColours and the hold menu). A field left out means not chosen.
+  hue?: number;
+  isPinned?: boolean;
+  isHidden?: boolean;
 };
 
 // What Brightspace's course name says, before the owner's changes. Shown in the edit sheet as the fallback.
@@ -25,6 +29,7 @@ export type CourseDetails = { title: string; code: string; term: string; isPast:
 export type Course = CourseSummary & {
   term: string;
   isPinned: boolean;
+  isHidden: boolean;
   dueCount: number;
   unreadCount: number;
   // For example "Assignment 3 · Tomorrow, 11:59 PM". Empty when nothing is due.

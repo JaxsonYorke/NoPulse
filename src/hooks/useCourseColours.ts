@@ -1,33 +1,19 @@
-import { useSyncExternalStore } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
+import { getCoursePrefs, saveCoursePrefs } from '../repository/courseRepository';
 import { CourseSummary } from '../types/course';
+import { queryClient } from '../api/queryClient';
 
-// The colours the owner picked, by course id. Held in memory so a change shows on every screen at once.
-// Not saved yet: it should move to the local database (phase 3).
-let overrides: Record<string, number> = {};
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
+// The colours the owner picked, by course id. They are saved on the phone with the rest of the course choices
+// (course_prefs), so they survive closing the app and show on every screen at once.
 export function useCourseColours() {
-  const current = useSyncExternalStore(subscribe, () => overrides);
+  const { data: prefs = {} } = useQuery({ queryKey: ['coursePrefs'], queryFn: getCoursePrefs });
   return {
-    getHue: (course: CourseSummary) => current[course.id] ?? course.hue,
+    getHue: (course: CourseSummary) => prefs[course.id]?.hue ?? course.hue,
     // Pass null to go back to the automatic colour.
-    setHue: (courseId: string, hue: number | null) => {
-      const next = { ...overrides };
-      if (hue === null) {
-        delete next[courseId];
-      } else {
-        next[courseId] = hue;
-      }
-      overrides = next;
-      listeners.forEach((listener) => listener());
+    setHue: async (courseId: string, hue: number | null) => {
+      await saveCoursePrefs(courseId, { ...prefs[courseId], hue: hue ?? undefined });
+      await queryClient.invalidateQueries({ queryKey: ['coursePrefs'] });
     },
   };
 }
