@@ -25,8 +25,15 @@ Write the results in `plans/open-questions.md` or the findings guide.
 | e | Turn on airplane mode, fully close the app, open it. | You should see "Could not reach Brightspace" and a Try again button, not the sign-in page. Turn airplane mode off and press Try again: you should get back in without signing in. |
 | f | Does `fetch` share the WebView's cookies on Android? | If (b) works, it does: the who-am-I request is made with `fetch`, not in the WebView. If you reach the sign-in page again right after signing in, it does not, and a cookie library is needed (decision 0003). |
 
+## Phase 2 checks: sign-out (U6) and a closed app (U7)
+| # | Check | Write down |
+|---|---|---|
+| g | Profile, Sign out, confirm. | Does the app go to Dal's sign-in page? Did Brightspace ask for the account again (no one signed in already), or did it sign straight back in? If it signs straight back in, Microsoft's own cookies survived and sign-out is not complete. |
+| h | After (g), fully close and reopen the app. | Still on the sign-in page? |
+| i | Pin a course, hide another, change a colour and edit a name (hold a course). Fully close the app and reopen it. | Did all four survive? Is the hidden course under Hidden at the bottom? |
+| j | Courses, Past. | Do the past terms show, and does tapping one do nothing? |
+| k | Sign in as a second account if one is available. | Did the first person's courses or name show anywhere? |
+
 ## Known gaps
-- There is no sign-out button. To test signing in again, clear the app's data in Android settings
-  (Apps, NoPulse, Storage, Clear data).
 - The session is checked when the app opens and when the sign-in page moves to another Brightspace page.
   An expired session is not noticed while the app is already open.

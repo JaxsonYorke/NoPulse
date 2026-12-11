@@ -198,6 +198,7 @@ Small, done first so every later change is formatted the same way.
 Done when: a pull request shows green checks.
 
 ### Phase 2: Courses, complete
+**Status 2026-12-11: built, not yet tested on the phone.** Done: colour, pin and hide saved in `course_prefs` (migration 2026-12-11-01), Pin and Hide in the hold menu, the Hidden section, the Past tab from the unfiltered call (not openable), sign-out (cookies and `api_cache`). Left: Edit details on the Course page (the Course screen does not exist until Phase 5), the real Dal line on Profile, and the phone tests U6 and U7 (`guides/login-device-test.md`, checks g to k). `meta` is not created yet, so sign-out only clears the cookies and `api_cache`.
 Screens: **CoursesScreen**, **Course colour sheet**, **CourseDetailsSheet**, **ProfileScreen** (name and sign-out), **LoginScreen** (sign-out loop), **SessionCheckScreen**, **MainTopBar**.
 - **Past tab (D4, T2):** a second call without `canAccess` for the Past list. Past rows show the term and any saved final standing and are not openable.
 - Non-course offerings (D11, T3): shown with no code or term.
