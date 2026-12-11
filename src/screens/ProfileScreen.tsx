@@ -13,6 +13,7 @@ import SettingsRow from '../components/rows/SettingsRow';
 import { ProfileSkeleton } from '../components/ui/Skeletons';
 import TopBar from '../components/layout/TopBar';
 import FakeDataBanner from '../components/layout/FakeDataBanner';
+import { signOut } from '../repository/sessionRepository';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';
@@ -88,8 +89,10 @@ export default function ProfileScreen() {
         title="Sign out of Dal Brightspace?"
         message="You will need to sign in again. Your settings stay on this phone."
         confirmLabel="Sign out"
-        // Signing out is not built yet. It needs to clear the WebView session (decision 0010).
-        onConfirm={() => setIsConfirmingSignOut(false)}
+        onConfirm={() => {
+          setIsConfirmingSignOut(false);
+          signOut();
+        }}
         onCancel={() => setIsConfirmingSignOut(false)}
       />
     </ScreenContainer>
