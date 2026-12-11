@@ -25,24 +25,25 @@ const enrollmentsSchema = z.object({
   ),
 });
 
-// The owner's current courses, in the shape the screens use. The app is for students only (decision 0017), so enrolments
+// The owner's courses, current and past, in the shape the screens use. The app is for students only (decision 0017), so enrolments
 // with another role are left out. UNVERIFIED: the exact role name Dal uses for students. A missing role is kept.
-// Only the name, code and term come from Brightspace so far. The rest stays empty until the slices that fetch it
-// (due counts) and the local database (pins, colours).
+// Only the name, code, term and whether the course is still open come from Brightspace so far. The rest stays empty
+// until the slices that fetch it (due counts).
+// The call has no isActive or canAccess filter on purpose: Dal's older courses come back with CanAccess false (test T2),
+// and those are the Past tab. Their pages and grades return 403, so they are listed but cannot be opened.
 export async function getCourses(): Promise<Cached<Course[]>> {
-  const path = `lp/${learningPlatformApiVersion}/enrollments/myenrollments/?orgUnitTypeId=3&isActive=true&canAccess=true`;
+  const path = `lp/${learningPlatformApiVersion}/enrollments/myenrollments/?orgUnitTypeId=3`;
   const result = await cachedGet(path, enrollmentsSchema);
 
   const courses: Course[] = result.data.Items.filter(
     (item) =>
       item.OrgUnit.Type.Code === 'Course Offering' &&
-      item.Access.IsActive &&
-      item.Access.CanAccess &&
       (item.Access.ClasslistRoleName == null || item.Access.ClasslistRoleName.toLowerCase() === 'student'),
   ).map((item) => {
     // Brightspace's own Code field is a registration number, so the code, title and term come from the name instead.
     // A name that does not follow Dal's pattern is shown as it is, with no code and no term.
     const parsed = parseCourseName(item.OrgUnit.Name);
+    const canOpen = item.Access.IsActive && item.Access.CanAccess;
     return {
       id: String(item.OrgUnit.Id),
       name: parsed ? parsed.title : item.OrgUnit.Name,
@@ -55,7 +56,8 @@ export async function getCourses(): Promise<Cached<Course[]>> {
       dueCount: 0,
       unreadCount: 0,
       nextDue: '',
-      isPast: false,
+      isPast: !canOpen,
+      canOpen,
     };
   });
 

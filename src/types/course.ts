@@ -35,4 +35,6 @@ export type Course = CourseSummary & {
   // For example "Assignment 3 · Tomorrow, 11:59 PM". Empty when nothing is due.
   nextDue: string;
   isPast: boolean;
+  // False for a course from an earlier term: Brightspace no longer lets the student in (its pages return 403).
+  canOpen: boolean;
 };

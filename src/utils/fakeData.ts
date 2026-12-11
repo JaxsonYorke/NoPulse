@@ -61,6 +61,7 @@ export function getFakeCourses(): Course[] {
         ? `${nextDueTitles[index % nextDueTitles.length]} · ${nextDueTimes[index % nextDueTimes.length]}`
         : '',
       isPast: false,
+      canOpen: true,
     });
   }
   for (let index = 0; index < 6; index++) {
@@ -74,6 +75,7 @@ export function getFakeCourses(): Course[] {
       unreadCount: 0,
       nextDue: '',
       isPast: true,
+      canOpen: false,
     });
   }
   return courses;
