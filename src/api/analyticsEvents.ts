@@ -23,6 +23,10 @@ export const featureNames = [
   'course unhidden',
   'course details edited',
   'signed out',
+  'item marked done',
+  'item marked not done',
+  'note saved',
+  'note removed',
   'analytics test',
 ] as const;
 

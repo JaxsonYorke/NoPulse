@@ -16,12 +16,14 @@ import TimelineView from '../components/views/TimelineView';
 import TopBar from '../components/layout/TopBar';
 import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
+import { useItemState } from '../hooks/useItemState';
 import { useRowNotes } from '../hooks/useRowNotes';
 import { useTheme } from '../hooks/useTheme';
 import { useTodayData } from '../hooks/useTodayData';
 import { CourseSummary } from '../types/course';
 import { DueItem, DueItemType } from '../types/dueItem';
 import { formatLongDate, formatShortDate } from '../utils/formatDate';
+import { formatHalifaxShortDate } from '../utils/halifaxTime';
 import { courseColour, textSizes } from '../utils/theme';
 import { quickReminder } from '../utils/reminderOptions';
 
@@ -38,17 +40,16 @@ export default function TodayScreen() {
   const { colors } = useTheme();
   const { status, minutesSinceUpdate, items, refresh, isRefreshing } = useTodayData();
   const { getHue } = useCourseColours();
-  const { notes, reminders, setNote, setReminder } = useRowNotes();
+  const { reminders, setReminder } = useRowNotes();
+  const { stateById, toggleDone, setNote } = useItemState();
   const [filter, setFilter] = useState('all');
   const [view, setView] = useState<TodayView>('list');
-  const [doneDates, setDoneDates] = useState<Record<string, string>>({});
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [selectedOffset, setSelectedOffset] = useState(0);
   const [sheetItem, setSheetItem] = useState<DueItem | null>(null);
   const [colourCourse, setColourCourse] = useState<CourseSummary | null>(null);
 
   const today = new Date();
-  const todayLabel = formatShortDate(today).split(', ')[1];
 
   // The chips are built from what is on screen: the kinds of work present, then the courses with something due.
   const kinds: DueItemType[] = [];
@@ -63,27 +64,16 @@ export default function TodayScreen() {
     return item.type === filter;
   });
 
-  function toggleDone(id: string) {
-    setDoneDates((current) => {
-      const next = { ...current };
-      if (next[id]) {
-        delete next[id];
-      } else {
-        next[id] = todayLabel;
-      }
-      return next;
-    });
-  }
-
   function renderRow(item: DueItem) {
-    const isDone = doneDates[item.id] !== undefined;
+    const doneAt = stateById[item.id]?.doneAt;
+    const isDone = doneAt !== undefined;
     return (
       <DueItemRow
         key={item.id}
         item={item}
         courseHue={getHue(item.course)}
-        doneDate={doneDates[item.id]}
-        note={notes[item.id]}
+        doneDate={doneAt === undefined ? undefined : formatHalifaxShortDate(doneAt)}
+        note={stateById[item.id]?.note}
         reminder={reminders[item.id]}
         menuItems={[
           { label: isDone ? 'Mark as not done' : 'Mark as done', icon: 'check', onPress: () => toggleDone(item.id) },
@@ -185,8 +175,8 @@ export default function TodayScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Today" />
-      {/* The list is real. Ticks, notes and reminders are kept only until the app closes, until they are saved (next steps). */}
-      <FakeDataBanner what="SAVING TICKS, NOTES AND REMINDERS" />
+      {/* The list is real. Ticks and notes are saved on the phone. Reminders are kept only until the app closes (phase 6). */}
+      <FakeDataBanner what="SAVING REMINDERS" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
       <View style={[styles.dateLine, { backgroundColor: colors.surface }]}>
         <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatLongDate(today)}</Text>
@@ -229,7 +219,7 @@ export default function TodayScreen() {
           sheetItem
             ? [
                 {
-                  label: doneDates[sheetItem.id] ? 'Mark as not done' : 'Mark as done',
+                  label: stateById[sheetItem.id]?.doneAt !== undefined ? 'Mark as not done' : 'Mark as done',
                   icon: 'check',
                   onPress: () => toggleDone(sheetItem.id),
                 },
@@ -241,7 +231,7 @@ export default function TodayScreen() {
               ]
             : []
         }
-        note={sheetItem ? notes[sheetItem.id] : undefined}
+        note={sheetItem ? stateById[sheetItem.id]?.note : undefined}
         reminder={sheetItem ? reminders[sheetItem.id] : undefined}
         onSaveNote={(text) => sheetItem && setNote(sheetItem.id, text)}
         onSetReminder={(label) => sheetItem && setReminder(sheetItem.id, label)}
