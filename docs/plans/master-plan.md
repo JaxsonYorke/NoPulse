@@ -213,6 +213,7 @@ Tests: U6, U7. Fake data removed from: Courses, Profile (partly).
 Done when: pin, hide, colour and edited details all survive closing the app, past courses show, and sign-out works.
 
 ### Phase 3: Session and background checks (spike)
+**Status 2026-12-14: tooling built and the mechanism verified on the emulator. The timing tests (U1 to U4) have not started: they need the owner's phone for days.** Built: `expo-background-task` and `expo-task-manager` (approved), `session_log` table, `src/api/sessionCheckTask.ts`, and the testing page under Profile, About, Session log. Verified on the emulator: the task runs with the app's process dead, logs a signed-in answer and schedules itself again. Found: Android cancels the job on force-stop while the library still says it is registered, so the app registers it again on every start. The emulator cannot say how Android's battery management delays the real task (U3).
 Screens: none visible except a small hidden "Session log" under About. This phase exists to answer U1 to U4 before notifications are built.
 - Throwaway install of `expo-background-task` (ask first). Register one task that asks "who am I" and appends the time and result to a small log table (`session_log`: time, result, gap since last).
 - Run the test plan in decision 0024 for several days, on the owner's phone, with and without the 15 minute keep-alive.

@@ -23,3 +23,9 @@ export async function startSessionChecks(): Promise<void> {
 export async function stopSessionChecks(): Promise<void> {
   await BackgroundTask.unregisterTaskAsync(sessionCheckTaskName);
 }
+
+// Android cancels a scheduled job when the app is force-stopped, but the task manager still says it is registered. Registering
+// again each time the JavaScript loads puts the job back, and does nothing if it is already there.
+isSessionCheckScheduled()
+  .then((isScheduled) => (isScheduled ? startSessionChecks() : undefined))
+  .catch(() => undefined);

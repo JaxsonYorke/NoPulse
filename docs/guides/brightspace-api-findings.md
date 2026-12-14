@@ -127,3 +127,8 @@ It says nothing about scripts, bots, scraping or third-party apps. Clauses the a
 - **4.3.1.13** "circumventing user authentication or security". The keep-alive check (decision 0024) is the one thing a reader could call this, because it
   stops the idle timeout. **Risk, not a ruling.** Plan: ask Dal IT, in writing, before the app is given to friends.
 - **4.3.1.17** do not pass on lists of members. The app never reads the class list, and the author names in discussions stay on the phone.
+
+## Session cookies (2026-12-14, names and expiry only, read in the app on the emulator after a normal sign-in)
+- Brightspace (`dal.brightspace.com`): `d2lSessionVal`, `d2lSecureSessionVal`, `d2lSameSiteCanaryA`, `d2lSameSiteCanaryB`. **All four are session cookies** (no expiry date), so Android may drop them when the app's process ends unless they are written to disk. A cookie flush after sign-in was added for this (decision 0024 test item 4).
+- Microsoft (`login.microsoftonline.com`): `ESTSAUTHPERSISTENT` has an expiry about 90 days out (a persistent sign-in), `ESTSAUTH`, `ESTSAUTHLIGHT` and `SignInStateCookie` are session cookies, and a few others (`buid`, `fpc`, `CCState`) last weeks to a year. A Brightspace session that ended may therefore be renewable through Microsoft without a new MFA, until `ESTSAUTHPERSISTENT` ends. Not yet tested.
+- The session length itself (U1, U2) is not measured yet.
