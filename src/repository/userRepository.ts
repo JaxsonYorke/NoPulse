@@ -1,7 +1,9 @@
+import CookieManager from '@preeternal/react-native-cookie-manager';
 import { z } from 'zod';
 
 import { requestWhoAmI, whoAmIPath } from '../api/whoAmIRequest';
 import { readCache, writeCache } from '../db/apiCache';
+import { getCurrentUserId, setCurrentUser } from '../db/database';
 
 // Only the fields the app uses. Zod drops everything else the server sends.
 const whoAmISchema = z.object({
@@ -15,6 +17,9 @@ export type WhoAmIUser = z.infer<typeof whoAmISchema>;
 
 // With no connection, the person who was last signed in is assumed to still be. That keeps the app usable offline.
 async function readSavedUser(): Promise<WhoAmIUser | null> {
+  if (getCurrentUserId() === null) {
+    return null;
+  }
   const saved = await readCache(whoAmIPath);
   if (!saved) {
     return null;
@@ -42,6 +47,9 @@ export async function getWhoAmI(): Promise<WhoAmIUser | null> {
   if (!result.success) {
     return null;
   }
+  // From here on the app uses this person's own database file (a different person means a different file).
+  await setCurrentUser(result.data.Identifier);
+  await CookieManager.flush();
   await writeCache(whoAmIPath, JSON.stringify(result.data));
   return result.data;
 }

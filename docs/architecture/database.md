@@ -30,6 +30,9 @@ Times are Unix milliseconds. `item_key` is a stable text id, built as `kind:cour
 | `api_cache` | `key` PK, `body`, `fetched_at` | the saved Brightspace responses | the data layer |
 | `meta` | `key` PK, `value` | the signed-in person's `Identifier`, last backup time, first-check done | sign-in, Your data |
 
+## One file per person
+Each signed-in person has their own file, `nopulse-<Identifier>.db` (decision 0031). Every table below is that person's own, so none has a user column.
+
 ## Rules
 - **Keys, not copies.** Rows refer to Brightspace things by `item_key` or `course_id` and never copy titles or grades into your own
   tables (a reminder keeps its own title because you typed it). So the data cannot go stale or leak a grade.
