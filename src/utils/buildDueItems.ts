@@ -59,7 +59,8 @@ export function buildDueItems(sources: DueSource[], courses: CourseSummary[], no
     const dayOffset = halifaxDayOffset(source.dueAt, now);
     const isSubmitted = source.submittedAt !== undefined;
     const isLate = source.dueAt < now;
-    if (isLate && (isSubmitted || dayOffset < -overdueWindowDays)) {
+    // An event that has started is simply over: there is nothing to hand in, so it is never overdue.
+    if (isLate && (isSubmitted || source.type === 'event' || dayOffset < -overdueWindowDays)) {
       continue;
     }
     if (dayOffset > lookAheadDays) {

@@ -75,4 +75,16 @@ describe('buildDueItems', () => {
       ['not soon', false],
     ]);
   });
+
+  it('drops events that already started instead of calling them overdue', () => {
+    const items = buildDueItems(
+      [
+        source('past event', now - hours(3), { type: 'event' }),
+        source('later event', now + hours(3), { type: 'event' }),
+      ],
+      [course],
+      now,
+    );
+    expect(items.map((item) => item.id)).toEqual(['later event']);
+  });
 });

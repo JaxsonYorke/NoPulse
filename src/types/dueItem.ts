@@ -1,6 +1,6 @@
 import { CourseSummary } from './course';
 
-export type DueItemType = 'assignment' | 'quiz' | 'discussion' | 'checklist';
+export type DueItemType = 'assignment' | 'quiz' | 'discussion' | 'checklist' | 'event';
 
 export type DueItemGroup = 'Overdue' | 'Today' | 'Tomorrow' | 'This week' | 'Later';
 

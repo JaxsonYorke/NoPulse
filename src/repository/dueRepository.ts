@@ -36,6 +36,17 @@ const submissionsSchema = z.array(
   }),
 );
 
+// A calendar event an instructor added to the course. Events Brightspace makes for an assignment or quiz carry the item they
+// belong to (AssociatedEntity), and those are already read from the dropbox and quizzes calls, so they are left out here.
+// UNVERIFIED on Dal's data: the field names are from Brightspace's documented API.
+const calendarEventSchema = z.object({
+  CalendarEventId: z.number(),
+  Title: z.string(),
+  StartDateTime: z.string().nullish(),
+  AssociatedEntity: z.object({ AssociatedEntityType: z.string().nullish() }).nullish(),
+});
+
+const eventsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/calendar/events/`;
 const foldersPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/`;
 const quizzesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/quizzes/`;
 const submissionsPath = (courseId: string, folderId: number) =>
@@ -83,9 +94,10 @@ function isInRange(dueAt: number, now: number): boolean {
 type CourseResult = { sources: DueSource[]; fetchedAt: number; fromCache: boolean };
 
 async function readCourse(course: Course, now: number): Promise<CourseResult> {
-  const [folders, quizzes] = await Promise.all([
+  const [folders, quizzes, events] = await Promise.all([
     getOrEmpty(foldersPath(course.id), listOf(dropboxFolderSchema), []),
     getOrEmpty(quizzesPath(course.id), listOf(quizSchema), []),
+    getOrEmpty(eventsPath(course.id), listOf(calendarEventSchema), []),
   ]);
   const sources: DueSource[] = [];
 
@@ -121,7 +133,20 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     }
   }
 
-  const results = [folders, quizzes, ...submissionResults];
+  for (const event of events.data) {
+    const startAt = parseTime(event.StartDateTime);
+    if (startAt !== undefined && !event.AssociatedEntity?.AssociatedEntityType && isInRange(startAt, now)) {
+      sources.push({
+        id: `event:${course.id}:${event.CalendarEventId}`,
+        title: event.Title,
+        type: 'event',
+        courseId: course.id,
+        dueAt: startAt,
+      });
+    }
+  }
+
+  const results = [folders, quizzes, events, ...submissionResults];
   return {
     sources,
     fetchedAt: Math.min(...results.map((result) => result.fetchedAt)),

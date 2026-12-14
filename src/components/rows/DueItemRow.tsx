@@ -15,12 +15,14 @@ const typeLabels: Record<DueItemType, string> = {
   quiz: 'Quiz',
   discussion: 'Discussion',
   checklist: 'Checklist',
+  event: 'Event',
 };
 const typeIcons: Record<DueItemType, IconName> = {
   assignment: 'assignment',
   quiz: 'quiz',
   discussion: 'forum',
   checklist: 'check',
+  event: 'clock',
 };
 
 type DueItemRowProps = {

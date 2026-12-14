@@ -15,7 +15,13 @@ type TimelineViewProps = {
 };
 
 const daysShown = 10;
-const typeLabels = { assignment: 'Assignment', quiz: 'Quiz', discussion: 'Discussion', checklist: 'Checklist' };
+const typeLabels = {
+  assignment: 'Assignment',
+  quiz: 'Quiz',
+  discussion: 'Discussion',
+  checklist: 'Checklist',
+  event: 'Event',
+};
 
 type Slot = { time: string; items: DueItem[] };
 

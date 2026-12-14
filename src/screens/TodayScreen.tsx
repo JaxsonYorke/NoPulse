@@ -35,6 +35,7 @@ const typeChipLabels: Record<DueItemType, string> = {
   quiz: 'Quizzes',
   discussion: 'Discussions',
   checklist: 'Checklists',
+  event: 'Events',
 };
 
 export default function TodayScreen() {
