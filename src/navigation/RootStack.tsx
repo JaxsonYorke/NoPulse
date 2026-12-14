@@ -2,11 +2,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useIsSignedIn } from '../hooks/useIsSignedIn';
 import { useIsSignedOut } from '../hooks/useIsSignedOut';
+import { useNeedsOnboarding } from '../hooks/useNeedsOnboarding';
 import AboutScreen from '../screens/AboutScreen';
 import AnalyticsTestScreen from '../screens/AnalyticsTestScreen';
 import AppearanceScreen from '../screens/AppearanceScreen';
 import CourseScreen from '../screens/CourseScreen';
 import LoginScreen from '../screens/LoginScreen';
+import OnboardingScreen from '../screens/OnboardingScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import SessionLogScreen from '../screens/SessionLogScreen';
@@ -20,6 +22,8 @@ import { MainTabs } from './MainTabs';
 export const RootStack = createNativeStackNavigator({
   screens: {
     Login: { screen: LoginScreen, if: useIsSignedOut },
+    // First, so a signed-in person who has not answered yet lands here. Answering removes it and the app opens.
+    Onboarding: { screen: OnboardingScreen, if: useNeedsOnboarding, options: { headerShown: false } },
     Main: { screen: MainTabs, if: useIsSignedIn, options: { headerShown: false } },
     Course: { screen: CourseScreen, if: useIsSignedIn },
     Notifications: { screen: NotificationsScreen, if: useIsSignedIn, options: { headerShown: false } },

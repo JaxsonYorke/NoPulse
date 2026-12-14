@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requestWhoAmI, whoAmIPath } from '../api/whoAmIRequest';
 import { readCache, writeCache } from '../db/apiCache';
 import { getCurrentUserId, setCurrentUser } from '../db/database';
+import { loadAnalyticsConsent } from '../hooks/useAnalyticsConsent';
 import { recordSessionCheck } from './sessionCheckRepository';
 
 // Only the fields the app uses. Zod drops everything else the server sends.
@@ -52,6 +53,7 @@ export async function getWhoAmI(): Promise<WhoAmIUser | null> {
   }
   // From here on the app uses this person's own database file (a different person means a different file).
   await setCurrentUser(result.data.Identifier);
+  await loadAnalyticsConsent();
   await CookieManager.flush();
   await recordSessionCheck('app', 'signedIn');
   await writeCache(whoAmIPath, JSON.stringify(result.data));

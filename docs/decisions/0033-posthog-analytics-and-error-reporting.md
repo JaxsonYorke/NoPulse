@@ -1,8 +1,7 @@
 # 0033: PostHog for usage analytics and error reporting
 
 Date: 2026-12-14. Status: **accepted and built** (owner, 2026-12-14): PostHog; usage counts asked for in the onboarding, error reports always on.
-Built: the sending code, the Privacy page with the switch, and the filter. Not built yet: the onboarding page (the onboarding screen does
-not exist until its phase; the design has it as page 8). Until then the switch on Privacy is the only place to say yes. Still needed: a
+Built: the sending code, the Privacy page with the switch, the filter, and the first-run onboarding page (page 8 of the designed ten). Still needed: a
 PostHog project key in `.env` (see `.env.example`), and a release build, because the development build sends nothing.
 
 ## Decision
@@ -38,7 +37,14 @@ After the Today and Courses work, as its own step, so the two apps are rebuilt o
 - `src/api/analyticsFilter.ts` is the last check, as PostHog's `before_send`. It is a plain function with tests. It sends `$exception`
   with the text removed (`$exception_values`, each `value` in `$exception_list`, the steps and the component stack), sends the two usage
   events only when consent is on, and drops everything else, so no automatic PostHog event can leave by default.
-- Consent is the kv-store key `analyticsConsent` (`on` or `off`; nothing before the person answers), read by `useAnalyticsConsent`.
+- Consent belongs to the person (owner, 2026-12-14): it is the `analyticsConsent` row in the `settings` table of that person's own database
+  (decision 0031, migration 2026-12-14-02). The PostHog filter needs the answer at once, so `loadAnalyticsConsent` reads it into memory when
+  Brightspace says who is signed in, and `clearAnalyticsConsent` drops it on sign-out. Nobody signed in or not answered yet counts as off.
+  If the database cannot be read the answer is off. A second person on the same phone is asked for their own answer.
+- The onboarding page is built (`OnboardingScreen`, first screen in the navigator for a signed-in person with no answer). It is page 8 of the
+  designed ten and the only page so far. Continue saves the answer, yes or no, and the app opens.
+- A usage count is sent straight away (flush) because the filter runs when an event is made, not when it is sent. Without that, a count made
+  while consent was on could leave the queue after the person switched it off. Offline, it still waits in the queue (known, small).
 - Screens are counted from the navigator's state change in `Navigation.tsx`: the name only, never the parameters (they hold course ids).
 - Automatic extras are off: app lifecycle events, session replay, feature flags, person profiles, console capture, GeoIP.
 - Sign-out calls `reset()`, so the next person gets a new random id.

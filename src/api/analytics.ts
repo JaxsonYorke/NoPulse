@@ -34,15 +34,23 @@ export function initAnalytics() {
   });
 }
 
+// The filter runs when an event is made, not when it is sent. So a usage count is sent straight away, instead of waiting
+// in the queue, which keeps "switch it off" true: nothing made while it was on is left waiting to go out afterwards
+// (except when the phone is offline).
+function captureAndSend(eventName: string, properties: Record<string, string>) {
+  client?.capture(eventName, properties);
+  client?.flush().catch(() => undefined);
+}
+
 // Counts a screen being opened. The names are the fixed list in analyticsEvents.ts.
 export function trackScreen(screenName: ScreenName) {
-  client?.capture(screenOpenedEvent, { screen: screenName });
+  captureAndSend(screenOpenedEvent, { screen: screenName });
 }
 
 // Counts a feature being used. The names are the fixed list in analyticsEvents.ts, so a course, grade or person
 // cannot be put in one.
 export function trackFeature(featureName: FeatureName) {
-  client?.capture(featureUsedEvent, { feature: featureName });
+  captureAndSend(featureUsedEvent, { feature: featureName });
 }
 
 // A new random id, so what one person did on this phone is not linked to the next person who signs in.

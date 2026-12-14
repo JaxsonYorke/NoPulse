@@ -127,7 +127,7 @@
     <p><b>What triggers it:</b> opening one of ten screens, or using one of eight features (pin, hide, colour, edit details, sign out, a test).</p>
     <p><b>The filter keeps:</b> the event name, one value (the screen or feature name from a fixed list), and PostHog's own <code>$</code> properties.</p>
     <p><b>The filter drops:</b> everything when consent is off, any name not on the list, any extra property.</p>
-    <p><b>The switch:</b> Profile, About, Privacy. Off until turned on. Remembered per phone, not per person.</p>
+    <p><b>The switch:</b> Profile, About, Privacy. Off until turned on. Remembered per person, in their own database.</p>
   </div>
 </div>
 
@@ -150,7 +150,8 @@
 <tr><td><span class="path">src/api/analyticsEvents.ts</span></td><td><b>The list.</b> Every screen name and feature name the app may count, and their types. Edit this to count something new.</td></tr>
 <tr><td><span class="path">src/api/analyticsFilter.ts</span></td><td><b>The gate.</b> A plain function with no PostHog import, so it can be unit tested. Decides what is sent and removes error text.</td></tr>
 <tr><td><span class="path">src/api/analytics.ts</span></td><td><b>The client.</b> Creates PostHog (only with a key, and not in the development build), plugs the filter in, exposes <code>trackScreen</code>, <code>trackFeature</code>, <code>resetAnalyticsIdentity</code> and the debug helpers.</td></tr>
-<tr><td><span class="path">src/hooks/useAnalyticsConsent.ts</span></td><td>The yes/no answer, kept in the phone's key-value store under <code>analyticsConsent</code> (<code>on</code>, <code>off</code>, or nothing before the person answers).</td></tr>
+<tr><td><span class="path">src/hooks/useAnalyticsConsent.ts, src/db/settings.ts</span></td><td>The yes/no answer. Saved as the <code>analyticsConsent</code> row in the signed-in person's own database (the <code>settings</code> table), and kept in memory while they are signed in so the filter can read it instantly. Cleared on sign-out.</td></tr>
+<tr><td><span class="path">src/screens/OnboardingScreen.tsx, src/hooks/useNeedsOnboarding.ts</span></td><td>The first-run page (page 8 of the designed ten). Shown to a signed-in person who has not answered yet. Saving the answer opens the app.</td></tr>
 <tr><td><span class="path">src/screens/PrivacyScreen.tsx</span></td><td>The plain-words page and the switch.</td></tr>
 <tr><td><span class="path">src/screens/AnalyticsTestScreen.tsx</span></td><td>Debug page (debug mode only): status, and two buttons that send a test error and a test usage count.</td></tr>
 <tr><td><span class="path">index.ts</span></td><td>Starts PostHog before anything renders, so an error during start-up is also reported.</td></tr>
@@ -212,20 +213,15 @@
 </div>
 
 <h2 id="gaps">7. Weak spots and open questions</h2>
-<p>These are the things I would want to know if this were someone else's app.</p>
-
+<p>These are the things I would want to know if this were someone else's app. Fixed since the first version of this page: switching off now stops new counts at once (counts are sent immediately), the Privacy page lists the small device properties, consent is saved per person, and the onboarding page is built.</p>
 <div class="card">
-  <span class="tag bad">TO FIX</span> <b>Switching the toggle off may not stop events that are already queued.</b><br>
-  My reading of the SDK is that the filter runs when an event is created, not when the batch is sent. So an event created while consent was on, and
-  not yet sent, could still go out after the person switches it off. The Privacy page says "off again at once". It is a small window (seconds), but the
-  words should be true. Options: clear the queue when the switch goes off, or soften the words. I have not tested this.
+  <span class="tag warn">LIMIT</span> <b>Offline, a usage count waits in the queue.</b><br>
+  Counts are sent at once, but with no network they wait. If the person switches off before the phone is online again, a count made while on can still go out. Small, and the error text and names are still never in it.
 </div>
 
-<div class="card">
-  <span class="tag warn">WORDING</span> <b>The Privacy page does not list the small device properties.</b><br>
-  Screen size, language and time zone ride along on every event (they come from the extra Expo packages). They are not personal, but the page
-  says only "the app version and your phone model". Either add them to the sentence or stop sending them.
-</div>
+
+
+
 
 <div class="card">
   <span class="tag warn">LIMIT</span> <b>Only JavaScript errors are reported.</b><br>
@@ -245,17 +241,9 @@
   If it ever gets noisy, rotate the key.
 </div>
 
-<div class="card">
-  <span class="tag blue">NOTE</span> <b>Consent belongs to the phone, not to the person.</b><br>
-  If two people use one phone, the second inherits the first one's answer. The random id does reset at sign-out. If you want consent to be per person,
-  it would move into the per-person database (decision 0031).
-</div>
 
-<div class="card">
-  <span class="tag blue">NOTE</span> <b>The onboarding page does not exist in the app yet.</b><br>
-  The design has it (page 8). Until onboarding is built, the Privacy switch is the only place to say yes, so new installs start with no answer and send
-  no usage counts, only errors.
-</div>
+
+
 
 <div class="card">
   <span class="tag blue">QUESTION</span> <b>Is the data worth the complexity?</b><br>
@@ -268,8 +256,7 @@
 <ul>
   <li>You: create a PostHog project, set the key in <code>.env</code>, turn on "Discard client IP data", choose US or EU.</li>
   <li>Me: rebuild the release app, turn the switch on, use the two debug buttons, and check the events in the PostHog dashboard together.</li>
-  <li>Decide on the toggle-off behaviour and the wording gap above.</li>
-  <li>Build the onboarding page when onboarding is built.</li>
+  <li>The other nine onboarding pages (theme, text, layout, downloads, alerts, privacy, backup) when those settings exist.</li>
 </ul>
 </div>
 
