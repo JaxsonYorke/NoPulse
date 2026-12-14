@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import CalendarView from '../components/views/CalendarView';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -43,7 +43,7 @@ const typeChipLabels: Record<DueItemType, string> = {
 
 export default function TodayScreen() {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, items, refresh, isRefreshing } = useTodayData();
+  const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } = useTodayData();
   const now = useNow();
   const { getHue } = useCourseColours();
   const navigation = useNavigation();
@@ -201,6 +201,16 @@ export default function TodayScreen() {
         />
       );
     }
+    // Only pinned courses show here (it keeps Today quick), so with none pinned the person is told how to choose.
+    if (hasNoPinnedCourses && reminders.length === 0) {
+      return (
+        <CenteredMessage
+          icon="courses"
+          title="No courses pinned"
+          message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin."
+        />
+      );
+    }
     if (items.length === 0 && reminders.length === 0) {
       return (
         <CenteredMessage icon="check" title="Nothing due" message="Nothing is due soon, and nothing is overdue." />
@@ -238,6 +248,13 @@ export default function TodayScreen() {
     return (
       <>
         {filter === 'all' ? renderRemindersCard() : null}
+        {hasNoPinnedCourses ? (
+          <CenteredMessage
+            icon="courses"
+            title="No courses pinned"
+            message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin."
+          />
+        ) : null}
         {renderList()}
       </>
     );
@@ -249,6 +266,12 @@ export default function TodayScreen() {
     <ScreenContainer>
       <TopBar kind="main" title="Today" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
+      {isUpdating && status !== 'loading' ? (
+        <View style={[styles.updating, { backgroundColor: colors.surface }]}>
+          <ActivityIndicator size="small" color={colors.muted} />
+          <Text style={{ color: colors.muted, fontSize: textSizes.small }}>Updating…</Text>
+        </View>
+      ) : null}
       <View style={[styles.dateLine, { backgroundColor: colors.surface }]}>
         <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatHalifaxLongDate(now)}</Text>
         <SegmentedControl
@@ -315,6 +338,7 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
+  updating: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 6 },
   dateLine: {
     flexDirection: 'row',
     alignItems: 'center',

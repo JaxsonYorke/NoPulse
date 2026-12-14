@@ -1,7 +1,14 @@
 import PostHog from 'posthog-react-native';
 
 import { hasAnalyticsConsent } from '../hooks/useAnalyticsConsent';
-import { featureUsedEvent, FeatureName, ScreenName, screenOpenedEvent } from './analyticsEvents';
+import {
+  ApiCallName,
+  apiProblemEvent,
+  featureUsedEvent,
+  FeatureName,
+  ScreenName,
+  screenOpenedEvent,
+} from './analyticsEvents';
 import { filterAnalyticsEvent } from './analyticsFilter';
 
 // PostHog, for error reports (always on) and usage counts (only after the person says yes). Decision 0033.
@@ -37,7 +44,7 @@ export function initAnalytics() {
 // The filter runs when an event is made, not when it is sent. So a usage count is sent straight away, instead of waiting
 // in the queue, which keeps "switch it off" true: nothing made while it was on is left waiting to go out afterwards
 // (except when the phone is offline).
-function captureAndSend(eventName: string, properties: Record<string, string>) {
+function captureAndSend(eventName: string, properties: Record<string, string | number>) {
   client?.capture(eventName, properties);
   client?.flush().catch(() => undefined);
 }
@@ -51,6 +58,19 @@ export function trackScreen(screenName: ScreenName) {
 // cannot be put in one.
 export function trackFeature(featureName: FeatureName) {
   captureAndSend(featureUsedEvent, { feature: featureName });
+}
+
+// Reports that Brightspace refused a request (status 403, 404, 500 ...) or answered in a shape the app does not expect
+// (status 0). Sent whether or not usage counts are on, like an error report, and carries only the kind of request and the
+// number. Once per kind and number each time the app starts, so a busy screen does not flood PostHog.
+const reportedApiProblems = new Set<string>();
+export function reportApiProblem(call: ApiCallName, status: number) {
+  const key = `${call}:${status}`;
+  if (reportedApiProblems.has(key)) {
+    return;
+  }
+  reportedApiProblems.add(key);
+  captureAndSend(apiProblemEvent, { call, status });
 }
 
 // A new random id, so what one person did on this phone is not linked to the next person who signs in.

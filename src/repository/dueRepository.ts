@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { learningEnvironmentApiVersion } from '../api/brightspaceConfig';
 import { HttpError } from '../api/brightspaceErrors';
 import { Cached, cachedGet } from '../api/cachedGet';
+import { readCache, writeCache } from '../db/apiCache';
 import { Course } from '../types/course';
 import { DueSource, lookAheadDays, overdueWindowDays } from '../utils/buildDueItems';
 import { halifaxDayOffset } from '../utils/halifaxTime';
@@ -202,13 +203,31 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
   };
 }
 
-// Everything due across the courses the student can open and has not hidden. The requests go through the queue, so asking
-// for every course at once is still 2 at a time.
+// The assembled list is saved under one key per set of courses, so Today can show it at once next time while the fresh
+// requests run (they take several seconds). It is cleared with the rest of the saved answers at sign-out.
+const savedKey = (courseIds: string[]) => `local:due-sources:${[...courseIds].sort().join(',')}`;
+
+export async function readSavedDueSources(courseIds: string[]): Promise<Cached<DueSource[]> | null> {
+  const saved = await readCache(savedKey(courseIds));
+  if (!saved) {
+    return null;
+  }
+  try {
+    return { data: JSON.parse(saved.body) as DueSource[], fetchedAt: saved.fetchedAt, fromCache: true };
+  } catch {
+    return null;
+  }
+}
+
+// Everything due across the given courses (Today passes the pinned ones). Hidden, past and closed courses are skipped. The
+// requests go through the queue, so asking for every course at once is still 2 at a time.
 export async function getDueSources(courses: Course[], now: number = Date.now()): Promise<Cached<DueSource[]>> {
   const openCourses = courses.filter((course) => course.canOpen && !course.isPast && !course.isHidden);
   const results = await Promise.all(openCourses.map((course) => readCourse(course, now)));
+  const data = results.flatMap((result) => result.sources);
+  await writeCache(savedKey(openCourses.map((course) => course.id)), JSON.stringify(data));
   return {
-    data: results.flatMap((result) => result.sources),
+    data,
     fetchedAt: results.length > 0 ? Math.min(...results.map((result) => result.fetchedAt)) : now,
     fromCache: results.some((result) => result.fromCache),
   };

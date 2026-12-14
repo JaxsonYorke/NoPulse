@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { getDueSources } from '../repository/dueRepository';
+import { getDueSources, readSavedDueSources } from '../repository/dueRepository';
 import { DueItem } from '../types/dueItem';
 import { ScreenStatus } from '../types/screenStatus';
 import { buildDueItems } from '../utils/buildDueItems';
@@ -13,43 +13,58 @@ export type TodayData = {
   status: ScreenStatus;
   minutesSinceUpdate: number;
   items: DueItem[];
+  // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
+  hasNoPinnedCourses: boolean;
+  // True while fresh answers are on their way and the saved list is shown meanwhile.
+  isUpdating: boolean;
   refresh: () => void;
   isRefreshing: boolean;
 };
 
-// REAL data (phase 4): assignments, quizzes, events and discussion topics from the pinned courses, with the Submitted date. Notes, ticks and
-// reminders are not saved yet. Courses come from the courses hook, so a hidden or renamed course is handled in one place.
+// REAL data (phase 4): assignments, quizzes, events and discussion topics from the pinned courses, with the Submitted
+// date. Only pinned courses are asked about, to keep the number of requests (and the wait) small. The last list is saved,
+// so it shows at once while the fresh answers load. Courses come from the courses hook, so a hidden or renamed course is
+// handled in one place.
 export function useTodayData(): TodayData {
   const { courses, status: coursesStatus, refresh: refreshCourses } = useCoursesData();
   const now = useNow();
 
-  // Only pinned courses are asked about, to keep the number of requests (and the wait) small. With nothing pinned, every
-  // open course is used so Today is never empty by accident. The key lists the ids, so pinning or hiding asks again.
-  const openCourses = courses.filter((course) => course.canOpen && !course.isPast && !course.isHidden);
-  const pinnedCourses = openCourses.filter((course) => course.isPinned);
-  const todayCourses = pinnedCourses.length > 0 ? pinnedCourses : openCourses;
-  const openCourseIds = todayCourses.map((course) => course.id).join(',');
-  const canAsk = coursesStatus === 'ready' || coursesStatus === 'offline';
+  const pinnedCourses = courses.filter(
+    (course) => course.canOpen && !course.isPast && !course.isHidden && course.isPinned,
+  );
+  const hasNoPinnedCourses = pinnedCourses.length === 0;
+  // The key lists the ids, so pinning or hiding a course asks again.
+  const pinnedIds = pinnedCourses.map((course) => course.id);
+  const pinnedKey = pinnedIds.join(',');
+  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && !hasNoPinnedCourses;
+
+  const saved = useQuery({
+    queryKey: ['dueSaved', pinnedKey],
+    queryFn: () => readSavedDueSources(pinnedIds),
+    enabled: !hasNoPinnedCourses,
+    staleTime: Infinity,
+  });
   const query = useQuery({
-    queryKey: ['dueSources', openCourseIds],
-    queryFn: () => getDueSources(todayCourses),
+    queryKey: ['dueSources', pinnedKey],
+    queryFn: () => getDueSources(pinnedCourses),
     enabled: canAsk,
     staleTime: 10 * 60 * 1000,
     retry: false,
   });
 
-  const items = useMemo(
-    () => (query.data ? buildDueItems(query.data.data, courses, now) : []),
-    [query.data, courses, now],
-  );
-  const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
+  // Fresh answers once they arrive, the saved list until then.
+  const shown = query.data ?? saved.data ?? undefined;
+  const items = useMemo(() => (shown ? buildDueItems(shown.data, courses, now) : []), [shown, courses, now]);
+  const minutesSinceUpdate = useMinutesSince(shown?.fetchedAt);
 
   let status: ScreenStatus = 'ready';
-  if (coursesStatus === 'loading' || (canAsk && query.isPending)) {
+  if (hasNoPinnedCourses && coursesStatus !== 'loading') {
+    status = 'ready';
+  } else if (coursesStatus === 'loading' || (shown === undefined && (saved.isPending || query.isPending))) {
     status = 'loading';
-  } else if (coursesStatus === 'error' || (query.data === undefined && query.isError)) {
+  } else if (coursesStatus === 'error' || (shown === undefined && query.isError)) {
     status = 'error';
-  } else if (coursesStatus === 'offline' || query.data?.fromCache) {
+  } else if (coursesStatus === 'offline' || shown?.fromCache || (query.isError && shown !== undefined)) {
     status = 'offline';
   }
 
@@ -57,6 +72,8 @@ export function useTodayData(): TodayData {
     status,
     minutesSinceUpdate,
     items,
+    hasNoPinnedCourses,
+    isUpdating: query.isFetching && !query.isRefetching,
     refresh: () => {
       refreshCourses();
       query.refetch();

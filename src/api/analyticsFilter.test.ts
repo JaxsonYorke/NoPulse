@@ -62,4 +62,22 @@ describe('filterAnalyticsEvent', () => {
     expect(filterAnalyticsEvent({ event: '$identify' }, true)).toBeNull();
     expect(filterAnalyticsEvent({ event: 'Application Opened' }, true)).toBeNull();
   });
+
+  it('always sends a refused-request report, with only the kind and the status number', () => {
+    const event = {
+      event: 'api problem',
+      properties: { call: 'assignment submissions', status: 403, path: 'le/1.100/442821/x', $app_version: '1.0' },
+    };
+    expect(filterAnalyticsEvent(event, false)?.properties).toEqual({
+      call: 'assignment submissions',
+      status: 403,
+      $app_version: '1.0',
+    });
+  });
+
+  it('drops a refused-request report whose kind is not on the list', () => {
+    expect(
+      filterAnalyticsEvent({ event: 'api problem', properties: { call: 'le/1.100/442821/x', status: 403 } }, true),
+    ).toBeNull();
+  });
 });

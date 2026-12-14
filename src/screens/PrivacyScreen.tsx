@@ -61,7 +61,7 @@ export default function PrivacyScreen() {
         </View>
         {section(
           'Error reports (always on)',
-          "When the app breaks, it sends the kind of error, where in the app it happened, the app version, and your phone model, Android version, screen size, language and time zone. The error's own text is left out, because it could quote something from Brightspace. There is no switch, because a broken app cannot ask first.",
+          "When the app breaks, it sends the kind of error, where in the app it happened, the app version, and your phone model, Android version, screen size, language and time zone. The error's own text is left out, because it could quote something from Brightspace. If Brightspace refuses a request, it also sends the kind of request and the status number, never which course. There is no switch, because a broken app cannot ask first.",
         )}
       </ScrollView>
     </ScreenContainer>

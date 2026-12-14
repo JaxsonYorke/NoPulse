@@ -6,6 +6,7 @@ import { Course } from '../types/course';
 import { getDueSources } from './dueRepository';
 
 jest.mock('../api/cachedGet', () => ({ cachedGet: jest.fn() }));
+jest.mock('../db/apiCache', () => ({ readCache: jest.fn(), writeCache: jest.fn() }));
 const mockedGet = cachedGet as jest.MockedFunction<typeof cachedGet>;
 
 const now = Date.parse('2026-12-14T15:00:00Z');
