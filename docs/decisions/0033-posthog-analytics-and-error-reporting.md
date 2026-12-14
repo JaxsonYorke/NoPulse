@@ -47,3 +47,21 @@ After the Today and Courses work, as its own step, so the two apps are rebuilt o
 ## To do in the PostHog project (the owner)
 - Turn on "Discard client IP data" in the project settings. The phone's address is still seen by the server otherwise.
 - Pick the US or EU cloud when creating the project. For the EU cloud set `EXPO_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`.
+
+## Adding a usage count (the system)
+1. Add the fixed name to `featureNames` (or a screen route name to `screenNames`) in `src/api/analyticsEvents.ts`. Names are plain words and
+   never contain a course, grade, title or person.
+2. Call `trackFeature('the name')` where it happens (after the action succeeded). TypeScript refuses any name not on the list.
+3. If a name is not on the list the filter drops the event anyway, and it keeps only that one value and PostHog's own `$` properties.
+4. Add the plain-words description to the Privacy page only if it is a new kind of thing (the page already says "which screens and features you use").
+Used so far: screens Today, Courses, Grades, Inbox, Notifications, Profile, NotificationSettings, Appearance, About, Privacy; features course
+colour changed, pinned, unpinned, hidden, unhidden, details edited, signed out, analytics test.
+
+## How it was tested (2026-12-14)
+- Unit tests of the filter (`analyticsFilter.test.ts`): error text removed, usage events dropped without consent, unknown names and extra
+  properties dropped.
+- End to end on the emulator against a local stand-in for PostHog (a throwaway script, not in the repo; the debug build was allowed to send
+  with `EXPO_PUBLIC_POSTHOG_IN_DEV=true` and the stand-in's address as the host). Seen arriving: an error with an empty message; a
+  "feature used" with only `feature`; a "screen opened" with only `screen`, and none of the screens opened before the switch was turned on.
+- Not yet tested against real PostHog (needs a project key). The debug page (About, with debug mode on, then Analytics) shows the status and has
+  buttons that send a test error and a test usage count to look for in the dashboard.

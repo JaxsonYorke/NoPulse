@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { trackFeature } from '../api/analytics';
 import { applyCoursePrefs, getCoursePrefs, saveCoursePrefs } from '../repository/courseRepository';
 import { Course, CourseDetails, CoursePrefs } from '../types/course';
 import { ScreenStatus } from '../types/screenStatus';
@@ -56,10 +57,18 @@ export function useCoursesData(): CoursesData {
       const { hue, isPinned, isHidden } = prefs[courseId] ?? {};
       await saveCoursePrefs(courseId, { ...details, hue, isPinned, isHidden });
       await queryClient.invalidateQueries({ queryKey: ['coursePrefs'] });
+      trackFeature('course details edited');
     },
     changePrefs: async (courseId, change) => {
       await saveCoursePrefs(courseId, { ...prefs[courseId], ...change });
       await queryClient.invalidateQueries({ queryKey: ['coursePrefs'] });
+      // `undefined` means the field was cleared (unpin, unhide), so the key being present is what counts.
+      if ('isPinned' in change) {
+        trackFeature(change.isPinned ? 'course pinned' : 'course unpinned');
+      }
+      if ('isHidden' in change) {
+        trackFeature(change.isHidden ? 'course hidden' : 'course unhidden');
+      }
     },
     refresh: () => {
       query.refetch();

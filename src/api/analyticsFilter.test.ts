@@ -35,7 +35,26 @@ describe('filterAnalyticsEvent', () => {
   it('drops usage events until the person says yes', () => {
     const screen = { event: 'screen opened', properties: { screen: 'Courses' } };
     expect(filterAnalyticsEvent(screen, false)).toBeNull();
-    expect(filterAnalyticsEvent(screen, true)).toBe(screen);
+    expect(filterAnalyticsEvent(screen, true)).toEqual(screen);
+  });
+
+  it("keeps only the named value and PostHog's own $ properties on a usage event", () => {
+    const feature = {
+      event: 'feature used',
+      properties: { feature: 'course pinned', courseName: 'SMPL 3101', $app_version: '1.0.0' },
+    };
+    expect(filterAnalyticsEvent(feature, true)?.properties).toEqual({
+      feature: 'course pinned',
+      $app_version: '1.0.0',
+    });
+  });
+
+  it('drops a usage event whose name is not on the list', () => {
+    expect(
+      filterAnalyticsEvent({ event: 'feature used', properties: { feature: 'opened SMPL 3101' } }, true),
+    ).toBeNull();
+    expect(filterAnalyticsEvent({ event: 'screen opened', properties: { screen: 'Course' } }, true)).toBeNull();
+    expect(filterAnalyticsEvent({ event: 'feature used' }, true)).toBeNull();
   });
 
   it('drops every event that is not listed, even with consent', () => {

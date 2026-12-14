@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { getCoursePrefs, saveCoursePrefs } from '../repository/courseRepository';
 import { CourseSummary } from '../types/course';
+import { trackFeature } from '../api/analytics';
 import { queryClient } from '../api/queryClient';
 
 // The colours the owner picked, by course id. They are saved on the phone with the rest of the course choices
@@ -14,6 +15,7 @@ export function useCourseColours() {
     setHue: async (courseId: string, hue: number | null) => {
       await saveCoursePrefs(courseId, { ...prefs[courseId], hue: hue ?? undefined });
       await queryClient.invalidateQueries({ queryKey: ['coursePrefs'] });
+      trackFeature('course colour changed');
     },
   };
 }

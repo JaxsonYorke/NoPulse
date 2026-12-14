@@ -1,8 +1,11 @@
+import { featureUsedEvent, isFeatureName, isScreenName, screenOpenedEvent } from './analyticsEvents';
+
 // The last check before anything leaves the phone (decision 0033). It is a plain function with no PostHog import, so it
 // can be tested. Error reports always go, but only their kind and where they happened. Usage events go only after the
-// person has said yes. Anything not listed here is dropped, so a new PostHog automatic event can never leak by default.
+// person has said yes, only when their name is on the lists in analyticsEvents.ts, and with only that one value besides
+// PostHog's own `$` properties (app version, phone model). Anything else is dropped, so a new PostHog automatic event
+// can never leak by default.
 export const exceptionEventName = '$exception';
-export const usageEventNames = ['screen opened', 'feature used'];
 
 type FilterableEvent = { event: string; properties?: Record<string, unknown> };
 
@@ -22,12 +25,30 @@ function scrubExceptionProperties(properties: Record<string, unknown>): Record<s
   return scrubbed;
 }
 
+// Keeps PostHog's own `$` properties and the single named value, and nothing else.
+function onlyKnownProperties(properties: Record<string, unknown>, key: string, value: string): Record<string, unknown> {
+  const kept: Record<string, unknown> = { [key]: value };
+  for (const name of Object.keys(properties)) {
+    if (name.startsWith('$')) {
+      kept[name] = properties[name];
+    }
+  }
+  return kept;
+}
+
 export function filterAnalyticsEvent<T extends FilterableEvent>(event: T, hasUsageConsent: boolean): T | null {
   if (event.event === exceptionEventName) {
     return { ...event, properties: scrubExceptionProperties(event.properties ?? {}) };
   }
-  if (hasUsageConsent && usageEventNames.includes(event.event)) {
-    return event;
+  if (!hasUsageConsent) {
+    return null;
+  }
+  const properties = event.properties ?? {};
+  if (event.event === screenOpenedEvent && isScreenName(properties.screen)) {
+    return { ...event, properties: onlyKnownProperties(properties, 'screen', properties.screen) };
+  }
+  if (event.event === featureUsedEvent && isFeatureName(properties.feature)) {
+    return { ...event, properties: onlyKnownProperties(properties, 'feature', properties.feature) };
   }
   return null;
 }

@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useIsSignedIn } from '../hooks/useIsSignedIn';
 import { useIsSignedOut } from '../hooks/useIsSignedOut';
 import AboutScreen from '../screens/AboutScreen';
+import AnalyticsTestScreen from '../screens/AnalyticsTestScreen';
 import AppearanceScreen from '../screens/AppearanceScreen';
 import CourseScreen from '../screens/CourseScreen';
 import LoginScreen from '../screens/LoginScreen';
@@ -27,6 +28,7 @@ export const RootStack = createNativeStackNavigator({
     Appearance: { screen: AppearanceScreen, if: useIsSignedIn, options: { headerShown: false } },
     SessionLog: { screen: SessionLogScreen, if: useIsSignedIn, options: { headerShown: false } },
     Privacy: { screen: PrivacyScreen, if: useIsSignedIn, options: { headerShown: false } },
+    AnalyticsTest: { screen: AnalyticsTestScreen, if: useIsSignedIn, options: { headerShown: false } },
     About: { screen: AboutScreen, if: useIsSignedIn, options: { headerShown: false } },
   },
 });

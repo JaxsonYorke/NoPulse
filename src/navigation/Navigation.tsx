@@ -1,6 +1,7 @@
 import { createStaticNavigation, StaticParamList } from '@react-navigation/native';
 
 import { trackScreen } from '../api/analytics';
+import { isScreenName } from '../api/analyticsEvents';
 import { useNavigationTheme } from '../hooks/useTheme';
 import { RootStack } from './RootStack';
 
@@ -29,7 +30,9 @@ function countScreen(state: RouteState | undefined) {
   const screenName = frontScreenName(state);
   if (screenName !== lastScreenName) {
     lastScreenName = screenName;
-    trackScreen(screenName);
+    if (isScreenName(screenName)) {
+      trackScreen(screenName);
+    }
   }
 }
 
