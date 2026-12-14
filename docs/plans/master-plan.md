@@ -227,6 +227,7 @@ Screens: none visible except a small hidden "Session log" under About. This phas
 Tests: U1 to U4. Done when: the notes say how long a session lasts and how reliable a check is.
 
 ### Phase 4: Today
+**Status (2026-12-14):** first slice built. Today lists real assignments and quizzes with the Submitted date, grouped in Dal's time zone (America/Halifax), with pull to refresh. Seen on the emulator with real Dal data (1 overdue assignment). Not yet: done ticks and notes saved on the phone (`item_state`), reminders, calendar events, discussions and checklists, real timeline and calendar views. The `settings` table already exists (built for analytics).
 Screens: **TodayScreen** (list, timeline, calendar), **CalendarScreen**, the **Reminders** entry points on Today, done ticks and notes (**RowSheet**).
 - Sources: dropbox folders (due dates, verified), quizzes (verified), per-course calendar events (verified), discussion topics with a `DueDate` (verified shape, topic list 200). Merge, remove duplicates, convert UTC to Halifax time (T4).
 - "Submitted" and its date from the submissions call (verified earlier).

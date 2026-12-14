@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import CalendarView from '../components/views/CalendarView';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -36,7 +36,7 @@ const typeChipLabels: Record<DueItemType, string> = {
 
 export default function TodayScreen() {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, items } = useTodayData();
+  const { status, minutesSinceUpdate, items, refresh, isRefreshing } = useTodayData();
   const { getHue } = useCourseColours();
   const { notes, reminders, setNote, setReminder } = useRowNotes();
   const [filter, setFilter] = useState('all');
@@ -146,17 +146,13 @@ export default function TodayScreen() {
           title="Could not load what is due"
           message="Brightspace did not answer. Your saved data is still safe."
           buttonLabel="Try again"
-          onButtonPress={() => undefined}
+          onButtonPress={refresh}
         />
       );
     }
     if (items.length === 0) {
       return (
-        <CenteredMessage
-          icon="check"
-          title="Nothing due"
-          message="Nothing is due in the next two weeks, and nothing is overdue."
-        />
+        <CenteredMessage icon="check" title="Nothing due" message="Nothing is due soon, and nothing is overdue." />
       );
     }
     if (view === 'timeline') {
@@ -189,10 +185,9 @@ export default function TodayScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Today" />
-      <FakeDataBanner what="THE TASK LIST" />
-      {status === 'offline' ? (
-        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
-      ) : null}
+      {/* The list is real. Ticks, notes and reminders are kept only until the app closes, until they are saved (next steps). */}
+      <FakeDataBanner what="SAVING TICKS, NOTES AND REMINDERS" />
+      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
       <View style={[styles.dateLine, { backgroundColor: colors.surface }]}>
         <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatLongDate(today)}</Text>
         <SegmentedControl
@@ -220,7 +215,11 @@ export default function TodayScreen() {
           />
         ))}
       </ChipBar>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
+      >
         {renderContent()}
       </ScrollView>
       <RowSheet

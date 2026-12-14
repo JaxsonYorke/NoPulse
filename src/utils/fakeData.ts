@@ -146,6 +146,7 @@ export function getFakeDueItems(): DueItem[] {
       type,
       course: fakeCourseSummary(index * 3 + Math.floor(index / 4)),
       group,
+      dueAt: today.getTime() + dayOffset * 86400000,
       dayOffset,
       dueLabel,
       dueTime,
