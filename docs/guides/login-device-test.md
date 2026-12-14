@@ -37,3 +37,7 @@ Write the results in `plans/open-questions.md` or the findings guide.
 ## Known gaps
 - The session is checked when the app opens and when the sign-in page moves to another Brightspace page.
   An expired session is not noticed while the app is already open.
+
+## Results so far
+- 2026-12-14, Samsung phone, before the cookie flush: sign-out asked for the whole Microsoft login and 2FA again (good). Fully closing the app and reopening showed the sign-in page (U7 failed).
+- 2026-12-14, Android emulator (API 37), after the cookie flush and the per-person database: signed in, force-stopped the app, reopened: still signed in, 11 current and 20 past courses shown. Not yet repeated on the phone, and a force-stop is not a swipe-away plus hours.
