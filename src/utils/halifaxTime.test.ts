@@ -5,6 +5,7 @@ import {
   formatHalifaxLongDate,
   halifaxDayOffset,
   halifaxParts,
+  halifaxTimestamp,
   halifaxWeekday,
 } from './halifaxTime';
 
@@ -45,5 +46,12 @@ describe('Halifax time', () => {
     expect(formatHalifaxLongDate(now)).toBe('Monday, December 14');
     expect(formatHalifaxDayLabel(0, now)).toBe('Mon, Dec 14');
     expect(formatHalifaxDayLabel(18, now)).toBe('Fri, Jan 1');
+  });
+
+  it('turns a Halifax clock time back into a moment, in winter and summer', () => {
+    expect(new Date(halifaxTimestamp(2026, 12, 15, 9, 0)).toISOString()).toBe('2026-12-15T13:00:00.000Z');
+    expect(new Date(halifaxTimestamp(2026, 7, 15, 9, 0)).toISOString()).toBe('2026-07-15T12:00:00.000Z');
+    // Day 32 rolls into the next month.
+    expect(new Date(halifaxTimestamp(2026, 12, 32, 9, 0)).toISOString()).toBe('2027-01-01T13:00:00.000Z');
   });
 });

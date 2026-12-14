@@ -46,6 +46,11 @@ describe('getDueSources', () => {
       ],
       'le/1.100/1/dropbox/folders/5/submissions/': [{ Submissions: [{ SubmissionDate: '2026-12-10T12:00:00Z' }] }],
       'le/1.100/1/quizzes/': { Objects: [{ QuizId: 9, Name: 'Midterm', DueDate: '2026-12-16T15:00:00Z' }], Next: null },
+      'le/1.100/1/discussions/forums/': [{ ForumId: 3 }],
+      'le/1.100/1/discussions/forums/3/topics/': [
+        { TopicId: 4, Name: 'Week 6 post', DueDate: '2026-12-18T15:00:00Z' },
+        { TopicId: 5, Name: 'No due date' },
+      ],
       'le/1.100/1/calendar/events/': [
         { CalendarEventId: 1, Title: 'Guest lecture', StartDateTime: '2026-12-17T14:00:00Z' },
         {
@@ -68,6 +73,13 @@ describe('getDueSources', () => {
       },
       { id: 'quiz:1:9', title: 'Midterm', type: 'quiz', courseId: '1', dueAt: Date.parse('2026-12-16T15:00:00Z') },
       {
+        id: 'discussion:1:3:4',
+        title: 'Week 6 post',
+        type: 'discussion',
+        courseId: '1',
+        dueAt: Date.parse('2026-12-18T15:00:00Z'),
+      },
+      {
         id: 'event:1:1',
         title: 'Guest lecture',
         type: 'event',
@@ -82,6 +94,7 @@ describe('getDueSources', () => {
       'le/1.100/1/dropbox/folders/': [{ Id: 5, Name: 'A', DueDate: '2026-12-15T03:59:00Z' }],
       'le/1.100/1/dropbox/folders/5/submissions/': [{ Submissions: [] }],
       'le/1.100/1/quizzes/': [],
+      'le/1.100/1/discussions/forums/': [],
       'le/1.100/1/calendar/events/': [],
     });
     expect((await getDueSources([baseCourse], now)).data[0].submittedAt).toBeUndefined();
@@ -91,6 +104,7 @@ describe('getDueSources', () => {
     answer({
       'le/1.100/1/dropbox/folders/': new HttpError(403, 'x'),
       'le/1.100/1/quizzes/': new HttpError(404, 'x'),
+      'le/1.100/1/discussions/forums/': [],
       'le/1.100/1/calendar/events/': [],
     });
     expect((await getDueSources([baseCourse], now)).data).toEqual([]);
@@ -100,6 +114,7 @@ describe('getDueSources', () => {
     answer({
       'le/1.100/1/dropbox/folders/': new SignedOutError('x'),
       'le/1.100/1/quizzes/': [],
+      'le/1.100/1/discussions/forums/': [],
       'le/1.100/1/calendar/events/': [],
     });
     await expect(getDueSources([baseCourse], now)).rejects.toBeInstanceOf(SignedOutError);

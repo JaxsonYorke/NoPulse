@@ -12,6 +12,7 @@ import OnboardingScreen from '../screens/OnboardingScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import SessionLogScreen from '../screens/SessionLogScreen';
+import RemindersScreen from '../screens/RemindersScreen';
 import PrivacyScreen from '../screens/PrivacyScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { MainTabs } from './MainTabs';
@@ -31,6 +32,7 @@ export const RootStack = createNativeStackNavigator({
     NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },
     Appearance: { screen: AppearanceScreen, if: useIsSignedIn, options: { headerShown: false } },
     SessionLog: { screen: SessionLogScreen, if: useIsSignedIn, options: { headerShown: false } },
+    Reminders: { screen: RemindersScreen, if: useIsSignedIn, options: { headerShown: false } },
     Privacy: { screen: PrivacyScreen, if: useIsSignedIn, options: { headerShown: false } },
     AnalyticsTest: { screen: AnalyticsTestScreen, if: useIsSignedIn, options: { headerShown: false } },
     About: { screen: AboutScreen, if: useIsSignedIn, options: { headerShown: false } },

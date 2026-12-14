@@ -87,3 +87,16 @@ export function formatHalifaxLongDate(now: number): string {
   const date = new Date(Date.UTC(year, month - 1, day));
   return `${weekdayLongNames[date.getUTCDay()]}, ${monthLongNames[month - 1]} ${day}`;
 }
+
+// The moment a Halifax wall-clock time happens, in milliseconds. The offset is looked up from Intl so the daylight-saving
+// switch is right. Day numbers past the end of a month roll over (day 32 is the 1st of the next month).
+export function halifaxTimestamp(year: number, month: number, day: number, hour: number, minute: number): number {
+  const wanted = Date.UTC(year, month - 1, day, hour, minute);
+  let guess = wanted;
+  // Two passes settle it, also across the hour the clocks change.
+  for (let pass = 0; pass < 2; pass += 1) {
+    const shown = halifaxParts(guess);
+    guess += wanted - Date.UTC(shown.year, shown.month - 1, shown.day, shown.hour, shown.minute);
+  }
+  return guess;
+}

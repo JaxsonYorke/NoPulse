@@ -2,6 +2,7 @@ import { createCacheTables } from './2026-12-09-01-create-cache-tables';
 import { addCourseColourPinHide } from './2026-12-11-01-add-course-colour-pin-hide';
 import { createSessionLog } from './2026-12-14-01-create-session-log';
 import { createItemState } from './2026-12-14-03-create-item-state';
+import { createReminders } from './2026-12-14-04-create-reminders';
 import { createSettings } from './2026-12-14-02-create-settings';
 import { createCoursePrefs } from './2026-12-10-01-create-course-prefs';
 import { Migration } from './types';
@@ -16,4 +17,5 @@ export const migrations: Migration[] = [
   createSessionLog,
   createSettings,
   createItemState,
+  createReminders,
 ].sort((a, b) => a.name.localeCompare(b.name));

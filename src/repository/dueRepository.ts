@@ -46,6 +46,19 @@ const calendarEventSchema = z.object({
   AssociatedEntity: z.object({ AssociatedEntityType: z.string().nullish() }).nullish(),
 });
 
+// Discussion topics sit inside forums, so the forums are read first and then each forum's topics. UNVERIFIED on Dal's data:
+// the plan records a DueDate on topics, but the field and the topics call's shape are not checked in the app yet.
+const forumSchema = z.object({ ForumId: z.number(), IsHidden: z.boolean().nullish() });
+const topicSchema = z.object({
+  TopicId: z.number(),
+  Name: z.string(),
+  DueDate: z.string().nullish(),
+  IsHidden: z.boolean().nullish(),
+});
+
+const forumsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/discussions/forums/`;
+const topicsPath = (courseId: string, forumId: number) =>
+  `le/${learningEnvironmentApiVersion}/${courseId}/discussions/forums/${forumId}/topics/`;
 const eventsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/calendar/events/`;
 const foldersPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/`;
 const quizzesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/quizzes/`;
@@ -99,6 +112,11 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     getOrEmpty(quizzesPath(course.id), listOf(quizSchema), []),
     getOrEmpty(eventsPath(course.id), listOf(calendarEventSchema), []),
   ]);
+  const forums = await getOrEmpty(forumsPath(course.id), listOf(forumSchema), []);
+  const visibleForums = forums.data.filter((forum) => !forum.IsHidden);
+  const topicResults = await Promise.all(
+    visibleForums.map((forum) => getOrEmpty(topicsPath(course.id, forum.ForumId), listOf(topicSchema), [])),
+  );
   const sources: DueSource[] = [];
 
   // Submissions are asked for only on folders that matter, to keep the number of requests down.
@@ -133,6 +151,21 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     }
   }
 
+  topicResults.forEach((result, index) => {
+    for (const topic of result.data) {
+      const dueAt = parseTime(topic.DueDate);
+      if (dueAt !== undefined && !topic.IsHidden && isInRange(dueAt, now)) {
+        sources.push({
+          id: `discussion:${course.id}:${visibleForums[index].ForumId}:${topic.TopicId}`,
+          title: topic.Name,
+          type: 'discussion',
+          courseId: course.id,
+          dueAt,
+        });
+      }
+    }
+  });
+
   for (const event of events.data) {
     const startAt = parseTime(event.StartDateTime);
     if (startAt !== undefined && !event.AssociatedEntity?.AssociatedEntityType && isInRange(startAt, now)) {
@@ -146,7 +179,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     }
   }
 
-  const results = [folders, quizzes, events, ...submissionResults];
+  const results = [folders, quizzes, events, forums, ...topicResults, ...submissionResults];
   return {
     sources,
     fetchedAt: Math.min(...results.map((result) => result.fetchedAt)),

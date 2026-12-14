@@ -13,6 +13,7 @@ export const screenNames = [
   'Appearance',
   'About',
   'Privacy',
+  'Reminders',
 ] as const;
 
 export const featureNames = [
@@ -27,6 +28,10 @@ export const featureNames = [
   'item marked not done',
   'note saved',
   'note removed',
+  'reminder added',
+  'reminder finished',
+  'reminder snoozed',
+  'reminder removed',
   'analytics test',
 ] as const;
 

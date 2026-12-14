@@ -1,4 +1,4 @@
-import { buildDueItems, DueSource } from './buildDueItems';
+import { buildDueItems, buildReminderItems, DueSource } from './buildDueItems';
 
 const course = { id: '1', name: 'Sample', prefix: 'SMPL', code: 'SMPL 3101', hue: 10 };
 const now = Date.parse('2026-12-14T15:00:00Z'); // Monday 11:00 AM in Halifax
@@ -86,5 +86,20 @@ describe('buildDueItems', () => {
       now,
     );
     expect(items.map((item) => item.id)).toEqual(['later event']);
+  });
+
+  it('turns reminders into rows, missed ones overdue, with a Personal course when they have none', () => {
+    const items = buildReminderItems(
+      [
+        { id: 1, title: 'Email the TA', remindAt: now - hours(30) },
+        { id: 2, title: 'Submit it', courseId: '1', remindAt: now + hours(5) },
+      ],
+      [course],
+      now,
+    );
+    expect(items.map((item) => [item.id, item.isOverdue, item.course.code, item.group])).toEqual([
+      ['reminder:1', true, 'Personal', 'Overdue'],
+      ['reminder:2', false, 'SMPL 3101', 'Today'],
+    ]);
   });
 });

@@ -16,6 +16,7 @@ const typeLabels: Record<DueItemType, string> = {
   discussion: 'Discussion',
   checklist: 'Checklist',
   event: 'Event',
+  reminder: 'Reminder',
 };
 const typeIcons: Record<DueItemType, IconName> = {
   assignment: 'assignment',
@@ -23,6 +24,7 @@ const typeIcons: Record<DueItemType, IconName> = {
   discussion: 'forum',
   checklist: 'check',
   event: 'clock',
+  reminder: 'clock',
 };
 
 type DueItemRowProps = {

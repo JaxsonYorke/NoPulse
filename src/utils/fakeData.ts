@@ -87,6 +87,7 @@ const dueTitles: Record<DueItemType, string[]> = {
   discussion: ['Week 6 discussion post', 'Reply to two classmates', 'Case study discussion'],
   checklist: ['Weekly checklist', 'Reading checklist'],
   event: ['Guest lecture', 'Review session'],
+  reminder: ['Ask about the extension'],
 };
 const dueTypeCycle: DueItemType[] = [
   'assignment',

@@ -21,6 +21,7 @@ const typeLabels = {
   discussion: 'Discussion',
   checklist: 'Checklist',
   event: 'Event',
+  reminder: 'Reminder',
 };
 
 type Slot = { time: string; items: DueItem[] };

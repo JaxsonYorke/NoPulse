@@ -1,3 +1,4 @@
+import { Reminder } from '../db/reminders';
 import { CourseSummary } from '../types/course';
 import { DueItem, DueItemGroup, DueItemType } from '../types/dueItem';
 import { formatHalifaxShortDate, formatHalifaxTime, halifaxDayOffset, halifaxWeekday } from './halifaxTime';
@@ -84,4 +85,35 @@ export function buildDueItems(sources: DueSource[], courses: CourseSummary[], no
   }
 
   return items.sort((a, b) => a.dueAt - b.dueAt);
+}
+
+// Not tied to any course, so a reminder from + New still has a colour and a name on the timeline and calendar.
+const personalCourse: CourseSummary = { id: '', name: 'Personal', prefix: '', code: 'Personal', hue: 45 };
+
+// The student's reminders as rows for the Timeline and Calendar, which show them beside what is due. A missed one counts as
+// overdue, so it sits under Overdue like the design says.
+export function buildReminderItems(reminders: Reminder[], courses: CourseSummary[], now: number): DueItem[] {
+  return reminders.map((reminder) => {
+    const dayOffset = halifaxDayOffset(reminder.remindAt, now);
+    const isMissed = reminder.remindAt <= now;
+    const hoursAgo = Math.floor((now - reminder.remindAt) / millisecondsPerHour);
+    return {
+      id: `reminder:${reminder.id}`,
+      title: reminder.title,
+      type: 'reminder' as const,
+      course: courses.find((course) => course.id === reminder.courseId) ?? personalCourse,
+      group: groupFor(dayOffset, isMissed),
+      dueAt: reminder.remindAt,
+      dayOffset,
+      dueLabel: isMissed
+        ? dayOffset === 0
+          ? `${hoursAgo} h ago`
+          : `${-dayOffset} days ago`
+        : formatHalifaxTime(reminder.remindAt),
+      dueTime: formatHalifaxTime(reminder.remindAt),
+      isOverdue: isMissed,
+      isSoon: false,
+      submittedDate: '',
+    };
+  });
 }
