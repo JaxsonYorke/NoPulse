@@ -47,3 +47,12 @@ export const submissionHistoryEmptySample = `<html>
   </body>
 </html>
 `;
+
+// One submission with three files: the extra files are on their own rows, with the ID and date blank.
+export const submissionHistoryManyFilesSample = `<html><body>
+<table summary="List of file submissions for the selected assignments">
+<tr><th>Submission ID</th><th>Submission(s)</th><th>Date Submitted</th></tr>
+<tr><td>1000003</td><td>One.pdf (1.00 MB)</td><td>Nov 13, 2026 9:00 PM</td></tr>
+<tr><td></td><td>Two.pdf (2.00 MB)</td><td></td></tr>
+<tr><td></td><td>Three.docx (3.00 MB)</td><td></td></tr>
+</table></body></html>`;

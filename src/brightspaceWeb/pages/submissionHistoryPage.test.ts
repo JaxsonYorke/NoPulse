@@ -1,6 +1,10 @@
 import { FormatError } from '../../api/brightspaceErrors';
 import { halifaxTimestamp } from '../../utils/halifaxTime';
-import { submissionHistoryEmptySample, submissionHistorySample } from '../samples/submissionHistorySamples';
+import {
+  submissionHistoryEmptySample,
+  submissionHistoryManyFilesSample,
+  submissionHistorySample,
+} from '../samples/submissionHistorySamples';
 import { parseSubmissionHistory } from './submissionHistoryPage';
 
 jest.mock('../../api/analytics', () => ({ reportApiProblem: jest.fn() }));
@@ -11,6 +15,12 @@ describe('parseSubmissionHistory', () => {
     expect(parseSubmissionHistory(submissionHistorySample, 'p')).toEqual([
       halifaxTimestamp(2026, 12, 4, 21, 58),
       halifaxTimestamp(2026, 12, 5, 0, 5),
+    ]);
+  });
+
+  it('counts a submission with several files once, skipping the blank continuation rows', () => {
+    expect(parseSubmissionHistory(submissionHistoryManyFilesSample, 'p')).toEqual([
+      halifaxTimestamp(2026, 11, 13, 21, 0),
     ]);
   });
 

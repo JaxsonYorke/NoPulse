@@ -38,6 +38,8 @@ same rules, and it should be the only place that reads HTML (decision 0034).
 The submission history table has the summary "List of file submissions for the selected assignments", the headers
 Submission ID, Submission(s) and Date Submitted, and dates like `Dec 4, 2026 9:58 PM` (Dal time zone).
 
+A submission with several files lists the extra files on their own rows with the ID and date blank (found 2026-12-14 on an assignment with 3 files); those rows are skipped.
+
 ## Testing
 The parsers are plain functions, tested with the saved samples (`npm test`). Whether the live page still matches is only known
 on the phone: a changed page shows up as an `api problem` with status 0 in PostHog.

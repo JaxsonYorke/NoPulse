@@ -48,7 +48,10 @@ export function parseSubmissionHistory(html: string, path: string): number[] {
   if (dateColumn === -1) {
     throw new FormatError(path, ['column: Date Submitted']);
   }
-  return table.rows.map((row) => {
+  // A submission with several files lists the extra files on their own rows, with the ID and date left blank. Those rows
+  // belong to the submission above them, so they are skipped. A blank date on a row that has an ID is a changed page.
+  const submissionRows = table.rows.filter((row) => !(row[0] === '' && row[dateColumn] === ''));
+  return submissionRows.map((row) => {
     const time = parseSubmittedDate(row[dateColumn] ?? '');
     if (time === null) {
       throw new FormatError(path, ['cell: Date Submitted']);
