@@ -19,6 +19,7 @@
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
     "expo-task-manager": "~58.0.15",
+    "htmlparser2": "^12.0.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "posthog-react-native": "^5.2.2",
@@ -47,6 +48,11 @@
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|htmlparser2|domutils|domhandler|domelementtype|dom-serializer|entities))",
+      "/node_modules/react-native-reanimated/plugin/",
+      "/node_modules/@react-native/babel-preset/"
+    ]
   }
 }

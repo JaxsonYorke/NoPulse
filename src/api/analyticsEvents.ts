@@ -35,8 +35,30 @@ export const featureNames = [
   'analytics test',
 ] as const;
 
+// The kinds of Brightspace request that can be reported when Brightspace refuses one or answers in a shape the app does not
+// expect. Only the kind and a status number are sent, never the address (it holds course and item numbers).
+export const apiCallNames = [
+  'courses',
+  'assignments',
+  'assignment submissions',
+  'assignment submission page',
+  'quizzes',
+  'calendar events',
+  'grades',
+  'discussion forums',
+  'discussion topics',
+  'other',
+] as const;
+
 export type ScreenName = (typeof screenNames)[number];
 export type FeatureName = (typeof featureNames)[number];
+
+export type ApiCallName = (typeof apiCallNames)[number];
+export const apiProblemEvent = 'api problem';
+
+export function isApiCallName(value: unknown): value is ApiCallName {
+  return (apiCallNames as readonly unknown[]).includes(value);
+}
 
 export const screenOpenedEvent = 'screen opened';
 export const featureUsedEvent = 'feature used';

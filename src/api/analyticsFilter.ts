@@ -1,7 +1,15 @@
-import { featureUsedEvent, isFeatureName, isScreenName, screenOpenedEvent } from './analyticsEvents';
+import {
+  apiProblemEvent,
+  featureUsedEvent,
+  isApiCallName,
+  isFeatureName,
+  isScreenName,
+  screenOpenedEvent,
+} from './analyticsEvents';
 
 // The last check before anything leaves the phone (decision 0033). It is a plain function with no PostHog import, so it
-// can be tested. Error reports always go, but only their kind and where they happened. Usage events go only after the
+// can be tested. Error reports always go, but only their kind and where they happened. So do reports of a refused
+// Brightspace request (the kind of request and a status number only). Usage events go only after the
 // person has said yes, only when their name is on the lists in analyticsEvents.ts, and with only that one value besides
 // PostHog's own `$` properties (app version, phone model). Anything else is dropped, so a new PostHog automatic event
 // can never leak by default.
@@ -40,10 +48,18 @@ export function filterAnalyticsEvent<T extends FilterableEvent>(event: T, hasUsa
   if (event.event === exceptionEventName) {
     return { ...event, properties: scrubExceptionProperties(event.properties ?? {}) };
   }
+  const properties = event.properties ?? {};
+  // A refused Brightspace request is reported like an error, always: only the fixed kind of request and a status number.
+  if (event.event === apiProblemEvent && isApiCallName(properties.call) && typeof properties.status === 'number') {
+    const kept: Record<string, unknown> = { call: properties.call, status: properties.status };
+    for (const name of Object.keys(properties)) {
+      if (name.startsWith('$')) kept[name] = properties[name];
+    }
+    return { ...event, properties: kept };
+  }
   if (!hasUsageConsent) {
     return null;
   }
-  const properties = event.properties ?? {};
   if (event.event === screenOpenedEvent && isScreenName(properties.screen)) {
     return { ...event, properties: onlyKnownProperties(properties, 'screen', properties.screen) };
   }

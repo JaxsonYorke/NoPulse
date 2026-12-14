@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
 import { learningEnvironmentApiVersion } from '../api/brightspaceConfig';
-import { HttpError } from '../api/brightspaceErrors';
+import { FormatError, HttpError } from '../api/brightspaceErrors';
 import { Cached, cachedGet } from '../api/cachedGet';
+import { getSubmissionTimes } from '../brightspaceWeb/pages/submissionHistoryPage';
+import { readCache, writeCache } from '../db/apiCache';
 import { Course } from '../types/course';
 import { DueSource, lookAheadDays, overdueWindowDays } from '../utils/buildDueItems';
 import { halifaxDayOffset } from '../utils/halifaxTime';
@@ -20,6 +22,14 @@ const dropboxFolderSchema = z.object({
   Name: z.string(),
   DueDate: z.string().nullish(),
   IsHidden: z.boolean().nullish(),
+  // Links the folder to its grade, so a posted grade can show the work was handed in.
+  GradeItemId: z.number().nullish(),
+});
+
+// The student's own grades. Only the id and whether a mark exists are used; the marks themselves are not read here.
+const gradeValuesSchema = z.object({
+  GradeObjectIdentifier: z.union([z.string(), z.number()]),
+  PointsNumerator: z.number().nullish(),
 });
 
 const quizSchema = z.object({
@@ -60,6 +70,7 @@ const forumsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${
 const topicsPath = (courseId: string, forumId: number) =>
   `le/${learningEnvironmentApiVersion}/${courseId}/discussions/forums/${forumId}/topics/`;
 const eventsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/calendar/events/`;
+const gradesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/grades/values/myGradeValues/`;
 const foldersPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/`;
 const quizzesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/quizzes/`;
 const submissionsPath = (courseId: string, folderId: number) =>
@@ -99,6 +110,32 @@ function latestSubmissionTime(submissions: z.infer<typeof submissionsSchema>): n
   return times.length > 0 ? Math.max(...times) : undefined;
 }
 
+// When the student submitted, or undefined. The API is asked first. Dal refuses it for some assignments (403), and then
+// Brightspace's own submission history page is read instead (src/brightspaceWeb). If that page is refused or has changed
+// shape (reported already), the answer is "unknown", so Today still loads and the Done tick stays the person's own record.
+async function readSubmittedAt(
+  courseId: string,
+  folderId: number,
+): Promise<{ submittedAt: number | undefined; fetchedAt: number; fromCache: boolean }> {
+  try {
+    const result = await cachedGet(submissionsPath(courseId, folderId), submissionsSchema);
+    return { submittedAt: latestSubmissionTime(result.data), fetchedAt: result.fetchedAt, fromCache: result.fromCache };
+  } catch (error) {
+    if (!isNotAvailable(error)) {
+      throw error;
+    }
+  }
+  try {
+    const times = await getSubmissionTimes(courseId, folderId);
+    return { submittedAt: times.length > 0 ? Math.max(...times) : undefined, fetchedAt: Date.now(), fromCache: false };
+  } catch (error) {
+    if (isNotAvailable(error) || error instanceof FormatError) {
+      return { submittedAt: undefined, fetchedAt: Date.now(), fromCache: false };
+    }
+    throw error;
+  }
+}
+
 function isInRange(dueAt: number, now: number): boolean {
   const dayOffset = halifaxDayOffset(dueAt, now);
   return dayOffset >= -overdueWindowDays && dayOffset <= lookAheadDays;
@@ -107,11 +144,15 @@ function isInRange(dueAt: number, now: number): boolean {
 type CourseResult = { sources: DueSource[]; fetchedAt: number; fromCache: boolean };
 
 async function readCourse(course: Course, now: number): Promise<CourseResult> {
-  const [folders, quizzes, events] = await Promise.all([
+  const [folders, quizzes, events, grades] = await Promise.all([
     getOrEmpty(foldersPath(course.id), listOf(dropboxFolderSchema), []),
     getOrEmpty(quizzesPath(course.id), listOf(quizSchema), []),
     getOrEmpty(eventsPath(course.id), listOf(calendarEventSchema), []),
+    getOrEmpty(gradesPath(course.id), listOf(gradeValuesSchema), []),
   ]);
+  const gradedIds = new Set(
+    grades.data.filter((grade) => grade.PointsNumerator != null).map((grade) => String(grade.GradeObjectIdentifier)),
+  );
   const forums = await getOrEmpty(forumsPath(course.id), listOf(forumSchema), []);
   const visibleForums = forums.data.filter((forum) => !forum.IsHidden);
   const topicResults = await Promise.all(
@@ -124,9 +165,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     const dueAt = parseTime(folder.DueDate);
     return dueAt !== undefined && !folder.IsHidden && isInRange(dueAt, now) ? [{ folder, dueAt }] : [];
   });
-  const submissionResults = await Promise.all(
-    dueFolders.map(({ folder }) => getOrEmpty(submissionsPath(course.id, folder.Id), submissionsSchema, [])),
-  );
+  const submissionResults = await Promise.all(dueFolders.map(({ folder }) => readSubmittedAt(course.id, folder.Id)));
   dueFolders.forEach(({ folder, dueAt }, index) => {
     sources.push({
       id: `assignment:${course.id}:${folder.Id}`,
@@ -134,7 +173,9 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
       type: 'assignment',
       courseId: course.id,
       dueAt,
-      submittedAt: latestSubmissionTime(submissionResults[index].data),
+      submittedAt: submissionResults[index].submittedAt,
+      // Dal refuses the submissions call for some assignments (403), so a posted grade is the other proof of hand-in.
+      isGraded: folder.GradeItemId != null && gradedIds.has(String(folder.GradeItemId)),
     });
   });
 
@@ -179,7 +220,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     }
   }
 
-  const results = [folders, quizzes, events, forums, ...topicResults, ...submissionResults];
+  const results = [folders, quizzes, events, grades, forums, ...topicResults, ...submissionResults];
   return {
     sources,
     fetchedAt: Math.min(...results.map((result) => result.fetchedAt)),
@@ -187,13 +228,31 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
   };
 }
 
-// Everything due across the courses the student can open and has not hidden. The requests go through the queue, so asking
-// for every course at once is still 2 at a time.
+// The assembled list is saved under one key per set of courses, so Today can show it at once next time while the fresh
+// requests run (they take several seconds). It is cleared with the rest of the saved answers at sign-out.
+const savedKey = (courseIds: string[]) => `local:due-sources:${[...courseIds].sort().join(',')}`;
+
+export async function readSavedDueSources(courseIds: string[]): Promise<Cached<DueSource[]> | null> {
+  const saved = await readCache(savedKey(courseIds));
+  if (!saved) {
+    return null;
+  }
+  try {
+    return { data: JSON.parse(saved.body) as DueSource[], fetchedAt: saved.fetchedAt, fromCache: true };
+  } catch {
+    return null;
+  }
+}
+
+// Everything due across the given courses (Today passes the pinned ones). Hidden, past and closed courses are skipped. The
+// requests go through the queue, so asking for every course at once is still 2 at a time.
 export async function getDueSources(courses: Course[], now: number = Date.now()): Promise<Cached<DueSource[]>> {
   const openCourses = courses.filter((course) => course.canOpen && !course.isPast && !course.isHidden);
   const results = await Promise.all(openCourses.map((course) => readCourse(course, now)));
+  const data = results.flatMap((result) => result.sources);
+  await writeCache(savedKey(openCourses.map((course) => course.id)), JSON.stringify(data));
   return {
-    data: results.flatMap((result) => result.sources),
+    data,
     fetchedAt: results.length > 0 ? Math.min(...results.map((result) => result.fetchedAt)) : now,
     fromCache: results.some((result) => result.fromCache),
   };

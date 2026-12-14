@@ -24,6 +24,15 @@ PostHog project key in `.env` (see `.env.example`), and a release build, because
 - The project key lives in an untracked `.env` (`EXPO_PUBLIC_POSTHOG_KEY`, optionally `EXPO_PUBLIC_POSTHOG_HOST` for the EU cloud), never in the repo.
 - The letter to Dal IT mentions it.
 
+## Refused Brightspace requests (added 2026-12-14, the owner's request)
+Found on the phone: Dal answered 403 to the "did I submit" request, and the app had swallowed it silently. A request that
+Brightspace refuses (any HTTP status the app cannot use) or answers in an unexpected shape is now reported as an `api problem`
+event, **always on like an error report**. It carries only a fixed kind of request (`apiCallNames` in
+`src/api/analyticsEvents.ts`, for example `assignment submissions`) and a status number (0 means the shape was not what the
+app expects), plus PostHog's own `$` properties. Never the address, because it holds course and item numbers. It is sent
+once per kind and number each time the app starts. The filter drops it if the kind is not on the list. Offline and signed-out
+are not reported.
+
 ## Packages (installed, owner approved)
 `posthog-react-native`, plus `expo-file-system`, `expo-application`, `expo-device`, `expo-localization` (PostHog's Expo setup). Native modules, so
 both apps must be rebuilt. Plain alternative: none, or a share-sheet "send diagnostics" button.

@@ -42,7 +42,8 @@ export default function OnboardingScreen() {
         <GroupTitle label="Always on: error reports" />
         <Text style={[styles.note, { color: colors.muted }]}>
           When the app breaks, it sends the kind of error, where it happened, the app version and your phone model,
-          language and time zone. Nothing from your courses. There is no switch, because a broken app cannot ask first.
+          language and time zone, and the kind of request when Brightspace refuses one. Nothing from your courses. There
+          is no switch, because a broken app cannot ask first.
         </Text>
         <View style={styles.button}>
           <PrimaryButton label="Continue" onPress={() => setAnalyticsConsent(isUsageAllowed)} />

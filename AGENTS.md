@@ -45,7 +45,7 @@ option.
 - Never commit session cookies, tokens, passwords, or `.env` files. Never print them in logs or chat.
 - Each person uses the app only with their own Dal account, on their own phone. Your courses, grades and notes
   are never sent to a server or to anyone else (decision 0009). The only things that leave the phone go to PostHog
-  (decision 0033): error reports, always, and usage counts, only if the person allows them. Never add data about
+  (decision 0033): error reports (including a refused Brightspace request, as a fixed kind and a status number), always, and usage counts, only if the person allows them. Never add data about
   a course, grade or person to an event or an error report.
 - Do not enter anyone's credentials anywhere. Each person signs in themself.
 - What the API actually returns for Dal is recorded in `docs/guides/brightspace-api-findings.md`.

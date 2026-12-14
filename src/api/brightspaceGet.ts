@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import { brightspaceBaseUrl } from './brightspaceConfig';
+import { reportApiProblem } from './analytics';
+import { apiCallNameFor } from './apiCallName';
 import { FormatError, HttpError, OfflineError, SignedOutError } from './brightspaceErrors';
 import { requestWhoAmI } from './whoAmIRequest';
 import { enqueueRequest } from './requestQueue';
@@ -60,14 +62,21 @@ async function fetchJson(path: string): Promise<unknown> {
 // The only door to Brightspace. Read only: it can only GET. `path` starts after /d2l/api/, for example "lp/1.64/users/whoami".
 export function brightspaceGet<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   return enqueueRequest(path, async () => {
-    const json = await fetchJson(path);
-    const result = schema.safeParse(json);
-    if (!result.success) {
-      throw new FormatError(
-        path,
-        result.error.issues.map((issue) => issue.path.join('.')),
-      );
+    try {
+      const json = await fetchJson(path);
+      const result = schema.safeParse(json);
+      if (!result.success) {
+        throw new FormatError(
+          path,
+          result.error.issues.map((issue) => issue.path.join('.')),
+        );
+      }
+      return result.data;
+    } catch (error) {
+      // Refused requests and unexpected shapes are reported (decision 0033) with only the kind of request and a number.
+      if (error instanceof HttpError) reportApiProblem(apiCallNameFor(path), error.status);
+      if (error instanceof FormatError) reportApiProblem(apiCallNameFor(path), 0);
+      throw error;
     }
-    return result.data;
   });
 }
