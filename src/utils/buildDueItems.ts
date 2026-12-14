@@ -21,6 +21,8 @@ export type DueSource = {
 // tuned on real data (design open question: look-ahead).
 export const overdueWindowDays = 14;
 export const lookAheadDays = 90;
+// How far back "Past" work reaches when the person turns on the Past switch.
+export const pastWindowDays = 90;
 const soonHours = 24;
 
 const millisecondsPerHour = 3600000;
@@ -48,9 +50,20 @@ function dueLabelFor(source: DueSource, dayOffset: number, isOverdue: boolean, n
 // Turns what was read from Brightspace into the rows Today shows: unfinished late work, then everything coming up, soonest
 // first. Items whose course is not in `courses` (a hidden or past course) are left out. A late item that was submitted is
 // not overdue, so it is dropped, but a submitted item that is still to come stays, with its Submitted badge.
-export function buildDueItems(sources: DueSource[], courses: CourseSummary[], now: number): DueItem[] {
+// With `past`, finished work from the last 90 days is added as a "Past" group at the end (newest first): late items that
+// were handed in, and items older than the Overdue window that the person ticked done (`past.doneIds`). Unfinished old
+// work and events stay out.
+export type PastOptions = { doneIds: Set<string> };
+
+export function buildDueItems(
+  sources: DueSource[],
+  courses: CourseSummary[],
+  now: number,
+  past?: PastOptions,
+): DueItem[] {
   const courseById = new Map(courses.map((course) => [course.id, course]));
   const items: DueItem[] = [];
+  const pastItems: DueItem[] = [];
   const seen = new Set<string>();
 
   for (const source of sources) {
@@ -65,6 +78,27 @@ export function buildDueItems(sources: DueSource[], courses: CourseSummary[], no
     const isLate = source.dueAt < now;
     // An event that has started is simply over: there is nothing to hand in, so it is never overdue.
     if (isLate && (isHandedIn || source.type === 'event' || dayOffset < -overdueWindowDays)) {
+      if (
+        past &&
+        source.type !== 'event' &&
+        dayOffset >= -pastWindowDays &&
+        (isHandedIn || past.doneIds.has(source.id))
+      ) {
+        pastItems.push({
+          id: source.id,
+          title: source.title,
+          type: source.type,
+          course,
+          group: 'Past',
+          dueAt: source.dueAt,
+          dayOffset,
+          dueLabel: formatHalifaxShortDate(source.dueAt),
+          dueTime: formatHalifaxTime(source.dueAt),
+          isOverdue: false,
+          isSoon: false,
+          submittedDate: isSubmitted ? formatHalifaxShortDate(source.submittedAt as number) : '',
+        });
+      }
       continue;
     }
     if (dayOffset > lookAheadDays) {
@@ -87,7 +121,7 @@ export function buildDueItems(sources: DueSource[], courses: CourseSummary[], no
     });
   }
 
-  return items.sort((a, b) => a.dueAt - b.dueAt);
+  return [...items.sort((a, b) => a.dueAt - b.dueAt), ...pastItems.sort((a, b) => b.dueAt - a.dueAt)];
 }
 
 // Not tied to any course, so a reminder from + New still has a colour and a name on the timeline and calendar.

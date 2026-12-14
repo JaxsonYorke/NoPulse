@@ -32,6 +32,7 @@ export const featureNames = [
   'reminder finished',
   'reminder snoozed',
   'reminder removed',
+  'past work shown',
   'analytics test',
 ] as const;
 

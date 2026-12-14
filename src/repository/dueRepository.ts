@@ -136,14 +136,14 @@ async function readSubmittedAt(
   }
 }
 
-function isInRange(dueAt: number, now: number): boolean {
+function isInRange(dueAt: number, now: number, lookBackDays: number): boolean {
   const dayOffset = halifaxDayOffset(dueAt, now);
-  return dayOffset >= -overdueWindowDays && dayOffset <= lookAheadDays;
+  return dayOffset >= -lookBackDays && dayOffset <= lookAheadDays;
 }
 
 type CourseResult = { sources: DueSource[]; fetchedAt: number; fromCache: boolean };
 
-async function readCourse(course: Course, now: number): Promise<CourseResult> {
+async function readCourse(course: Course, now: number, lookBackDays: number): Promise<CourseResult> {
   const [folders, quizzes, events, grades] = await Promise.all([
     getOrEmpty(foldersPath(course.id), listOf(dropboxFolderSchema), []),
     getOrEmpty(quizzesPath(course.id), listOf(quizSchema), []),
@@ -163,7 +163,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
   // Submissions are asked for only on folders that matter, to keep the number of requests down.
   const dueFolders = folders.data.flatMap((folder) => {
     const dueAt = parseTime(folder.DueDate);
-    return dueAt !== undefined && !folder.IsHidden && isInRange(dueAt, now) ? [{ folder, dueAt }] : [];
+    return dueAt !== undefined && !folder.IsHidden && isInRange(dueAt, now, lookBackDays) ? [{ folder, dueAt }] : [];
   });
   const submissionResults = await Promise.all(dueFolders.map(({ folder }) => readSubmittedAt(course.id, folder.Id)));
   dueFolders.forEach(({ folder, dueAt }, index) => {
@@ -181,7 +181,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
 
   for (const quiz of quizzes.data) {
     const dueAt = parseTime(quiz.DueDate);
-    if (dueAt !== undefined && quiz.IsActive !== false && isInRange(dueAt, now)) {
+    if (dueAt !== undefined && quiz.IsActive !== false && isInRange(dueAt, now, lookBackDays)) {
       sources.push({
         id: `quiz:${course.id}:${quiz.QuizId}`,
         title: quiz.Name,
@@ -195,7 +195,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
   topicResults.forEach((result, index) => {
     for (const topic of result.data) {
       const dueAt = parseTime(topic.DueDate);
-      if (dueAt !== undefined && !topic.IsHidden && isInRange(dueAt, now)) {
+      if (dueAt !== undefined && !topic.IsHidden && isInRange(dueAt, now, lookBackDays)) {
         sources.push({
           id: `discussion:${course.id}:${visibleForums[index].ForumId}:${topic.TopicId}`,
           title: topic.Name,
@@ -209,7 +209,11 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
 
   for (const event of events.data) {
     const startAt = parseTime(event.StartDateTime);
-    if (startAt !== undefined && !event.AssociatedEntity?.AssociatedEntityType && isInRange(startAt, now)) {
+    if (
+      startAt !== undefined &&
+      !event.AssociatedEntity?.AssociatedEntityType &&
+      isInRange(startAt, now, lookBackDays)
+    ) {
       sources.push({
         id: `event:${course.id}:${event.CalendarEventId}`,
         title: event.Title,
@@ -230,10 +234,14 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
 
 // The assembled list is saved under one key per set of courses, so Today can show it at once next time while the fresh
 // requests run (they take several seconds). It is cleared with the rest of the saved answers at sign-out.
-const savedKey = (courseIds: string[]) => `local:due-sources:${[...courseIds].sort().join(',')}`;
+const savedKey = (courseIds: string[], lookBackDays: number) =>
+  `local:due-sources:${lookBackDays}:${[...courseIds].sort().join(',')}`;
 
-export async function readSavedDueSources(courseIds: string[]): Promise<Cached<DueSource[]> | null> {
-  const saved = await readCache(savedKey(courseIds));
+export async function readSavedDueSources(
+  courseIds: string[],
+  lookBackDays: number = overdueWindowDays,
+): Promise<Cached<DueSource[]> | null> {
+  const saved = await readCache(savedKey(courseIds, lookBackDays));
   if (!saved) {
     return null;
   }
@@ -246,11 +254,22 @@ export async function readSavedDueSources(courseIds: string[]): Promise<Cached<D
 
 // Everything due across the given courses (Today passes the pinned ones). Hidden, past and closed courses are skipped. The
 // requests go through the queue, so asking for every course at once is still 2 at a time.
-export async function getDueSources(courses: Course[], now: number = Date.now()): Promise<Cached<DueSource[]>> {
+// `lookBackDays` is 14 normally and 90 when the person turns on the Past switch (more requests, so only then).
+export async function getDueSources(
+  courses: Course[],
+  now: number = Date.now(),
+  lookBackDays: number = overdueWindowDays,
+): Promise<Cached<DueSource[]>> {
   const openCourses = courses.filter((course) => course.canOpen && !course.isPast && !course.isHidden);
-  const results = await Promise.all(openCourses.map((course) => readCourse(course, now)));
+  const results = await Promise.all(openCourses.map((course) => readCourse(course, now, lookBackDays)));
   const data = results.flatMap((result) => result.sources);
-  await writeCache(savedKey(openCourses.map((course) => course.id)), JSON.stringify(data));
+  await writeCache(
+    savedKey(
+      openCourses.map((course) => course.id),
+      lookBackDays,
+    ),
+    JSON.stringify(data),
+  );
   return {
     data,
     fetchedAt: results.length > 0 ? Math.min(...results.map((result) => result.fetchedAt)) : now,

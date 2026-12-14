@@ -114,4 +114,31 @@ describe('buildDueItems', () => {
     );
     expect(items.map((item) => item.id)).toEqual(['graded soon']);
   });
+
+  describe('past work (the Past switch)', () => {
+    const days = (count: number) => hours(24 * count);
+    const sources = [
+      source('handed in', now - days(3), { submittedAt: now - days(4) }),
+      source('graded', now - days(40), { isGraded: true }),
+      source('ticked old', now - days(30)),
+      source('unticked old', now - days(31)),
+      source('too old', now - days(120), { submittedAt: now - days(121) }),
+      source('old event', now - days(20), { type: 'event' }),
+      source('coming', now + hours(5)),
+    ];
+
+    it('adds handed-in and ticked-done work from the last 90 days at the end, newest first', () => {
+      const items = buildDueItems(sources, [course], now, { doneIds: new Set(['ticked old']) });
+      expect(items.map((item) => [item.id, item.group])).toEqual([
+        ['coming', 'Today'],
+        ['handed in', 'Past'],
+        ['ticked old', 'Past'],
+        ['graded', 'Past'],
+      ]);
+    });
+
+    it('adds nothing without the switch', () => {
+      expect(buildDueItems(sources, [course], now).map((item) => item.id)).toEqual(['coming']);
+    });
+  });
 });

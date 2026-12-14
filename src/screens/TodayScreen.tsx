@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import CalendarView from '../components/views/CalendarView';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -21,6 +21,7 @@ import { useItemState } from '../hooks/useItemState';
 import { useReminders } from '../hooks/useReminders';
 import { useTheme } from '../hooks/useTheme';
 import { useTodayData } from '../hooks/useTodayData';
+import { trackFeature } from '../api/analytics';
 import { CourseSummary } from '../types/course';
 import { DueItem, DueItemType } from '../types/dueItem';
 import { formatHalifaxDayLabel, formatHalifaxLongDate, formatHalifaxShortDate } from '../utils/halifaxTime';
@@ -43,12 +44,20 @@ const typeChipLabels: Record<DueItemType, string> = {
 
 export default function TodayScreen() {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } = useTodayData();
+  const { stateById, toggleDone, setNote } = useItemState();
+  const [showPast, setShowPast] = useState(false);
+  // Which items are ticked done, for the Past group (and the faded timeline cards).
+  const doneIds = useMemo(
+    () => new Set(Object.keys(stateById).filter((id) => stateById[id].doneAt !== undefined)),
+    [stateById],
+  );
+  const pastOptions = useMemo(() => (showPast ? { doneIds } : undefined), [showPast, doneIds]);
+  const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } =
+    useTodayData(pastOptions);
   const now = useNow();
   const { getHue } = useCourseColours();
   const navigation = useNavigation();
   const { reminders, finish: finishReminder, setForItem } = useReminders();
-  const { stateById, toggleDone, setNote } = useItemState();
   const [filter, setFilter] = useState('all');
   const [view, setView] = useState<TodayView>('list');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
@@ -221,7 +230,7 @@ export default function TodayScreen() {
         <TimelineView
           items={[...visibleItems, ...reminderItems]}
           getHue={(item) => getHue(item.course)}
-          doneIds={new Set(Object.keys(stateById).filter((id) => stateById[id].doneAt !== undefined))}
+          doneIds={doneIds}
           onPressItem={() => undefined}
         />
       );
@@ -284,7 +293,23 @@ export default function TodayScreen() {
           ]}
         />
       </View>
-      <ChipBar>
+      <ChipBar
+        trailing={
+          <View style={styles.pastSwitch}>
+            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>Past</Text>
+            <Switch
+              accessibilityLabel="Show past work"
+              value={showPast}
+              onValueChange={(isOn) => {
+                setShowPast(isOn);
+                if (isOn) trackFeature('past work shown');
+              }}
+              trackColor={{ false: colors.surfaceRaised, true: colors.accent }}
+              thumbColor={showPast ? colors.accentText : colors.muted}
+            />
+          </View>
+        }
+      >
         <Chip label="All" selected={filter === 'all'} onPress={() => setFilter('all')} />
         {kinds.map((kind) => (
           <Chip key={kind} label={typeChipLabels[kind]} selected={filter === kind} onPress={() => setFilter(kind)} />
@@ -338,6 +363,7 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
+  pastSwitch: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   updating: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 6 },
   dateLine: {
     flexDirection: 'row',
