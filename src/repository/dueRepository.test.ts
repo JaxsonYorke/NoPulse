@@ -1,13 +1,16 @@
 import { z } from 'zod';
 
 import { cachedGet } from '../api/cachedGet';
-import { HttpError, SignedOutError } from '../api/brightspaceErrors';
+import { FormatError, HttpError, SignedOutError } from '../api/brightspaceErrors';
+import { getSubmissionTimes } from '../brightspaceWeb/pages/submissionHistoryPage';
 import { Course } from '../types/course';
 import { getDueSources } from './dueRepository';
 
 jest.mock('../api/cachedGet', () => ({ cachedGet: jest.fn() }));
+jest.mock('../brightspaceWeb/pages/submissionHistoryPage', () => ({ getSubmissionTimes: jest.fn() }));
 jest.mock('../db/apiCache', () => ({ readCache: jest.fn(), writeCache: jest.fn() }));
 const mockedGet = cachedGet as jest.MockedFunction<typeof cachedGet>;
+const mockedWebTimes = getSubmissionTimes as jest.MockedFunction<typeof getSubmissionTimes>;
 
 const now = Date.parse('2026-12-14T15:00:00Z');
 const baseCourse: Course = {
@@ -37,7 +40,11 @@ function answer(bodies: Record<string, unknown | Error>) {
 }
 
 describe('getDueSources', () => {
-  beforeEach(() => mockedGet.mockReset());
+  beforeEach(() => {
+    mockedGet.mockReset();
+    mockedWebTimes.mockReset();
+    mockedWebTimes.mockResolvedValue([]);
+  });
 
   it('reads assignments with their submitted date, and quizzes', async () => {
     answer({
@@ -154,5 +161,38 @@ describe('getDueSources', () => {
     });
     const result = await getDueSources([baseCourse], now);
     expect(result.data[0]).toMatchObject({ isGraded: true, submittedAt: undefined });
+  });
+
+  describe('when the submissions request is refused (403)', () => {
+    const refused = {
+      'le/1.100/1/dropbox/folders/': [{ Id: 5, Name: 'A', DueDate: '2026-12-10T03:59:00Z' }],
+      'le/1.100/1/dropbox/folders/5/submissions/': new HttpError(403, 'x'),
+      'le/1.100/1/quizzes/': [],
+      'le/1.100/1/discussions/forums/': [],
+      'le/1.100/1/calendar/events/': [],
+      'le/1.100/1/grades/values/myGradeValues/': [],
+    };
+
+    it('reads the latest time from the web submission history page', async () => {
+      answer(refused);
+      mockedWebTimes.mockResolvedValue([1000, 3000, 2000]);
+      const result = await getDueSources([baseCourse], now);
+      expect(mockedWebTimes).toHaveBeenCalledWith('1', 5);
+      expect(result.data[0].submittedAt).toBe(3000);
+    });
+
+    it('answers unknown, and still loads Today, when the page lists nothing or has changed', async () => {
+      answer(refused);
+      mockedWebTimes.mockResolvedValueOnce([]);
+      expect((await getDueSources([baseCourse], now)).data[0].submittedAt).toBeUndefined();
+      mockedWebTimes.mockRejectedValueOnce(new FormatError('p', ['table: file submissions']));
+      expect((await getDueSources([baseCourse], now)).data[0].submittedAt).toBeUndefined();
+    });
+
+    it('does not hide a signed-out session behind the fallback', async () => {
+      answer(refused);
+      mockedWebTimes.mockRejectedValueOnce(new SignedOutError('x'));
+      await expect(getDueSources([baseCourse], now)).rejects.toBeInstanceOf(SignedOutError);
+    });
   });
 });

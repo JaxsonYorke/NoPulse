@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
 import { learningEnvironmentApiVersion } from '../api/brightspaceConfig';
-import { HttpError } from '../api/brightspaceErrors';
+import { FormatError, HttpError } from '../api/brightspaceErrors';
 import { Cached, cachedGet } from '../api/cachedGet';
+import { getSubmissionTimes } from '../brightspaceWeb/pages/submissionHistoryPage';
 import { readCache, writeCache } from '../db/apiCache';
 import { Course } from '../types/course';
 import { DueSource, lookAheadDays, overdueWindowDays } from '../utils/buildDueItems';
@@ -109,6 +110,32 @@ function latestSubmissionTime(submissions: z.infer<typeof submissionsSchema>): n
   return times.length > 0 ? Math.max(...times) : undefined;
 }
 
+// When the student submitted, or undefined. The API is asked first. Dal refuses it for some assignments (403), and then
+// Brightspace's own submission history page is read instead (src/brightspaceWeb). If that page is refused or has changed
+// shape (reported already), the answer is "unknown", so Today still loads and the Done tick stays the person's own record.
+async function readSubmittedAt(
+  courseId: string,
+  folderId: number,
+): Promise<{ submittedAt: number | undefined; fetchedAt: number; fromCache: boolean }> {
+  try {
+    const result = await cachedGet(submissionsPath(courseId, folderId), submissionsSchema);
+    return { submittedAt: latestSubmissionTime(result.data), fetchedAt: result.fetchedAt, fromCache: result.fromCache };
+  } catch (error) {
+    if (!isNotAvailable(error)) {
+      throw error;
+    }
+  }
+  try {
+    const times = await getSubmissionTimes(courseId, folderId);
+    return { submittedAt: times.length > 0 ? Math.max(...times) : undefined, fetchedAt: Date.now(), fromCache: false };
+  } catch (error) {
+    if (isNotAvailable(error) || error instanceof FormatError) {
+      return { submittedAt: undefined, fetchedAt: Date.now(), fromCache: false };
+    }
+    throw error;
+  }
+}
+
 function isInRange(dueAt: number, now: number): boolean {
   const dayOffset = halifaxDayOffset(dueAt, now);
   return dayOffset >= -overdueWindowDays && dayOffset <= lookAheadDays;
@@ -138,9 +165,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     const dueAt = parseTime(folder.DueDate);
     return dueAt !== undefined && !folder.IsHidden && isInRange(dueAt, now) ? [{ folder, dueAt }] : [];
   });
-  const submissionResults = await Promise.all(
-    dueFolders.map(({ folder }) => getOrEmpty(submissionsPath(course.id, folder.Id), submissionsSchema, [])),
-  );
+  const submissionResults = await Promise.all(dueFolders.map(({ folder }) => readSubmittedAt(course.id, folder.Id)));
   dueFolders.forEach(({ folder, dueAt }, index) => {
     sources.push({
       id: `assignment:${course.id}:${folder.Id}`,
@@ -148,7 +173,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
       type: 'assignment',
       courseId: course.id,
       dueAt,
-      submittedAt: latestSubmissionTime(submissionResults[index].data),
+      submittedAt: submissionResults[index].submittedAt,
       // Dal refuses the submissions call for some assignments (403), so a posted grade is the other proof of hand-in.
       isGraded: folder.GradeItemId != null && gradedIds.has(String(folder.GradeItemId)),
     });

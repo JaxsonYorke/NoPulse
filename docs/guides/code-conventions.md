@@ -10,6 +10,7 @@ src/
   hooks/         reusable logic that uses React (useCourses.ts)
   repository/    what the app knows about each thing (courseRepository.ts), see below
   api/           the plumbing for talking to Brightspace (brightspaceGet.ts, errors, queue, cache)
+  brightspaceWeb/ reading Brightspace's own web pages when the API refuses (decision 0034, architecture/web-pages.md)
   db/            local database: setup, dated migrations in db/migrations/, and the cache
   navigation/    the navigator setup and route names
   utils/         small plain helper functions (formatDueDate.ts)

@@ -207,7 +207,7 @@ export default function TodayScreen() {
         <CenteredMessage
           icon="courses"
           title="No courses pinned"
-          message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin."
+          message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin to the top."
         />
       );
     }
@@ -252,7 +252,7 @@ export default function TodayScreen() {
           <CenteredMessage
             icon="courses"
             title="No courses pinned"
-            message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin."
+            message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin to the top."
           />
         ) : null}
         {renderList()}

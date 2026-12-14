@@ -41,6 +41,7 @@ export const apiCallNames = [
   'courses',
   'assignments',
   'assignment submissions',
+  'assignment submission page',
   'quizzes',
   'calendar events',
   'grades',
