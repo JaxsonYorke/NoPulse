@@ -2,13 +2,19 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 
 import { runSessionCheck } from '../repository/sessionCheckRepository';
+import { isSessionTestRunning, runSessionTestTick } from '../repository/sessionTestRepository';
 
 export const sessionCheckTaskName = 'session-check';
 
 // Must be defined when the app's JavaScript loads (index.ts imports this file), because Android starts the task without
 // any screen. Android decides the real time: the interval is only a minimum, and it is never shorter than 15 minutes.
 TaskManager.defineTask(sessionCheckTaskName, async () => {
-  await runSessionCheck('background');
+  // A running test decides for itself whether to ask Brightspace. With no test running, every tick is a plain keep-alive ping.
+  if (isSessionTestRunning()) {
+    await runSessionTestTick();
+  } else {
+    await runSessionCheck('background');
+  }
   return BackgroundTask.BackgroundTaskResult.Success;
 });
 

@@ -11,8 +11,13 @@ export async function requestWhoAmI(): Promise<unknown | null> {
     headers: { Accept: 'application/json' },
   });
 
-  if (!response.ok) {
+  // Only 401 and 403 mean "not signed in". Any other failure (a busy server, 429, 5xx) says nothing about the session, so it
+  // throws like a network failure and must not sign anyone out or end a session test.
+  if (response.status === 401 || response.status === 403) {
     return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Brightspace answered ${response.status} to "who am I".`);
   }
 
   // Brightspace can answer 200 with the HTML login page instead of JSON, and that also means signed out.

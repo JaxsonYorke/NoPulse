@@ -1,6 +1,6 @@
 import { getDatabase } from './database';
 
-export type SessionCheckSource = 'background' | 'manual' | 'app';
+export type SessionCheckSource = 'background' | 'manual' | 'app' | 'probe';
 export type SessionCheckResult = 'signedIn' | 'signedOut' | 'offline';
 
 export type SessionLogEntry = {
@@ -60,4 +60,13 @@ export async function readSessionLog(limit: number): Promise<SessionLogEntry[]> 
 export async function clearSessionLog(): Promise<void> {
   const database = await getDatabase();
   await database.runAsync('DELETE FROM session_log');
+}
+
+// When the session last answered "signed in", from any source. Opening the app counts: it is activity too.
+export async function readLastSignedInAt(): Promise<number | null> {
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ checked_at: number }>(
+    "SELECT checked_at FROM session_log WHERE result = 'signedIn' ORDER BY id DESC LIMIT 1",
+  );
+  return row ? row.checked_at : null;
 }
