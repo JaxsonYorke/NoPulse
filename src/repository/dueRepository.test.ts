@@ -51,6 +51,7 @@ describe('getDueSources', () => {
         { TopicId: 4, Name: 'Week 6 post', DueDate: '2026-12-18T15:00:00Z' },
         { TopicId: 5, Name: 'No due date' },
       ],
+      'le/1.100/1/grades/values/myGradeValues/': [],
       'le/1.100/1/calendar/events/': [
         { CalendarEventId: 1, Title: 'Guest lecture', StartDateTime: '2026-12-17T14:00:00Z' },
         {
@@ -70,6 +71,7 @@ describe('getDueSources', () => {
         courseId: '1',
         dueAt: Date.parse('2026-12-15T03:59:00Z'),
         submittedAt: Date.parse('2026-12-10T12:00:00Z'),
+        isGraded: false,
       },
       { id: 'quiz:1:9', title: 'Midterm', type: 'quiz', courseId: '1', dueAt: Date.parse('2026-12-16T15:00:00Z') },
       {
@@ -96,6 +98,7 @@ describe('getDueSources', () => {
       'le/1.100/1/quizzes/': [],
       'le/1.100/1/discussions/forums/': [],
       'le/1.100/1/calendar/events/': [],
+      'le/1.100/1/grades/values/myGradeValues/': [],
     });
     expect((await getDueSources([baseCourse], now)).data[0].submittedAt).toBeUndefined();
   });
@@ -106,6 +109,7 @@ describe('getDueSources', () => {
       'le/1.100/1/quizzes/': new HttpError(404, 'x'),
       'le/1.100/1/discussions/forums/': [],
       'le/1.100/1/calendar/events/': [],
+      'le/1.100/1/grades/values/myGradeValues/': [],
     });
     expect((await getDueSources([baseCourse], now)).data).toEqual([]);
   });
@@ -116,6 +120,7 @@ describe('getDueSources', () => {
       'le/1.100/1/quizzes/': [],
       'le/1.100/1/discussions/forums/': [],
       'le/1.100/1/calendar/events/': [],
+      'le/1.100/1/grades/values/myGradeValues/': [],
     });
     await expect(getDueSources([baseCourse], now)).rejects.toBeInstanceOf(SignedOutError);
   });
@@ -132,5 +137,21 @@ describe('getDueSources', () => {
     );
     expect(result.data).toEqual([]);
     expect(mockedGet).not.toHaveBeenCalled();
+  });
+
+  it('marks an assignment graded when its grade item has a mark, even if submissions answer 403', async () => {
+    answer({
+      'le/1.100/1/dropbox/folders/': [{ Id: 5, Name: 'A', DueDate: '2026-12-10T03:59:00Z', GradeItemId: 77 }],
+      'le/1.100/1/dropbox/folders/5/submissions/': new HttpError(403, 'x'),
+      'le/1.100/1/quizzes/': [],
+      'le/1.100/1/discussions/forums/': [],
+      'le/1.100/1/calendar/events/': [],
+      'le/1.100/1/grades/values/myGradeValues/': [
+        { GradeObjectIdentifier: '77', PointsNumerator: 8 },
+        { GradeObjectIdentifier: '78', PointsNumerator: null },
+      ],
+    });
+    const result = await getDueSources([baseCourse], now);
+    expect(result.data[0]).toMatchObject({ isGraded: true, submittedAt: undefined });
   });
 });

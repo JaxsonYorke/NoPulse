@@ -13,6 +13,8 @@ export type DueSource = {
   dueAt: number;
   // When the student submitted it, in milliseconds. Undefined when not submitted or not known.
   submittedAt?: number;
+  // A grade is posted for it, which also means it was handed in even when the submission itself cannot be read.
+  isGraded?: boolean;
 };
 
 // How far back an unfinished item still shows as overdue, and how far ahead the list looks. Both are guesses to be
@@ -59,15 +61,16 @@ export function buildDueItems(sources: DueSource[], courses: CourseSummary[], no
     seen.add(source.id);
     const dayOffset = halifaxDayOffset(source.dueAt, now);
     const isSubmitted = source.submittedAt !== undefined;
+    const isHandedIn = isSubmitted || source.isGraded === true;
     const isLate = source.dueAt < now;
     // An event that has started is simply over: there is nothing to hand in, so it is never overdue.
-    if (isLate && (isSubmitted || source.type === 'event' || dayOffset < -overdueWindowDays)) {
+    if (isLate && (isHandedIn || source.type === 'event' || dayOffset < -overdueWindowDays)) {
       continue;
     }
     if (dayOffset > lookAheadDays) {
       continue;
     }
-    const isOverdue = isLate && !isSubmitted;
+    const isOverdue = isLate && !isHandedIn;
     items.push({
       id: source.id,
       title: source.title,

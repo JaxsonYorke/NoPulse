@@ -17,21 +17,22 @@ export type TodayData = {
   isRefreshing: boolean;
 };
 
-// REAL data (phase 4): assignments and quizzes from every open course, with the Submitted date. Notes, ticks and
+// REAL data (phase 4): assignments, quizzes, events and discussion topics from the pinned courses, with the Submitted date. Notes, ticks and
 // reminders are not saved yet. Courses come from the courses hook, so a hidden or renamed course is handled in one place.
 export function useTodayData(): TodayData {
   const { courses, status: coursesStatus, refresh: refreshCourses } = useCoursesData();
   const now = useNow();
 
-  // The courses that can be asked about. The key lists their ids, so hiding a course or a new term asks again.
-  const openCourseIds = courses
-    .filter((course) => course.canOpen && !course.isPast && !course.isHidden)
-    .map((course) => course.id)
-    .join(',');
+  // Only pinned courses are asked about, to keep the number of requests (and the wait) small. With nothing pinned, every
+  // open course is used so Today is never empty by accident. The key lists the ids, so pinning or hiding asks again.
+  const openCourses = courses.filter((course) => course.canOpen && !course.isPast && !course.isHidden);
+  const pinnedCourses = openCourses.filter((course) => course.isPinned);
+  const todayCourses = pinnedCourses.length > 0 ? pinnedCourses : openCourses;
+  const openCourseIds = todayCourses.map((course) => course.id).join(',');
   const canAsk = coursesStatus === 'ready' || coursesStatus === 'offline';
   const query = useQuery({
     queryKey: ['dueSources', openCourseIds],
-    queryFn: () => getDueSources(courses),
+    queryFn: () => getDueSources(todayCourses),
     enabled: canAsk,
     staleTime: 10 * 60 * 1000,
     retry: false,

@@ -20,6 +20,14 @@ const dropboxFolderSchema = z.object({
   Name: z.string(),
   DueDate: z.string().nullish(),
   IsHidden: z.boolean().nullish(),
+  // Links the folder to its grade, so a posted grade can show the work was handed in.
+  GradeItemId: z.number().nullish(),
+});
+
+// The student's own grades. Only the id and whether a mark exists are used; the marks themselves are not read here.
+const gradeValuesSchema = z.object({
+  GradeObjectIdentifier: z.union([z.string(), z.number()]),
+  PointsNumerator: z.number().nullish(),
 });
 
 const quizSchema = z.object({
@@ -60,6 +68,7 @@ const forumsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${
 const topicsPath = (courseId: string, forumId: number) =>
   `le/${learningEnvironmentApiVersion}/${courseId}/discussions/forums/${forumId}/topics/`;
 const eventsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/calendar/events/`;
+const gradesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/grades/values/myGradeValues/`;
 const foldersPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/`;
 const quizzesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/quizzes/`;
 const submissionsPath = (courseId: string, folderId: number) =>
@@ -107,11 +116,15 @@ function isInRange(dueAt: number, now: number): boolean {
 type CourseResult = { sources: DueSource[]; fetchedAt: number; fromCache: boolean };
 
 async function readCourse(course: Course, now: number): Promise<CourseResult> {
-  const [folders, quizzes, events] = await Promise.all([
+  const [folders, quizzes, events, grades] = await Promise.all([
     getOrEmpty(foldersPath(course.id), listOf(dropboxFolderSchema), []),
     getOrEmpty(quizzesPath(course.id), listOf(quizSchema), []),
     getOrEmpty(eventsPath(course.id), listOf(calendarEventSchema), []),
+    getOrEmpty(gradesPath(course.id), listOf(gradeValuesSchema), []),
   ]);
+  const gradedIds = new Set(
+    grades.data.filter((grade) => grade.PointsNumerator != null).map((grade) => String(grade.GradeObjectIdentifier)),
+  );
   const forums = await getOrEmpty(forumsPath(course.id), listOf(forumSchema), []);
   const visibleForums = forums.data.filter((forum) => !forum.IsHidden);
   const topicResults = await Promise.all(
@@ -135,6 +148,8 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
       courseId: course.id,
       dueAt,
       submittedAt: latestSubmissionTime(submissionResults[index].data),
+      // Dal refuses the submissions call for some assignments (403), so a posted grade is the other proof of hand-in.
+      isGraded: folder.GradeItemId != null && gradedIds.has(String(folder.GradeItemId)),
     });
   });
 
@@ -179,7 +194,7 @@ async function readCourse(course: Course, now: number): Promise<CourseResult> {
     }
   }
 
-  const results = [folders, quizzes, events, forums, ...topicResults, ...submissionResults];
+  const results = [folders, quizzes, events, grades, forums, ...topicResults, ...submissionResults];
   return {
     sources,
     fetchedAt: Math.min(...results.map((result) => result.fetchedAt)),

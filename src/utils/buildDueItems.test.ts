@@ -102,4 +102,16 @@ describe('buildDueItems', () => {
       ['reminder:2', false, 'SMPL 3101', 'Today'],
     ]);
   });
+
+  it('treats a graded assignment as handed in, even when the submission cannot be read', () => {
+    const items = buildDueItems(
+      [
+        source('graded late', now - hours(30), { isGraded: true }),
+        source('graded soon', now + hours(5), { isGraded: true }),
+      ],
+      [course],
+      now,
+    );
+    expect(items.map((item) => item.id)).toEqual(['graded soon']);
+  });
 });
