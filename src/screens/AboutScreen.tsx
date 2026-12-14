@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import GroupTitle from '../components/ui/GroupTitle';
@@ -13,6 +14,7 @@ import { textSizes } from '../utils/theme';
 export default function AboutScreen() {
   const { colors } = useTheme();
   const { profile } = useProfileData();
+  const navigation = useNavigation();
 
   return (
     <ScreenContainer>
@@ -46,6 +48,8 @@ export default function AboutScreen() {
           onPress={() => undefined}
         />
         <SettingsRow label="Open source licenses" showArrow onPress={() => undefined} />
+        {/* Phase 3 testing page (decision 0024). Removed or hidden once the session numbers are in. */}
+        <SettingsRow label="Session log (testing)" showArrow onPress={() => navigation.navigate('SessionLog')} />
       </ScrollView>
     </ScreenContainer>
   );

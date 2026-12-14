@@ -19,6 +19,6 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": ["expo-sqlite"]
+    "plugins": ["expo-sqlite", "expo-background-task"]
   }
 }

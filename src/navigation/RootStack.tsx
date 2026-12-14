@@ -8,6 +8,7 @@ import CourseScreen from '../screens/CourseScreen';
 import LoginScreen from '../screens/LoginScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
+import SessionLogScreen from '../screens/SessionLogScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { MainTabs } from './MainTabs';
 
@@ -23,6 +24,7 @@ export const RootStack = createNativeStackNavigator({
     Profile: { screen: ProfileScreen, if: useIsSignedIn, options: { headerShown: false } },
     NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },
     Appearance: { screen: AppearanceScreen, if: useIsSignedIn, options: { headerShown: false } },
+    SessionLog: { screen: SessionLogScreen, if: useIsSignedIn, options: { headerShown: false } },
     About: { screen: AboutScreen, if: useIsSignedIn, options: { headerShown: false } },
   },
 });
