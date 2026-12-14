@@ -57,3 +57,33 @@ export function formatHalifaxShortDate(timestamp: number): string {
   const { month, day } = halifaxParts(timestamp);
   return `${monthShortNames[month - 1]} ${day}`;
 }
+
+const monthLongNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const weekdayLongNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// For example "Mon, Dec 14" for a number of Halifax days from now. Worked out from the Halifax calendar, not the phone's.
+export function formatHalifaxDayLabel(dayOffset: number, now: number): string {
+  const { year, month, day } = halifaxParts(now);
+  const date = new Date(Date.UTC(year, month - 1, day + dayOffset));
+  return `${weekdayShortNames[date.getUTCDay()]}, ${monthShortNames[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
+
+// For example "Monday, December 14" for today in Halifax.
+export function formatHalifaxLongDate(now: number): string {
+  const { year, month, day } = halifaxParts(now);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return `${weekdayLongNames[date.getUTCDay()]}, ${monthLongNames[month - 1]} ${day}`;
+}

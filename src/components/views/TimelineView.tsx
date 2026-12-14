@@ -1,94 +1,161 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useNow } from '../../hooks/useNow';
 import { useTheme } from '../../hooks/useTheme';
 import { DueItem } from '../../types/dueItem';
-import { addDays, formatShortDate } from '../../utils/formatDate';
-import { courseColour } from '../../utils/theme';
+import { formatHalifaxDayLabel } from '../../utils/halifaxTime';
+import { courseColour, textSizes } from '../../utils/theme';
 
 type TimelineViewProps = {
   items: DueItem[];
   getHue: (item: DueItem) => number;
+  // Ids of items the student has ticked, drawn faded with a line through.
+  doneIds: Set<string>;
   onPressItem: (item: DueItem) => void;
 };
 
-const daysShown = 14;
+const daysShown = 10;
+const typeLabels = { assignment: 'Assignment', quiz: 'Quiz', discussion: 'Discussion', checklist: 'Checklist' };
 
-// Today's "Timeline" view: the next 14 days side by side, scrolling sideways, one card per item in the course colour.
-export default function TimelineView({ items, getHue, onPressItem }: TimelineViewProps) {
+type Slot = { time: string; items: DueItem[] };
+
+// Items due at the same time share one row.
+function groupByTime(dayItems: DueItem[]): Slot[] {
+  const slots: Slot[] = [];
+  for (const item of dayItems) {
+    const last = slots[slots.length - 1];
+    if (last && last.time === item.dueTime) {
+      last.items.push(item);
+    } else {
+      slots.push({ time: item.dueTime, items: [item] });
+    }
+  }
+  return slots;
+}
+
+// Today's "Timeline" view: one vertical list by the clock. Each day has its times down the left, a rail, and the cards due
+// at that time, with a red Now line in today (design: Today, "vertical timeline by the clock").
+export default function TimelineView({ items, getHue, doneIds, onPressItem }: TimelineViewProps) {
   const { colors } = useTheme();
-  const today = new Date();
-  const overdue = items.filter((item) => item.dayOffset < 0);
+  const now = useNow();
 
-  // A plain function and not a component, so the columns are not rebuilt on every render.
-  function renderColumn(key: string, label: string, columnItems: DueItem[], isToday: boolean) {
+  function renderCard(item: DueItem) {
     return (
-      <View key={key} style={styles.column}>
+      <Pressable
+        key={item.id}
+        accessibilityRole="button"
+        onPress={() => onPressItem(item)}
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.line,
+            borderLeftColor: courseColour(getHue(item), 45),
+            opacity: doneIds.has(item.id) ? 0.5 : 1,
+          },
+        ]}
+      >
         <Text
-          style={[
-            styles.heading,
-            { color: isToday ? colors.accentInk : colors.muted, fontWeight: isToday ? '800' : '700' },
-          ]}
+          style={{
+            color: colors.text,
+            fontSize: textSizes.medium,
+            textDecorationLine: doneIds.has(item.id) ? 'line-through' : 'none',
+          }}
         >
-          {label.toUpperCase()}
+          {item.title}
         </Text>
-        {columnItems.length === 0 ? <Text style={[styles.empty, { color: colors.muted }]}>Nothing due</Text> : null}
-        {columnItems.map((item) => (
-          <Pressable
-            key={item.id}
-            accessibilityRole="button"
-            onPress={() => onPressItem(item)}
-            style={[
-              styles.card,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.line,
-                borderLeftColor: courseColour(getHue(item), 45),
-              },
-            ]}
-          >
-            <Text style={{ color: colors.text, fontSize: 13 }}>{item.title}</Text>
-            <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>
-              {item.course.code} · {item.dueTime}
-            </Text>
-          </Pressable>
-        ))}
+        <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
+          {item.course.code} · {typeLabels[item.type]}
+        </Text>
+      </Pressable>
+    );
+  }
+
+  function renderRow(key: string, time: string, rowItems: DueItem[], isLate: boolean) {
+    return (
+      <View key={key} style={styles.row}>
+        <Text style={[styles.time, { color: isLate ? colors.danger : colors.muted }]}>{time}</Text>
+        <View style={styles.rail}>
+          <View style={[styles.railLine, { backgroundColor: colors.line }]} />
+          <View style={[styles.railDot, { backgroundColor: colors.surface, borderColor: colors.muted }]} />
+        </View>
+        <View style={styles.cards}>{rowItems.map(renderCard)}</View>
       </View>
     );
   }
 
-  const days = [];
-  for (let offset = 0; offset < daysShown; offset++) {
-    const label =
-      offset === 0 ? `Today · ${formatShortDate(today).split(', ')[1]}` : formatShortDate(addDays(today, offset));
-    days.push(
-      renderColumn(
-        `day-${offset}`,
-        label,
-        items.filter((item) => item.dayOffset === offset),
-        offset === 0,
-      ),
+  function renderNowLine(key: string) {
+    return (
+      <View key={key} style={styles.nowRow}>
+        <Text style={[styles.time, { color: colors.danger, fontWeight: '800', paddingTop: 0 }]}>Now</Text>
+        <View style={[styles.nowLine, { backgroundColor: colors.danger }]} />
+      </View>
     );
   }
 
+  function renderDay(offset: number) {
+    const dayItems = items.filter((item) => item.dayOffset === offset && !item.isOverdue);
+    const prefix = offset === 0 ? 'Today · ' : offset === 1 ? 'Tomorrow · ' : '';
+    const nodes = [];
+    if (dayItems.length === 0 && offset !== 0) {
+      nodes.push(
+        <Text key="empty" style={[styles.empty, { color: colors.muted }]}>
+          Nothing due
+        </Text>,
+      );
+    } else {
+      let isNowDrawn = offset !== 0;
+      for (const slot of groupByTime(dayItems)) {
+        if (!isNowDrawn && slot.items[0].dueAt > now) {
+          nodes.push(renderNowLine('now'));
+          isNowDrawn = true;
+        }
+        nodes.push(renderRow(`slot-${slot.time}`, slot.time, slot.items, false));
+      }
+      if (!isNowDrawn) nodes.push(renderNowLine('now'));
+    }
+    return (
+      <View key={`day-${offset}`} style={styles.day}>
+        <Text
+          style={[
+            styles.heading,
+            { color: offset === 0 ? colors.accentInk : colors.muted, fontWeight: offset === 0 ? '800' : '700' },
+          ]}
+        >
+          {`${prefix}${formatHalifaxDayLabel(offset, now)}`.toUpperCase()}
+        </Text>
+        {nodes}
+      </View>
+    );
+  }
+
+  // Unfinished late work, with how late each is down the left ("10 days").
+  const overdue = items.filter((item) => item.isOverdue);
+
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.container}>
-      {overdue.length ? renderColumn('overdue', 'Overdue', overdue, false) : null}
-      {days}
-    </ScrollView>
+    <View>
+      {overdue.length > 0 ? (
+        <View style={styles.day}>
+          <Text style={[styles.heading, { color: colors.muted, fontWeight: '700' }]}>OVERDUE</Text>
+          {overdue.map((item) => renderRow(`late-${item.id}`, item.dueLabel.replace(' ago', ''), [item], true))}
+        </View>
+      ) : null}
+      {Array.from({ length: daysShown }, (_, offset) => renderDay(offset))}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'flex-start' },
-  column: { width: 156 },
-  heading: { fontSize: 12, letterSpacing: 0.5, marginBottom: 8 },
-  empty: { fontSize: 12, paddingVertical: 4 },
-  card: {
-    borderWidth: 1,
-    borderLeftWidth: 4,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginBottom: 8,
-  },
+  day: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
+  heading: { fontSize: textSizes.small, letterSpacing: 0.5, marginTop: 8, marginBottom: 6 },
+  row: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
+  time: { width: 66, paddingTop: 10, fontSize: textSizes.small, textAlign: 'right', fontWeight: '600' },
+  rail: { width: 14 },
+  railLine: { position: 'absolute', left: 6, top: 0, bottom: 0, width: 2 },
+  railDot: { position: 'absolute', left: 2, top: 14, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
+  cards: { flex: 1, paddingVertical: 4, gap: 6 },
+  card: { borderWidth: 1, borderLeftWidth: 4, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
+  nowRow: { flexDirection: 'row', gap: 8, alignItems: 'center', marginVertical: 2 },
+  nowLine: { flex: 1, height: 2, borderRadius: 1 },
+  empty: { marginLeft: 88, fontSize: textSizes.small, paddingTop: 2, paddingBottom: 8 },
 });

@@ -1,6 +1,8 @@
 import {
   formatHalifaxShortDate,
   formatHalifaxTime,
+  formatHalifaxDayLabel,
+  formatHalifaxLongDate,
   halifaxDayOffset,
   halifaxParts,
   halifaxWeekday,
@@ -36,5 +38,12 @@ describe('Halifax time', () => {
   it('names the weekday and short date from the Halifax calendar', () => {
     expect(halifaxWeekday(at('2026-12-15T03:59:00Z'))).toBe('Mon'); // still Monday in Halifax
     expect(formatHalifaxShortDate(at('2026-11-22T03:00:00Z'))).toBe('Nov 21');
+  });
+
+  it('words day labels from the Halifax calendar', () => {
+    const now = at('2026-12-15T03:59:00Z'); // still Monday December 14 in Halifax
+    expect(formatHalifaxLongDate(now)).toBe('Monday, December 14');
+    expect(formatHalifaxDayLabel(0, now)).toBe('Mon, Dec 14');
+    expect(formatHalifaxDayLabel(18, now)).toBe('Fri, Jan 1');
   });
 });

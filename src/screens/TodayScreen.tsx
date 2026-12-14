@@ -16,14 +16,15 @@ import TimelineView from '../components/views/TimelineView';
 import TopBar from '../components/layout/TopBar';
 import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
+import { useNow } from '../hooks/useNow';
 import { useItemState } from '../hooks/useItemState';
 import { useRowNotes } from '../hooks/useRowNotes';
 import { useTheme } from '../hooks/useTheme';
 import { useTodayData } from '../hooks/useTodayData';
 import { CourseSummary } from '../types/course';
 import { DueItem, DueItemType } from '../types/dueItem';
-import { formatLongDate, formatShortDate } from '../utils/formatDate';
-import { formatHalifaxShortDate } from '../utils/halifaxTime';
+import { formatShortDate } from '../utils/formatDate';
+import { formatHalifaxLongDate, formatHalifaxShortDate } from '../utils/halifaxTime';
 import { courseColour, textSizes } from '../utils/theme';
 import { quickReminder } from '../utils/reminderOptions';
 
@@ -39,6 +40,7 @@ const typeChipLabels: Record<DueItemType, string> = {
 export default function TodayScreen() {
   const { colors } = useTheme();
   const { status, minutesSinceUpdate, items, refresh, isRefreshing } = useTodayData();
+  const now = useNow();
   const { getHue } = useCourseColours();
   const { reminders, setReminder } = useRowNotes();
   const { stateById, toggleDone, setNote } = useItemState();
@@ -146,7 +148,14 @@ export default function TodayScreen() {
       );
     }
     if (view === 'timeline') {
-      return <TimelineView items={visibleItems} getHue={(item) => getHue(item.course)} onPressItem={() => undefined} />;
+      return (
+        <TimelineView
+          items={visibleItems}
+          getHue={(item) => getHue(item.course)}
+          doneIds={new Set(Object.keys(stateById).filter((id) => stateById[id].doneAt !== undefined))}
+          onPressItem={() => undefined}
+        />
+      );
     }
     if (view === 'calendar') {
       const dayItems = visibleItems.filter((item) => item.dayOffset === selectedOffset);
@@ -179,7 +188,7 @@ export default function TodayScreen() {
       <FakeDataBanner what="SAVING REMINDERS" />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
       <View style={[styles.dateLine, { backgroundColor: colors.surface }]}>
-        <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatLongDate(today)}</Text>
+        <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{formatHalifaxLongDate(now)}</Text>
         <SegmentedControl
           selected={view}
           onChange={setView}
