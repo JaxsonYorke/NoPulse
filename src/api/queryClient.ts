@@ -7,6 +7,8 @@ export const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error) => {
       if (error instanceof SignedOutError) {
+        // Whatever was fetched belonged to the person who just lost their session, so it is dropped.
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' });
         queryClient.setQueryData(['session'], null);
       }
     },

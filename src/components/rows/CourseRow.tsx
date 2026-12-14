@@ -54,7 +54,14 @@ export default function CourseRow({ course, hue, menuItems, onPress, onPressColo
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+  },
   tile: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileText: { color: '#ffffff', fontSize: 11, fontWeight: '700' },
   main: { flex: 1, minWidth: 0, gap: 2 },

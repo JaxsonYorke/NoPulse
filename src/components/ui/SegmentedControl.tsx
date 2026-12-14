@@ -10,7 +10,11 @@ type SegmentedControlProps<Value extends string> = {
 };
 
 // The List / Timeline / Calendar switch.
-export default function SegmentedControl<Value extends string>({ options, selected, onChange }: SegmentedControlProps<Value>) {
+export default function SegmentedControl<Value extends string>({
+  options,
+  selected,
+  onChange,
+}: SegmentedControlProps<Value>) {
   const { colors } = useTheme();
   return (
     <View style={[styles.container, { borderColor: colors.line, backgroundColor: colors.surface }]}>
@@ -24,7 +28,13 @@ export default function SegmentedControl<Value extends string>({ options, select
             onPress={() => onChange(option.value)}
             style={[styles.segment, isSelected && { backgroundColor: colors.accent }]}
           >
-            <Text style={{ fontSize: textSizes.small, color: isSelected ? colors.accentText : colors.text, fontWeight: isSelected ? '700' : '400' }}>
+            <Text
+              style={{
+                fontSize: textSizes.small,
+                color: isSelected ? colors.accentText : colors.text,
+                fontWeight: isSelected ? '700' : '400',
+              }}
+            >
               {option.label}
             </Text>
           </Pressable>

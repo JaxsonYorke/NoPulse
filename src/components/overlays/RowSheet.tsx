@@ -28,7 +28,17 @@ type RowSheetProps = {
 };
 
 // The ⋯ sheet every list row offers: mark read or unread, a personal note, and a reminder. Kept on the phone only.
-export default function RowSheet({ title, onClose, extraActions = [], isRead, onToggleRead, note, reminder, onSaveNote, onSetReminder }: RowSheetProps) {
+export default function RowSheet({
+  title,
+  onClose,
+  extraActions = [],
+  isRead,
+  onToggleRead,
+  note,
+  reminder,
+  onSaveNote,
+  onSetReminder,
+}: RowSheetProps) {
   const { colors } = useTheme();
   const [isEditingNote, setIsEditingNote] = useState(false);
   const [draft, setDraft] = useState('');
@@ -53,7 +63,10 @@ export default function RowSheet({ title, onClose, extraActions = [], isRead, on
             autoFocus
             placeholder="For example: I need the notes from Sam first"
             placeholderTextColor={colors.muted}
-            style={[styles.input, { backgroundColor: colors.surfaceRaised, borderColor: colors.line, color: colors.text }]}
+            style={[
+              styles.input,
+              { backgroundColor: colors.surfaceRaised, borderColor: colors.line, color: colors.text },
+            ]}
           />
           <View style={styles.actions}>
             <TextButton label="Cancel" onPress={() => setIsEditingNote(false)} />
@@ -135,7 +148,22 @@ export default function RowSheet({ title, onClose, extraActions = [], isRead, on
 }
 
 const styles = StyleSheet.create({
-  subTitle: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 2, fontSize: textSizes.small, fontWeight: '700', letterSpacing: 0.6 },
-  input: { marginHorizontal: 16, marginVertical: 8, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderRadius: 10, fontSize: textSizes.medium },
+  subTitle: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 2,
+    fontSize: textSizes.small,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+  },
+  input: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderRadius: 10,
+    fontSize: textSizes.medium,
+  },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingHorizontal: 16 },
 });

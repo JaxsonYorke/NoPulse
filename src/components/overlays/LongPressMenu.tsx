@@ -22,7 +22,14 @@ const menuItemHeight = 48;
 // Press and hold: the row looks pressed straight away. After half a second it lifts above a dimmed screen with a
 // small menu next to it. The row is drawn again in the overlay at the same spot, since a modal cannot lift
 // something out of the list. Buttons inside the row (the tick, the ⋯) still take their own taps.
-export default function LongPressMenu({ children, onPress, menuItems, liftedRadius = 12, isCard = false, style }: LongPressMenuProps) {
+export default function LongPressMenu({
+  children,
+  onPress,
+  menuItems,
+  liftedRadius = 12,
+  isCard = false,
+  style,
+}: LongPressMenuProps) {
   const { colors } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const rowRef = useRef<ComponentRef<typeof Pressable>>(null);
@@ -54,7 +61,11 @@ export default function LongPressMenu({ children, onPress, menuItems, liftedRadi
         {children}
       </Pressable>
       <Modal visible={heldBox !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
-        <Pressable accessibilityLabel="Close menu" style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={close} />
+        <Pressable
+          accessibilityLabel="Close menu"
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
+          onPress={close}
+        />
         {heldBox ? (
           <>
             <View

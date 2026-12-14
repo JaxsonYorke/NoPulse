@@ -100,6 +100,9 @@ The app has no server, so it works out "new" itself by comparing a fresh respons
 - The session-lifetime tests and the keep-alive are in `decisions/0024-keeping-the-session-alive.md`.
 
 ## Built so far (slice 1)
+- **Edit details (decision 0029):** `db/coursePrefs.ts` reads and writes the `course_prefs` table. `courseRepository` has `getCoursePrefs`, `saveCoursePrefs` and
+  `applyCoursePrefs`, which lays the owner's wording over the parsed course. `useCoursesData` merges them, and saving only re-reads the prefs (no Brightspace call).
+  `components/overlays/CourseDetailsSheet.tsx` is the sheet, opened from the course hold menu on Courses. Not built yet: Pin, Hide, and the Course page entry.
 `src/api/`: `brightspaceGet`, `brightspaceErrors`, `requestQueue`, `cachedGet`, `queryClient`, `whoAmIRequest`. `src/repository/`:
 `courseRepository`, `userRepository`. `src/db/`: `database`, `migrations/` (the first creates `api_cache` and `meta`), `apiCache`. `courseRepository` returns the screen's own `Course` shape, and `src/hooks/useCoursesData.ts` says `offline` when the data came from the saved copy, which shows the existing `OfflineNotice` pill on the Courses screen.
 Differences from the plan above:

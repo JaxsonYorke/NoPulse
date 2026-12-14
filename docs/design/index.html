@@ -2055,7 +2055,7 @@ Design.screen({
     var A = Design.ui;
     return A.topBar({ kind: "pushed", title: "About", back: "ProfileScreen", action: Design.feedbackBtn() }) + '<div class="content">' +
       '<div class="p-head"><div style="margin:0 auto 12px;width:88px">' + A.appIcon(null, 88) + '</div><div class="p-name">NoPulse</div><div class="p-user">Version 1.0.0</div><div class="p-chip">An unofficial app. Not made by Dal or D2L.</div></div>' +
-      '<div class="notice-card"><b>Your data</b>Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone. Nothing is sent to any other server, and the app never sees your password.</div>' +
+      '<div class="notice-card"><b>Your data</b>Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone. Your courses, grades and notes are never sent to any other server, and the app never sees your password. Only error reports, and usage counts if you allow them, leave the phone (see Privacy).</div>' +
       '<div class="group-title">More</div>' +
       '<div class="p-row"><span class="p-label">Signed in as</span><span class="p-val">astudent</span></div>' +
       '<button class="p-row" data-act="toast" data-arg="Dal Brightspace in the browser"><span class="p-label">Open Brightspace in the browser</span>' + A.icon("external") + "</button>" +
@@ -3663,7 +3663,7 @@ Design.screen({
     '<h2>The flow</h2><ol><li><b>How it works.</b> A short popup: "Here\'s how to give feedback", with <b>Start</b>, Not now, and "Write it myself" (the <code>FeedbackScreen</code> form).</li><li><b>Pick something.</b> A <b>pill floats above the bottom tabs</b> saying "Tap what you want to comment on". Things that can be picked get a dashed outline as the finger moves over them.</li><li><b>Say what is wrong.</b> A sheet names what was tapped ("The row for Assignment 3") and asks for a line.</li><li><b>Ready to send.</b> The pill now says how many comments there are, with <b>Add another</b> and <b>Send</b>. Send lists them and offers <b>Open GitHub</b> or <b>Send by email</b>, with every comment written into the issue or the email.</li></ol>' +
     '<h2>What is recorded</h2><ul><li>The <b>screen</b>, a <b>name for the thing tapped</b> (the same idea as the "describe" this viewer\'s comments use), the <b>comment</b>, the app and Android version.</li><li><b>No screenshot by default.</b> A screenshot can show grades and course names, and issues are public, so it is off and explains why.</li></ul>' +
     '<h2>What it would take</h2><p>Every part of the app that can be picked needs a name, an <code>accessibilityLabel</code> or <code>testID</code>. That is good practice anyway, and it is what the pill reads. A pick mode flag turns taps into "pick this" instead of using the screen.</p>' +
-    '<h2>Open questions</h2><ul><li>Should the viewer-like outline also let a person pick a whole screen (not only a row)?</li><li>Is "Send by email" or the GitHub issue the default, if the person has no GitHub account?</li><li>Should comments be kept on the phone as a draft if the person leaves before sending?</li></ul>'
+    '<h2>Open questions</h2><ul><li>Should the viewer-like outline also let a person pick a whole screen (not only a row)?</li><li>Feedback always goes to GitHub (decision 0030). Is a GitHub account too much to ask of a friend? If so, the owner can add a friend to the repo as a reporter.</li><li>Should comments be kept on the phone as a draft if the person leaves before sending?</li></ul>'
 });
 
 /* ---- screens/course/CourseWorkScreen  (mirrors src/screens/course/CourseWorkScreen.tsx) ---- */
@@ -3958,8 +3958,8 @@ Design.screen({
 
 /* ---- screens/OnboardingScreen  (mirrors src/screens/OnboardingScreen.tsx) ---- */
 (function () {
-  var STEPS = [["welcome", "1. Welcome"], ["theme", "2. Theme and colours"], ["text", "3. Text and lists"], ["layout", "4. Your layout"], ["downloads", "5. Downloads"], ["alerts", "6. Alerts"], ["privacy", "7. Privacy"], ["backup", "8. Backup"], ["done", "9. All set"]];
-  var DEFAULTS = { theme: "System", accent: null, size: 1, font: 0, rows: 0, start: 0, coursesAs: 0, tabLabels: 0, content: 0, dl: 0, wifi: true, due: true, grades: true, news: true, remind: true, censor: false, hideNotif: true, blur: false, freq: 1, lead: 1, quiet: true, backup: true };
+  var STEPS = [["welcome", "1. Welcome"], ["theme", "2. Theme and colours"], ["text", "3. Text and lists"], ["layout", "4. Your layout"], ["downloads", "5. Downloads"], ["alerts", "6. Alerts"], ["privacy", "7. Privacy"], ["improve", "8. Helping improve NoPulse"], ["backup", "9. Backup"], ["done", "10. All set"]];
+  var DEFAULTS = { theme: "System", accent: null, size: 1, font: 0, rows: 0, start: 0, coursesAs: 0, tabLabels: 0, content: 0, dl: 0, wifi: true, due: true, grades: true, news: true, remind: true, censor: false, hideNotif: true, blur: false, freq: 1, lead: 1, quiet: true, backup: true, analytics: false };
   var OPT = { freq: ["Every 15 minutes", "Every 30 minutes", "Every hour", "Only when I open the app"], lead: ["1 hour before", "1 day before", "2 days before"], font: ["Phone default", "Serif", "Easy to read"], rows: ["Lines", "Cards", "Soft tiles", "Accent edge"], start: ["Today", "Courses", "Grades", "Inbox"], coursesAs: ["Cards", "Compact list"], tabLabels: ["Always", "Selected only", "Never"], content: ["List", "One at a time", "Sliding strip", "Picker"], dl: ["Ask me later", "In the app only", "Save to my phone"] };
   var CHECKLIST = [["Appearance", "Theme, colours, text, spacing, dates", "AppearanceScreen", "moon"], ["Downloads", "Where files go when you open them", "DownloadsScreen", "assignment"], ["Notifications", "What can ring, and when", "NotificationSettingsScreen", "bell"], ["Privacy", "Censor mode and hiding grades", "AppearanceScreen", "lock"], ["Your course colours", "Pick a colour for each course", "CoursesScreen", "courses"], ["Backup", "Keep your notes and reminders safe", "YourDataScreen", "lock"]];
   Design.screen({
@@ -4000,6 +4000,10 @@ Design.screen({
         html2 += head("Alerts", "What may ring on your phone. You decide, and they stay on this phone.") + tog("due", "Things due soon") + tog("grades", "New grades") + tog("news", "New announcements") + tog("remind", "My reminders") + '<div class="group-title">Remind me before something is due</div>' + opts("lead") + '<div class="group-title">Check for new things</div>' + opts("freq") + tog("quiet", "Quiet hours", "No sound from 10:00 PM to 7:00 AM") + '<div style="padding:12px 16px"><button class="seg" data-act="perm">Allow notifications on this phone</button><div class="p-note" style="padding:6px 0 0">Android asks for permission once. You can say no and still use everything else.</div></div>';
       } else if (st === "privacy") {
         html2 += head("Privacy", "Grades can be private. Choose how careful the app should be.") + tog("censor", "Start Grades in Censor mode", "Marks stay hidden until you tap them") + tog("hideNotif", "Hide grades in notifications until opened") + tog("blur", "Hide the app in the recent apps view", "Shows a blank card instead");
+      } else if (st === "improve") {
+        html2 += head("Helping improve NoPulse", "Share which screens and features you use? Off until you turn it on. Change it any time in Profile, About, Privacy.") +
+          tog("analytics", "Share how I use the app", "Which screens and features you use, under a random number made on your phone. Never your courses, grades or names.") +
+          '<div class="group-title">Always on: error reports</div><div class="p-note" style="padding:0 16px 8px">When the app breaks, it sends the kind of error, where it happened, the app version and your phone model, language and time zone. Nothing from your courses. There is no switch, because a broken app cannot ask first.</div>';
       } else if (st === "backup") {
         html2 += head("Keep your things safe", "Your notes, reminders, colours and layouts live only on this phone. If the phone is lost or reset, they are gone, unless you keep a copy.") + tog("backup", "Remind me to back up", "A gentle nudge once a month") + '<div style="padding:12px 16px"><button class="seg" data-act="backupNow">Back up now to a file</button><div class="p-note" style="padding:6px 0 0">You choose where the file goes. It is yours: nothing is sent to anyone. Restore and delete are in Profile, Your data.</div></div>';
       } else {
@@ -4024,7 +4028,7 @@ Design.screen({
     },
     notes:
       '<h2>Purpose</h2><p>A walk-through for a first-time user, so the app is set up the way they like before they use it, and nothing has to be hunted for in Profile. It opens <b>after the first sign-in</b>, and any time from <b>Profile, Set up the app again</b> (decision 0019). It can be skipped at any step, and every choice is the same one the real settings pages have.</p>' +
-      '<h2>Variant A: guided pages</h2><p>Nine short pages with progress dots, Back and Next:</p><ol><li><b>Welcome.</b> What this is and that it takes about two minutes.</li><li><b>Theme and colours.</b> Light, dark or system, and the accent colour, with a live sample.</li><li><b>Text and lists.</b> Text size, font, and <b>how lists look</b> (the row styles in the design system), with a sample.</li><li><b>Your layout.</b> Which screen opens first, Courses as cards or a list, tab labels, and the course content view.</li><li><b>Downloads.</b> Keep files in the app or save them to the phone, and Wi-Fi only.</li><li><b>Alerts.</b> What may ring, how long before something is due, how often to check for new things, quiet hours, and the Android permission question (the app asks only here, and only if the person agrees).</li><li><b>Privacy.</b> Censor mode, hiding grades in notifications, and hiding the app in recents.</li><li><b>Backup.</b> Says plainly that notes and reminders live only on the phone, offers a monthly nudge, and <b>Back up now</b> (decision 0022).</li><li><b>All set.</b> A summary of what was chosen.</li></ol>' +
+      '<h2>Variant A: guided pages</h2><p>Ten short pages with progress dots, Back and Next (page 8, Helping improve NoPulse, asks for consent to usage analytics, off by default, and says plainly that error reports are always on, decision 0033):</p><ol><li><b>Welcome.</b> What this is and that it takes about two minutes.</li><li><b>Theme and colours.</b> Light, dark or system, and the accent colour, with a live sample.</li><li><b>Text and lists.</b> Text size, font, and <b>how lists look</b> (the row styles in the design system), with a sample.</li><li><b>Your layout.</b> Which screen opens first, Courses as cards or a list, tab labels, and the course content view.</li><li><b>Downloads.</b> Keep files in the app or save them to the phone, and Wi-Fi only.</li><li><b>Alerts.</b> What may ring, how long before something is due, how often to check for new things, quiet hours, and the Android permission question (the app asks only here, and only if the person agrees).</li><li><b>Privacy.</b> Censor mode, hiding grades in notifications, and hiding the app in recents.</li><li><b>Backup.</b> Says plainly that notes and reminders live only on the phone, offers a monthly nudge, and <b>Back up now</b> (decision 0022).</li><li><b>All set.</b> A summary of what was chosen.</li></ol>' +
       '<h2>Variant B: a checklist</h2><p>One page that lists the <b>real settings pages</b> (Appearance, Downloads, Notifications, Privacy, course colours). Tapping a row opens that page, and each can be ticked off. Better for a returning person who only wants to change one thing, and the way <b>Profile, Set up the app again</b> would work.</p>' +
       '<h2>Open questions</h2><ul><li>Variant A for the first time and B from Profile, or one of them for both?</li><li>Which steps are worth keeping? Anything missing (language, signing in to a calendar)?</li><li>Should the first-time version also say, plainly, that the app is unofficial and where the data goes (the same words as About)?</li></ul>'
   });
@@ -4420,7 +4424,7 @@ Design.screen({
     '<h2>What the details are</h2><p>The app version and Android version, the code, the <b>name of the screen</b>, the time, and a few words about what was happening. <b>Never</b> the person\'s name, grades, course names, addresses of pages, cookies or anything from the Dal sign-in. Issues are public, so nothing private may be in them.</p>' +
     '<h2>States</h2><ul><li><b>Something went wrong:</b> an unexpected crash in the app, caught by one error boundary at the root.</li><li><b>Brightspace sent something unexpected:</b> the reply did not match what the app expects (the checks on Brightspace\'s replies failed). This is the one that says Brightspace may have changed something.</li><li><b>That page is gone:</b> the item was removed or hidden.</li></ul>' +
     '<h2>Variants</h2><ul><li><b>A: a full page</b> for a crash.</li><li><b>B: a card inside a screen</b> when only one part failed and the rest of the app works. The existing "Could not load" messages would get a small <b>Copy details</b> link too.</li></ul>' +
-    '<h2>Open questions</h2><ul><li>Should the app keep a small log of recent errors, to attach to feedback? (On the phone only, and clearable in Your data.)</li><li>Should the crash page offer to send the details by email too, for people without GitHub?</li></ul>'
+    '<h2>Open questions</h2><ul><li>Should the app keep a small log of recent errors, to attach to feedback? (On the phone only, and clearable in Your data.)</li></ul>'
 });
 
 /* ---- screens/UpdateScreen  (mirrors src/screens/UpdateScreen.tsx) ---- */
@@ -4721,29 +4725,28 @@ Design.screen({
   summary: "In plain words: what the app keeps, where it goes, and what it never does.",
   states: [{ id: "normal", label: "Normal" }],
   variants: [{ id: "A", label: "A: short sections" }],
+  ui: function () { return { analytics: false }; },
+  act: function (a, el, c) { if (a === "tog") { c.ui.analytics = !c.ui.analytics; } },
   render: function (c) {
     var A = Design.ui;
     function sec(t, body) { return '<div class="group-title">' + t + '</div><div class="cnote" style="padding:0 16px 8px">' + body + "</div>"; }
     return A.topBar({ kind: "pushed", title: "Privacy", back: "AboutScreen", action: Design.feedbackBtn() }) + '<div class="content">' +
-      '<div class="notice-card"><b>The short version</b>Everything stays on your phone. There is no NoPulse server, no account, no ads and no tracking.</div>' +
-      sec("What the app keeps on your phone", "Your Brightspace courses, work, grades and announcements (so the app works offline), and what you add yourself: notes, reminders, colours, pins and settings. You can back it up or delete all of it in Profile, Your data.") +
-      sec("Who the app talks to", "<b>Dal Brightspace</b>, using your own sign-in, to read your courses. It only reads. It never changes anything in Brightspace.<br><b>GitHub</b>, only to look for a newer version of the app (App updates). Nothing about you is sent.<br>Nobody else.") +
-      sec("What it never does", "It never sees or stores your password (you sign in on Dal's own page). It never sends your grades, courses or notes anywhere. It does not use analytics, crash reporting or advertising.") +
-      sec("Permissions it asks for", "<b>Notifications</b>, to alert you about due dates and grades.<br><b>Install unknown apps</b>, only if you use App updates, so the app can update itself.<br><b>Files</b>, only if you choose to save downloads to your phone.") +
-      sec("Feedback", "Sending feedback opens a GitHub issue or an email that <b>you</b> write and send, so you see exactly what is shared. The error details contain no names, grades or course names.") +
-      sec("Who makes it", "NoPulse is an unofficial, personal project. It is not made, checked or endorsed by Dalhousie or D2L. Your Dal account rules still apply.") +
+      '<div class="notice-card"><b>The short version</b>Your courses, grades and notes stay on your phone. Only error reports leave it, and usage counts if you allow them.</div>' +
+      sec("Who it talks to", "<b>Dal Brightspace</b>, read only, with your own sign-in. <b>GitHub</b>, only to check for updates. <b>PostHog</b>, for the two things below. Nobody else.") +
+      sec("Never sent", "Your password, grades, course names, assignments, announcements, notes, name or Dal user name.") +
+      '<div class="p-row"><span class="p-label">Share how I use the app<span class="p-sub">Which screens and features you use, under a random number made on your phone, not your Dal account. Off until you turn it on. Switch it off and nothing new is counted.</span></span>' + A.switchHtml(c.ui.analytics, "tog", "analytics", "Share how I use the app") + '</div>' +
+      sec("Error reports (always on)", "When the app breaks, it sends the kind of error, where in the app it happened, the app version, and your phone model, Android version, screen size, language and time zone. The error's own text is left out, because it could quote something from Brightspace. There is no switch, because a broken app cannot ask first.") +
       '<div style="padding:12px 16px"><button class="seg" data-goto="YourDataScreen">Your data</button> <button class="seg" data-goto="FeedbackScreen">Questions? Send feedback</button></div></div>';
   },
   notes:
     '<h2>Purpose</h2><p>A plain-language privacy page for people the app is shared with. It restates decision 0009 (everything stays on the phone) and points to <b>Your data</b> for backup and delete. Opened from About, Privacy.</p>' +
-    '<h2>Rules for the words</h2><ul><li>Written for a student, not a lawyer: short sections, no jargon.</li><li>It must stay <b>true</b>. Any new network call (a library that sends crash reports, a new service) means this page changes in the same commit.</li></ul>' +
+    '<h2>Rules for the words</h2><ul><li>Written for a student, not a lawyer: short sections, no jargon.</li><li>It must stay <b>true</b>. Any new network call (a library that sends data, a new service) means this page changes in the same commit. It now covers PostHog (decision 0033): usage counts are opt-in and asked for in the onboarding, error reports are always on.</li></ul>' +
     '<h2>Open questions</h2><ul><li>Is this enough, or is a formal privacy policy needed before sharing widely (Dal may have rules on tools that use student sign-ins)?</li></ul>'
 });
 
 /* ---- screens/FeedbackScreen  (mirrors src/screens/FeedbackScreen.tsx) ---- */
 (function () {
   var REPO = "github.com/JaxsonYorke/NoPulse";
-  var EMAIL = "feedback@example.com";   // PLACEHOLDER. This file is public, so the owner chooses an address they are happy to publish.
   var KINDS = { bug: { label: "Something is broken", about: "Crashes, wrong information, things that do not work", icon: "info", template: "bug_report.yml", word: "bug" }, idea: { label: "I have an idea", about: "A feature or a change you would like", icon: "news", template: "idea.yml", word: "idea" } };
   function urlFor(kind) { return REPO + "/issues/new?template=" + KINDS[kind].template; }
 
@@ -4771,13 +4774,9 @@ Design.screen({
       if (b) { html += '<div style="padding:8px 16px 0"><button class="primary-btn" style="margin:0;width:100%" data-act="ask" data-arg="' + ui.kind + '">Continue on GitHub</button></div>'; }
       html += '<div class="notice-card" style="margin-top:16px"><b>Issues are public</b>Anyone can read them. Do not include your name, your grades, your course names or screenshots of Brightspace.</div>';
       html += '<div class="group-title">Other ways</div>' +
-        '<button class="p-row" data-act="ask" data-arg="list">' + A.icon("search") + '<span class="p-label">See what others reported<span class="p-sub">Check before you post, in case it is already there</span></span><span class="p-val">' + A.icon("external") + "</span></button>" +
-        '<button class="p-row" data-act="ask" data-arg="email">' + A.icon("inbox") + '<span class="p-label">No GitHub account? Send an email<span class="p-sub">Opens your email app with your message already written</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
+        '<button class="p-row" data-act="ask" data-arg="list">' + A.icon("search") + '<span class="p-label">See what others reported<span class="p-sub">Check before you post, in case it is already there</span></span><span class="p-val">' + A.icon("external") + "</span></button>";
       html += '<div style="height:16px"></div></div>';
-      if (ui.sheet === "email") {
-        var body = (b && ui.text ? ui.text : "(write what happened, or what you would like, here)") + "\n\n" + (ui.details ? "NoPulse 1.0.0 · Android 15 · from the Feedback screen" : "");
-        html += A.sheet("Open your email app?", '<div class="cnote">This opens your email app with a message to <b>' + EMAIL + '</b> already written. Nothing is sent until you press send there.</div><div class="sheet-sub">The message</div><div class="cnote muted" style="padding-top:2px;white-space:pre-wrap">' + Design.esc("Subject: NoPulse feedback\n\n" + body) + '</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="open" data-arg="mailto:' + EMAIL + '?subject=NoPulse%20feedback&body=..." style="margin:0">Open email</button></div>');
-      } else if (ui.sheet) {
+      if (ui.sheet) {
         var isList = ui.sheet === "list", target = isList ? REPO + "/issues" : urlFor(ui.sheet);
         html += A.sheet(isList ? "Open the reports on GitHub?" : "Open GitHub to send this?", '<div class="cnote">This opens GitHub in your browser' + (isList ? "." : ", on a form for " + (ui.sheet === "bug" ? "a bug" : "an idea") + ", with the app version and Android version filled in" + (ui.details ? "" : " (switched off, so left out)") + ". Nothing is sent until you press the green button there.</div>") +
           '<div class="cnote muted" style="padding-top:0;word-break:break-all">' + target + '</div><div class="actions"><button class="text-btn" data-act="closeSheet">Cancel</button><button class="primary-btn" data-act="open" data-arg="' + target + '" style="margin:0">Open GitHub</button></div>');

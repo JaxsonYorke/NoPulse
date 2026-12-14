@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, DimensionValue, ViewStyle } from 'react-native';
 
 import { useTheme } from '../../hooks/useTheme';
@@ -14,7 +14,7 @@ type SkeletonBoxProps = {
 // One grey placeholder shape that pulses. The pulse is a plain fade, since a moving gradient needs another library.
 export default function SkeletonBox({ width = '100%', height = 12, rounding = 6, style }: SkeletonBoxProps) {
   const { colors } = useTheme();
-  const opacity = useRef(new Animated.Value(0.5)).current;
+  const [opacity] = useState(() => new Animated.Value(0.5));
 
   useEffect(() => {
     const loop = Animated.loop(
@@ -27,5 +27,9 @@ export default function SkeletonBox({ width = '100%', height = 12, rounding = 6,
     return () => loop.stop();
   }, [opacity]);
 
-  return <Animated.View style={[{ width, height, borderRadius: rounding, backgroundColor: colors.surfaceRaised, opacity }, style]} />;
+  return (
+    <Animated.View
+      style={[{ width, height, borderRadius: rounding, backgroundColor: colors.surfaceRaised, opacity }, style]}
+    />
+  );
 }

@@ -1,5 +1,7 @@
 # Roadmap
 
+**The detailed plan is `master-plan.md`. This is the short version.**
+
 Plans can change. Decisions and architecture are recorded elsewhere.
 
 ## Phase 0: Set up

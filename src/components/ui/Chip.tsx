@@ -16,7 +16,10 @@ export function Chip({ label, selected, onPress, dotColour }: ChipProps) {
       onPress={onPress}
       style={[
         styles.chip,
-        { borderColor: selected ? colors.accent : colors.line, backgroundColor: selected ? colors.accent : colors.surface },
+        {
+          borderColor: selected ? colors.accent : colors.line,
+          backgroundColor: selected ? colors.accent : colors.surface,
+        },
       ]}
     >
       {dotColour ? <View style={[styles.dot, { backgroundColor: dotColour }]} /> : null}
@@ -32,7 +35,12 @@ export function ChipBar({ children, trailing }: ChipBarProps) {
   const { colors } = useTheme();
   return (
     <View style={[styles.bar, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.scroll}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}
+        style={styles.scroll}
+      >
         {children}
       </ScrollView>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
@@ -43,7 +51,15 @@ export function ChipBar({ children, trailing }: ChipBarProps) {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
   scroll: { flex: 1 },
-  chips: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 16, paddingRight: 8, paddingTop: 6, paddingBottom: 8 },
+  chips: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingLeft: 16,
+    paddingRight: 8,
+    paddingTop: 6,
+    paddingBottom: 8,
+  },
   trailing: { flexDirection: 'row', alignItems: 'center', paddingRight: 6 },
   chip: {
     flexDirection: 'row',

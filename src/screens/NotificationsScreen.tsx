@@ -70,10 +70,23 @@ export default function NotificationsScreen() {
       return [0, 1, 2, 3, 4, 5, 6, 7].map((index) => <NotificationRowSkeleton key={index} index={index} />);
     }
     if (status === 'error') {
-      return <CenteredMessage title="Could not load notifications" message="Brightspace did not answer. Your saved data is still safe." buttonLabel="Try again" onButtonPress={() => undefined} />;
+      return (
+        <CenteredMessage
+          title="Could not load notifications"
+          message="Brightspace did not answer. Your saved data is still safe."
+          buttonLabel="Try again"
+          onButtonPress={() => undefined}
+        />
+      );
     }
     if (notifications.length === 0) {
-      return <CenteredMessage icon="bell" title="No notifications" message="Due dates, grades and announcements will show up here when there is something to show." />;
+      return (
+        <CenteredMessage
+          icon="bell"
+          title="No notifications"
+          message="Due dates, grades and announcements will show up here when there is something to show."
+        />
+      );
     }
     if (shown.length === 0) {
       return <CenteredMessage message="Nothing of this kind." />;
@@ -94,7 +107,11 @@ export default function NotificationsScreen() {
           note={notes[item.id]}
           reminder={reminders[item.id]}
           menuItems={[
-            { label: isUnread(item) ? 'Mark as read' : 'Mark as unread', icon: isUnread(item) ? 'check' : 'inbox', onPress: () => setUnread(item, !isUnread(item)) },
+            {
+              label: isUnread(item) ? 'Mark as read' : 'Mark as unread',
+              icon: isUnread(item) ? 'check' : 'inbox',
+              onPress: () => setUnread(item, !isUnread(item)),
+            },
             { label: 'Add a note', icon: 'assignment', onPress: () => setSheetNotification(item) },
             { label: 'Remind me tomorrow', icon: 'clock', onPress: () => setReminder(item.id, quickReminder) },
           ]}
@@ -121,11 +138,18 @@ export default function NotificationsScreen() {
         }
       />
       <FakeDataBanner what="THESE NOTIFICATIONS" />
-      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} /> : null}
+      {status === 'offline' ? (
+        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
+      ) : null}
       {isLive || status === 'loading' ? (
         <ChipBar>
           {filters.map((item) => (
-            <Chip key={item.value} label={item.label} selected={filter === item.value} onPress={() => setFilter(item.value)} />
+            <Chip
+              key={item.value}
+              label={item.label}
+              selected={filter === item.value}
+              onPress={() => setFilter(item.value)}
+            />
           ))}
         </ChipBar>
       ) : null}
@@ -137,8 +161,17 @@ export default function NotificationsScreen() {
         onClose={() => setIsMenuOpen(false)}
         items={[
           { label: 'Mark all as read', icon: 'check', onPress: markAllRead },
-          { label: 'Hide grades until opened', icon: 'lock', checked: hideGrades, onPress: () => setHideGrades((current) => !current) },
-          { label: 'Notification settings', icon: 'settings', onPress: () => navigation.navigate('NotificationSettings') },
+          {
+            label: 'Hide grades until opened',
+            icon: 'lock',
+            checked: hideGrades,
+            onPress: () => setHideGrades((current) => !current),
+          },
+          {
+            label: 'Notification settings',
+            icon: 'settings',
+            onPress: () => navigation.navigate('NotificationSettings'),
+          },
         ]}
       />
       <RowSheet

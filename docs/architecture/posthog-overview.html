@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoPulse: how PostHog is built in</title>
+<style>
+  :root { --bg:#faf9f6; --card:#fff; --text:#1f1f1f; --muted:#666; --line:#e3e0d8; --gold:#ffd400; --ok:#1f7a3d; --okbg:#e6f4ea; --warn:#9a5b00; --warnbg:#fff3d6; --bad:#a3271f; --badbg:#fbe9e7; --blue:#1d4f91; --bluebg:#e8f0fb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1b1b; --card:#252525; --text:#f0efea; --muted:#a9a79f; --line:#3a3a3a; --ok:#6fcf8e; --okbg:#1f3326; --warn:#f0b85a; --warnbg:#3a2f18; --bad:#ff8f84; --badbg:#3b221f; --blue:#8db8f2; --bluebg:#1d2a3d; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 44px 0 8px; padding-top: 8px; border-top: 3px solid var(--gold); }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  .tag { display:inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; letter-spacing: .03em; }
+  .tag.ok { background: var(--okbg); color: var(--ok); }
+  .tag.warn { background: var(--warnbg); color: var(--warn); }
+  .tag.bad { background: var(--badbg); color: var(--bad); }
+  .tag.blue { background: var(--bluebg); color: var(--blue); }
+  code { font: 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  table { width:100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align:left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  svg text { fill: var(--text); font-family: system-ui, sans-serif; }
+  .box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  .gate { fill: var(--warnbg); stroke: var(--warn); stroke-width: 1.5; }
+  .out { fill: var(--bluebg); stroke: var(--blue); stroke-width: 1.5; }
+  .line { stroke: var(--muted); stroke-width: 2; fill: none; }
+  .small { font-size: 12.5px; fill: var(--muted); }
+  .lane-err { fill: var(--badbg); }
+  .lane-use { fill: var(--okbg); }
+  ul { padding-left: 22px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  .toc a { color: inherit; }
+  .toc { columns: 2; font-size: 15px; }
+  .path { font: 13px ui-monospace, Menlo, monospace; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>How PostHog is built into NoPulse</h1>
+<p class="lead">Written 2026-12-14 from the code on branch <code>feat/slice-1</code> (decision 0033). It says what the code does, and marks what has and has not been tested.</p>
+
+<div class="card">
+  <b>The idea in one paragraph.</b> NoPulse sends two kinds of thing to PostHog. <b>Error reports</b> are always sent, because a broken app cannot ask first,
+  but they are scrubbed so they carry only the kind of error and where it happened. <b>Usage counts</b> (which screens and features are used) are sent
+  only if the person turned on a switch. Every single thing, of either kind, passes through one small function, the <b>filter</b>, just before it is
+  queued to leave the phone. Anything the filter does not recognise is thrown away.
+</div>
+
+<div class="toc card">
+  <b>Contents</b><br>
+  <a href="#flow">1. The path of one event</a><br>
+  <a href="#lanes">2. The two lanes</a><br>
+  <a href="#files">3. Where the code is</a><br>
+  <a href="#add">4. How to count something new</a><br>
+  <a href="#data">5. What leaves the phone</a><br>
+  <a href="#tested">6. What was tested</a><br>
+  <a href="#gaps">7. Weak spots and open questions</a><br>
+  <a href="#todo">8. What is still to do</a>
+</div>
+
+<h2 id="flow">1. The path of one event</h2>
+<p>Something happens in the app (a screen opens, a course is pinned, the app throws an error). This is every step before it can reach PostHog.</p>
+
+<div class="card">
+<svg viewBox="0 0 860 330" width="100%" role="img" aria-label="Flow from the app through the filter to PostHog">
+  <defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#888"/></marker></defs>
+  <rect class="box" x="10" y="20" width="170" height="86" rx="12"/>
+  <text x="95" y="48" text-anchor="middle" font-weight="700" font-size="15">1. The app</text>
+  <text x="95" y="68" text-anchor="middle" class="small">trackScreen(), trackFeature()</text>
+  <text x="95" y="86" text-anchor="middle" class="small">or an uncaught error</text>
+
+  <rect class="box" x="230" y="20" width="170" height="86" rx="12"/>
+  <text x="315" y="48" text-anchor="middle" font-weight="700" font-size="15">2. PostHog SDK</text>
+  <text x="315" y="68" text-anchor="middle" class="small">builds the event, adds</text>
+  <text x="315" y="86" text-anchor="middle" class="small">app version, phone model...</text>
+
+  <rect class="gate" x="450" y="10" width="190" height="106" rx="12"/>
+  <text x="545" y="38" text-anchor="middle" font-weight="700" font-size="15">3. THE FILTER</text>
+  <text x="545" y="58" text-anchor="middle" class="small">analyticsFilter.ts</text>
+  <text x="545" y="78" text-anchor="middle" class="small">consent? on the list? scrub text?</text>
+  <text x="545" y="96" text-anchor="middle" class="small">otherwise: thrown away</text>
+
+  <rect class="box" x="690" y="20" width="160" height="86" rx="12"/>
+  <text x="770" y="48" text-anchor="middle" font-weight="700" font-size="15">4. Queue on phone</text>
+  <text x="770" y="68" text-anchor="middle" class="small">kept in a file, sent in</text>
+  <text x="770" y="86" text-anchor="middle" class="small">small batches</text>
+
+  <path class="line" d="M180 63 L228 63" marker-end="url(#arr)"/>
+  <path class="line" d="M400 63 L448 63" marker-end="url(#arr)"/>
+  <path class="line" d="M640 63 L688 63" marker-end="url(#arr)"/>
+  <path class="line" d="M770 106 L770 190" marker-end="url(#arr)"/>
+
+  <rect class="out" x="640" y="192" width="210" height="86" rx="12"/>
+  <text x="745" y="222" text-anchor="middle" font-weight="700" font-size="15">5. PostHog server</text>
+  <text x="745" y="243" text-anchor="middle" class="small">over HTTPS, to the host in .env</text>
+  <text x="745" y="261" text-anchor="middle" class="small">(US cloud unless you set EU)</text>
+
+  <path class="line" stroke-dasharray="6 5" d="M545 116 L545 230" />
+  <text x="552" y="170" class="small">dropped here:</text>
+  <text x="552" y="188" class="small">never leaves the phone</text>
+  <text x="552" y="262" font-size="26">&#128465;</text>
+
+  <text x="10" y="318" class="small">No key in .env, or the development build: step 2 is never created, so nothing past step 1 happens.</text>
+</svg>
+</div>
+
+<h2 id="lanes">2. The two lanes</h2>
+<div class="grid2">
+  <div class="card">
+    <span class="tag bad">ERROR REPORTS</span> <span class="tag warn">always on</span>
+    <p><b>What triggers it:</b> an uncaught JavaScript error or an unhandled promise rejection.</p>
+    <p><b>The filter keeps:</b> the kind of error (for example <code>ZodError</code>), the stack of function names and files, the app version, phone model.</p>
+    <p><b>The filter removes:</b> the error's own message text (it can quote a value from Brightspace), the steps before the error, the component stack.</p>
+    <p><b>No switch.</b> The Privacy page and the onboarding page say so in plain words.</p>
+  </div>
+  <div class="card">
+    <span class="tag ok">USAGE COUNTS</span> <span class="tag warn">only after "yes"</span>
+    <p><b>What triggers it:</b> opening one of ten screens, or using one of eight features (pin, hide, colour, edit details, sign out, a test).</p>
+    <p><b>The filter keeps:</b> the event name, one value (the screen or feature name from a fixed list), and PostHog's own <code>$</code> properties.</p>
+    <p><b>The filter drops:</b> everything when consent is off, any name not on the list, any extra property.</p>
+    <p><b>The switch:</b> Profile, About, Privacy. Off until turned on. Remembered per person, in their own database.</p>
+  </div>
+</div>
+
+<div class="card">
+<b>The filter, as a decision table</b> (<code>filterAnalyticsEvent</code>, tested in <code>analyticsFilter.test.ts</code>)
+<table>
+<tr><th>Event</th><th>Consent off</th><th>Consent on</th></tr>
+<tr><td><code>$exception</code> (an error)</td><td>sent, message text removed</td><td>sent, message text removed</td></tr>
+<tr><td><code>screen opened</code> with a listed screen</td><td>dropped</td><td>sent with only <code>screen</code></td></tr>
+<tr><td><code>feature used</code> with a listed feature</td><td>dropped</td><td>sent with only <code>feature</code></td></tr>
+<tr><td>either, with a name not on the list</td><td>dropped</td><td>dropped</td></tr>
+<tr><td>anything else PostHog makes by itself (<code>$autocapture</code>, <code>$identify</code>, app opened, feature-flag calls...)</td><td>dropped</td><td>dropped</td></tr>
+</table>
+</div>
+
+<h2 id="files">3. Where the code is</h2>
+<div class="card">
+<table>
+<tr><th>File</th><th>What it does</th></tr>
+<tr><td><span class="path">src/api/analyticsEvents.ts</span></td><td><b>The list.</b> Every screen name and feature name the app may count, and their types. Edit this to count something new.</td></tr>
+<tr><td><span class="path">src/api/analyticsFilter.ts</span></td><td><b>The gate.</b> A plain function with no PostHog import, so it can be unit tested. Decides what is sent and removes error text.</td></tr>
+<tr><td><span class="path">src/api/analytics.ts</span></td><td><b>The client.</b> Creates PostHog (only with a key, and not in the development build), plugs the filter in, exposes <code>trackScreen</code>, <code>trackFeature</code>, <code>resetAnalyticsIdentity</code> and the debug helpers.</td></tr>
+<tr><td><span class="path">src/hooks/useAnalyticsConsent.ts, src/db/settings.ts</span></td><td>The yes/no answer. Saved as the <code>analyticsConsent</code> row in the signed-in person's own database (the <code>settings</code> table), and kept in memory while they are signed in so the filter can read it instantly. Cleared on sign-out.</td></tr>
+<tr><td><span class="path">src/screens/OnboardingScreen.tsx, src/hooks/useNeedsOnboarding.ts</span></td><td>The first-run page (page 8 of the designed ten). Shown to a signed-in person who has not answered yet. Saving the answer opens the app.</td></tr>
+<tr><td><span class="path">src/screens/PrivacyScreen.tsx</span></td><td>The plain-words page and the switch.</td></tr>
+<tr><td><span class="path">src/screens/AnalyticsTestScreen.tsx</span></td><td>Debug page (debug mode only): status, and two buttons that send a test error and a test usage count.</td></tr>
+<tr><td><span class="path">index.ts</span></td><td>Starts PostHog before anything renders, so an error during start-up is also reported.</td></tr>
+<tr><td><span class="path">src/navigation/Navigation.tsx</span></td><td>Counts screens from the navigator, by name only (never the parameters, which hold course ids).</td></tr>
+<tr><td><span class="path">src/hooks/useCoursesData.ts, useCourseColours.ts, src/repository/sessionRepository.ts</span></td><td>The places that call <code>trackFeature</code>. Sign-out also calls <code>reset()</code> so the next person gets a new random id.</td></tr>
+<tr><td><span class="path">.env (not in git), .env.example</span></td><td>The project key and host. Without a key nothing is sent.</td></tr>
+</table>
+</div>
+
+<h2 id="add">4. How to count something new</h2>
+<div class="card">
+<ol>
+  <li>Add a fixed plain-words name to <code>featureNames</code> in <code>analyticsEvents.ts</code> (or a route name to <code>screenNames</code>). Never build a name from a course, grade, title or person.</li>
+  <li>Call <code>trackFeature('that name')</code> where it happens, after the action worked. TypeScript refuses a name that is not on the list.</li>
+  <li>If someone sneaks a name past TypeScript, the filter still drops it, and it keeps only that one value plus PostHog's <code>$</code> properties.</li>
+  <li>Change the Privacy page only if it is a new <i>kind</i> of thing. It already says "which screens and features you use".</li>
+</ol>
+</div>
+
+<h2 id="data">5. What leaves the phone</h2>
+<div class="grid2">
+  <div class="card">
+    <span class="tag ok">SENT</span>
+    <ul>
+      <li>Event name, and the one screen or feature name</li>
+      <li>For errors: the kind of error and the stack (function and file names from the app's code)</li>
+      <li>A random id made on the phone (changes at sign-out)</li>
+      <li>PostHog's own properties: app version and build, Android version, phone model, screen size, language, time zone, SDK version (from reading the SDK, not from a captured payload)</li>
+      <li>Time of the event</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag bad">NEVER SENT (by design)</span>
+    <ul>
+      <li>Password, cookies, tokens</li>
+      <li>Course names, codes, ids, grades, assignment or announcement text, notes</li>
+      <li>Your name or Dal user name (the id is random, and <code>personProfiles</code> is <code>never</code>)</li>
+      <li>Error message text</li>
+      <li>Screenshots or session replay (off)</li>
+      <li>Anything from the development build</li>
+    </ul>
+  </div>
+</div>
+<div class="card">
+  <b>Turned off on purpose in the client:</b> app-lifecycle events, session replay, feature flags, person profiles, console capture, exception steps, GeoIP lookup.
+</div>
+
+<h2 id="tested">6. What was tested</h2>
+<div class="card">
+<table>
+<tr><th>Check</th><th>How</th><th>Result</th></tr>
+<tr><td>The filter's rules</td><td>6 unit tests</td><td><span class="tag ok">passing</span></td></tr>
+<tr><td>Starts with the new native modules, no crash</td><td>Emulator, release and debug builds</td><td><span class="tag ok">worked</span></td></tr>
+<tr><td>Nothing sent before consent; error text removed; usage events carry only the named value</td><td>Emulator talking to a throwaway local stand-in server (the debug build was allowed to send)</td><td><span class="tag ok">seen arriving as expected</span></td></tr>
+<tr><td>Real PostHog accepts the events and shows them</td><td>Needs your project key</td><td><span class="tag warn">not tested</span></td></tr>
+<tr><td>Release build on your phone with analytics</td><td>Needs a rebuild</td><td><span class="tag warn">not tested</span></td></tr>
+<tr><td>A real crash being reported</td><td>Only a test error was sent, not a real crash</td><td><span class="tag warn">not tested</span></td></tr>
+</table>
+</div>
+
+<h2 id="gaps">7. Weak spots and open questions</h2>
+<p>These are the things I would want to know if this were someone else's app. Fixed since the first version of this page: switching off now stops new counts at once (counts are sent immediately), the Privacy page lists the small device properties, consent is saved per person, and the onboarding page is built.</p>
+<div class="card">
+  <span class="tag warn">LIMIT</span> <b>Offline, a usage count waits in the queue.</b><br>
+  Counts are sent at once, but with no network they wait. If the person switches off before the phone is online again, a count made while on can still go out. Small, and the error text and names are still never in it.
+</div>
+
+
+
+
+
+<div class="card">
+  <span class="tag warn">LIMIT</span> <b>Only JavaScript errors are reported.</b><br>
+  A crash in native code (like the WorkManager crash that hit the release app earlier) would not be caught. That needs one more PostHog package
+  (<code>@posthog/react-native-plugin</code>) and symbol upload. Worth knowing before you rely on this for "is the app crashing for my friends".
+</div>
+
+<div class="card">
+  <span class="tag warn">LIMIT</span> <b>The server still sees the phone's IP address.</b><br>
+  The app asks PostHog not to look it up, but the address is part of any internet request. Turn on "Discard client IP data" in the PostHog project settings.
+  That is a setting only you can change.
+</div>
+
+<div class="card">
+  <span class="tag blue">NOTE</span> <b>The project key is inside the APK.</b><br>
+  That is normal for PostHog (it is a "write only" public key), but it means anyone could send fake events to your project. It cannot read anything.
+  If it ever gets noisy, rotate the key.
+</div>
+
+
+
+
+
+<div class="card">
+  <span class="tag blue">QUESTION</span> <b>Is the data worth the complexity?</b><br>
+  With a few friends, the usage counts will be a handful of events a day. Error reports are the more useful half. If the system feels too big, the simplest
+  cut is to keep errors only and remove the usage lane (the list, the switch, the onboarding page).
+</div>
+
+<h2 id="todo">8. What is still to do</h2>
+<div class="card">
+<ul>
+  <li>You: create a PostHog project, set the key in <code>.env</code>, turn on "Discard client IP data", choose US or EU.</li>
+  <li>Me: rebuild the release app, turn the switch on, use the two debug buttons, and check the events in the PostHog dashboard together.</li>
+  <li>The other nine onboarding pages (theme, text, layout, downloads, alerts, privacy, backup) when those settings exist.</li>
+</ul>
+</div>
+
+</main>
+</body>
+</html>

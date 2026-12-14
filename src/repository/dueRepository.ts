@@ -1,0 +1,200 @@
+import { z } from 'zod';
+
+import { learningEnvironmentApiVersion } from '../api/brightspaceConfig';
+import { HttpError } from '../api/brightspaceErrors';
+import { Cached, cachedGet } from '../api/cachedGet';
+import { Course } from '../types/course';
+import { DueSource, lookAheadDays, overdueWindowDays } from '../utils/buildDueItems';
+import { halifaxDayOffset } from '../utils/halifaxTime';
+
+// What is due, read from Brightspace one course at a time (the cross-course calendar call answers 400 at Dal, so the app
+// loops over the courses, 2 requests at once through the queue). Only the fields the app uses; Zod drops the rest.
+// UNVERIFIED on Dal's data until run on the phone: the exact shapes below come from Brightspace's documented API and the
+// field names in docs/guides/brightspace-api-findings.md. Both list calls are accepted as a plain array or as { Objects }.
+function listOf<T extends z.ZodType>(item: T) {
+  return z.union([z.array(item), z.object({ Objects: z.array(item) }).transform((page) => page.Objects)]);
+}
+
+const dropboxFolderSchema = z.object({
+  Id: z.number(),
+  Name: z.string(),
+  DueDate: z.string().nullish(),
+  IsHidden: z.boolean().nullish(),
+});
+
+const quizSchema = z.object({
+  QuizId: z.number(),
+  Name: z.string(),
+  DueDate: z.string().nullish(),
+  IsActive: z.boolean().nullish(),
+});
+
+// The student's own submissions for one folder. A submission with a date means it was handed in.
+const submissionsSchema = z.array(
+  z.object({
+    Submissions: z.array(z.object({ SubmissionDate: z.string().nullish() })).nullish(),
+  }),
+);
+
+// A calendar event an instructor added to the course. Events Brightspace makes for an assignment or quiz carry the item they
+// belong to (AssociatedEntity), and those are already read from the dropbox and quizzes calls, so they are left out here.
+// UNVERIFIED on Dal's data: the field names are from Brightspace's documented API.
+const calendarEventSchema = z.object({
+  CalendarEventId: z.number(),
+  Title: z.string(),
+  StartDateTime: z.string().nullish(),
+  AssociatedEntity: z.object({ AssociatedEntityType: z.string().nullish() }).nullish(),
+});
+
+// Discussion topics sit inside forums, so the forums are read first and then each forum's topics. UNVERIFIED on Dal's data:
+// the plan records a DueDate on topics, but the field and the topics call's shape are not checked in the app yet.
+const forumSchema = z.object({ ForumId: z.number(), IsHidden: z.boolean().nullish() });
+const topicSchema = z.object({
+  TopicId: z.number(),
+  Name: z.string(),
+  DueDate: z.string().nullish(),
+  IsHidden: z.boolean().nullish(),
+});
+
+const forumsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/discussions/forums/`;
+const topicsPath = (courseId: string, forumId: number) =>
+  `le/${learningEnvironmentApiVersion}/${courseId}/discussions/forums/${forumId}/topics/`;
+const eventsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/calendar/events/`;
+const foldersPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/`;
+const quizzesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/quizzes/`;
+const submissionsPath = (courseId: string, folderId: number) =>
+  `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/${folderId}/submissions/`;
+
+// Some courses have no assignments or quizzes tool, or do not let a student read it. That means nothing is due from that
+// tool in that course, not that Today is broken. Any other failure (signed out, no connection, a changed shape) is thrown.
+function isNotAvailable(error: unknown): boolean {
+  return error instanceof HttpError && (error.status === 403 || error.status === 404);
+}
+
+async function getOrEmpty<T>(path: string, schema: z.ZodType<T>, empty: T): Promise<Cached<T>> {
+  try {
+    return await cachedGet(path, schema);
+  } catch (error) {
+    if (isNotAvailable(error)) {
+      return { data: empty, fetchedAt: Date.now(), fromCache: false };
+    }
+    throw error;
+  }
+}
+
+function parseTime(text: string | null | undefined): number | undefined {
+  if (!text) {
+    return undefined;
+  }
+  const time = Date.parse(text);
+  return Number.isNaN(time) ? undefined : time;
+}
+
+// The latest date among the student's submissions, or undefined when there is none.
+function latestSubmissionTime(submissions: z.infer<typeof submissionsSchema>): number | undefined {
+  const times = submissions
+    .flatMap((entry) => entry.Submissions ?? [])
+    .map((submission) => parseTime(submission.SubmissionDate))
+    .filter((time): time is number => time !== undefined);
+  return times.length > 0 ? Math.max(...times) : undefined;
+}
+
+function isInRange(dueAt: number, now: number): boolean {
+  const dayOffset = halifaxDayOffset(dueAt, now);
+  return dayOffset >= -overdueWindowDays && dayOffset <= lookAheadDays;
+}
+
+type CourseResult = { sources: DueSource[]; fetchedAt: number; fromCache: boolean };
+
+async function readCourse(course: Course, now: number): Promise<CourseResult> {
+  const [folders, quizzes, events] = await Promise.all([
+    getOrEmpty(foldersPath(course.id), listOf(dropboxFolderSchema), []),
+    getOrEmpty(quizzesPath(course.id), listOf(quizSchema), []),
+    getOrEmpty(eventsPath(course.id), listOf(calendarEventSchema), []),
+  ]);
+  const forums = await getOrEmpty(forumsPath(course.id), listOf(forumSchema), []);
+  const visibleForums = forums.data.filter((forum) => !forum.IsHidden);
+  const topicResults = await Promise.all(
+    visibleForums.map((forum) => getOrEmpty(topicsPath(course.id, forum.ForumId), listOf(topicSchema), [])),
+  );
+  const sources: DueSource[] = [];
+
+  // Submissions are asked for only on folders that matter, to keep the number of requests down.
+  const dueFolders = folders.data.flatMap((folder) => {
+    const dueAt = parseTime(folder.DueDate);
+    return dueAt !== undefined && !folder.IsHidden && isInRange(dueAt, now) ? [{ folder, dueAt }] : [];
+  });
+  const submissionResults = await Promise.all(
+    dueFolders.map(({ folder }) => getOrEmpty(submissionsPath(course.id, folder.Id), submissionsSchema, [])),
+  );
+  dueFolders.forEach(({ folder, dueAt }, index) => {
+    sources.push({
+      id: `assignment:${course.id}:${folder.Id}`,
+      title: folder.Name,
+      type: 'assignment',
+      courseId: course.id,
+      dueAt,
+      submittedAt: latestSubmissionTime(submissionResults[index].data),
+    });
+  });
+
+  for (const quiz of quizzes.data) {
+    const dueAt = parseTime(quiz.DueDate);
+    if (dueAt !== undefined && quiz.IsActive !== false && isInRange(dueAt, now)) {
+      sources.push({
+        id: `quiz:${course.id}:${quiz.QuizId}`,
+        title: quiz.Name,
+        type: 'quiz',
+        courseId: course.id,
+        dueAt,
+      });
+    }
+  }
+
+  topicResults.forEach((result, index) => {
+    for (const topic of result.data) {
+      const dueAt = parseTime(topic.DueDate);
+      if (dueAt !== undefined && !topic.IsHidden && isInRange(dueAt, now)) {
+        sources.push({
+          id: `discussion:${course.id}:${visibleForums[index].ForumId}:${topic.TopicId}`,
+          title: topic.Name,
+          type: 'discussion',
+          courseId: course.id,
+          dueAt,
+        });
+      }
+    }
+  });
+
+  for (const event of events.data) {
+    const startAt = parseTime(event.StartDateTime);
+    if (startAt !== undefined && !event.AssociatedEntity?.AssociatedEntityType && isInRange(startAt, now)) {
+      sources.push({
+        id: `event:${course.id}:${event.CalendarEventId}`,
+        title: event.Title,
+        type: 'event',
+        courseId: course.id,
+        dueAt: startAt,
+      });
+    }
+  }
+
+  const results = [folders, quizzes, events, forums, ...topicResults, ...submissionResults];
+  return {
+    sources,
+    fetchedAt: Math.min(...results.map((result) => result.fetchedAt)),
+    fromCache: results.some((result) => result.fromCache),
+  };
+}
+
+// Everything due across the courses the student can open and has not hidden. The requests go through the queue, so asking
+// for every course at once is still 2 at a time.
+export async function getDueSources(courses: Course[], now: number = Date.now()): Promise<Cached<DueSource[]>> {
+  const openCourses = courses.filter((course) => course.canOpen && !course.isPast && !course.isHidden);
+  const results = await Promise.all(openCourses.map((course) => readCourse(course, now)));
+  return {
+    data: results.flatMap((result) => result.sources),
+    fetchedAt: results.length > 0 ? Math.min(...results.map((result) => result.fetchedAt)) : now,
+    fromCache: results.some((result) => result.fromCache),
+  };
+}

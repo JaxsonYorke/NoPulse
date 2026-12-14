@@ -31,6 +31,14 @@ functions (`getCourses`, `getWhoAmI`). A repository file holds that thing's Zod 
 
 This layout was settled in decision 0028. File names inside `src/` beyond these folders are still open, see `plans/open-questions.md`.
 
+## Formatting and checks
+- Prettier formats the code (`npm run format`): single quotes, 120 columns, trailing commas. It leaves `docs/` and `*.md` alone.
+- ESLint with Expo's rules checks it (`npm run lint`). Fix the cause of a warning. A disable comment needs a sentence saying why.
+- Before a commit: `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test`. The same four run on every pull request (`.github/workflows/check.yml`).
+- Tests (Jest with `jest-expo`) sit beside the code as `name.test.ts`. They cover plain functions (`parseCourseName`, `applyCoursePrefs`, the request queue). Anything that needs the phone, the database or Brightspace is tested on the phone, see `guides/`.
+- React rules the linter enforces: no clock or random calls while a component draws (use `useMinutesSince`), and no reading a ref while drawing
+  (`useState(() => new Animated.Value(1))` instead of `useRef(...).current`).
+
 ## Naming
 - Components and screens: PascalCase file and function name. `CourseList.tsx`, `TodayScreen.tsx`.
 - Everything else: camelCase file name. `getCourses.ts`, `formatDueDate.ts`.

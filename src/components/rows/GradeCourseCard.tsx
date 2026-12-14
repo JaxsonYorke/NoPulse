@@ -22,7 +22,18 @@ type GradeCourseCardProps = {
 };
 
 // One course on the Grades screen: the standing with a bar, and when open, each graded item with its weight.
-export default function GradeCourseCard({ gradeCourse, hue, isOpen, showLetters, isCensored, revealedKeys, weightOverrides, onToggleOpen, onReveal, onPressWeight }: GradeCourseCardProps) {
+export default function GradeCourseCard({
+  gradeCourse,
+  hue,
+  isOpen,
+  showLetters,
+  isCensored,
+  revealedKeys,
+  weightOverrides,
+  onToggleOpen,
+  onReveal,
+  onPressWeight,
+}: GradeCourseCardProps) {
   const { colors } = useTheme();
   const { course, items, percent, isWeighted } = gradeCourse;
   const newCount = items.filter((item) => item.isNew).length;
@@ -30,7 +41,12 @@ export default function GradeCourseCard({ gradeCourse, hue, isOpen, showLetters,
 
   return (
     <View style={{ backgroundColor: colors.surface, borderBottomColor: colors.line, borderBottomWidth: 1 }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: isOpen }} onPress={onToggleOpen} style={styles.head}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isOpen }}
+        onPress={onToggleOpen}
+        style={styles.head}
+      >
         <View style={[styles.tile, { backgroundColor: courseColour(hue) }]}>
           <Text style={styles.tileText}>{course.prefix}</Text>
         </View>
@@ -43,7 +59,11 @@ export default function GradeCourseCard({ gradeCourse, hue, isOpen, showLetters,
           </Text>
         </View>
         <View style={styles.score}>
-          <HiddenValue isHidden={isCourseHidden} onReveal={() => onReveal(course.id)} style={{ color: colors.text, fontSize: textSizes.title, fontWeight: '700' }}>
+          <HiddenValue
+            isHidden={isCourseHidden}
+            onReveal={() => onReveal(course.id)}
+            style={{ color: colors.text, fontSize: textSizes.title, fontWeight: '700' }}
+          >
             {`${percent}%`}
           </HiddenValue>
           {!isCourseHidden ? (
@@ -81,11 +101,21 @@ export default function GradeCourseCard({ gradeCourse, hue, isOpen, showLetters,
                   onPress={() => onPressWeight(item.key)}
                   style={[styles.weight, { backgroundColor: colors.surfaceRaised }]}
                 >
-                  <Text style={{ fontSize: 11, color: weight === null ? colors.accentInk : colors.muted, fontWeight: weight === null ? '700' : '400' }}>
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      color: weight === null ? colors.accentInk : colors.muted,
+                      fontWeight: weight === null ? '700' : '400',
+                    }}
+                  >
                     {weight === null ? 'Set weight' : `${weight}%`}
                   </Text>
                 </Pressable>
-                <HiddenValue isHidden={isItemHidden} onReveal={() => onReveal(item.key)} style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700' }}>
+                <HiddenValue
+                  isHidden={isItemHidden}
+                  onReveal={() => onReveal(item.key)}
+                  style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700' }}
+                >
                   {`${item.score} / ${item.outOf}${showLetters ? ` · ${letterGrade(item.percent)}` : ''}`}
                 </HiddenValue>
               </View>
@@ -98,7 +128,14 @@ export default function GradeCourseCard({ gradeCourse, hue, isOpen, showLetters,
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 10,
+  },
   tile: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileText: { color: '#ffffff', fontSize: 11, fontWeight: '700' },
   name: { flex: 1, minWidth: 0 },

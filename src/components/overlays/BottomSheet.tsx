@@ -12,7 +12,11 @@ export default function BottomSheet({ visible, title, onClose, children }: Botto
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-        <Pressable accessibilityLabel="Close" style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={onClose} />
+        <Pressable
+          accessibilityLabel="Close"
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
+          onPress={onClose}
+        />
         <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
           <Text numberOfLines={1} style={[styles.title, { color: colors.text, borderBottomColor: colors.line }]}>
             {title}
@@ -27,5 +31,12 @@ export default function BottomSheet({ visible, title, onClose, children }: Botto
 const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingTop: 6, paddingBottom: 20, maxHeight: '78%' },
-  title: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, fontWeight: '700', fontSize: textSizes.medium, borderBottomWidth: 1 },
+  title: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
+    fontWeight: '700',
+    fontSize: textSizes.medium,
+    borderBottomWidth: 1,
+  },
 });

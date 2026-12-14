@@ -19,7 +19,12 @@ export default function GroupTitle({ label, onPress, isCollapsed = false }: Grou
     return <View style={styles.container}>{text}</View>;
   }
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ expanded: !isCollapsed }} onPress={onPress} style={styles.container}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: !isCollapsed }}
+      onPress={onPress}
+      style={styles.container}
+    >
       {text}
       <Icon name={isCollapsed ? 'forward' : 'close'} size={16} color={colors.muted} />
     </Pressable>
@@ -27,6 +32,13 @@ export default function GroupTitle({ label, onPress, isCollapsed = false }: Grou
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, paddingBottom: 6, paddingHorizontal: 16 },
+  container: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 16,
+    paddingBottom: 6,
+    paddingHorizontal: 16,
+  },
   text: { fontSize: textSizes.small, fontWeight: '700', letterSpacing: 0.6 },
 });

@@ -16,11 +16,19 @@ export default function PrimaryButton({ label, onPress, danger = false }: Primar
         danger ? { borderWidth: 1, borderColor: colors.danger } : { backgroundColor: colors.accent },
       ]}
     >
-      <Text style={{ color: danger ? colors.danger : colors.accentText, fontWeight: '600', fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: danger ? colors.danger : colors.accentText, fontWeight: '600', fontSize: 14 }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { borderRadius: 999, paddingHorizontal: 22, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
+  button: {
+    borderRadius: 999,
+    paddingHorizontal: 22,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

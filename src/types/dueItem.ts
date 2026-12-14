@@ -1,6 +1,6 @@
 import { CourseSummary } from './course';
 
-export type DueItemType = 'assignment' | 'quiz' | 'discussion' | 'checklist';
+export type DueItemType = 'assignment' | 'quiz' | 'discussion' | 'checklist' | 'event' | 'reminder';
 
 export type DueItemGroup = 'Overdue' | 'Today' | 'Tomorrow' | 'This week' | 'Later';
 
@@ -10,7 +10,9 @@ export type DueItem = {
   type: DueItemType;
   course: CourseSummary;
   group: DueItemGroup;
-  // Days from today. Negative means overdue.
+  // When it is due, in milliseconds since 1970 (UTC). Brightspace's time, before any display conversion.
+  dueAt: number;
+  // Days from today in Dal's time zone. Negative means overdue.
   dayOffset: number;
   // Short text for the right side of the row, for example "11:59 PM" or "Wed 2:30 PM" or "2 days ago".
   dueLabel: string;

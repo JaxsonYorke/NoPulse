@@ -12,3 +12,7 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# WorkManager (used by the background session check) creates its Room database by reflection, so R8 must keep the
+# constructor of every generated Room database class. Without this the release app crashes at start.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }

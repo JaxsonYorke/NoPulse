@@ -23,7 +23,18 @@ type SettingsRowProps = {
 };
 
 // The 52 px row used by Profile, the settings pages and the sheets.
-export default function SettingsRow({ label, subLabel, icon, value, showArrow, isSelected, right, isDimmed, noBorder, onPress }: SettingsRowProps) {
+export default function SettingsRow({
+  label,
+  subLabel,
+  icon,
+  value,
+  showArrow,
+  isSelected,
+  right,
+  isDimmed,
+  noBorder,
+  onPress,
+}: SettingsRowProps) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -32,14 +43,20 @@ export default function SettingsRow({ label, subLabel, icon, value, showArrow, i
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? colors.surfaceRaised : colors.surface, borderBottomColor: colors.line, borderBottomWidth: noBorder ? 0 : 1 },
+        {
+          backgroundColor: pressed ? colors.surfaceRaised : colors.surface,
+          borderBottomColor: colors.line,
+          borderBottomWidth: noBorder ? 0 : 1,
+        },
         isDimmed && { opacity: 0.5 },
       ]}
     >
       {icon ? <Icon name={icon} size={22} color={colors.muted} /> : null}
       <View style={styles.labels}>
         <Text style={{ color: colors.text, fontSize: textSizes.large }}>{label}</Text>
-        {subLabel ? <Text style={{ color: colors.muted, fontSize: textSizes.small, marginTop: 2 }}>{subLabel}</Text> : null}
+        {subLabel ? (
+          <Text style={{ color: colors.muted, fontSize: textSizes.small, marginTop: 2 }}>{subLabel}</Text>
+        ) : null}
       </View>
       {right ?? (
         <>
@@ -53,6 +70,13 @@ export default function SettingsRow({ label, subLabel, icon, value, showArrow, i
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, minHeight: 52 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    minHeight: 52,
+  },
   labels: { flex: 1 },
 });

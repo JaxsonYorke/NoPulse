@@ -107,6 +107,8 @@ android {
     }
     buildTypes {
         debug {
+            // A separate app id and name so the debug build installs next to the release build (they keep separate data).
+            applicationIdSuffix '.debug'
             signingConfig signingConfigs.debug
         }
         release {

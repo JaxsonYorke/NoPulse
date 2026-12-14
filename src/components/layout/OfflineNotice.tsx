@@ -26,7 +26,11 @@ export default function OfflineNotice({ minutesSinceUpdate, onRetry, kind = 'off
         {kind === 'reconnecting' ? (
           <ActivityIndicator size="small" color={colors.due} />
         ) : (
-          <Icon name={kind === 'restored' ? 'check' : 'offline'} size={16} color={kind === 'restored' ? colors.grade : colors.due} />
+          <Icon
+            name={kind === 'restored' ? 'check' : 'offline'}
+            size={16}
+            color={kind === 'restored' ? colors.grade : colors.due}
+          />
         )}
         <Text style={{ color: colors.text, fontSize: textSizes.small, fontWeight: '600' }}>
           {title}

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleProp, Text, TextStyle } from 'react-native';
 
 import { useTheme } from '../../hooks/useTheme';
@@ -14,7 +14,7 @@ type HiddenValueProps = {
 // revealed the value pops in. The pop is a plain placeholder for the animation still to be brainstormed.
 export default function HiddenValue({ isHidden, onReveal, children, style }: HiddenValueProps) {
   const { colors } = useTheme();
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const wasHidden = useRef(isHidden);
 
   useEffect(() => {
@@ -28,7 +28,19 @@ export default function HiddenValue({ isHidden, onReveal, children, style }: Hid
   if (isHidden) {
     return (
       <Pressable accessibilityRole="button" accessibilityLabel="Show value" onPress={onReveal}>
-        <Text style={[style, { backgroundColor: colors.surfaceRaised, color: colors.muted, letterSpacing: 2, paddingHorizontal: 8, borderRadius: 6, overflow: 'hidden' }]}>
+        <Text
+          style={[
+            style,
+            {
+              backgroundColor: colors.surfaceRaised,
+              color: colors.muted,
+              letterSpacing: 2,
+              paddingHorizontal: 8,
+              borderRadius: 6,
+              overflow: 'hidden',
+            },
+          ]}
+        >
           •••
         </Text>
       </Pressable>

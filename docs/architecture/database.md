@@ -1,7 +1,7 @@
 # Local database
 
 Your own data, on the phone, in one SQLite file made with `expo-sqlite` and plain SQL (decision 0027). Brightspace data is **not** in these
-tables except the cache, which is a single table. Nothing here is ever sent anywhere (decision 0009). Backup and delete are
+tables except the cache, which is a single table. Nothing here is ever sent anywhere (decision 0009, still true with PostHog, decision 0033). Backup and delete are
 `YourDataScreen` (decision 0022).
 
 ## Migrations
@@ -20,15 +20,19 @@ Times are Unix milliseconds. `item_key` is a stable text id, built as `kind:cour
 | Table | Columns | Holds | Used by |
 |---|---|---|---|
 | `settings` | `key` PK, `value` (JSON), `updated_at` | Appearance, notification, download, refresh and privacy choices, onboarding done | all settings pages |
-| `course_prefs` | `course_id` PK, `hue`, `pinned`, `pin_order`, `hidden`, `nickname`, `title_override`, `code_override`, `term_override`, `past_override` (null = follow Brightspace), `credit_hours`, `syllabus_url`, `layout` (JSON: tab order, hidden tabs, widgets, view style) | colours, pins, hiding, the details you typed over Brightspace's, the page layout, the syllabus link, GPA credits | Courses, course pages, GPA |
-| `item_state` | `item_key` PK, `kind`, `course_id`, `done_at`, `read_state`, `note`, `updated_at` | done ticks, unread overrides, your notes on a row | Today, Notifications, Inbox, Completion |
-| `reminders` | `id` PK, `title`, `item_key`, `course_id`, `due_at`, `status`, `notification_id`, `created_at` | what you asked to be reminded about | Reminders, Today, Notifications |
+| `course_prefs` (built so far: `course_id`, `nickname`, the four `*_override` columns, `hue`, `pinned`, `hidden`; the rest is added by later migrations) | `course_id` PK, `hue`, `pinned`, `pin_order`, `hidden`, `nickname`, `title_override`, `code_override`, `term_override`, `past_override` (null = follow Brightspace), `credit_hours`, `syllabus_url`, `layout` (JSON: tab order, hidden tabs, widgets, view style) | colours, pins, hiding, the details you typed over Brightspace's, the page layout, the syllabus link, GPA credits | Courses, course pages, GPA |
+| `settings` (built) | `key` PK, `value` (text) | small settings that belong to the person. First use: `analyticsConsent` (`on` or `off`), decision 0033 | Privacy, onboarding, the PostHog filter |
+| `item_state` (built, Today only so far) | `item_id` PK, `done_at` (ms), `note`. Unread overrides and the other screens will add columns in later migrations | done ticks and your notes on a Today row. `item_id` is the Today id, for example `assignment:12345:678` | Today |
+| `reminders` (built) | `id` PK (auto), `title`, `course_id`, `item_id`, `remind_at` (ms). Finishing deletes the row. `status` and `notification_id` come with phase 6 | what you asked to be reminded about | Reminders, Today, Notifications |
 | `bookmarks` | `id` PK, `course_id`, `title`, `url`, `created_at` | your own bookmarks (Brightspace's are read, not stored here) | Bookmarks tab |
 | `weights` | `course_id`, `item_id`, `weight` (PK on the first two) | weights typed in where Brightspace gave none | Grades |
 | `seen_items` | `item_key` PK, `fingerprint`, `first_seen_at`, `notified_at` | what has already been shown or announced | notification checks |
 | `recent_searches` | `query` PK, `used_at` | the last few searches | Search |
 | `api_cache` | `key` PK, `body`, `fetched_at` | the saved Brightspace responses | the data layer |
 | `meta` | `key` PK, `value` | the signed-in person's `Identifier`, last backup time, first-check done | sign-in, Your data |
+
+## One file per person
+Each signed-in person has their own file, `nopulse-<Identifier>.db` (decision 0031). Every table below is that person's own, so none has a user column.
 
 ## Rules
 - **Keys, not copies.** Rows refer to Brightspace things by `item_key` or `course_id` and never copy titles or grades into your own
