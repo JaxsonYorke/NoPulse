@@ -4002,8 +4002,8 @@ Design.screen({
         html2 += head("Privacy", "Grades can be private. Choose how careful the app should be.") + tog("censor", "Start Grades in Censor mode", "Marks stay hidden until you tap them") + tog("hideNotif", "Hide grades in notifications until opened") + tog("blur", "Hide the app in the recent apps view", "Shows a blank card instead");
       } else if (st === "improve") {
         html2 += head("Helping improve NoPulse", "Share which screens and features you use? Off until you turn it on. Change it any time in Profile, About, Privacy.") +
-          tog("analytics", "Share how I use the app", "Never your courses, grades or names.") +
-          '<div class="group-title">Always on: error reports</div><div class="p-note" style="padding:0 16px 8px">When the app breaks, it sends the kind of error and your phone model. Nothing from your courses.</div>';
+          tog("analytics", "Share how I use the app", "Which screens and features you use, under a random number made on your phone. Never your courses, grades or names.") +
+          '<div class="group-title">Always on: error reports</div><div class="p-note" style="padding:0 16px 8px">When the app breaks, it sends the kind of error, where it happened, the app version and your phone model. Nothing from your courses. There is no switch, because a broken app cannot ask first.</div>';
       } else if (st === "backup") {
         html2 += head("Keep your things safe", "Your notes, reminders, colours and layouts live only on this phone. If the phone is lost or reset, they are gone, unless you keep a copy.") + tog("backup", "Remind me to back up", "A gentle nudge once a month") + '<div style="padding:12px 16px"><button class="seg" data-act="backupNow">Back up now to a file</button><div class="p-note" style="padding:6px 0 0">You choose where the file goes. It is yours: nothing is sent to anyone. Restore and delete are in Profile, Your data.</div></div>';
       } else {
@@ -4732,10 +4732,10 @@ Design.screen({
     function sec(t, body) { return '<div class="group-title">' + t + '</div><div class="cnote" style="padding:0 16px 8px">' + body + "</div>"; }
     return A.topBar({ kind: "pushed", title: "Privacy", back: "AboutScreen", action: Design.feedbackBtn() }) + '<div class="content">' +
       '<div class="notice-card"><b>The short version</b>Your courses, grades and notes stay on your phone. Only error reports leave it, and usage counts if you allow them.</div>' +
-      sec("Who it talks to", "<b>Dal Brightspace</b> (read only), <b>GitHub</b> (to check for updates) and <b>PostHog</b> (see below). Nobody else.") +
-      sec("Never sent", "Your password, grades, courses, notes or name.") +
-      '<div class="p-row"><span class="p-label">Share how I use the app<span class="p-sub">Which screens and features you use. Off until you turn it on.</span></span>' + A.switchHtml(c.ui.analytics, "tog", "analytics", "Share how I use the app") + '</div>' +
-      sec("Error reports (always on)", "When the app breaks, it sends the kind of error and your phone model. Nothing from your courses.") +
+      sec("Who it talks to", "<b>Dal Brightspace</b>, read only, with your own sign-in. <b>GitHub</b>, only to check for updates. <b>PostHog</b>, for the two things below. Nobody else.") +
+      sec("Never sent", "Your password, grades, course names, assignments, announcements, notes, name or Dal user name.") +
+      '<div class="p-row"><span class="p-label">Share how I use the app<span class="p-sub">Which screens and features you use, under a random number made on your phone, not your Dal account. Off until you turn it on, and off again at once if you switch it off.</span></span>' + A.switchHtml(c.ui.analytics, "tog", "analytics", "Share how I use the app") + '</div>' +
+      sec("Error reports (always on)", "When the app breaks, it sends the kind of error, where in the app it happened, the app version and your phone model. The error's own text is left out, because it could quote something from Brightspace. There is no switch, because a broken app cannot ask first.") +
       '<div style="padding:12px 16px"><button class="seg" data-goto="YourDataScreen">Your data</button> <button class="seg" data-goto="FeedbackScreen">Questions? Send feedback</button></div></div>';
   },
   notes:
