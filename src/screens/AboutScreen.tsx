@@ -58,7 +58,7 @@ export default function AboutScreen() {
           </Text>
           <Text style={{ color: colors.text, fontSize: textSizes.medium, lineHeight: 21 }}>
             Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone.
-            Nothing is sent to any other server, and the app never sees your password.
+            Your courses, grades and notes are never sent to any other server, and the app never sees your password.
           </Text>
         </View>
         <GroupTitle label="More" />

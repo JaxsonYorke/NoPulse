@@ -1,8 +1,7 @@
 # 0033: PostHog for usage analytics and error reporting
 
 Date: 2026-12-14. Status: **accepted in part** (owner, 2026-12-14): PostHog; analytics asked for in the onboarding, error reporting always on. The design has the
-onboarding step (page 8). Not built. Still open: a PostHog account and project key, approval of the packages, and where in Profile the analytics
-switch lives (proposed: Privacy).
+onboarding step (page 8). Not built. Still open: a PostHog account and project key, approval of the packages, 
 
 ## Decision
 - One SDK, `posthog-react-native`, for both usage events and error reports (JavaScript errors and native crashes). PostHog's free error
@@ -29,4 +28,4 @@ switch lives (proposed: Privacy).
 both apps must be rebuilt. Plain alternative: none, or a share-sheet "send diagnostics" button.
 
 ## Where it goes
-After the Today and Courses work, as its own step, so the two apps are rebuilt once. The onboarding page is designed. Still to design: the switch in Profile, Privacy.
+After the Today and Courses work, as its own step, so the two apps are rebuilt once. The onboarding page is designed. The switch is designed on the Privacy page (Profile, About, Privacy), which also now names PostHog, says error reports are always on, and no longer claims there is no tracking. The About text changes the same way when this is built.

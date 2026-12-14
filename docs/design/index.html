@@ -2055,7 +2055,7 @@ Design.screen({
     var A = Design.ui;
     return A.topBar({ kind: "pushed", title: "About", back: "ProfileScreen", action: Design.feedbackBtn() }) + '<div class="content">' +
       '<div class="p-head"><div style="margin:0 auto 12px;width:88px">' + A.appIcon(null, 88) + '</div><div class="p-name">NoPulse</div><div class="p-user">Version 1.0.0</div><div class="p-chip">An unofficial app. Not made by Dal or D2L.</div></div>' +
-      '<div class="notice-card"><b>Your data</b>Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone. Nothing is sent to any other server, and the app never sees your password.</div>' +
+      '<div class="notice-card"><b>Your data</b>Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone. Your courses, grades and notes are never sent to any other server, and the app never sees your password. Only error reports, and usage counts if you allow them, leave the phone (see Privacy).</div>' +
       '<div class="group-title">More</div>' +
       '<div class="p-row"><span class="p-label">Signed in as</span><span class="p-val">astudent</span></div>' +
       '<button class="p-row" data-act="toast" data-arg="Dal Brightspace in the browser"><span class="p-label">Open Brightspace in the browser</span>' + A.icon("external") + "</button>" +
@@ -4001,7 +4001,7 @@ Design.screen({
       } else if (st === "privacy") {
         html2 += head("Privacy", "Grades can be private. Choose how careful the app should be.") + tog("censor", "Start Grades in Censor mode", "Marks stay hidden until you tap them") + tog("hideNotif", "Hide grades in notifications until opened") + tog("blur", "Hide the app in the recent apps view", "Shows a blank card instead");
       } else if (st === "improve") {
-        html2 += head("Helping improve NoPulse", "NoPulse can tell its maker which screens and features get used, so the app can be made better. This is your choice, it is off until you turn it on, and you can change it in Profile, Privacy.") +
+        html2 += head("Helping improve NoPulse", "NoPulse can tell its maker which screens and features get used, so the app can be made better. This is your choice, it is off until you turn it on, and you can change it in Profile, About, Privacy.") +
           tog("analytics", "Share how I use the app", "Screens opened and features used. Never your courses, grades, names or anything from Brightspace.") +
           '<div class="p-note" style="padding:8px 16px">Each phone is counted under a random number made on the phone, not your Dal account. Turning this off stops it at once.</div>' +
           '<div class="group-title">Always on: error reports</div><div class="p-note" style="padding:0 16px 8px">If the app crashes or hits an error, a report of what went wrong (the error, the app version and your phone model) is sent so it can be fixed. It never contains anything from your courses or grades, and there is no switch for it, because a broken app cannot ask first.</div>';
@@ -4726,14 +4726,18 @@ Design.screen({
   summary: "In plain words: what the app keeps, where it goes, and what it never does.",
   states: [{ id: "normal", label: "Normal" }],
   variants: [{ id: "A", label: "A: short sections" }],
+  ui: function () { return { analytics: false }; },
+  act: function (a, el, c) { if (a === "tog") { c.ui.analytics = !c.ui.analytics; } },
   render: function (c) {
     var A = Design.ui;
     function sec(t, body) { return '<div class="group-title">' + t + '</div><div class="cnote" style="padding:0 16px 8px">' + body + "</div>"; }
     return A.topBar({ kind: "pushed", title: "Privacy", back: "AboutScreen", action: Design.feedbackBtn() }) + '<div class="content">' +
-      '<div class="notice-card"><b>The short version</b>Everything stays on your phone. There is no NoPulse server, no account, no ads and no tracking.</div>' +
+      '<div class="notice-card"><b>The short version</b>Your courses, work, grades and notes stay on your phone. There is no NoPulse server, no account and no ads. Only two small things leave the phone: error reports, and usage counts if you allow them. Both are explained below.</div>' +
       sec("What the app keeps on your phone", "Your Brightspace courses, work, grades and announcements (so the app works offline), and what you add yourself: notes, reminders, colours, pins and settings. You can back it up or delete all of it in Profile, Your data.") +
-      sec("Who the app talks to", "<b>Dal Brightspace</b>, using your own sign-in, to read your courses. It only reads. It never changes anything in Brightspace.<br><b>GitHub</b>, only to look for a newer version of the app (App updates). Nothing about you is sent.<br>Nobody else.") +
-      sec("What it never does", "It never sees or stores your password (you sign in on Dal's own page). It never sends your grades, courses or notes anywhere. It does not use analytics, crash reporting or advertising.") +
+      sec("Who the app talks to", "<b>Dal Brightspace</b>, using your own sign-in, to read your courses. It only reads. It never changes anything in Brightspace.<br><b>GitHub</b>, only to look for a newer version of the app (App updates). Nothing about you is sent.<br><b>PostHog</b>, a service that receives error reports and, only if you allow it, usage counts (see below). It never receives anything from your courses.<br>Nobody else.") +
+      sec("What it never does", "It never sees or stores your password (you sign in on Dal's own page). It never sends your grades, courses, assignments, announcements, notes, name or Dal user name anywhere. It does not use advertising.") +
+      '<div class="group-title">Helping improve NoPulse</div><div class="p-row"><span class="p-label">Share how I use the app<span class="p-sub">Which screens are opened and which features are used. Off until you turn it on. Turning it off stops it at once.</span></span>' + A.switchHtml(c.ui.analytics, "tog", "analytics", "Share how I use the app") + '</div>' +
+      sec("Error reports (always on)", "If the app crashes or hits an error, it sends the kind of error, where it happened in the app's code, the app version and your phone model. There is no switch, because a broken app cannot ask first. They never contain your courses, grades or names, and the text of the error is left out on purpose, because it could quote something from Brightspace. Each phone uses a random number made on the phone, not your Dal account.") +
       sec("Permissions it asks for", "<b>Notifications</b>, to alert you about due dates and grades.<br><b>Install unknown apps</b>, only if you use App updates, so the app can update itself.<br><b>Files</b>, only if you choose to save downloads to your phone.") +
       sec("Feedback", "Sending feedback opens a GitHub issue that <b>you</b> write and send, so you see exactly what is shared. The error details contain no names, grades or course names.") +
       sec("Who makes it", "NoPulse is an unofficial, personal project. It is not made, checked or endorsed by Dalhousie or D2L. Your Dal account rules still apply.") +
@@ -4741,7 +4745,7 @@ Design.screen({
   },
   notes:
     '<h2>Purpose</h2><p>A plain-language privacy page for people the app is shared with. It restates decision 0009 (everything stays on the phone) and points to <b>Your data</b> for backup and delete. Opened from About, Privacy.</p>' +
-    '<h2>Rules for the words</h2><ul><li>Written for a student, not a lawyer: short sections, no jargon.</li><li>It must stay <b>true</b>. Any new network call (a library that sends crash reports, a new service) means this page changes in the same commit.</li></ul>' +
+    '<h2>Rules for the words</h2><ul><li>Written for a student, not a lawyer: short sections, no jargon.</li><li>It must stay <b>true</b>. Any new network call (a library that sends data, a new service) means this page changes in the same commit. It now covers PostHog (decision 0033): usage counts are opt-in and asked for in the onboarding, error reports are always on.</li></ul>' +
     '<h2>Open questions</h2><ul><li>Is this enough, or is a formal privacy policy needed before sharing widely (Dal may have rules on tools that use student sign-ins)?</li></ul>'
 });
 
