@@ -59,6 +59,7 @@ export default function AboutScreen() {
           <Text style={{ color: colors.text, fontSize: textSizes.medium, lineHeight: 21 }}>
             Everything this app shows comes from Dal Brightspace through your own sign-in, and is kept on this phone.
             Your courses, grades and notes are never sent to any other server, and the app never sees your password.
+            Only error reports, and usage counts if you allow them, leave the phone (see Privacy).
           </Text>
         </View>
         <GroupTitle label="More" />
@@ -69,6 +70,7 @@ export default function AboutScreen() {
           right={<Icon name="external" size={22} color={colors.muted} />}
           onPress={() => undefined}
         />
+        <SettingsRow label="Privacy" showArrow onPress={() => navigation.navigate('Privacy')} />
         <SettingsRow label="Open source licenses" showArrow onPress={() => undefined} />
         {isDebugMode ? (
           <>

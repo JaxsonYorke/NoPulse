@@ -1,5 +1,6 @@
 import CookieManager from '@preeternal/react-native-cookie-manager';
 
+import { resetAnalyticsIdentity } from '../api/analytics';
 import { queryClient } from '../api/queryClient';
 import { clearCache } from '../db/apiCache';
 import { setCurrentUser } from '../db/database';
@@ -12,6 +13,7 @@ export async function signOut(): Promise<void> {
   await clearCache();
   // Closes this person's database file (it stays on the phone for their next sign-in) and loads no one's.
   await setCurrentUser(null);
+  resetAnalyticsIdentity();
   // Everything fetched is dropped, then the session is set to signed out, which swaps the app to the sign-in screen.
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' });
   queryClient.setQueryData(['session'], null);

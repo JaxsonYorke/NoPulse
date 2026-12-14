@@ -1,7 +1,9 @@
 # 0033: PostHog for usage analytics and error reporting
 
-Date: 2026-12-14. Status: **accepted in part** (owner, 2026-12-14): PostHog; analytics asked for in the onboarding, error reporting always on. The design has the
-onboarding step (page 8). Not built. Still open: a PostHog account and project key, approval of the packages, 
+Date: 2026-12-14. Status: **accepted and built** (owner, 2026-12-14): PostHog; usage counts asked for in the onboarding, error reports always on.
+Built: the sending code, the Privacy page with the switch, and the filter. Not built yet: the onboarding page (the onboarding screen does
+not exist until its phase; the design has it as page 8). Until then the switch on Privacy is the only place to say yes. Still needed: a
+PostHog project key in `.env` (see `.env.example`), and a release build, because the development build sends nothing.
 
 ## Decision
 - One SDK, `posthog-react-native`, for both usage events and error reports (JavaScript errors and native crashes). PostHog's free error
@@ -23,9 +25,25 @@ onboarding step (page 8). Not built. Still open: a PostHog account and project k
 - The project key lives in an untracked `.env` (`EXPO_PUBLIC_POSTHOG_KEY`, optionally `EXPO_PUBLIC_POSTHOG_HOST` for the EU cloud), never in the repo.
 - The letter to Dal IT mentions it.
 
-## Packages (ask before installing)
+## Packages (installed, owner approved)
 `posthog-react-native`, plus `expo-file-system`, `expo-application`, `expo-device`, `expo-localization` (PostHog's Expo setup). Native modules, so
 both apps must be rebuilt. Plain alternative: none, or a share-sheet "send diagnostics" button.
 
 ## Where it goes
 After the Today and Courses work, as its own step, so the two apps are rebuilt once. The onboarding page is designed. The switch is designed on the Privacy page (Profile, About, Privacy), which also now names PostHog, says error reports are always on, and no longer claims there is no tracking. The About text changes the same way when this is built.
+
+## How it is built
+- `src/api/analytics.ts` creates the client (only when `EXPO_PUBLIC_POSTHOG_KEY` is set and the build is not the development one) and
+  exposes `trackScreen`, `trackFeature` and `resetAnalyticsIdentity`. `index.ts` starts it before anything renders.
+- `src/api/analyticsFilter.ts` is the last check, as PostHog's `before_send`. It is a plain function with tests. It sends `$exception`
+  with the text removed (`$exception_values`, each `value` in `$exception_list`, the steps and the component stack), sends the two usage
+  events only when consent is on, and drops everything else, so no automatic PostHog event can leave by default.
+- Consent is the kv-store key `analyticsConsent` (`on` or `off`; nothing before the person answers), read by `useAnalyticsConsent`.
+- Screens are counted from the navigator's state change in `Navigation.tsx`: the name only, never the parameters (they hold course ids).
+- Automatic extras are off: app lifecycle events, session replay, feature flags, person profiles, console capture, GeoIP.
+- Sign-out calls `reset()`, so the next person gets a new random id.
+- No native crash plugin (`@posthog/react-native-plugin`) is installed, so only JavaScript errors are reported. Native crashes would need it.
+
+## To do in the PostHog project (the owner)
+- Turn on "Discard client IP data" in the project settings. The phone's address is still seen by the server otherwise.
+- Pick the US or EU cloud when creating the project. For the EU cloud set `EXPO_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`.

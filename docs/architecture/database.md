@@ -1,7 +1,7 @@
 # Local database
 
 Your own data, on the phone, in one SQLite file made with `expo-sqlite` and plain SQL (decision 0027). Brightspace data is **not** in these
-tables except the cache, which is a single table. Nothing here is ever sent anywhere (decision 0009). Backup and delete are
+tables except the cache, which is a single table. Nothing here is ever sent anywhere (decision 0009, still true with PostHog, decision 0033). Backup and delete are
 `YourDataScreen` (decision 0022).
 
 ## Migrations
