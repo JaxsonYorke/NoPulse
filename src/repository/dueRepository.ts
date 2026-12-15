@@ -13,11 +13,11 @@ import { halifaxDayOffset } from '../utils/halifaxTime';
 // loops over the courses, 2 requests at once through the queue). Only the fields the app uses; Zod drops the rest.
 // UNVERIFIED on Dal's data until run on the phone: the exact shapes below come from Brightspace's documented API and the
 // field names in docs/guides/brightspace-api-findings.md. Both list calls are accepted as a plain array or as { Objects }.
-function listOf<T extends z.ZodType>(item: T) {
+export function listOf<T extends z.ZodType>(item: T) {
   return z.union([z.array(item), z.object({ Objects: z.array(item) }).transform((page) => page.Objects)]);
 }
 
-const dropboxFolderSchema = z.object({
+export const dropboxFolderSchema = z.object({
   Id: z.number(),
   Name: z.string(),
   DueDate: z.string().nullish(),
@@ -27,12 +27,12 @@ const dropboxFolderSchema = z.object({
 });
 
 // The student's own grades. Only the id and whether a mark exists are used; the marks themselves are not read here.
-const gradeValuesSchema = z.object({
+export const gradeValuesSchema = z.object({
   GradeObjectIdentifier: z.union([z.string(), z.number()]),
   PointsNumerator: z.number().nullish(),
 });
 
-const quizSchema = z.object({
+export const quizSchema = z.object({
   QuizId: z.number(),
   Name: z.string(),
   DueDate: z.string().nullish(),
@@ -70,9 +70,10 @@ const forumsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${
 const topicsPath = (courseId: string, forumId: number) =>
   `le/${learningEnvironmentApiVersion}/${courseId}/discussions/forums/${forumId}/topics/`;
 const eventsPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/calendar/events/`;
-const gradesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/grades/values/myGradeValues/`;
-const foldersPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/`;
-const quizzesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/quizzes/`;
+export const gradesPath = (courseId: string) =>
+  `le/${learningEnvironmentApiVersion}/${courseId}/grades/values/myGradeValues/`;
+export const foldersPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/`;
+export const quizzesPath = (courseId: string) => `le/${learningEnvironmentApiVersion}/${courseId}/quizzes/`;
 const submissionsPath = (courseId: string, folderId: number) =>
   `le/${learningEnvironmentApiVersion}/${courseId}/dropbox/folders/${folderId}/submissions/`;
 
@@ -82,7 +83,7 @@ function isNotAvailable(error: unknown): boolean {
   return error instanceof HttpError && (error.status === 403 || error.status === 404);
 }
 
-async function getOrEmpty<T>(path: string, schema: z.ZodType<T>, empty: T): Promise<Cached<T>> {
+export async function getOrEmpty<T>(path: string, schema: z.ZodType<T>, empty: T): Promise<Cached<T>> {
   try {
     return await cachedGet(path, schema);
   } catch (error) {
@@ -93,7 +94,7 @@ async function getOrEmpty<T>(path: string, schema: z.ZodType<T>, empty: T): Prom
   }
 }
 
-function parseTime(text: string | null | undefined): number | undefined {
+export function parseTime(text: string | null | undefined): number | undefined {
   if (!text) {
     return undefined;
   }
@@ -113,7 +114,7 @@ function latestSubmissionTime(submissions: z.infer<typeof submissionsSchema>): n
 // When the student submitted, or undefined. The API is asked first. Dal refuses it for some assignments (403), and then
 // Brightspace's own submission history page is read instead (src/brightspaceWeb). If that page is refused or has changed
 // shape (reported already), the answer is "unknown", so Today still loads and the Done tick stays the person's own record.
-async function readSubmittedAt(
+export async function readSubmittedAt(
   courseId: string,
   folderId: number,
 ): Promise<{ submittedAt: number | undefined; fetchedAt: number; fromCache: boolean }> {
