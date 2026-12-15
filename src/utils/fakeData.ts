@@ -2,7 +2,6 @@
 // Nothing here comes from Brightspace (the repo is public, so never paste real names, courses or grades).
 // Each screen reads its data through one hook in src/hooks/ (useTodayData and so on). To go real, change
 // that hook and delete the matching function here. Delete this file when none are left.
-import { Announcement } from '../types/announcement';
 import { Course, CourseSummary } from '../types/course';
 import { DueItem, DueItemGroup, DueItemType } from '../types/dueItem';
 import { GradeCourse, GradeItem } from '../types/gradeCourse';
@@ -292,57 +291,6 @@ export function getFakeGradeCourses(): GradeCourse[] {
     });
   }
   return courses;
-}
-
-const announcementTitles = [
-  'Midterm room has changed',
-  'Reading list updated',
-  'Office hours moved',
-  'Class cancelled on Monday',
-  'New study guide posted',
-  'Reminder about the exam',
-  'Lab groups are posted',
-  'Welcome to the course',
-];
-const announcementPreviews = [
-  'The midterm will now be held in the larger lecture hall on the second floor. Please bring your student card and arrive ten minutes early.',
-  'I added three readings for next week and moved one to the following week. The updated list is in the content area under Week 7.',
-  'Office hours this week move to Thursday afternoon because of a faculty meeting. The usual time is back next week.',
-  "Because of the storm warning, Monday's class is cancelled. We will cover the material on Wednesday, and the quiz moves with it.",
-];
-const announcementTimes: Record<Announcement['group'], string[]> = {
-  Today: ['2h', '5h', '9h'],
-  Yesterday: ['1d'],
-  'This week': ['3d', '4d', '5d'],
-  Earlier: ['2w', '3w', '5w'],
-};
-
-export function getFakeAnnouncements(): Announcement[] {
-  const count = 9;
-  const unreadCount = Math.round((count * 40) / 100);
-  const items: Announcement[] = [];
-  let pinsGiven = 0;
-  for (let index = 0; index < count; index++) {
-    const position = index / count;
-    const group: Announcement['group'] =
-      position < 0.25 ? 'Today' : position < 0.45 ? 'Yesterday' : position < 0.75 ? 'This week' : 'Earlier';
-    const isPinned = index % 4 === 1 && pinsGiven < 1;
-    if (isPinned) {
-      pinsGiven++;
-    }
-    const times = announcementTimes[group];
-    items.push({
-      id: `announcement-${index}`,
-      title: announcementTitles[index % announcementTitles.length],
-      preview: announcementPreviews[index % announcementPreviews.length],
-      course: fakeCourseSummary(index * 5 + 2),
-      group,
-      timeLabel: times[index % times.length],
-      isPinnedByInstructor: isPinned,
-      isUnread: index < unreadCount,
-    });
-  }
-  return items;
 }
 
 export function getFakeProfile(): Profile {

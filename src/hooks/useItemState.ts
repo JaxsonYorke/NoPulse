@@ -35,5 +35,11 @@ export function useItemState() {
     return change(itemId, { ...current, note: text || undefined });
   }
 
-  return { stateById, toggleDone, setNote };
+  // For other kinds of mark kept in the same table (an announcement's read mark, for example).
+  function setState(itemId: string, next: ItemState) {
+    const current = stateById[itemId] ?? {};
+    return change(itemId, { ...current, ...next });
+  }
+
+  return { stateById, toggleDone, setNote, setState };
 }

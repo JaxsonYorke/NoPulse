@@ -264,6 +264,7 @@ Also **InboxScreen** and the **From Dal** card, because the News tab and the Inb
 - Attendance and Class Progress: a WebView (decided). Bookmarks and Completion: from the table of contents (D9, T10).
 - Header: term from the name, end date optional, banner image optional (T12).
 Writes (U9): bookmark a topic and mark a topic complete are tested here, one item each, with the owner's yes.
+- **Status (2026-12-15):** only the Inbox is built so far (the Course page is still a placeholder). The Inbox lists real announcements from the **pinned** courses (`announcementRepository`, `buildAnnouncements`, `useInboxData`), newest first, grouped by day. Read marks, notes and reminders are saved on the phone: a read mark is `item_state.done_at`, and `-1` means "set back to unread". With no mark, an announcement counts as unread only for 14 days. Seen on the emulator with the real Dal account (two real announcements, Mark as unread, kept after a restart). UNVERIFIED: an announcement posted in the last 14 days (none existed), the instructor "Pinned" tag (`IsPinned` is from Brightspace's documented API), HTML-only bodies, and the owner's pin (still lost on restart). Not built: opening an announcement (Phase 8), the "From Dal" card, the rest of this phase.
 Tests: U9 (two writes), U14. Fake data removed from: course pages, Inbox. Done when: a real course opens, tabs rearrange, and the Inbox lists real announcements.
 
 ### Phase 6: Alerts, notifications and reminders

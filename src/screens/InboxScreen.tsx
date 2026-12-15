@@ -11,46 +11,56 @@ import ScreenContainer from '../components/layout/ScreenContainer';
 import { AnnouncementRowSkeleton, SkeletonGroupTitle } from '../components/ui/Skeletons';
 import TextButton from '../components/ui/TextButton';
 import TopBar from '../components/layout/TopBar';
-import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useInboxData } from '../hooks/useInboxData';
-import { useRowNotes } from '../hooks/useRowNotes';
+import { useItemState } from '../hooks/useItemState';
+import { useReminders } from '../hooks/useReminders';
 import { useTheme } from '../hooks/useTheme';
 import { Announcement } from '../types/announcement';
-import { quickReminder } from '../utils/reminderOptions';
+import { markedUnread } from '../utils/buildAnnouncements';
+import { formatReminderTime, quickReminder } from '../utils/reminderOptions';
+import { useNow } from '../hooks/useNow';
 
 type InboxFilter = 'all' | 'unread' | 'pinned';
 
 export default function InboxScreen() {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, announcements } = useInboxData();
+  const { status, minutesSinceUpdate, announcements, hasNoPinnedCourses, refresh } = useInboxData();
   const { getHue } = useCourseColours();
-  const { notes, reminders, setNote, setReminder } = useRowNotes();
+  const now = useNow();
+  const { stateById, setState, setNote: saveNote } = useItemState();
+  const { reminders: savedReminders, setForItem } = useReminders();
+  const notes: Record<string, string | undefined> = {};
+  for (const [id, state] of Object.entries(stateById)) notes[id] = state.note;
+  const reminders: Record<string, string> = {};
+  savedReminders.forEach((reminder) => {
+    if (reminder.itemId) reminders[reminder.itemId] = formatReminderTime(reminder.remindAt, now);
+  });
+  const setNote = saveNote;
+  function setReminder(announcement: Announcement, option: string | null) {
+    return setForItem({ id: announcement.id, title: announcement.title, courseId: announcement.course.id }, option);
+  }
   const [filter, setFilter] = useState<InboxFilter>('all');
-  // Brightspace has no read flag for announcements, so read marks are the owner's own (kept on the phone later).
-  const [unreadOverrides, setUnreadOverrides] = useState<Record<string, boolean>>({});
   // The owner's own pins. An instructor's pin comes with the announcement.
   const [ownerPins, setOwnerPins] = useState<Record<string, boolean>>({});
   const [sheetAnnouncement, setSheetAnnouncement] = useState<Announcement | null>(null);
 
+  // Brightspace has no read flag for announcements, so the read marks are the owner's own, saved on the phone.
+  // The hook already counts them in isUnread.
   function isUnread(announcement: Announcement) {
-    return unreadOverrides[announcement.id] ?? announcement.isUnread;
+    return announcement.isUnread;
   }
   function isPinned(announcement: Announcement) {
     return announcement.isPinnedByInstructor || !!ownerPins[announcement.id];
   }
   function setUnread(announcement: Announcement, value: boolean) {
-    setUnreadOverrides((current) => ({ ...current, [announcement.id]: value }));
+    return setState(announcement.id, { doneAt: value ? markedUnread : now });
   }
   function togglePin(announcement: Announcement) {
     setOwnerPins((current) => ({ ...current, [announcement.id]: !current[announcement.id] }));
   }
   function markAllRead() {
-    const next: Record<string, boolean> = {};
-    announcements.forEach((announcement) => {
-      next[announcement.id] = false;
-    });
-    setUnreadOverrides(next);
+    announcements.filter(isUnread).forEach((announcement) => setUnread(announcement, false));
   }
 
   // Pinned ones first, then the order they came in.
@@ -87,7 +97,7 @@ export default function InboxScreen() {
             onPress: () => setUnread(announcement, !isUnread(announcement)),
           },
           { label: 'Add a note', icon: 'assignment', onPress: () => setSheetAnnouncement(announcement) },
-          { label: 'Remind me tomorrow', icon: 'clock', onPress: () => setReminder(announcement.id, quickReminder) },
+          { label: 'Remind me tomorrow', icon: 'clock', onPress: () => setReminder(announcement, quickReminder) },
         ]}
         // Opening an announcement is not designed yet, so for now it only marks it read.
         onPress={() => setUnread(announcement, false)}
@@ -113,7 +123,16 @@ export default function InboxScreen() {
           title="Could not load announcements"
           message="Brightspace did not answer. Your saved announcements are still safe."
           buttonLabel="Try again"
-          onButtonPress={() => undefined}
+          onButtonPress={refresh}
+        />
+      );
+    }
+    if (hasNoPinnedCourses) {
+      return (
+        <CenteredMessage
+          icon="inbox"
+          title="No pinned courses"
+          message="Pin a course in Courses (hold it, then Pin to the top) and its announcements show up here."
         />
       );
     }
@@ -151,10 +170,7 @@ export default function InboxScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Inbox" />
-      <FakeDataBanner what="THESE MESSAGES" />
-      {status === 'offline' ? (
-        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
-      ) : null}
+      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
       <ChipBar trailing={<TextButton small label="Mark all read" onPress={markAllRead} />}>
         {filters.map((item) => (
           <Chip
@@ -187,7 +203,7 @@ export default function InboxScreen() {
         note={sheetAnnouncement ? notes[sheetAnnouncement.id] : undefined}
         reminder={sheetAnnouncement ? reminders[sheetAnnouncement.id] : undefined}
         onSaveNote={(text) => sheetAnnouncement && setNote(sheetAnnouncement.id, text)}
-        onSetReminder={(label) => sheetAnnouncement && setReminder(sheetAnnouncement.id, label)}
+        onSetReminder={(label) => sheetAnnouncement && setReminder(sheetAnnouncement, label)}
       />
     </ScreenContainer>
   );
