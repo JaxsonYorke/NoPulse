@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import { getNotificationPermission, requestNotificationPermission } from '../api/localNotifications';
 import GroupTitle from '../components/ui/GroupTitle';

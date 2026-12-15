@@ -1,7 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { ReactNode, useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useCourseContent } from '../../hooks/useCourseContent';
 import { useCourseWork } from '../../hooks/useCourseWork';

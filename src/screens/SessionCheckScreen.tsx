@@ -1,4 +1,5 @@
-import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Button, StyleSheet, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 type SessionCheckScreenProps = {
   status: 'checking' | 'error';

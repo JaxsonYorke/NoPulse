@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import BottomSheet from '../components/overlays/BottomSheet';
 import CenteredMessage from '../components/layout/CenteredMessage';

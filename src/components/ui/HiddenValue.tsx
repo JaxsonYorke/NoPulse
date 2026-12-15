@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleProp, Text, TextStyle } from 'react-native';
+import { Animated, Pressable, StyleProp, TextStyle } from 'react-native';
+import Text from './Text';
 
 import { useTheme } from '../../hooks/useTheme';
 

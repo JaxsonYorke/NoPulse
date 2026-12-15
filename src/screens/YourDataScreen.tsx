@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
-import { Alert, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';

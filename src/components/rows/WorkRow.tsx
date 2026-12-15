@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useTheme } from '../../hooks/useTheme';
 import { WorkItem, WorkStatus } from '../../utils/buildWorkItems';

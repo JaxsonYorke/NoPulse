@@ -1,7 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';

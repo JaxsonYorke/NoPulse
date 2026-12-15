@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import GroupTitle from '../components/ui/GroupTitle';
 import ScreenContainer from '../components/layout/ScreenContainer';
@@ -7,10 +8,12 @@ import TopBar from '../components/layout/TopBar';
 import {
   accentHues,
   TabLabelChoice,
+  TextSizeChoice,
   useAccentChoice,
   useHighContrastChoice,
   usePureBlackChoice,
   useTabLabelsChoice,
+  useTextSizeChoice,
 } from '../hooks/useAppearanceChoices';
 import { useTheme } from '../hooks/useTheme';
 import { ThemeChoice, useThemeChoice } from '../hooks/useThemeChoice';
@@ -28,6 +31,7 @@ export default function AppearanceScreen() {
   const { value: selectedTheme, setValue: setSelectedTheme } = useThemeChoice();
   const { value: accent, setValue: setAccent } = useAccentChoice();
   const { value: highContrast, setValue: setHighContrast } = useHighContrastChoice();
+  const { value: textSize, setValue: setTextSize } = useTextSizeChoice();
   const { value: tabLabels, setValue: setTabLabels } = useTabLabelsChoice();
   const { value: pureBlack, setValue: setPureBlack } = usePureBlackChoice();
 
@@ -109,8 +113,25 @@ export default function AppearanceScreen() {
             onPress={() => void setTabLabels(value)}
           />
         ))}
+        <GroupTitle label="Text size" />
+        {(
+          [
+            ['small', 'Small'],
+            ['default', 'Default'],
+            ['large', 'Large'],
+            ['xlarge', 'Extra large'],
+            ['huge', 'Huge'],
+          ] as [TextSizeChoice, string][]
+        ).map(([value, label]) => (
+          <SettingsRow
+            key={value}
+            label={label}
+            isSelected={textSize === value}
+            onPress={() => void setTextSize(value)}
+          />
+        ))}
         <Text style={[styles.note, { color: colors.muted }]}>
-          Text size follows the font size you set in your phone&apos;s settings.
+          This multiplies with the font size you set in your phone&apos;s settings.
         </Text>
       </ScrollView>
     </ScreenContainer>

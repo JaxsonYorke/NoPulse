@@ -1,5 +1,6 @@
 import { StaticScreenProps } from '@react-navigation/native';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import CenteredMessage from '../components/layout/CenteredMessage';
 import OfflineNotice from '../components/layout/OfflineNotice';

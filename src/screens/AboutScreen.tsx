@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import GroupTitle from '../components/ui/GroupTitle';
 import Icon from '../components/ui/Icon';

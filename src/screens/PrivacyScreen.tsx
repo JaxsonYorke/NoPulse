@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import GroupTitle from '../components/ui/GroupTitle';
 import ScreenContainer from '../components/layout/ScreenContainer';

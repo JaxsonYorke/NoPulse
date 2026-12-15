@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Image, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, ScrollView, Share, StyleSheet, Switch, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import { getNotificationPermission, requestNotificationPermission } from '../api/localNotifications';
 import ScreenContainer from '../components/layout/ScreenContainer';

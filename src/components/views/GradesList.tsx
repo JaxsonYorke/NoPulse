@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useCensorMode } from '../../hooks/useCensorMode';
 import { useCourseGrades } from '../../hooks/useCourseGrades';

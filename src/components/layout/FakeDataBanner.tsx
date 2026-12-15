@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 // Shown under the top bar of every screen that still reads fake data, so nobody mistakes it for real courses or grades.
 // Remove it from a screen when that screen's data hook goes real (see src/utils/fakeData.ts).

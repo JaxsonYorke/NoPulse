@@ -1,7 +1,8 @@
 import CookieManager from '@preeternal/react-native-cookie-manager';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';
 import { isSessionCheckScheduled, startSessionChecks, stopSessionChecks } from '../api/sessionCheckTask';

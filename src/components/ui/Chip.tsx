@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Text from './Text';
 
 import { useTheme } from '../../hooks/useTheme';
 import { textSizes } from '../../utils/theme';

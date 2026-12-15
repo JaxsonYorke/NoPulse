@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, View } from 'react-native';
+import Text from '../components/ui/Text';
 import { WebView } from 'react-native-webview';
 
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';

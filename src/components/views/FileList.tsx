@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
 import { useCourseContent } from '../../hooks/useCourseContent';

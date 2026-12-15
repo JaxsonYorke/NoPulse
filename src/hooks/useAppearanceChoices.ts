@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+
+import { setTextScale } from '../components/ui/Text';
 import { useSavedSetting } from './useSavedSetting';
 
 // Appearance choices that change the colours of the whole app. Saved in `settings`; useTheme reads them from the query
@@ -30,10 +33,29 @@ export function useTabLabelsChoice(enabled = true) {
   return useSavedSetting<TabLabelChoice>(tabLabelsSettingKey, 'always', tabLabelChoices, enabled);
 }
 
+export const textSizeChoices = ['small', 'default', 'large', 'xlarge', 'huge'] as const;
+export type TextSizeChoice = (typeof textSizeChoices)[number];
+export const textSizeScales: Record<TextSizeChoice, number> = {
+  small: 0.9,
+  default: 1,
+  large: 1.15,
+  xlarge: 1.3,
+  huge: 1.5,
+};
+export const textSizeSettingKey = 'textSize';
+
+export function useTextSizeChoice(enabled = true) {
+  return useSavedSetting<TextSizeChoice>(textSizeSettingKey, 'default', textSizeChoices, enabled);
+}
+
 // Loads all choices once the person is signed in, so useTheme can use them.
 export function useLoadAppearanceChoices(isSignedIn: boolean) {
   useAccentChoice(isSignedIn);
   usePureBlackChoice(isSignedIn);
   useHighContrastChoice(isSignedIn);
   useTabLabelsChoice(isSignedIn);
+  const { value: textSize } = useTextSizeChoice(isSignedIn);
+  useEffect(() => {
+    setTextScale(textSizeScales[textSize]);
+  }, [textSize]);
 }

@@ -35,6 +35,7 @@ option.
 - Follow `docs/guides/code-conventions.md` for folders and naming. Summary:
   - Organized by type: `screens/`, `components/`, `hooks/`, `api/`, and so on.
   - Components and screens: PascalCase files (`CourseList.tsx`). Everything else: camelCase (`getCourses.ts`).
+- Import `Text` from `src/components/ui/Text`, not from `react-native`: it applies the person's Text size setting.
 - Names must say what a thing is or does. No abbreviations, no clever names.
 - Comments explain why, not what, in a sentence or two.
 - TypeScript everywhere. Avoid `any`.
