@@ -1,7 +1,11 @@
 import { StaticScreenProps } from '@react-navigation/native';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 
+import { brightspaceBaseUrl } from '../api/brightspaceConfig';
+import CourseDetailsSheet from '../components/overlays/CourseDetailsSheet';
+import PopupMenu from '../components/overlays/Menu';
+import IconButton from '../components/ui/IconButton';
 import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
@@ -26,7 +30,9 @@ type CourseScreenProps = StaticScreenProps<{ courseId: string }>;
 
 export default function CourseScreen({ route }: CourseScreenProps) {
   const { colors } = useTheme();
-  const { courses, status } = useCoursesData();
+  const { courses, status, originals, prefs, saveDetails } = useCoursesData();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const { getHue } = useCourseColours();
   // Opens on the Overview, like the design.
   const [tab, setTab] = useState<Tab>('Overview');
@@ -46,7 +52,11 @@ export default function CourseScreen({ route }: CourseScreenProps) {
 
   return (
     <ScreenContainer>
-      <TopBar kind="pushed" title={course.code || course.name} />
+      <TopBar
+        kind="pushed"
+        title={course.code || course.name}
+        action={<IconButton label="More" icon="more" onPress={() => setIsMenuOpen(true)} />}
+      />
       <View style={[styles.heading, { backgroundColor: courseColour(getHue(course), 45) }]}>
         <Text style={styles.name}>{course.name}</Text>
         {course.term ? <Text style={styles.term}>{course.term}</Text> : null}
@@ -75,6 +85,27 @@ export default function CourseScreen({ route }: CourseScreenProps) {
           <CenteredMessage title={`${tab} is not built yet`} message="This tab is coming in a later step." />
         </View>
       )}
+      <PopupMenu
+        visible={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        items={[
+          { label: 'Edit details', icon: 'settings', onPress: () => setIsEditing(true) },
+          {
+            label: 'Open in browser',
+            icon: 'external',
+            onPress: () => void Linking.openURL(`${brightspaceBaseUrl}/d2l/home/${course.id}`),
+          },
+        ]}
+      />
+      <CourseDetailsSheet
+        course={isEditing ? course : null}
+        original={originals[course.id]}
+        prefs={prefs[course.id]}
+        onSave={(newPrefs) => saveDetails(course.id, newPrefs)}
+        // The colour sheet lives on the Courses and Today screens; here the person can use the Courses list for it.
+        onChangeColour={() => setIsEditing(false)}
+        onClose={() => setIsEditing(false)}
+      />
     </ScreenContainer>
   );
 }

@@ -258,6 +258,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Per-course mute (2026-12-15, Phase 6):** Notification settings has a Courses list with a switch for each current course. A muted course gets no due-soon alarms and no background-check notifications (new things in it are still marked seen, so unmuting does not announce a backlog); the person's own reminders still ring. Saved in the same `notification_settings` JSON as `mutedCourseIds` (no migration; older saved settings read as none muted). Tested (2 unit tests) and seen on the emulator: the list shows, a switch saves its course id. Not built: the daily summary, quiet hours settings, grouping.
 
+**Course page menu (2026-12-15):** the Course page has a ⋯ menu with **Edit details** (the same sheet as on Courses) and **Open in browser** (`/d2l/home/{id}` in the phone's browser). Seen on the emulator: the menu and the sheet open. Not built: **Rearrange** (tabs hide, reorder, add), and Change colour inside the sheet just closes it (the colour sheet is on Courses and Today). Also fixed: the launch-tap handler for notifications cleared its saved tap and ignores one older than two minutes, so an old tap cannot reopen a page every time the app starts.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
