@@ -15,6 +15,7 @@ import TopBar from '../components/layout/TopBar';
 import { signOut } from '../repository/sessionRepository';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
+import { openFeedbackForm } from '../utils/openFeedbackForm';
 import { textSizes } from '../utils/theme';
 
 // Pushed from the profile picture. Variant A, the big header, then the settings as rows that open their own pages.
@@ -68,6 +69,7 @@ export default function ProfileScreen() {
           onPress={() => navigation.navigate('Appearance')}
         />
         <SettingsRow icon="school" label="Your data" showArrow onPress={() => navigation.navigate('YourData')} />
+        <SettingsRow icon="external" label="Send feedback" onPress={() => void openFeedbackForm()} />
         <SettingsRow
           icon="refresh"
           label="Set up the app again"

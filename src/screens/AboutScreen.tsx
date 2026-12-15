@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import GroupTitle from '../components/ui/GroupTitle';
 import Icon from '../components/ui/Icon';
@@ -11,6 +11,7 @@ import { brightspaceBaseUrl } from '../api/brightspaceConfig';
 import { setDebugMode, useDebugMode } from '../hooks/useDebugMode';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
+import { openFeedbackForm } from '../utils/openFeedbackForm';
 import { textSizes } from '../utils/theme';
 
 // Pushed from Profile. The icon is the app's own icon file, so it changes when the real app icon replaces it.
@@ -72,17 +73,10 @@ export default function AboutScreen() {
         />
         <SettingsRow label="Privacy" showArrow onPress={() => navigation.navigate('Privacy')} />
         <SettingsRow label="Open source licenses" showArrow onPress={() => navigation.navigate('Licenses')} />
-        {/* Feedback is a GitHub issue the person writes and sends themself in the browser. Only the app and Android versions are filled in. */}
         <SettingsRow
           label="Send feedback"
           right={<Icon name="external" size={22} color={colors.muted} />}
-          onPress={() =>
-            void Linking.openURL(
-              `https://github.com/JaxsonYorke/NoPulse/issues/new?body=${encodeURIComponent(
-                `\n\n---\nNoPulse 1.0.0, Android ${Platform.Version}`,
-              )}`,
-            )
-          }
+          onPress={() => void openFeedbackForm()}
         />
         {isDebugMode ? (
           <>
