@@ -11,6 +11,7 @@ import AssignmentScreen from '../screens/AssignmentScreen';
 import CourseScreen from '../screens/CourseScreen';
 import DiscussionTopicScreen from '../screens/DiscussionTopicScreen';
 import LicensesScreen from '../screens/LicensesScreen';
+import TopicViewerScreen from '../screens/TopicViewerScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
@@ -35,6 +36,7 @@ export const RootStack = createNativeStackNavigator({
     Announcement: { screen: AnnouncementScreen, if: useIsSignedIn, options: { headerShown: false } },
     Assignment: { screen: AssignmentScreen, if: useIsSignedIn, options: { headerShown: false } },
     Licenses: { screen: LicensesScreen, if: useIsSignedIn, options: { headerShown: false } },
+    TopicViewer: { screen: TopicViewerScreen, if: useIsSignedIn, options: { headerShown: false } },
     Notifications: { screen: NotificationsScreen, if: useIsSignedIn, options: { headerShown: false } },
     Profile: { screen: ProfileScreen, if: useIsSignedIn, options: { headerShown: false } },
     NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },

@@ -17,6 +17,7 @@ const topicSchema = z.object({
   IsLocked: z.boolean().nullish(),
   IsHidden: z.boolean().nullish(),
   EndDateTime: z.string().nullish(),
+  Url: z.string().nullish(),
 });
 
 type TocModule = {
@@ -48,6 +49,7 @@ function toTopic(topic: z.infer<typeof topicSchema>): TocTopicSource {
     isLocked: topic.IsLocked ?? false,
     isHidden: topic.IsHidden ?? false,
     endsAt: parseTime(topic.EndDateTime),
+    url: topic.Url ?? undefined,
   };
 }
 
@@ -63,7 +65,7 @@ function toModule(module: TocModule): TocModuleSource {
 
 export async function getCourseContent(course: Course): Promise<Cached<TocModuleSource[]>> {
   const path = `le/${learningEnvironmentApiVersion}/${course.id}/content/toc`;
-  const result = await getOrEmpty(path, tocSchema, {});
+  const result = await getOrEmpty(path, tocSchema, {}, 'content');
   const modules = (result.data.Modules ?? []).map(toModule);
   // Topics that sit outside any module are shown together under a module of their own.
   const looseTopics = (result.data.Topics ?? []).map(toTopic);

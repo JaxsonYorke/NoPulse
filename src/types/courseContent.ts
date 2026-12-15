@@ -8,6 +8,8 @@ export type ContentTopic = {
   isLocked: boolean;
   // When the topic stops being available or is due, if Brightspace gives a date.
   endsAt?: number;
+  // Where the topic is, as Brightspace gives it: a path on Brightspace or a full link to another site. Missing for some.
+  url?: string;
 };
 
 export type ContentModule = {

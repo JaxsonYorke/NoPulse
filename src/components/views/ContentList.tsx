@@ -1,6 +1,8 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
 import { useCourseContent } from '../../hooks/useCourseContent';
 import { useTheme } from '../../hooks/useTheme';
 import { Course } from '../../types/course';
@@ -14,16 +16,31 @@ import Pill from '../ui/Pill';
 import { AnnouncementRowSkeleton } from '../ui/Skeletons';
 
 // The Content tab of a course: modules that open in place, with the topics inside them. Modules inside modules nest.
-// Tapping a topic does nothing yet (the viewers are Phase 8).
+// A topic on Brightspace opens in the topic viewer; a link to another site opens in the phone's browser.
+function openTopic(topic: ContentTopic, open: (url: string, title: string) => void) {
+  if (!topic.url || topic.isLocked) return;
+  if (/^https?:\/\//i.test(topic.url) && !topic.url.startsWith(brightspaceBaseUrl)) {
+    void Linking.openURL(topic.url);
+    return;
+  }
+  open(topic.url.startsWith('/') ? `${brightspaceBaseUrl}${topic.url}` : topic.url, topic.title);
+}
+
 export default function ContentList({ course }: { course: Course }) {
   const { colors } = useTheme();
+  const navigation = useNavigation();
   const { status, minutesSinceUpdate, modules, refresh, isRefreshing } = useCourseContent(course);
   // Modules the person opened or closed. One they have not touched is open only if it is the first at the top.
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
 
   function renderTopic(topic: ContentTopic) {
     return (
-      <View key={topic.id} style={[styles.topic, { borderTopColor: colors.line }]}>
+      <Pressable
+        key={topic.id}
+        accessibilityRole="button"
+        onPress={() => openTopic(topic, (url, title) => navigation.navigate('TopicViewer', { url, title }))}
+        style={[styles.topic, { borderTopColor: colors.line }]}
+      >
         <View style={[styles.dot, { backgroundColor: topic.isUnread ? colors.accent : 'transparent' }]} />
         <Text style={[styles.topicTitle, { color: colors.text }]}>{topic.title}</Text>
         {topic.isLocked ? <Icon name="lock" size={14} color={colors.muted} /> : null}
@@ -31,7 +48,7 @@ export default function ContentList({ course }: { course: Course }) {
         {topic.endsAt !== undefined ? (
           <Text style={{ color: colors.muted, fontSize: textSizes.small }}>{formatHalifaxShortDate(topic.endsAt)}</Text>
         ) : null}
-      </View>
+      </Pressable>
     );
   }
 
