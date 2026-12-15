@@ -266,6 +266,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Design pass, first part (2026-12-15):** compared Today and Profile with `docs/design/index.html` (served locally, opened in the browser pane). Today matches in structure (title, date row, List/Timeline/Calendar switch, chips, Past switch, tab bar); the design was in dark and the emulator in light, so colours were not compared side by side. Profile was missing the **Send feedback** row, now added in the design's position (shared helper `src/utils/openFeedbackForm.ts`, also used by About); the design's **Downloads** row stays out until Downloads exists. Courses, Grades, Inbox and the settings pages have not been compared yet.
 
+**Design pass, Courses (2026-12-15):** Courses compared with the design in light: header, Current/Past chips, ⋯ menu, Pinned and This term sections, card colours and layout match. The design's cards also show "N due soon" and "Next: ..." lines; the cards supported them but the data was never filled in, so `CoursesScreen` now fills both from Today's data (pinned courses only). Not seen on the emulator, because nothing is due in the pinned course; the new-posts pill ("1 new") is still not filled in.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

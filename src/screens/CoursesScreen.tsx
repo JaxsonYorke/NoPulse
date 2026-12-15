@@ -51,7 +51,21 @@ export default function CoursesScreen() {
 
   // Hidden courses leave the lists and fold into a Hidden section at the bottom (design: CoursesScreen).
   const hiddenCourses = courses.filter((course) => course.isHidden);
-  const visibleCourses = courses.filter((course) => !course.isHidden);
+  // The "due soon" pill and the "Next:" line come from Today's data, so only pinned courses have them (see the sort above).
+  const upcomingItems = dueItems
+    .filter((item) => !item.isOverdue && !item.submittedDate)
+    .sort((a, b) => a.dueAt - b.dueAt);
+  const visibleCourses = courses
+    .filter((course) => !course.isHidden)
+    .map((course) => {
+      const own = upcomingItems.filter((item) => item.course.id === course.id);
+      if (own.length === 0) return course;
+      return {
+        ...course,
+        dueCount: own.filter((item) => item.isSoon).length,
+        nextDue: `${own[0].title} · ${own[0].dueLabel}`,
+      };
+    });
   const currentCourses = visibleCourses.filter((course) => !course.isPast);
   const pastCourses = visibleCourses.filter((course) => course.isPast);
   const shownCourses = (showPast ? pastCourses : currentCourses).slice();
