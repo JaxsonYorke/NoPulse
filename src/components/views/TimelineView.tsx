@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useNow } from '../../hooks/useNow';
@@ -5,6 +6,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { DueItem } from '../../types/dueItem';
 import { formatHalifaxDayLabel } from '../../utils/halifaxTime';
 import { courseColour, textSizes } from '../../utils/theme';
+import TextButton from '../ui/TextButton';
 
 type TimelineViewProps = {
   items: DueItem[];
@@ -12,9 +14,14 @@ type TimelineViewProps = {
   // Ids of items the student has ticked, drawn faded with a line through.
   doneIds: Set<string>;
   onPressItem: (item: DueItem) => void;
+  // Whether Today's Past switch is on. Without it, earlier days only hold work that is still overdue, so the note says so.
+  isPastOn: boolean;
 };
 
 const daysShown = 10;
+// Each press of "Show earlier days" goes this far back, up to what Today reads with the Past switch on (90 days).
+const earlierStep = 7;
+const earlierMax = 90;
 const typeLabels = {
   assignment: 'Assignment',
   quiz: 'Quiz',
@@ -42,9 +49,10 @@ function groupByTime(dayItems: DueItem[]): Slot[] {
 
 // Today's "Timeline" view: one vertical list by the clock. Each day has its times down the left, a rail, and the cards due
 // at that time, with a red Now line in today (design: Today, "vertical timeline by the clock").
-export default function TimelineView({ items, getHue, doneIds, onPressItem }: TimelineViewProps) {
+export default function TimelineView({ items, getHue, doneIds, onPressItem, isPastOn }: TimelineViewProps) {
   const { colors } = useTheme();
   const now = useNow();
+  const [earlierDays, setEarlierDays] = useState(0);
 
   function renderCard(item: DueItem) {
     return (
@@ -104,6 +112,10 @@ export default function TimelineView({ items, getHue, doneIds, onPressItem }: Ti
     const dayItems = items.filter((item) => item.dayOffset === offset && !item.isOverdue);
     const prefix = offset === 0 ? 'Today · ' : offset === 1 ? 'Tomorrow · ' : '';
     const nodes = [];
+    // Earlier days with nothing on them are left out, so going back does not add rows of "Nothing due".
+    if (dayItems.length === 0 && offset < 0) {
+      return null;
+    }
     if (dayItems.length === 0 && offset !== 0) {
       nodes.push(
         <Text key="empty" style={[styles.empty, { color: colors.muted }]}>
@@ -139,8 +151,22 @@ export default function TimelineView({ items, getHue, doneIds, onPressItem }: Ti
   // Unfinished late work, with how late each is down the left ("10 days").
   const overdue = items.filter((item) => item.isOverdue);
 
+  const earlierOffsets = Array.from({ length: earlierDays }, (_, index) => index - earlierDays);
+  const hasEarlierItems = earlierOffsets.some((offset) =>
+    items.some((item) => item.dayOffset === offset && !item.isOverdue),
+  );
+
   return (
     <View>
+      {earlierDays < earlierMax ? (
+        <TextButton label="Show earlier days" onPress={() => setEarlierDays((days) => days + earlierStep)} />
+      ) : null}
+      {earlierDays > 0 && !hasEarlierItems ? (
+        <Text style={[styles.empty, { color: colors.muted, marginLeft: 16 }]}>
+          {isPastOn ? 'Nothing in these days.' : 'Nothing in these days. Turn on Past to include finished work.'}
+        </Text>
+      ) : null}
+      {earlierOffsets.map(renderDay)}
       {overdue.length > 0 ? (
         <View style={styles.day}>
           <Text style={[styles.heading, { color: colors.muted, fontWeight: '700' }]}>OVERDUE</Text>

@@ -222,7 +222,8 @@ export default function TodayScreen() {
         />
       );
     }
-    if (items.length === 0 && reminders.length === 0) {
+    // Timeline and Calendar still show when nothing is due, so the person can go back to earlier days.
+    if (view === 'list' && items.length === 0 && reminders.length === 0) {
       return (
         <CenteredMessage icon="check" title="Nothing due" message="Nothing is due soon, and nothing is overdue." />
       );
@@ -234,6 +235,7 @@ export default function TodayScreen() {
           getHue={(item) => getHue(item.course)}
           doneIds={doneIds}
           onPressItem={() => undefined}
+          isPastOn={showPast}
         />
       );
     }
