@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { setTextScale } from '../components/ui/Text';
+import { setTextOptions } from '../components/ui/Text';
 import { useSavedSetting } from './useSavedSetting';
 
 // Appearance choices that change the colours of the whole app. Saved in `settings`; useTheme reads them from the query
@@ -48,6 +48,24 @@ export function useTextSizeChoice(enabled = true) {
   return useSavedSetting<TextSizeChoice>(textSizeSettingKey, 'default', textSizeChoices, enabled);
 }
 
+export const boldTextSettingKey = 'boldText';
+export function useBoldTextChoice(enabled = true) {
+  return useSavedSetting<'on' | 'off'>(boldTextSettingKey, 'off', ['on', 'off'], enabled);
+}
+
+export const lineSpacingChoices = ['normal', 'tight', 'relaxed'] as const;
+export type LineSpacingChoice = (typeof lineSpacingChoices)[number];
+export const lineSpacingMultipliers: Record<LineSpacingChoice, number> = { normal: 1, tight: 0.9, relaxed: 1.2 };
+export const lineSpacingSettingKey = 'lineSpacing';
+export function useLineSpacingChoice(enabled = true) {
+  return useSavedSetting<LineSpacingChoice>(lineSpacingSettingKey, 'normal', lineSpacingChoices, enabled);
+}
+
+export const followPhoneFontSettingKey = 'followPhoneFont';
+export function useFollowPhoneFontChoice(enabled = true) {
+  return useSavedSetting<'on' | 'off'>(followPhoneFontSettingKey, 'on', ['on', 'off'], enabled);
+}
+
 // Loads all choices once the person is signed in, so useTheme can use them.
 export function useLoadAppearanceChoices(isSignedIn: boolean) {
   useAccentChoice(isSignedIn);
@@ -55,7 +73,15 @@ export function useLoadAppearanceChoices(isSignedIn: boolean) {
   useHighContrastChoice(isSignedIn);
   useTabLabelsChoice(isSignedIn);
   const { value: textSize } = useTextSizeChoice(isSignedIn);
+  const { value: boldText } = useBoldTextChoice(isSignedIn);
+  const { value: lineSpacing } = useLineSpacingChoice(isSignedIn);
+  const { value: followPhoneFont } = useFollowPhoneFontChoice(isSignedIn);
   useEffect(() => {
-    setTextScale(textSizeScales[textSize]);
-  }, [textSize]);
+    setTextOptions({
+      scale: textSizeScales[textSize],
+      isBold: boldText === 'on',
+      lineSpacing: lineSpacingMultipliers[lineSpacing],
+      followPhoneFont: followPhoneFont === 'on',
+    });
+  }, [textSize, boldText, lineSpacing, followPhoneFont]);
 }

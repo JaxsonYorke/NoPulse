@@ -7,9 +7,13 @@ import SettingsRow from '../components/rows/SettingsRow';
 import TopBar from '../components/layout/TopBar';
 import {
   accentHues,
+  LineSpacingChoice,
   TabLabelChoice,
   TextSizeChoice,
   useAccentChoice,
+  useBoldTextChoice,
+  useFollowPhoneFontChoice,
+  useLineSpacingChoice,
   useHighContrastChoice,
   usePureBlackChoice,
   useTabLabelsChoice,
@@ -34,6 +38,9 @@ export default function AppearanceScreen() {
   const { value: textSize, setValue: setTextSize } = useTextSizeChoice();
   const { value: tabLabels, setValue: setTabLabels } = useTabLabelsChoice();
   const { value: pureBlack, setValue: setPureBlack } = usePureBlackChoice();
+  const { value: boldText, setValue: setBoldText } = useBoldTextChoice();
+  const { value: followPhoneFont, setValue: setFollowPhoneFont } = useFollowPhoneFontChoice();
+  const { value: lineSpacing, setValue: setLineSpacing } = useLineSpacingChoice();
 
   return (
     <ScreenContainer>
@@ -130,9 +137,44 @@ export default function AppearanceScreen() {
             onPress={() => void setTextSize(value)}
           />
         ))}
-        <Text style={[styles.note, { color: colors.muted }]}>
-          This multiplies with the font size you set in your phone&apos;s settings.
-        </Text>
+        <SettingsRow
+          label="Also follow my phone's font size"
+          subLabel="Both multiply together"
+          right={
+            <Switch
+              value={followPhoneFont === 'on'}
+              onValueChange={(value) => void setFollowPhoneFont(value ? 'on' : 'off')}
+              trackColor={{ false: colors.surfaceRaised, true: colors.accent }}
+              thumbColor={followPhoneFont === 'on' ? colors.accentText : colors.muted}
+            />
+          }
+        />
+        <SettingsRow
+          label="Bold text"
+          right={
+            <Switch
+              value={boldText === 'on'}
+              onValueChange={(value) => void setBoldText(value ? 'on' : 'off')}
+              trackColor={{ false: colors.surfaceRaised, true: colors.accent }}
+              thumbColor={boldText === 'on' ? colors.accentText : colors.muted}
+            />
+          }
+        />
+        <GroupTitle label="Line spacing" />
+        {(
+          [
+            ['normal', 'Normal'],
+            ['tight', 'Tight'],
+            ['relaxed', 'Relaxed'],
+          ] as [LineSpacingChoice, string][]
+        ).map(([value, label]) => (
+          <SettingsRow
+            key={value}
+            label={label}
+            isSelected={lineSpacing === value}
+            onPress={() => void setLineSpacing(value)}
+          />
+        ))}
       </ScrollView>
     </ScreenContainer>
   );
