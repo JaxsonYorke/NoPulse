@@ -14,11 +14,18 @@ import Icon from '../ui/Icon';
 import IconButton from '../ui/IconButton';
 import Text from '../ui/Text';
 
-type CourseHeaderProps = { course: Course; hue: number; onPressMore: () => void; onNoSyllabus: () => void };
+type CourseHeaderProps = {
+  course: Course;
+  hue: number;
+  // The short header used on every tab except Overview (design: .course-head.compact): back, code and name, ⋯.
+  isCompact: boolean;
+  onPressMore: () => void;
+  onNoSyllabus: () => void;
+};
 
 // The coloured top of a Course page (design: CourseScreen). There is no separate top bar: the back arrow and the ⋯ sit on the
 // course colour above the code, the name, the term and instructors, and the syllabus button.
-export default function CourseHeader({ course, hue, onPressMore, onNoSyllabus }: CourseHeaderProps) {
+export default function CourseHeader({ course, hue, isCompact, onPressMore, onNoSyllabus }: CourseHeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { modules } = useCourseContent(course);
@@ -46,6 +53,21 @@ export default function CourseHeader({ course, hue, onPressMore, onNoSyllabus }:
     });
   }
 
+  if (isCompact) {
+    return (
+      <View style={[styles.compact, { backgroundColor: courseColour(hue), paddingTop: insets.top + 2 }]}>
+        <IconButton label="Back" icon="back" color="#ffffff" onPress={() => navigation.goBack()} />
+        <View style={styles.title}>
+          {course.code ? <Text style={styles.code}>{course.code}</Text> : null}
+          <Text numberOfLines={1} style={styles.compactName}>
+            {course.name}
+          </Text>
+        </View>
+        <IconButton label="Course options" icon="more" color="#ffffff" onPress={onPressMore} />
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.head, { backgroundColor: courseColour(hue), paddingTop: insets.top + 6 }]}>
       <View style={styles.top}>
@@ -68,6 +90,9 @@ export default function CourseHeader({ course, hue, onPressMore, onNoSyllabus }:
 
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 16, paddingBottom: 16 },
+  compact: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 8 },
+  title: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
+  compactName: { color: '#ffffff', fontSize: 17, fontWeight: '700', lineHeight: 20 },
   top: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -10, marginBottom: 4 },
   spacer: { flex: 1 },
   code: { color: '#ffffff', fontSize: 12, fontWeight: '700', letterSpacing: 0.5, opacity: 0.92 },

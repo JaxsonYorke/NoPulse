@@ -58,6 +58,7 @@ export default function CourseScreen({ route }: CourseScreenProps) {
       <CourseHeader
         course={course}
         hue={getHue(course)}
+        isCompact={tab !== 'Overview'}
         onPressMore={() => setIsMenuOpen(true)}
         onNoSyllabus={() =>
           Alert.alert(
