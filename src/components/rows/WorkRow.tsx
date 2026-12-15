@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '../../hooks/useTheme';
 import { WorkItem, WorkStatus } from '../../utils/buildWorkItems';
@@ -18,9 +19,31 @@ const statusPills: Record<WorkStatus, { label: string; tone: 'due' | 'ok' | 'pla
 // One assignment or quiz of a course: its title, when it is due, and where it stands.
 export default function WorkRow({ item }: { item: WorkItem }) {
   const { colors } = useTheme();
+  const navigation = useNavigation();
   const pill = statusPills[item.status];
+  // Only assignments open (a quiz's questions and attempts are not readable by a student). The id is assignment:{course}:{folder}.
+  const [kind, courseId, folderId] = item.id.split(':');
+  const canOpen = kind === 'assignment' && !!courseId && !!folderId;
+  const statusLabel = pill
+    ? item.submittedDate && item.status === 'submitted'
+      ? `Submitted ${item.submittedDate}`
+      : pill.label
+    : '';
   return (
-    <View style={[styles.row, { borderBottomColor: colors.line }]}>
+    <Pressable
+      disabled={!canOpen}
+      accessibilityRole={canOpen ? 'button' : undefined}
+      onPress={() =>
+        navigation.navigate('Assignment', {
+          courseId,
+          folderId,
+          title: item.title,
+          dueLabel: item.dueLabel,
+          statusLabel,
+        })
+      }
+      style={[styles.row, { borderBottomColor: colors.line }]}
+    >
       <Icon name={item.type === 'quiz' ? 'quiz' : 'assignment'} size={20} color={colors.muted} />
       <View style={styles.body}>
         <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
@@ -37,7 +60,7 @@ export default function WorkRow({ item }: { item: WorkItem }) {
           ) : null}
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

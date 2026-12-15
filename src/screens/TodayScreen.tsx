@@ -104,6 +104,25 @@ export default function TodayScreen() {
     }
   }
 
+  // An assignment opens its page, a reminder opens the Reminders page, and any other item (quiz, discussion, event, checklist)
+  // opens its course. Their own pages come with Phase 8.
+  function openItem(item: DueItem) {
+    const [kind, courseId, folderId] = item.id.split(':');
+    if (item.type === 'reminder') {
+      navigation.navigate('Reminders');
+    } else if (kind === 'assignment' && courseId && folderId) {
+      navigation.navigate('Assignment', {
+        courseId,
+        folderId,
+        title: item.title,
+        dueLabel: item.dueLabel,
+        statusLabel: item.submittedDate ? `Submitted ${item.submittedDate}` : '',
+      });
+    } else if (item.course.id) {
+      navigation.navigate('Course', { courseId: item.course.id });
+    }
+  }
+
   function renderRow(item: DueItem) {
     const doneAt = stateById[item.id]?.doneAt;
     const isDone = doneAt !== undefined;
@@ -129,8 +148,7 @@ export default function TodayScreen() {
             onPress: () => setColourCourse(item.course),
           },
         ]}
-        // Opening an item will go to its course page, which is not designed yet.
-        onPress={() => undefined}
+        onPress={() => openItem(item)}
         onToggleDone={() => toggle(item)}
         onPressCourse={() => setColourCourse(item.course)}
         onPressMore={() => setSheetItem(item)}
@@ -236,7 +254,7 @@ export default function TodayScreen() {
           items={[...visibleItems, ...reminderItems]}
           getHue={(item) => getHue(item.course)}
           doneIds={doneIds}
-          onPressItem={() => undefined}
+          onPressItem={openItem}
           isPastOn={showPast}
         />
       );
