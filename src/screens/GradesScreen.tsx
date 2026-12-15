@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -21,6 +22,7 @@ import { textSizes } from '../utils/theme';
 
 export default function GradesScreen() {
   const { colors } = useTheme();
+  const navigation = useNavigation();
   const { getHue } = useCourseColours();
   // Cards the person opened or closed. A card they have not touched is open only if it is the first.
   const [openCourseIds, setOpenCourseIds] = useState<Record<string, boolean>>({});
@@ -133,6 +135,7 @@ export default function GradesScreen() {
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
       <ChipBar trailing={<IconButton label="Options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />
+        <Chip label="GPA" selected={false} onPress={() => navigation.navigate('Gpa')} />
       </ChipBar>
       <ScrollView
         style={{ backgroundColor: colors.background }}
