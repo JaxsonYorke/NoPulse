@@ -60,23 +60,23 @@ async function fetchJson(path: string): Promise<unknown> {
 }
 
 // The only door to Brightspace. Read only: it can only GET. `path` starts after /d2l/api/, for example "lp/1.64/users/whoami".
-export function brightspaceGet<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-  return enqueueRequest(path, async () => {
-    try {
-      const json = await fetchJson(path);
-      const result = schema.safeParse(json);
-      if (!result.success) {
-        throw new FormatError(
-          path,
-          result.error.issues.map((issue) => issue.path.join('.')),
-        );
-      }
-      return result.data;
-    } catch (error) {
-      // Refused requests and unexpected shapes are reported (decision 0033) with only the kind of request and a number.
-      if (error instanceof HttpError) reportApiProblem(apiCallNameFor(path), error.status);
-      if (error instanceof FormatError) reportApiProblem(apiCallNameFor(path), 0);
-      throw error;
+// Identical requests in flight share one call, but each caller applies its OWN schema to the answer: sharing the parsed result
+// would hand a caller a copy with the fields another caller's schema cut away.
+export async function brightspaceGet<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+  try {
+    const json = await enqueueRequest(path, () => fetchJson(path));
+    const result = schema.safeParse(json);
+    if (!result.success) {
+      throw new FormatError(
+        path,
+        result.error.issues.map((issue) => issue.path.join('.')),
+      );
     }
-  });
+    return result.data;
+  } catch (error) {
+    // Refused requests and unexpected shapes are reported (decision 0033) with only the kind of request and a number.
+    if (error instanceof HttpError) reportApiProblem(apiCallNameFor(path), error.status);
+    if (error instanceof FormatError) reportApiProblem(apiCallNameFor(path), 0);
+    throw error;
+  }
 }

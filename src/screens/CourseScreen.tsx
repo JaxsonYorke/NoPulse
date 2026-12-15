@@ -8,6 +8,7 @@ import TopBar from '../components/layout/TopBar';
 import { Chip, ChipBar } from '../components/ui/Chip';
 import ContentList from '../components/views/ContentList';
 import DiscussionList from '../components/views/DiscussionList';
+import OverviewList from '../components/views/OverviewList';
 import GradesList from '../components/views/GradesList';
 import WorkList from '../components/views/WorkList';
 import AnnouncementList from '../components/views/AnnouncementList';
@@ -26,8 +27,8 @@ export default function CourseScreen({ route }: CourseScreenProps) {
   const { colors } = useTheme();
   const { courses, status } = useCoursesData();
   const { getHue } = useCourseColours();
-  // Opens on News, the one tab that is built.
-  const [tab, setTab] = useState<Tab>('News');
+  // Opens on the Overview, like the design.
+  const [tab, setTab] = useState<Tab>('Overview');
   const course = courses.find((candidate) => candidate.id === route.params.courseId);
 
   if (!course) {
@@ -54,7 +55,9 @@ export default function CourseScreen({ route }: CourseScreenProps) {
           <Chip key={name} label={name} selected={tab === name} onPress={() => setTab(name)} />
         ))}
       </ChipBar>
-      {tab === 'Discussions' ? (
+      {tab === 'Overview' ? (
+        <OverviewList course={course} onSeeAll={setTab} />
+      ) : tab === 'Discussions' ? (
         <DiscussionList course={course} />
       ) : tab === 'Content' ? (
         <ContentList course={course} />

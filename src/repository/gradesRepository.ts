@@ -38,8 +38,8 @@ export async function getCourseGrades(
   course: Course,
 ): Promise<Cached<{ objects: GradeObjectSource[]; values: GradeValueSource[] }>> {
   const [objects, values] = await Promise.all([
-    getOrEmpty(objectsPath(course.id), listOf(gradeObjectSchema), []),
-    getOrEmpty(valuesPath(course.id), listOf(gradeValueSchema), []),
+    getOrEmpty(objectsPath(course.id), listOf(gradeObjectSchema), [], 'course'),
+    getOrEmpty(valuesPath(course.id), listOf(gradeValueSchema), [], 'course'),
   ]);
   return {
     data: {

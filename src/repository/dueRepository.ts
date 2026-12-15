@@ -83,9 +83,9 @@ function isNotAvailable(error: unknown): boolean {
   return error instanceof HttpError && (error.status === 403 || error.status === 404);
 }
 
-export async function getOrEmpty<T>(path: string, schema: z.ZodType<T>, empty: T): Promise<Cached<T>> {
+export async function getOrEmpty<T>(path: string, schema: z.ZodType<T>, empty: T, cacheTag = ''): Promise<Cached<T>> {
   try {
-    return await cachedGet(path, schema);
+    return await cachedGet(path, schema, cacheTag);
   } catch (error) {
     if (isNotAvailable(error)) {
       return { data: empty, fetchedAt: Date.now(), fromCache: false };
