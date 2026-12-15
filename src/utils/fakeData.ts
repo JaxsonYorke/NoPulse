@@ -4,7 +4,6 @@
 // that hook and delete the matching function here. Delete this file when none are left.
 import { Course, CourseSummary } from '../types/course';
 import { DueItem, DueItemGroup, DueItemType } from '../types/dueItem';
-import { GradeCourse, GradeItem } from '../types/gradeCourse';
 import { NotificationItem, NotificationKind } from '../types/notification';
 import { ScreenStatus } from '../types/screenStatus';
 
@@ -226,68 +225,4 @@ export function getFakeNotifications(): NotificationItem[] {
       dueTime: '11:59 PM',
     };
   });
-}
-
-const gradeNames = [
-  'Quiz 1',
-  'Assignment 1',
-  'Lab 1',
-  'Midterm',
-  'Quiz 2',
-  'Assignment 2',
-  'Lab 2',
-  'Participation',
-  'Quiz 3',
-  'Project',
-];
-const gradeOutOf = [20, 10, 50, 100, 25];
-const gradeWeights: Record<string, number> = {
-  Quiz: 5,
-  Assignment: 10,
-  Lab: 10,
-  Midterm: 25,
-  Participation: 5,
-  Project: 20,
-};
-
-export function getFakeGradeCourses(): GradeCourse[] {
-  const courses: GradeCourse[] = [];
-  for (let courseIndex = 0; courseIndex < 6; courseIndex++) {
-    const items: GradeItem[] = [];
-    let allWeightsKnown = true;
-    let weightSum = 0;
-    let weightedPercentSum = 0;
-    let percentSum = 0;
-    for (let itemIndex = 0; itemIndex < 4; itemIndex++) {
-      const name = gradeNames[(courseIndex + itemIndex) % 10];
-      const outOf = gradeOutOf[(courseIndex + itemIndex) % 5];
-      const score = Math.min(outOf, Math.round(outOf * (0.55 + ((courseIndex * 7 + itemIndex * 13) % 40) / 100)));
-      const percent = Math.round((100 * score) / outOf);
-      const weight = (courseIndex * 7 + itemIndex * 5) % 100 < 50 ? gradeWeights[name.split(' ')[0]] : null;
-      if (weight === null) {
-        allWeightsKnown = false;
-      } else {
-        weightSum += weight;
-        weightedPercentSum += weight * percent;
-      }
-      percentSum += percent;
-      items.push({
-        key: `${courseIndex}-${itemIndex}`,
-        name,
-        score,
-        outOf,
-        percent,
-        weight,
-        isNew: (courseIndex * 7 + itemIndex * 3) % 100 < 25,
-      });
-    }
-    const isWeighted = allWeightsKnown && weightSum > 0;
-    courses.push({
-      course: fakeCourseSummary(courseIndex),
-      items,
-      isWeighted,
-      percent: Math.round(isWeighted ? weightedPercentSum / weightSum : percentSum / items.length),
-    });
-  }
-  return courses;
 }

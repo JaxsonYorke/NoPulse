@@ -230,6 +230,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Small basics (2026-12-15):** the Appearance theme (System, Light, Dark) is saved in `settings` (`theme`) and applied app-wide with React Native's `Appearance.setColorScheme`, and the Courses cards or compact choice is saved (`coursesLayout`), both through `useSavedSetting`. Profile no longer has fake data: its two summaries (Notifications "N on", Appearance) come from what is saved. Seen on the emulator: Dark applied at once, kept after a restart, and the layout kept after a restart. Still local only: the Courses sort. Other Appearance options in the design (colours, text, density) are not built.
 
+**Grades tab, real (2026-12-15):** the bottom-tab Grades screen now reads the pinned courses' grade items and the student's marks (the same repository as the Course page's Grades tab), builds each course's standing so far (`buildGradeCourse`, tested), uses the saved Censor mode, and has no fake banner. Weighted average when every marked item has a weight (Brightspace's or one typed in), otherwise a plain average labelled estimate. Not checked against a syllabus (U8); the "new" tag is never shown because Brightspace gives no such flag; weights typed in are not saved. Seen on the emulator with CSCI 8892: 84% weighted from three 10% items, and Censor mode hides the values.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
