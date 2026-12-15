@@ -68,6 +68,12 @@ export default function ProfileScreen() {
           onPress={() => navigation.navigate('Appearance')}
         />
         <SettingsRow icon="school" label="Your data" showArrow onPress={() => navigation.navigate('YourData')} />
+        <SettingsRow
+          icon="refresh"
+          label="Set up the app again"
+          showArrow
+          onPress={() => navigation.navigate('SetupAgain')}
+        />
         <SettingsRow icon="info" label="About" showArrow onPress={() => navigation.navigate('About')} />
         <View style={styles.footer}>
           <PrimaryButton danger label="Sign out" onPress={() => setIsConfirmingSignOut(true)} />

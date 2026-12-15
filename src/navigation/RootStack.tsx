@@ -15,6 +15,7 @@ import TopicViewerScreen from '../screens/TopicViewerScreen';
 import SearchScreen from '../screens/SearchScreen';
 import YourDataScreen from '../screens/YourDataScreen';
 import GpaScreen from '../screens/GpaScreen';
+import SetupAgainScreen from '../screens/SetupAgainScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
@@ -43,6 +44,7 @@ export const RootStack = createNativeStackNavigator({
     Search: { screen: SearchScreen, if: useIsSignedIn, options: { headerShown: false } },
     YourData: { screen: YourDataScreen, if: useIsSignedIn, options: { headerShown: false } },
     Gpa: { screen: GpaScreen, if: useIsSignedIn, options: { headerShown: false } },
+    SetupAgain: { screen: SetupAgainScreen, if: useIsSignedIn, options: { headerShown: false } },
     Notifications: { screen: NotificationsScreen, if: useIsSignedIn, options: { headerShown: false } },
     Profile: { screen: ProfileScreen, if: useIsSignedIn, options: { headerShown: false } },
     NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },
