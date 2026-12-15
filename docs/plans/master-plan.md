@@ -290,6 +290,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Courses banners (2026-12-15):** a course whose name does not follow Dal's pattern now shows Brightspace's own short code in the banner and tile (for example ONLC.FCS.TS, tile ONLC), so no card is blank like the design never is; courses that fit the pattern still use the code from the name. Seen on the emulator in Cards and Compact list. Still different from the design, because the data is not fetched: the term for those courses and the instructor ("Fall 2026 · Prof. Rivera").
 
+**Course page design pass (2026-12-15).** The Course page now has the design's coloured header (code, name, term, instructors from the classlist, Syllabus button that opens a file named syllabus or course outline), underlined tabs, an Instructors card (names only; no Email because Dal's classlist email is empty) and "Rearrange tabs" in the ⋯ menu (order and hide, one layout for every course, setting `courseTabs`). Grades that are only a letter are listed but not counted in the percentage. Not built: Course links, Overview widget rearranging, Email buttons.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
