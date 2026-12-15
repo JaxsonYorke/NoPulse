@@ -1,15 +1,11 @@
 import { CourseSummary } from '../types/course';
 import { GradeCourse, GradeItem } from '../types/gradeCourse';
-import { GradeObjectSource, GradeValueSource } from './buildCourseGrades';
+import { GradeObjectSource, GradeValueSource, isLetterGrade } from './buildCourseGrades';
 
 // The standing of one course from what Brightspace gave: only items with a mark count, so it is the standing so far.
 // With a weight on every marked item (Brightspace's, or one the person typed in, by item id in `weightOverrides`) it is the
 // weighted average, scaled by the weights of the marked items. Otherwise it is a plain average, shown as an estimate.
 // UNVERIFIED against a syllabus (master plan U8). Items inside a category may carry weights that are relative to the category.
-function isLetter(text: string | undefined): text is string {
-  return text !== undefined && /^[A-DF][+-]?$/.test(text.trim());
-}
-
 export function buildGradeCourse(
   course: CourseSummary,
   objects: GradeObjectSource[],
@@ -22,7 +18,10 @@ export function buildGradeCourse(
   for (const object of objects) {
     const value = valueById.get(object.id);
     if (!value) continue;
-    if ((value.points === undefined || value.outOf === undefined || value.outOf <= 0) && isLetter(value.displayed)) {
+    if (
+      (value.points === undefined || value.outOf === undefined || value.outOf <= 0) &&
+      isLetterGrade(value.displayed)
+    ) {
       // A letter only: shown as given, never turned into a number, so it cannot inflate or lower the average.
       letterItems.push({
         key: object.id,
@@ -46,6 +45,8 @@ export function buildGradeCourse(
       weight: weightOverrides[object.id] ?? object.weight ?? null,
       // Brightspace does not say what is new to the student, so nothing is marked new.
       isNew: false,
+      // The points are Brightspace's own, but the student sees only the letter there, so the letter is what is shown.
+      letter: isLetterGrade(value.displayed) ? value.displayed.trim() : undefined,
     });
   }
   if (items.length === 0) return null;

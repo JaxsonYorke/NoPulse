@@ -25,8 +25,14 @@ function trimNumber(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
+// A letter grade such as "A-" or "F". When Brightspace gives one, that is what the student sees there, so it is what is shown.
+export function isLetterGrade(text: string | undefined): text is string {
+  return text !== undefined && /^[A-DF][+-]?$/.test(text.trim());
+}
+
 function valueTextOf(value: GradeValueSource | undefined): string {
   if (!value) return '';
+  if (isLetterGrade(value.displayed)) return value.displayed.trim();
   if (value.points !== undefined && value.outOf !== undefined && value.outOf > 0) {
     const percent = Math.round((value.points / value.outOf) * 100);
     return `${trimNumber(value.points)} / ${trimNumber(value.outOf)} · ${percent}%`;

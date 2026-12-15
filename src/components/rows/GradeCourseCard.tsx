@@ -56,9 +56,9 @@ export default function GradeCourseCard({
             {course.code} · {course.name}
           </Text>
           <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {items.filter((item) => !item.letter).length} graded
-            {items.some((item) => item.letter)
-              ? ` · ${items.filter((item) => item.letter).length} letter only, not counted`
+            {items.filter((item) => item.outOf > 0).length} graded
+            {items.some((item) => item.outOf === 0)
+              ? ` · ${items.filter((item) => item.outOf === 0).length} letter only, not counted`
               : ''}
             {newCount ? ` · ${newCount} new` : ''}
           </Text>
