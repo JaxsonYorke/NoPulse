@@ -280,6 +280,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Reminders pass (2026-12-15):** Reminders compared with the design: top bar with "+ New", and the empty state (clock, "No reminders") match on the emulator; the grouped list (Missed, Today, Tomorrow, Later) was not seen because the sample account has no reminders. Search, GPA, Licenses, Privacy, Downloads, Update and Error screens are not compared yet. Text size needs the owner's go-ahead (see the open question: an app `Text` component and about 60 import changes, since patching React Native's Text is not possible in 0.88).
 
+**GPA pass (2026-12-15):** compared with the design: the course rows (code, course, now %, − letter +, credits) and the number on top match. Missing, as already listed: Cumulative and Finished terms numbers, the goal control, and the term tabs (Fall 2026 now, Winter 2026, Fall 2025) with their own course lists. They need past terms saved on the phone, which needs a migration and the owner's decision on how past terms are entered. Search, Licenses, Privacy, Downloads, Update and Error not compared yet.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
