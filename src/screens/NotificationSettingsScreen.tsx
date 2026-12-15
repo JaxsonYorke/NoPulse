@@ -16,6 +16,7 @@ import { textSizes } from '../utils/theme';
 
 const kinds: { key: NotificationKind; label: string; description: string }[] = [
   { key: 'due', label: 'Due soon', description: 'Assignments, quizzes and other work coming due' },
+  { key: 'reminder', label: 'My reminders', description: 'Reminders you set yourself' },
   { key: 'grade', label: 'New grades', description: 'When a grade is posted' },
   { key: 'announcement', label: 'Announcements', description: 'New posts from your instructors' },
 ];
@@ -151,7 +152,7 @@ export default function NotificationSettingsScreen() {
           </>
         ) : null}
         <Text style={[styles.note, { color: colors.muted }]}>
-          Alerts you set yourself (reminders) always ring. Checking for new grades and announcements while the app is
+          Muting a course does not stop your own reminders. Checking for new grades and announcements while the app is
           closed only works while your sign-in is still valid, and Android may run it late.
         </Text>
       </ScrollView>

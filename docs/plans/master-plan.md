@@ -270,6 +270,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Design pass, Grades and Inbox (2026-12-15):** both compared with the design in light. Grades matches (Censor mode and GPA chips, course card with weighted percent and bar, items with weight pills and marks, the standing note). Inbox matches in layout (chips, Mark all read, group headings, rows with course, date, preview and ⋯ menu). Differences left on purpose: the design's **From Dal** chip and **Dal announcements** banner need Dal-wide announcements, a data source not yet found in the API (open item); unread rows show bold titles and a dot only when something is unread, and the sample account has none in the 14-day window. Settings pages (Notification settings, Appearance, About, Your data) not compared yet.
 
+**Notification settings pass (2026-12-15):** compared with the design: it lists nine kinds, the app has switches for the ones that really ring. Added **My reminders** (off stops the phone alarms for the person's own reminders; unit-tested, switch seen on the emulator). Still not switches because nothing sends them yet: Quiz opens or closes, New feedback, Content opened, Daily summary, Sign-in needed. Appearance, About and Your data not compared yet.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

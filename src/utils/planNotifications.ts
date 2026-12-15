@@ -58,8 +58,9 @@ export function planNotifications(
     }
   }
 
-  // Reminders always ring: the person set them on purpose.
+  // Reminders ring even for a muted course (the person set them on purpose); only their own switch turns them off.
   for (const reminder of reminders) {
+    if (settings.isOff.reminder) continue;
     if (reminder.remindAt <= now) continue;
     planned.push({
       id: `reminder:${reminder.id}`,

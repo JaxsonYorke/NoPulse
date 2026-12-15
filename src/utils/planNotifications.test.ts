@@ -25,6 +25,13 @@ function item(id: string, dueAt: number, extra: Partial<DueItem> = {}): DueItem 
 }
 
 describe('planNotifications', () => {
+  it('plans no alarm for the persons own reminders when they are switched off', () => {
+    const off = { ...defaultNotificationSettings, isOff: { reminder: true } };
+    const reminder = { id: 1, title: 'Call', remindAt: now + hours(2) } as never;
+    expect(planNotifications([], new Set(), [reminder], off, now)).toEqual([]);
+    expect(planNotifications([], new Set(), [reminder], defaultNotificationSettings, now)).toHaveLength(1);
+  });
+
   it('plans nothing for a muted course', () => {
     const muted = { ...defaultNotificationSettings, mutedCourseIds: [item('a', now).course.id] };
     expect(planNotifications([item('a', now + hours(30))], new Set(), [], muted, now)).toEqual([]);
