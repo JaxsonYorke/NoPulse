@@ -274,6 +274,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **About pass (2026-12-15):** About compared with the design: icon, name, version, the "unofficial app" chip, the Your data card, and the More rows (Signed in as, Open Brightspace, Privacy, licenses, Send feedback) match; the two testing rows only show with debug mode on. Appearance and Your data not compared yet.
 
+**Your data pass (2026-12-15):** compared with the design: added the "It stays on this phone" card and the "On this phone" counts (notes, reminders, course colours, pinned and hidden courses; `countSavedThings` in `src/db/backup.ts`, no migration). Seen on the emulator. Left out because they do not exist yet: Page layouts count, and the design's Saved Brightspace data and Downloads sizes. Appearance not compared yet.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

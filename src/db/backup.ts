@@ -83,3 +83,24 @@ export async function deleteEverythingSaved(): Promise<void> {
     }
   });
 }
+
+export type SavedCounts = {
+  notes: number;
+  reminders: number;
+  courseColours: number;
+  pinnedCourses: number;
+  hiddenCourses: number;
+};
+
+// How much of the person's own data is saved on this phone, for the Your data page.
+export async function countSavedThings(): Promise<SavedCounts> {
+  const db = await getDatabase();
+  const count = async (sql: string) => (await db.getFirstAsync<{ total: number }>(sql))?.total ?? 0;
+  return {
+    notes: await count("SELECT COUNT(*) AS total FROM item_state WHERE note IS NOT NULL AND note != ''"),
+    reminders: await count('SELECT COUNT(*) AS total FROM reminders'),
+    courseColours: await count('SELECT COUNT(*) AS total FROM course_prefs WHERE hue IS NOT NULL'),
+    pinnedCourses: await count('SELECT COUNT(*) AS total FROM course_prefs WHERE pinned = 1'),
+    hiddenCourses: await count('SELECT COUNT(*) AS total FROM course_prefs WHERE hidden = 1'),
+  };
+}

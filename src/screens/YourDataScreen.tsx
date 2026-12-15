@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
 import { Alert, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,7 +7,8 @@ import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import TextButton from '../components/ui/TextButton';
-import { createBackupText, deleteEverythingSaved, restoreBackupText } from '../db/backup';
+import SettingsRow from '../components/rows/SettingsRow';
+import { countSavedThings, createBackupText, deleteEverythingSaved, restoreBackupText } from '../db/backup';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';
 
@@ -18,6 +19,8 @@ export default function YourDataScreen() {
   const queryClient = useQueryClient();
   const [pasted, setPasted] = useState('');
   const [message, setMessage] = useState('');
+  const countsQuery = useQuery({ queryKey: ['savedCounts'], queryFn: countSavedThings });
+  const counts = countsQuery.data;
 
   async function backUp() {
     setMessage('');
@@ -63,6 +66,25 @@ export default function YourDataScreen() {
     <ScreenContainer>
       <TopBar kind="pushed" title="Your data" />
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>It stays on this phone</Text>
+          <Text style={[styles.body, { color: colors.text }]}>
+            Notes, reminders, colours, pins and layouts are kept only here. NoPulse sends nothing to any server. If the
+            phone is lost or the app is deleted, so is all of this, unless you have a backup.
+          </Text>
+        </View>
+        {counts ? (
+          <>
+            <Text style={[styles.heading, { color: colors.muted }]}>ON THIS PHONE</Text>
+            <View style={styles.fullWidth}>
+              <SettingsRow label="Notes" value={String(counts.notes)} />
+              <SettingsRow label="Reminders" value={String(counts.reminders)} />
+              <SettingsRow label="Course colours" value={String(counts.courseColours)} />
+              <SettingsRow label="Pinned courses" value={String(counts.pinnedCourses)} />
+              <SettingsRow label="Hidden courses" value={String(counts.hiddenCourses)} noBorder />
+            </View>
+          </>
+        ) : null}
         <Text style={[styles.body, { color: colors.text }]}>
           Everything here lives only on this phone. A backup holds your notes, done ticks, course names and colours, and
           settings. It does not hold your sign-in, your password, or anything from Brightspace.
@@ -102,4 +124,8 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   row: { alignItems: 'flex-start' },
+  // The list rows run edge to edge, past the page's side padding.
+  fullWidth: { marginHorizontal: -16 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 4 },
+  cardTitle: { fontSize: textSizes.medium, fontWeight: '700' },
 });
