@@ -6,6 +6,8 @@ import {
   requestNotificationPermission,
   scheduleTestNotification,
 } from '../api/localNotifications';
+import { forgetOneSeenAnnouncement } from '../db/notificationLog';
+import { runNotificationCheck } from '../repository/notificationCheckRepository';
 import { getAnalyticsStatus, sendTestError, sendTestFeature } from '../api/analytics';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
@@ -73,6 +75,24 @@ export default function AnalyticsTestScreen() {
               }
               await scheduleTestNotification(10);
               setMessage('Scheduled. Leave the app (press home) and wait 10 seconds.');
+            }}
+          />
+          <PrimaryButton
+            label="Check for new things now"
+            onPress={async () => {
+              setMessage('Checking...');
+              await runNotificationCheck();
+              setMessage('Checked. A new announcement, grade or feedback gives a notification.');
+            }}
+          />
+          <PrimaryButton
+            label="Forget one announcement, then check"
+            onPress={async () => {
+              const wasForgotten = await forgetOneSeenAnnouncement();
+              setMessage(wasForgotten ? 'Checking...' : 'No announcement was seen yet. Run a check first.');
+              if (!wasForgotten) return;
+              await runNotificationCheck();
+              setMessage('Checked. That announcement should now show as new.');
             }}
           />
           {message ? <Text style={{ color: colors.muted, fontSize: textSizes.medium }}>{message}</Text> : null}

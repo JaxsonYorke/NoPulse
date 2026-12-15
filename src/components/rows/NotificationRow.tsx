@@ -37,7 +37,14 @@ export default function NotificationRow({
 }: NotificationRowProps) {
   const { colors } = useTheme();
   const kindColour = item.kind === 'due' ? colors.due : item.kind === 'grade' ? colors.grade : colors.news;
-  const detail = item.kind === 'due' ? ` · ${item.dueTime}` : item.kind === 'news' ? ' · Announcement' : ' · ';
+  const detail =
+    item.kind === 'due'
+      ? ` · ${item.dueTime}`
+      : item.kind === 'news'
+        ? ' · Announcement'
+        : item.scoreText === ''
+          ? ' · Grade'
+          : ' · ';
 
   return (
     <LongPressMenu onPress={onPress} menuItems={menuItems}>
@@ -52,7 +59,7 @@ export default function NotificationRow({
               {item.course.code}
               {detail}
             </Text>
-            {item.kind === 'grade' ? (
+            {item.kind === 'grade' && item.scoreText !== '' ? (
               <HiddenValue
                 isHidden={isScoreHidden}
                 onReveal={onPress}

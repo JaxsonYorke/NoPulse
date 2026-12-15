@@ -7,6 +7,7 @@ import {
   replaceScheduledNotifications,
   requestNotificationPermission,
 } from '../api/localNotifications';
+import { runNotificationCheck } from '../repository/notificationCheckRepository';
 import { readNotificationSettings } from '../db/notificationSettings';
 import { defaultNotificationSettings } from '../utils/notificationSettings';
 import { useReminders } from './useReminders';
@@ -25,6 +26,12 @@ export function useNotificationSync(items: DueItem[], doneIds: Set<string>) {
   });
   const settings = settingsQuery.data ?? defaultNotificationSettings;
   const isSettingsReady = settingsQuery.data !== undefined;
+
+  // Looks for new announcements, grades and feedback once each time the app opens, as well as in the background. A failure
+  // here is already reported where the request is made, and the next check tries again.
+  useEffect(() => {
+    runNotificationCheck().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (!isSettingsReady) return;
