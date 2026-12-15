@@ -8,6 +8,7 @@ import SettingsRow from '../components/rows/SettingsRow';
 import TextButton from '../components/ui/TextButton';
 import TopBar from '../components/layout/TopBar';
 import { readNotificationSettings, writeNotificationSettings } from '../db/notificationSettings';
+import { useCoursesData } from '../hooks/useCoursesData';
 import { useTheme } from '../hooks/useTheme';
 import { NotificationKind } from '../utils/notificationKinds';
 import { defaultNotificationSettings, NotificationSettings } from '../utils/notificationSettings';
@@ -35,6 +36,8 @@ export default function NotificationSettingsScreen() {
   const settingsQuery = useQuery({ queryKey: settingsKey, queryFn: readNotificationSettings, staleTime: Infinity });
   const permissionQuery = useQuery({ queryKey: permissionKey, queryFn: getNotificationPermission, staleTime: 0 });
   const settings = settingsQuery.data ?? defaultNotificationSettings;
+  const { courses } = useCoursesData();
+  const currentCourses = courses.filter((course) => course.canOpen && !course.isPast && !course.isHidden);
   const isBlocked = permissionQuery.data !== undefined && permissionQuery.data !== 'granted';
 
   async function save(next: NotificationSettings) {
@@ -44,6 +47,13 @@ export default function NotificationSettingsScreen() {
 
   function toggleKind(kind: NotificationKind, isOn: boolean) {
     save({ ...settings, isOff: { ...settings.isOff, [kind]: !isOn } }).catch(() => undefined);
+  }
+
+  function toggleCourse(courseId: string, isOn: boolean) {
+    const muted = isOn
+      ? settings.mutedCourseIds.filter((id) => id !== courseId)
+      : [...settings.mutedCourseIds, courseId];
+    save({ ...settings, mutedCourseIds: muted }).catch(() => undefined);
   }
 
   function toggleLeadTime(hours: number) {
@@ -114,6 +124,30 @@ export default function NotificationSettingsScreen() {
                 onPress={() => toggleLeadTime(option.hours)}
               />
             ))}
+          </>
+        ) : null}
+        {currentCourses.length > 0 ? (
+          <>
+            <GroupTitle label="Courses" />
+            {currentCourses.map((course) => {
+              const isOn = !settings.mutedCourseIds.includes(course.id);
+              return (
+                <SettingsRow
+                  key={course.id}
+                  label={course.name}
+                  subLabel={course.code}
+                  isDimmed={isBlocked}
+                  right={
+                    <Switch
+                      value={isOn}
+                      onValueChange={(value) => toggleCourse(course.id, value)}
+                      trackColor={{ false: colors.surfaceRaised, true: colors.accent }}
+                      thumbColor={isOn ? colors.accentText : colors.muted}
+                    />
+                  }
+                />
+              );
+            })}
           </>
         ) : null}
         <Text style={[styles.note, { color: colors.muted }]}>

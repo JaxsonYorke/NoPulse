@@ -42,6 +42,7 @@ export function planNotifications(
   if (!settings.isOff.due) {
     for (const item of items) {
       if (item.type === 'reminder' || item.isOverdue || doneIds.has(item.id) || item.submittedDate) continue;
+      if (settings.mutedCourseIds.includes(item.course.id)) continue;
       for (const hours of settings.dueLeadHours) {
         const fireAt = item.dueAt - hours * millisecondsPerHour;
         if (fireAt <= now || fireAt > horizon) continue;

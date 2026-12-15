@@ -61,4 +61,16 @@ describe('decideNewNotifications', () => {
     expect(isQuietHour(halifaxTimestamp(2026, 12, 15, 7, 0))).toBe(false);
     expect(isQuietHour(noon)).toBe(false);
   });
+
+  it('marks things in a muted course seen without posting them', () => {
+    const decision = decideNewNotifications(
+      [thing(1)],
+      seenWithBaseline(),
+      { ...defaultNotificationSettings, mutedCourseIds: ['1'] },
+      noon,
+      0,
+    );
+    expect(decision.toPost).toEqual([]);
+    expect(decision.toMarkSeen).toHaveLength(1);
+  });
 });

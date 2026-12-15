@@ -49,7 +49,7 @@ export function decideNewNotifications(
       toMarkSeen.push(thing.key);
       continue;
     }
-    if (settings.isOff[thing.kind]) {
+    if (settings.isOff[thing.kind] || settings.mutedCourseIds.includes(thing.courseId)) {
       toMarkSeen.push(thing.key);
       continue;
     }

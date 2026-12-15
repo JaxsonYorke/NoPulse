@@ -13,6 +13,7 @@ export async function readNotificationSettings(): Promise<NotificationSettings> 
     const parsed = JSON.parse(saved) as Partial<NotificationSettings>;
     return {
       isOff: parsed.isOff ?? {},
+      mutedCourseIds: Array.isArray(parsed.mutedCourseIds) ? parsed.mutedCourseIds : [],
       dueLeadHours: Array.isArray(parsed.dueLeadHours) ? parsed.dueLeadHours : defaultNotificationSettings.dueLeadHours,
     };
   } catch {

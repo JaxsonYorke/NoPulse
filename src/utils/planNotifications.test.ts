@@ -25,6 +25,11 @@ function item(id: string, dueAt: number, extra: Partial<DueItem> = {}): DueItem 
 }
 
 describe('planNotifications', () => {
+  it('plans nothing for a muted course', () => {
+    const muted = { ...defaultNotificationSettings, mutedCourseIds: [item('a', now).course.id] };
+    expect(planNotifications([item('a', now + hours(30))], new Set(), [], muted, now)).toEqual([]);
+  });
+
   it('plans a due-soon alert one lead time before each unfinished upcoming item', () => {
     const planned = planNotifications([item('a', now + hours(30))], new Set(), [], defaultNotificationSettings, now);
     expect(planned).toEqual([
