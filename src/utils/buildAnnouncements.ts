@@ -54,6 +54,7 @@ export function buildAnnouncements(
         id: key,
         title: source.title,
         preview: previewOf(source.body),
+        body: source.body,
         course: courseById.get(source.courseId) as Course,
         group: dayGroup(dayOffset),
         timeLabel: dayOffset >= 0 ? formatHalifaxTime(source.postedAt) : formatHalifaxShortDate(source.postedAt),

@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -24,6 +25,7 @@ type InboxFilter = 'all' | 'unread' | 'pinned';
 // The announcement list with its filters, shared by the Inbox (pinned courses) and a course's News tab (one course).
 export default function AnnouncementList({ courseId }: { courseId?: string }) {
   const { colors } = useTheme();
+  const navigation = useNavigation();
   const { status, minutesSinceUpdate, announcements, hasNoPinnedCourses, refresh, isRefreshing } =
     useInboxData(courseId);
   const { getHue } = useCourseColours();
@@ -99,8 +101,15 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
           { label: 'Add a note', icon: 'assignment', onPress: () => setSheetAnnouncement(announcement) },
           { label: 'Remind me tomorrow', icon: 'clock', onPress: () => setReminder(announcement, quickReminder) },
         ]}
-        // Opening an announcement is not designed yet, so for now it only marks it read.
-        onPress={() => setUnread(announcement, false)}
+        onPress={() => {
+          setUnread(announcement, false);
+          navigation.navigate('Announcement', {
+            title: announcement.title,
+            body: announcement.body,
+            courseCode: announcement.course.code,
+            postedLabel: announcement.timeLabel,
+          });
+        }}
         onPressMore={() => setSheetAnnouncement(announcement)}
       />
     );
