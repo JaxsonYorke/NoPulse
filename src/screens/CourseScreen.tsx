@@ -9,6 +9,7 @@ import { Chip, ChipBar } from '../components/ui/Chip';
 import ContentList from '../components/views/ContentList';
 import DiscussionList from '../components/views/DiscussionList';
 import OverviewList from '../components/views/OverviewList';
+import FileList from '../components/views/FileList';
 import GradesList from '../components/views/GradesList';
 import WorkList from '../components/views/WorkList';
 import AnnouncementList from '../components/views/AnnouncementList';
@@ -55,7 +56,9 @@ export default function CourseScreen({ route }: CourseScreenProps) {
           <Chip key={name} label={name} selected={tab === name} onPress={() => setTab(name)} />
         ))}
       </ChipBar>
-      {tab === 'Overview' ? (
+      {tab === 'Files' ? (
+        <FileList course={course} />
+      ) : tab === 'Overview' ? (
         <OverviewList course={course} onSeeAll={setTab} />
       ) : tab === 'Discussions' ? (
         <DiscussionList course={course} />
