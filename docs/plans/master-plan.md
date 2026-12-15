@@ -272,6 +272,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Notification settings pass (2026-12-15):** compared with the design: it lists nine kinds, the app has switches for the ones that really ring. Added **My reminders** (off stops the phone alarms for the person's own reminders; unit-tested, switch seen on the emulator). Still not switches because nothing sends them yet: Quiz opens or closes, New feedback, Content opened, Daily summary, Sign-in needed. Appearance, About and Your data not compared yet.
 
+**About pass (2026-12-15):** About compared with the design: icon, name, version, the "unofficial app" chip, the Your data card, and the More rows (Signed in as, Open Brightspace, Privacy, licenses, Send feedback) match; the two testing rows only show with debug mode on. Appearance and Your data not compared yet.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
