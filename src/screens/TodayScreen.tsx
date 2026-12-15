@@ -18,6 +18,7 @@ import TopBar from '../components/layout/TopBar';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useNow } from '../hooks/useNow';
 import { useItemState } from '../hooks/useItemState';
+import { useNotificationSync } from '../hooks/useNotificationSync';
 import { useReminders } from '../hooks/useReminders';
 import { useTheme } from '../hooks/useTheme';
 import { useTodayData } from '../hooks/useTodayData';
@@ -54,6 +55,7 @@ export default function TodayScreen() {
   const pastOptions = useMemo(() => (showPast ? { doneIds } : undefined), [showPast, doneIds]);
   const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } =
     useTodayData(pastOptions);
+  useNotificationSync(items, doneIds);
   const now = useNow();
   const { getHue } = useCourseColours();
   const navigation = useNavigation();
