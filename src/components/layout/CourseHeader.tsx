@@ -1,0 +1,90 @@
+import { useNavigation } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
+import { useCourseContent } from '../../hooks/useCourseContent';
+import { getInstructors } from '../../repository/instructorRepository';
+import { Course } from '../../types/course';
+import { listCourseFiles } from '../../utils/listCourseFiles';
+import { courseColour, textSizes } from '../../utils/theme';
+import Icon from '../ui/Icon';
+import IconButton from '../ui/IconButton';
+import Text from '../ui/Text';
+
+type CourseHeaderProps = { course: Course; hue: number; onPressMore: () => void; onNoSyllabus: () => void };
+
+// The coloured top of a Course page (design: CourseScreen). There is no separate top bar: the back arrow and the ⋯ sit on the
+// course colour above the code, the name, the term and instructors, and the syllabus button.
+export default function CourseHeader({ course, hue, onPressMore, onNoSyllabus }: CourseHeaderProps) {
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const { modules } = useCourseContent(course);
+  const instructorsQuery = useQuery({
+    queryKey: ['instructors', course.id],
+    queryFn: () => getInstructors(course.id),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
+  const instructors = (instructorsQuery.data?.data ?? []).slice(0, 2).join(', ');
+  // A file whose name looks like a syllabus or course outline, found in the course's Content.
+  const syllabus = useMemo(
+    () => listCourseFiles(modules).find((file) => /syllab|course outline/i.test(file.name)),
+    [modules],
+  );
+
+  function openSyllabus() {
+    if (!syllabus) {
+      onNoSyllabus();
+      return;
+    }
+    navigation.navigate('TopicViewer', {
+      url: syllabus.url.startsWith('/') ? `${brightspaceBaseUrl}${syllabus.url}` : syllabus.url,
+      title: syllabus.name,
+    });
+  }
+
+  return (
+    <View style={[styles.head, { backgroundColor: courseColour(hue), paddingTop: insets.top + 6 }]}>
+      <View style={styles.top}>
+        <IconButton label="Back" icon="back" color="#ffffff" onPress={() => navigation.goBack()} />
+        <View style={styles.spacer} />
+        <IconButton label="Course options" icon="more" color="#ffffff" onPress={onPressMore} />
+      </View>
+      {course.code ? <Text style={styles.code}>{course.code}</Text> : null}
+      <Text style={styles.name}>{course.name}</Text>
+      {course.term || instructors ? (
+        <Text style={styles.sub}>{[course.term, instructors].filter(Boolean).join(' · ')}</Text>
+      ) : null}
+      <Pressable accessibilityRole="button" onPress={openSyllabus} style={styles.syllabus}>
+        <Icon name={syllabus ? 'assignment' : 'search'} size={16} color="#ffffff" />
+        <Text style={styles.syllabusText}>{syllabus ? 'Syllabus' : 'Find syllabus'}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { paddingHorizontal: 16, paddingBottom: 16 },
+  top: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -10, marginBottom: 4 },
+  spacer: { flex: 1 },
+  code: { color: '#ffffff', fontSize: 12, fontWeight: '700', letterSpacing: 0.5, opacity: 0.92 },
+  name: { color: '#ffffff', fontSize: 22, lineHeight: 26, fontWeight: '700', marginTop: 2, marginBottom: 4 },
+  sub: { color: '#ffffff', fontSize: 13, opacity: 0.92 },
+  syllabus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    marginTop: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.6)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  syllabusText: { color: '#ffffff', fontSize: textSizes.small, fontWeight: '700' },
+});

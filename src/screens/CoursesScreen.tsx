@@ -105,7 +105,7 @@ export default function CoursesScreen() {
         icon: 'pin' as const,
         onPress: () => changePrefs(course.id, { isPinned: course.isPinned ? undefined : true }),
       },
-      { label: 'Hide', icon: 'close' as const, onPress: () => changePrefs(course.id, { isHidden: true }) },
+      { label: 'Hide this course', icon: 'close' as const, onPress: () => changePrefs(course.id, { isHidden: true }) },
       { label: 'Edit details', icon: 'settings' as const, onPress: () => setDetailsCourse(course) },
       {
         label: `Change colour of ${course.code || course.name}`,
