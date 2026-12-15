@@ -6,6 +6,7 @@ import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
 import { Chip, ChipBar } from '../components/ui/Chip';
+import ContentList from '../components/views/ContentList';
 import GradesList from '../components/views/GradesList';
 import WorkList from '../components/views/WorkList';
 import AnnouncementList from '../components/views/AnnouncementList';
@@ -52,7 +53,9 @@ export default function CourseScreen({ route }: CourseScreenProps) {
           <Chip key={name} label={name} selected={tab === name} onPress={() => setTab(name)} />
         ))}
       </ChipBar>
-      {tab === 'News' ? (
+      {tab === 'Content' ? (
+        <ContentList course={course} />
+      ) : tab === 'News' ? (
         <AnnouncementList courseId={course.id} />
       ) : tab === 'Work' ? (
         <WorkList course={course} />
