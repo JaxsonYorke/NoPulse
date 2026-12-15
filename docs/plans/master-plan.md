@@ -274,6 +274,7 @@ Screens: **NotificationsScreen**, **NotificationSettingsScreen**, **SystemNotifi
 - Quiet hours, daily summary, grouping, the five an hour cap, per-course mute.
 - "Sign-in needed" notification, with the warn-before-it-ends alarm if Phase 3 found a session length.
 - A tap opens the exact page. Notifications clear when the thing is dealt with.
+- **Status (2026-12-15):** built and checked on the emulator: `expo-notifications`, the nine channels, the permission flow, due-soon alarms and reminders scheduled from Today (`src/utils/planNotifications.ts`, `src/hooks/useNotificationSync.ts`), a test notification (debug Analytics page), and the real Notification settings screen (kinds on/off, lead times, saved on the phone). The emulator had nothing due, so a real due-soon alarm and a ringing reminder are not yet seen. Not built: `seen_items`, the background check, the notification list (still fake), quiet hours, daily summary, hourly cap, per-course mute, sign-in-needed alert, tap routing. After any `expo prebuild`, restore `android/app/build.gradle`, `android/app/proguard-rules.pro` and `android/app/src/debug/res/values/strings.xml` with `git checkout`, because prebuild overwrites them.
 Tests: U5, plus a real new announcement or due date gives one notification and no repeats. Done when: that test passes for a week.
 
 ### Phase 7: Grades and GPA
