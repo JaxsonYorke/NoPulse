@@ -6,6 +6,7 @@ import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
 import { Chip, ChipBar } from '../components/ui/Chip';
+import GradesList from '../components/views/GradesList';
 import WorkList from '../components/views/WorkList';
 import AnnouncementList from '../components/views/AnnouncementList';
 import { useCourseColours } from '../hooks/useCourseColours';
@@ -13,7 +14,7 @@ import { useCoursesData } from '../hooks/useCoursesData';
 import { useTheme } from '../hooks/useTheme';
 import { courseColour, textSizes } from '../utils/theme';
 
-// The tabs in the design, in its default order. Only News and Work are built so far (phase 5); the others say so.
+// The tabs in the design, in its default order. Only News, Work and Grades are built so far (phase 5); the others say so.
 const tabs = ['Overview', 'Content', 'Files', 'News', 'Work', 'Grades', 'Discussions'] as const;
 type Tab = (typeof tabs)[number];
 
@@ -55,6 +56,8 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         <AnnouncementList courseId={course.id} />
       ) : tab === 'Work' ? (
         <WorkList course={course} />
+      ) : tab === 'Grades' ? (
+        <GradesList course={course} />
       ) : (
         <View style={[styles.empty, { backgroundColor: colors.background }]}>
           <CenteredMessage title={`${tab} is not built yet`} message="This tab is coming in a later step." />
