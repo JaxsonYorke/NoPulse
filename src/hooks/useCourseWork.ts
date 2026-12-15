@@ -14,6 +14,8 @@ export type CourseWorkData = {
   minutesSinceUpdate: number;
   items: WorkItem[];
   refresh: () => void;
+  // True while a pull-to-refresh is running.
+  isRefreshing: boolean;
 };
 
 // REAL data (phase 5): the assignments and quizzes of one course. The phone's Done ticks (made on Today) count as finished.
@@ -43,5 +45,5 @@ export function useCourseWork(course: Course): CourseWorkData {
   else if (query.isError) status = 'error';
   else if (query.data?.fromCache) status = 'offline';
 
-  return { status, minutesSinceUpdate, items, refresh: () => void query.refetch() };
+  return { status, minutesSinceUpdate, items, refresh: () => void query.refetch(), isRefreshing: query.isRefetching };
 }

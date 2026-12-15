@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import AnnouncementRow from '../../components/rows/AnnouncementRow';
 import CenteredMessage from '../../components/layout/CenteredMessage';
@@ -24,7 +24,8 @@ type InboxFilter = 'all' | 'unread' | 'pinned';
 // The announcement list with its filters, shared by the Inbox (pinned courses) and a course's News tab (one course).
 export default function AnnouncementList({ courseId }: { courseId?: string }) {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, announcements, hasNoPinnedCourses, refresh } = useInboxData(courseId);
+  const { status, minutesSinceUpdate, announcements, hasNoPinnedCourses, refresh, isRefreshing } =
+    useInboxData(courseId);
   const { getHue } = useCourseColours();
   const now = useNow();
   const { stateById, setState, setNote: saveNote } = useItemState();
@@ -179,7 +180,11 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
           />
         ))}
       </ChipBar>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
+      >
         {renderContent()}
       </ScrollView>
       <RowSheet

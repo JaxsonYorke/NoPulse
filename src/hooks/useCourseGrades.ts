@@ -12,6 +12,8 @@ export type CourseGradesData = {
   minutesSinceUpdate: number;
   rows: CourseGradeRow[];
   refresh: () => void;
+  // True while a pull-to-refresh is running.
+  isRefreshing: boolean;
 };
 
 // REAL data (phase 5): the grade items of one course with the student's values. The standing and "what do I need" come in phase 7.
@@ -33,5 +35,5 @@ export function useCourseGrades(course: Course): CourseGradesData {
   else if (query.isError) status = 'error';
   else if (query.data?.fromCache) status = 'offline';
 
-  return { status, minutesSinceUpdate, rows, refresh: () => void query.refetch() };
+  return { status, minutesSinceUpdate, rows, refresh: () => void query.refetch(), isRefreshing: query.isRefetching };
 }

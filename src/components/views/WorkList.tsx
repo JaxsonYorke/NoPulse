@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import CenteredMessage from '../layout/CenteredMessage';
 import OfflineNotice from '../layout/OfflineNotice';
@@ -42,7 +42,7 @@ function matches(item: WorkItem, filter: WorkFilter): boolean {
 // The Work tab of a course: its assignments and quizzes, with filters.
 export default function WorkList({ course }: { course: Course }) {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, items, refresh } = useCourseWork(course);
+  const { status, minutesSinceUpdate, items, refresh, isRefreshing } = useCourseWork(course);
   const [filter, setFilter] = useState<WorkFilter>('all');
   const shown = items.filter((item) => matches(item, filter));
 
@@ -98,7 +98,11 @@ export default function WorkList({ course }: { course: Course }) {
           />
         ))}
       </ChipBar>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
+      >
         {renderContent()}
       </ScrollView>
     </>

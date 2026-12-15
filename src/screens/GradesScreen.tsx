@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import BottomSheet from '../components/overlays/BottomSheet';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -31,7 +31,8 @@ export default function GradesScreen() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Weights typed in by hand, for items where Brightspace gave none. Not saved; the standing uses them.
   const [weightOverrides, setWeightOverrides] = useState<Record<string, number>>({});
-  const { status, minutesSinceUpdate, gradeCourses, hasNoPinnedCourses, refresh } = useGradesData(weightOverrides);
+  const { status, minutesSinceUpdate, gradeCourses, hasNoPinnedCourses, refresh, isRefreshing } =
+    useGradesData(weightOverrides);
   const [weightItemKey, setWeightItemKey] = useState<string | null>(null);
   const [weightDraft, setWeightDraft] = useState('');
 
@@ -133,7 +134,11 @@ export default function GradesScreen() {
       <ChipBar trailing={<IconButton label="Options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />
       </ChipBar>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
+      >
         {renderContent()}
       </ScrollView>
       <PopupMenu

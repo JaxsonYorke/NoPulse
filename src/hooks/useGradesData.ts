@@ -15,6 +15,8 @@ export type GradesData = {
   // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
   hasNoPinnedCourses: boolean;
   refresh: () => void;
+  // True while a pull-to-refresh is running.
+  isRefreshing: boolean;
 };
 
 // REAL data (phase 7, first part): the standing of each pinned course from Brightspace's grade items and the student's marks.
@@ -64,5 +66,12 @@ export function useGradesData(weightOverrides: Record<string, number> = {}): Gra
     status = 'offline';
   }
 
-  return { status, minutesSinceUpdate, gradeCourses, hasNoPinnedCourses, refresh: () => void query.refetch() };
+  return {
+    status,
+    minutesSinceUpdate,
+    gradeCourses,
+    hasNoPinnedCourses,
+    refresh: () => void query.refetch(),
+    isRefreshing: query.isRefetching,
+  };
 }

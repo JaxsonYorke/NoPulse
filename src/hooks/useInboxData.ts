@@ -17,6 +17,8 @@ export type InboxData = {
   // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
   hasNoPinnedCourses: boolean;
   refresh: () => void;
+  // True while a pull-to-refresh is running.
+  isRefreshing: boolean;
 };
 
 // REAL data (phase 5): announcements from the pinned courses. Read marks are kept on the phone (item_state), because
@@ -69,5 +71,12 @@ export function useInboxData(courseId?: string): InboxData {
     status = 'offline';
   }
 
-  return { status, minutesSinceUpdate, announcements, hasNoPinnedCourses, refresh: () => void query.refetch() };
+  return {
+    status,
+    minutesSinceUpdate,
+    announcements,
+    hasNoPinnedCourses,
+    refresh: () => void query.refetch(),
+    isRefreshing: query.isRefetching,
+  };
 }

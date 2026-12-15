@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useCensorMode } from '../../hooks/useCensorMode';
 import { useCourseGrades } from '../../hooks/useCourseGrades';
@@ -16,7 +16,7 @@ import { AnnouncementRowSkeleton } from '../ui/Skeletons';
 // The Grades tab of a course: each grade item with its weight and the student's value. Censor mode hides the values until tapped.
 export default function GradesList({ course }: { course: Course }) {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, rows, refresh } = useCourseGrades(course);
+  const { status, minutesSinceUpdate, rows, refresh, isRefreshing } = useCourseGrades(course);
   const { isCensored, setCensored } = useCensorMode();
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
 
@@ -74,7 +74,11 @@ export default function GradesList({ course }: { course: Course }) {
       <ChipBar>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />
       </ChipBar>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
+      >
         {renderContent()}
       </ScrollView>
     </>
