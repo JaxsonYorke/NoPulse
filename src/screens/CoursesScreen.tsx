@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -18,6 +19,7 @@ import { CourseCardSkeleton, CourseRowSkeleton } from '../components/ui/Skeleton
 import TopBar from '../components/layout/TopBar';
 import { useSavedSetting } from '../hooks/useSavedSetting';
 import { useCourseColours } from '../hooks/useCourseColours';
+import { getInstructors } from '../repository/instructorRepository';
 import { useTodayData } from '../hooks/useTodayData';
 import { useCoursesData } from '../hooks/useCoursesData';
 import { useTheme } from '../hooks/useTheme';
@@ -51,6 +53,22 @@ export default function CoursesScreen() {
 
   // Hidden courses leave the lists and fold into a Hidden section at the bottom (design: CoursesScreen).
   const hiddenCourses = courses.filter((course) => course.isHidden);
+  // Instructors are asked about only for current courses that follow Dal's pattern (they have a term), so a few requests at most.
+  const instructorCourses = courses.filter((course) => !course.isPast && course.canOpen && course.term);
+  const instructorQueries = useQueries({
+    queries: instructorCourses.map((course) => ({
+      queryKey: ['instructors', course.id],
+      queryFn: () => getInstructors(course.id),
+      staleTime: 60 * 60 * 1000,
+      retry: false,
+    })),
+  });
+  const instructorsByCourse: Record<string, string> = {};
+  instructorCourses.forEach((course, index) => {
+    const names = instructorQueries[index].data?.data ?? [];
+    if (names.length > 0) instructorsByCourse[course.id] = names.slice(0, 2).join(', ');
+  });
+
   // The "due soon" pill and the "Next:" line come from Today's data, so only pinned courses have them (see the sort above).
   const upcomingItems = dueItems
     .filter((item) => !item.isOverdue && !item.submittedDate)
@@ -59,9 +77,12 @@ export default function CoursesScreen() {
     .filter((course) => !course.isHidden)
     .map((course) => {
       const own = upcomingItems.filter((item) => item.course.id === course.id);
-      if (own.length === 0) return course;
+      const withInstructors = instructorsByCourse[course.id]
+        ? { ...course, term: `${course.term} · ${instructorsByCourse[course.id]}` }
+        : course;
+      if (own.length === 0) return withInstructors;
       return {
-        ...course,
+        ...withInstructors,
         dueCount: own.filter((item) => item.isSoon).length,
         nextDue: `${own[0].title} · ${own[0].dueLabel}`,
       };
