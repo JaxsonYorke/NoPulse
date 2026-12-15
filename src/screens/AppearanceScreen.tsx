@@ -4,7 +4,14 @@ import GroupTitle from '../components/ui/GroupTitle';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import SettingsRow from '../components/rows/SettingsRow';
 import TopBar from '../components/layout/TopBar';
-import { accentHues, useAccentChoice, useHighContrastChoice, usePureBlackChoice } from '../hooks/useAppearanceChoices';
+import {
+  accentHues,
+  TabLabelChoice,
+  useAccentChoice,
+  useHighContrastChoice,
+  usePureBlackChoice,
+  useTabLabelsChoice,
+} from '../hooks/useAppearanceChoices';
 import { useTheme } from '../hooks/useTheme';
 import { ThemeChoice, useThemeChoice } from '../hooks/useThemeChoice';
 import { textSizes } from '../utils/theme';
@@ -21,6 +28,7 @@ export default function AppearanceScreen() {
   const { value: selectedTheme, setValue: setSelectedTheme } = useThemeChoice();
   const { value: accent, setValue: setAccent } = useAccentChoice();
   const { value: highContrast, setValue: setHighContrast } = useHighContrastChoice();
+  const { value: tabLabels, setValue: setTabLabels } = useTabLabelsChoice();
   const { value: pureBlack, setValue: setPureBlack } = usePureBlackChoice();
 
   return (
@@ -86,6 +94,21 @@ export default function AppearanceScreen() {
             />
           }
         />
+        <GroupTitle label="Labels under the bottom tabs" />
+        {(
+          [
+            ['always', 'Always'],
+            ['selected', 'Selected only'],
+            ['never', 'Never'],
+          ] as [TabLabelChoice, string][]
+        ).map(([value, label]) => (
+          <SettingsRow
+            key={value}
+            label={label}
+            isSelected={tabLabels === value}
+            onPress={() => void setTabLabels(value)}
+          />
+        ))}
         <Text style={[styles.note, { color: colors.muted }]}>
           Text size follows the font size you set in your phone&apos;s settings.
         </Text>

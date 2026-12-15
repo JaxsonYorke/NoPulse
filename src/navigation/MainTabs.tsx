@@ -1,5 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
+import TabLabel from '../components/ui/TabLabel';
 import Icon, { IconName } from '../components/ui/Icon';
 import CoursesScreen from '../screens/CoursesScreen';
 import GradesScreen from '../screens/GradesScreen';
@@ -8,8 +9,11 @@ import TodayScreen from '../screens/TodayScreen';
 
 // Every main screen draws its own top bar (components/TopBar.tsx), so the navigator's header is off.
 // Tab colours come from the navigation theme (see useNavigationTheme).
-function tabOptions(iconName: IconName) {
+function tabOptions(iconName: IconName, label: string) {
   return {
+    tabBarLabel: ({ color, focused }: { color: string; focused: boolean }) => (
+      <TabLabel label={label} color={color} focused={focused} />
+    ),
     tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
       <Icon name={iconName} color={color} size={24} filled={focused} />
     ),
@@ -19,9 +23,9 @@ function tabOptions(iconName: IconName) {
 export const MainTabs = createBottomTabNavigator({
   screenOptions: { headerShown: false },
   screens: {
-    Today: { screen: TodayScreen, options: tabOptions('today') },
-    Courses: { screen: CoursesScreen, options: tabOptions('courses') },
-    Grades: { screen: GradesScreen, options: tabOptions('grades') },
-    Inbox: { screen: InboxScreen, options: tabOptions('inbox') },
+    Today: { screen: TodayScreen, options: tabOptions('today', 'Today') },
+    Courses: { screen: CoursesScreen, options: tabOptions('courses', 'Courses') },
+    Grades: { screen: GradesScreen, options: tabOptions('grades', 'Grades') },
+    Inbox: { screen: InboxScreen, options: tabOptions('inbox', 'Inbox') },
   },
 });

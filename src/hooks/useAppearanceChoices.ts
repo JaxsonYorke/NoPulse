@@ -22,9 +22,18 @@ export function useHighContrastChoice(enabled = true) {
   return useSavedSetting<'on' | 'off'>(highContrastSettingKey, 'off', ['on', 'off'], enabled);
 }
 
+export const tabLabelChoices = ['always', 'selected', 'never'] as const;
+export type TabLabelChoice = (typeof tabLabelChoices)[number];
+export const tabLabelsSettingKey = 'tabLabels';
+
+export function useTabLabelsChoice(enabled = true) {
+  return useSavedSetting<TabLabelChoice>(tabLabelsSettingKey, 'always', tabLabelChoices, enabled);
+}
+
 // Loads all choices once the person is signed in, so useTheme can use them.
 export function useLoadAppearanceChoices(isSignedIn: boolean) {
   useAccentChoice(isSignedIn);
   usePureBlackChoice(isSignedIn);
   useHighContrastChoice(isSignedIn);
+  useTabLabelsChoice(isSignedIn);
 }
