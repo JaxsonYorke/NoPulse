@@ -9,6 +9,8 @@ export type GradeItem = {
   // Percent of the course grade. Null when unknown, so the owner can type it in.
   weight: number | null;
   isNew: boolean;
+  // Set when Brightspace gives only a letter (no points). The item is listed but left out of the percentage.
+  letter?: string;
 };
 
 export type GradeCourse = {

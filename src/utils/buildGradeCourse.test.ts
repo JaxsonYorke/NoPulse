@@ -4,6 +4,22 @@ import { buildGradeCourse } from './buildGradeCourse';
 const course = { id: '1', name: 'Intro', prefix: 'CSCI', code: 'CSCI 1110', hue: 10 } as CourseSummary;
 
 describe('buildGradeCourse', () => {
+  it('lists a letter-only item but leaves it out of the percentage', () => {
+    const result = buildGradeCourse(
+      course,
+      [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+      [
+        { id: 'a', points: 80, outOf: 100, hasFeedback: false },
+        { id: 'b', displayed: 'A-', hasFeedback: false },
+      ],
+    );
+    expect(result?.percent).toBe(80);
+    expect(result?.items.map((item) => item.letter)).toEqual([undefined, 'A-']);
+  });
+
   it('weights the marked items and ignores the unmarked', () => {
     const result = buildGradeCourse(
       course,

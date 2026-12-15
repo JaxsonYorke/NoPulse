@@ -8,6 +8,8 @@ import PopupMenu from '../components/overlays/Menu';
 import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
+import CourseTabsSheet from '../components/overlays/CourseTabsSheet';
+import { CourseTab, useCourseTabLayout } from '../hooks/useCourseTabLayout';
 import CourseHeader from '../components/layout/CourseHeader';
 import UnderlineTabs from '../components/ui/UnderlineTabs';
 import ContentList from '../components/views/ContentList';
@@ -21,9 +23,7 @@ import { useCourseColours } from '../hooks/useCourseColours';
 import { useCoursesData } from '../hooks/useCoursesData';
 import { useTheme } from '../hooks/useTheme';
 
-// The tabs in the design, in its default order. Only News, Work and Grades are built so far (phase 5); the others say so.
-const tabs = ['Overview', 'Content', 'Work', 'Discussions', 'Files', 'News', 'Grades'] as const;
-type Tab = (typeof tabs)[number];
+type Tab = CourseTab;
 
 type CourseScreenProps = StaticScreenProps<{ courseId: string }>;
 
@@ -32,6 +32,8 @@ export default function CourseScreen({ route }: CourseScreenProps) {
   const { courses, status, originals, prefs, saveDetails } = useCoursesData();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isRearranging, setIsRearranging] = useState(false);
+  const tabLayout = useCourseTabLayout();
   const { getHue } = useCourseColours();
   // Opens on the Overview, like the design.
   const [tab, setTab] = useState<Tab>('Overview');
@@ -62,7 +64,7 @@ export default function CourseScreen({ route }: CourseScreenProps) {
           )
         }
       />
-      <UnderlineTabs tabs={tabs} selected={tab} onSelect={setTab} />
+      <UnderlineTabs tabs={tabLayout.shown} selected={tab} onSelect={setTab} />
       {tab === 'Files' ? (
         <FileList course={course} />
       ) : tab === 'Overview' ? (
@@ -87,12 +89,25 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         onClose={() => setIsMenuOpen(false)}
         items={[
           { label: 'Edit details', icon: 'settings', onPress: () => setIsEditing(true) },
+          { label: 'Rearrange tabs', icon: 'filter', onPress: () => setIsRearranging(true) },
           {
             label: 'Open in browser',
             icon: 'external',
             onPress: () => void Linking.openURL(`${brightspaceBaseUrl}/d2l/home/${course.id}`),
           },
         ]}
+      />
+      <CourseTabsSheet
+        visible={isRearranging}
+        shown={tabLayout.shown}
+        hidden={tabLayout.hidden}
+        onChange={(next) => {
+          void tabLayout.setShown(next);
+          // The open tab may have just been hidden.
+          if (!next.includes(tab)) setTab('Overview');
+        }}
+        onReset={() => void tabLayout.setShown(null)}
+        onClose={() => setIsRearranging(false)}
       />
       <CourseDetailsSheet
         course={isEditing ? course : null}

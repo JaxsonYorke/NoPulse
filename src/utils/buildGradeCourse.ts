@@ -6,6 +6,10 @@ import { GradeObjectSource, GradeValueSource } from './buildCourseGrades';
 // With a weight on every marked item (Brightspace's, or one the person typed in, by item id in `weightOverrides`) it is the
 // weighted average, scaled by the weights of the marked items. Otherwise it is a plain average, shown as an estimate.
 // UNVERIFIED against a syllabus (master plan U8). Items inside a category may carry weights that are relative to the category.
+function isLetter(text: string | undefined): text is string {
+  return text !== undefined && /^[A-DF][+-]?$/.test(text.trim());
+}
+
 export function buildGradeCourse(
   course: CourseSummary,
   objects: GradeObjectSource[],
@@ -14,9 +18,25 @@ export function buildGradeCourse(
 ): GradeCourse | null {
   const valueById = new Map(values.map((value) => [value.id, value]));
   const items: GradeItem[] = [];
+  const letterItems: GradeItem[] = [];
   for (const object of objects) {
     const value = valueById.get(object.id);
-    if (!value || value.points === undefined || value.outOf === undefined || value.outOf <= 0) continue;
+    if (!value) continue;
+    if ((value.points === undefined || value.outOf === undefined || value.outOf <= 0) && isLetter(value.displayed)) {
+      // A letter only: shown as given, never turned into a number, so it cannot inflate or lower the average.
+      letterItems.push({
+        key: object.id,
+        name: object.name,
+        score: 0,
+        outOf: 0,
+        percent: 0,
+        weight: null,
+        isNew: false,
+        letter: value.displayed,
+      });
+      continue;
+    }
+    if (value.points === undefined || value.outOf === undefined || value.outOf <= 0) continue;
     items.push({
       key: object.id,
       name: object.name,
@@ -36,5 +56,5 @@ export function buildGradeCourse(
   const percent = isWeighted
     ? weighted.reduce((sum, item) => sum + (item.weight as number) * (item.score / item.outOf) * 100, 0) / weightSum
     : items.reduce((sum, item) => sum + (item.score / item.outOf) * 100, 0) / items.length;
-  return { course, items, percent: Math.round(percent), isWeighted };
+  return { course, items: [...items, ...letterItems], percent: Math.round(percent), isWeighted };
 }

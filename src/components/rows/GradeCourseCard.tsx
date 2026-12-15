@@ -56,7 +56,11 @@ export default function GradeCourseCard({
             {course.code} · {course.name}
           </Text>
           <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {items.length} graded{newCount ? ` · ${newCount} new` : ''}
+            {items.filter((item) => !item.letter).length} graded
+            {items.some((item) => item.letter)
+              ? ` · ${items.filter((item) => item.letter).length} letter only, not counted`
+              : ''}
+            {newCount ? ` · ${newCount} new` : ''}
           </Text>
         </View>
         <View style={styles.score}>
@@ -117,7 +121,8 @@ export default function GradeCourseCard({
                   onReveal={() => onReveal(item.key)}
                   style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700' }}
                 >
-                  {`${item.score} / ${item.outOf}${showLetters ? ` · ${letterGrade(item.percent)}` : ''}`}
+                  {item.letter ??
+                    `${item.score} / ${item.outOf}${showLetters ? ` · ${letterGrade(item.percent)}` : ''}`}
                 </HiddenValue>
               </View>
             );
