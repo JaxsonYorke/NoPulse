@@ -4,6 +4,7 @@ import { learningEnvironmentApiVersion } from '../api/brightspaceConfig';
 import { HttpError } from '../api/brightspaceErrors';
 import { Cached, cachedGet } from '../api/cachedGet';
 import { Course } from '../types/course';
+import { htmlToText } from '../utils/htmlToText';
 import { AnnouncementSource } from '../utils/buildAnnouncements';
 
 // Announcements from the given courses (the Inbox asks about pinned courses only, to keep the requests few).
@@ -22,14 +23,6 @@ const newsSchema = z.object({
   IsPinned: z.boolean().nullish(),
 });
 
-// Only used when a body has Html but no Text.
-function stripTags(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&');
-}
-
 async function getCourseAnnouncements(course: Course): Promise<Cached<AnnouncementSource[]>> {
   const path = `le/${learningEnvironmentApiVersion}/${course.id}/news/`;
   try {
@@ -42,7 +35,7 @@ async function getCourseAnnouncements(course: Course): Promise<Cached<Announceme
         courseId: course.id,
         id: item.Id,
         title: item.Title,
-        body: item.Body?.Text ?? stripTags(item.Body?.Html ?? ''),
+        body: item.Body?.Text ?? htmlToText(item.Body?.Html ?? ''),
         postedAt,
         isPinnedByInstructor: item.IsPinned === true,
       });

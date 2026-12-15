@@ -7,6 +7,7 @@ import AboutScreen from '../screens/AboutScreen';
 import AnalyticsTestScreen from '../screens/AnalyticsTestScreen';
 import AppearanceScreen from '../screens/AppearanceScreen';
 import CourseScreen from '../screens/CourseScreen';
+import DiscussionTopicScreen from '../screens/DiscussionTopicScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
@@ -27,6 +28,7 @@ export const RootStack = createNativeStackNavigator({
     Onboarding: { screen: OnboardingScreen, if: useNeedsOnboarding, options: { headerShown: false } },
     Main: { screen: MainTabs, if: useIsSignedIn, options: { headerShown: false } },
     Course: { screen: CourseScreen, if: useIsSignedIn, options: { headerShown: false } },
+    DiscussionTopic: { screen: DiscussionTopicScreen, if: useIsSignedIn, options: { headerShown: false } },
     Notifications: { screen: NotificationsScreen, if: useIsSignedIn, options: { headerShown: false } },
     Profile: { screen: ProfileScreen, if: useIsSignedIn, options: { headerShown: false } },
     NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },
