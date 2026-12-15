@@ -66,7 +66,13 @@ export default function CoursesScreen() {
         onPress: () => setColourCourse(course),
       },
       ...(course.canOpen
-        ? [{ label: 'Open course', icon: 'forward' as const, onPress: () => navigation.navigate('Course') }]
+        ? [
+            {
+              label: 'Open course',
+              icon: 'forward' as const,
+              onPress: () => navigation.navigate('Course', { courseId: course.id }),
+            },
+          ]
         : []),
     ];
     const common = {
@@ -74,7 +80,7 @@ export default function CoursesScreen() {
       hue: getHue(course),
       menuItems,
       // A course from an earlier term is listed but cannot be opened: Brightspace answers 403 for its pages.
-      onPress: () => (course.canOpen ? navigation.navigate('Course') : undefined),
+      onPress: () => (course.canOpen ? navigation.navigate('Course', { courseId: course.id }) : undefined),
       onPressColour: () => setColourCourse(course),
     };
     return layout === 'cards' ? <CourseCard key={course.id} {...common} /> : <CourseRow key={course.id} {...common} />;

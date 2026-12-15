@@ -26,7 +26,7 @@ export const RootStack = createNativeStackNavigator({
     // First, so a signed-in person who has not answered yet lands here. Answering removes it and the app opens.
     Onboarding: { screen: OnboardingScreen, if: useNeedsOnboarding, options: { headerShown: false } },
     Main: { screen: MainTabs, if: useIsSignedIn, options: { headerShown: false } },
-    Course: { screen: CourseScreen, if: useIsSignedIn },
+    Course: { screen: CourseScreen, if: useIsSignedIn, options: { headerShown: false } },
     Notifications: { screen: NotificationsScreen, if: useIsSignedIn, options: { headerShown: false } },
     Profile: { screen: ProfileScreen, if: useIsSignedIn, options: { headerShown: false } },
     NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },

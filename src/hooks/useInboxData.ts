@@ -21,18 +21,21 @@ export type InboxData = {
 
 // REAL data (phase 5): announcements from the pinned courses. Read marks are kept on the phone (item_state), because
 // Brightspace has no read flag for announcements (test T7).
-export function useInboxData(): InboxData {
+// With a course id, only that course's announcements (the course page's News tab), pinned or not.
+export function useInboxData(courseId?: string): InboxData {
   const { courses, status: coursesStatus } = useCoursesData();
   const { stateById } = useItemState();
   const now = useNow();
 
-  const pinnedCourses = courses.filter(
-    (course) => course.canOpen && !course.isPast && !course.isHidden && course.isPinned,
+  const pinnedCourses = courses.filter((course) =>
+    courseId
+      ? course.id === courseId && course.canOpen
+      : course.canOpen && !course.isPast && !course.isHidden && course.isPinned,
   );
-  const hasNoPinnedCourses = pinnedCourses.length === 0;
+  const hasNoPinnedCourses = !courseId && pinnedCourses.length === 0;
   // The key lists the ids, so pinning or hiding a course asks again.
   const pinnedKey = pinnedCourses.map((course) => course.id).join(',');
-  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && !hasNoPinnedCourses;
+  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && pinnedCourses.length > 0;
 
   const query = useQuery({
     queryKey: ['announcements', pinnedKey],
