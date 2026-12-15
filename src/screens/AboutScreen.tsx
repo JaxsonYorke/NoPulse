@@ -1,12 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import GroupTitle from '../components/ui/GroupTitle';
 import Icon from '../components/ui/Icon';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import SettingsRow from '../components/rows/SettingsRow';
 import TopBar from '../components/layout/TopBar';
+import { brightspaceBaseUrl } from '../api/brightspaceConfig';
 import { setDebugMode, useDebugMode } from '../hooks/useDebugMode';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
@@ -64,14 +65,25 @@ export default function AboutScreen() {
         </View>
         <GroupTitle label="More" />
         <SettingsRow label="Signed in as" value={profile.userName} />
-        {/* The two rows below open pages that are not designed yet. */}
         <SettingsRow
           label="Open Brightspace in the browser"
           right={<Icon name="external" size={22} color={colors.muted} />}
-          onPress={() => undefined}
+          onPress={() => void Linking.openURL(brightspaceBaseUrl)}
         />
         <SettingsRow label="Privacy" showArrow onPress={() => navigation.navigate('Privacy')} />
-        <SettingsRow label="Open source licenses" showArrow onPress={() => undefined} />
+        <SettingsRow label="Open source licenses" showArrow onPress={() => navigation.navigate('Licenses')} />
+        {/* Feedback is a GitHub issue the person writes and sends themself in the browser. Only the app and Android versions are filled in. */}
+        <SettingsRow
+          label="Send feedback"
+          right={<Icon name="external" size={22} color={colors.muted} />}
+          onPress={() =>
+            void Linking.openURL(
+              `https://github.com/JaxsonYorke/NoPulse/issues/new?body=${encodeURIComponent(
+                `\n\n---\nNoPulse 1.0.0, Android ${Platform.Version}`,
+              )}`,
+            )
+          }
+        />
         {isDebugMode ? (
           <>
             {/* Phase 3 testing page (decision 0024). Removed or hidden once the session numbers are in. */}
