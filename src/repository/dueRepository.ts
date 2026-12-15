@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { learningEnvironmentApiVersion } from '../api/brightspaceConfig';
-import { FormatError, HttpError } from '../api/brightspaceErrors';
+import { FormatError, HttpError, OfflineError } from '../api/brightspaceErrors';
 import { Cached, cachedGet } from '../api/cachedGet';
 import { getSubmissionTimes } from '../brightspaceWeb/pages/submissionHistoryPage';
 import { readCache, writeCache } from '../db/apiCache';
@@ -113,7 +113,8 @@ function latestSubmissionTime(submissions: z.infer<typeof submissionsSchema>): n
 
 // When the student submitted, or undefined. The API is asked first. Dal refuses it for some assignments (403), and then
 // Brightspace's own submission history page is read instead (src/brightspaceWeb). If that page is refused or has changed
-// shape (reported already), the answer is "unknown", so Today still loads and the Done tick stays the person's own record.
+// shape (reported already), or there is no connection, the answer is "unknown", so Today still loads and the Done tick stays
+// the person's own record.
 export async function readSubmittedAt(
   courseId: string,
   folderId: number,
@@ -122,6 +123,11 @@ export async function readSubmittedAt(
     const result = await cachedGet(submissionsPath(courseId, folderId), submissionsSchema);
     return { submittedAt: latestSubmissionTime(result.data), fetchedAt: result.fetchedAt, fromCache: result.fromCache };
   } catch (error) {
+    // Offline with no saved copy (a refused call is never saved, and the web page is not saved either): the date is
+    // unknown for now, not an error, so a screen can still show the rest from its saved answers.
+    if (error instanceof OfflineError) {
+      return { submittedAt: undefined, fetchedAt: Date.now(), fromCache: true };
+    }
     if (!isNotAvailable(error)) {
       throw error;
     }

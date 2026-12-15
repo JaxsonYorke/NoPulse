@@ -118,7 +118,7 @@ export default function NotificationSettingsScreen() {
         ) : null}
         <Text style={[styles.note, { color: colors.muted }]}>
           Alerts you set yourself (reminders) always ring. Checking for new grades and announcements while the app is
-          closed is not built yet, and only works while your sign-in is still valid.
+          closed only works while your sign-in is still valid, and Android may run it late.
         </Text>
       </ScrollView>
     </ScreenContainer>
