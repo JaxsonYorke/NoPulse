@@ -141,6 +141,8 @@ export default function TodayScreen() {
   // Missed reminders and ones due today sit at the top of the list, with a link to all of them (design).
   function renderRemindersCard() {
     const soon = reminders.filter((reminder) => ['Missed', 'Today'].includes(reminderGroupFor(reminder.remindAt, now)));
+    // Like the design: with nothing missed or due today there is no card, so no empty "Reminders · 0" header.
+    if (soon.length === 0) return null;
     return (
       <View>
         <View style={styles.remindersHeader}>

@@ -234,6 +234,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Pull-to-refresh (2026-12-15):** the Inbox, the Course page's News, Work and Grades tabs, and the Grades tab now reload when pulled down (Today and Courses already did). Seen on the emulator on the Inbox and Grades.
 
+**Reminders card (2026-12-15):** Today no longer shows an empty "Reminders · 0 / See all" header when none are missed or due today (the design hides the card then). Seen on the emulator with the Past switch on.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
