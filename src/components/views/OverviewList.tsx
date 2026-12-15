@@ -8,6 +8,7 @@ import { useCourseContent } from '../../hooks/useCourseContent';
 import { useCourseWork } from '../../hooks/useCourseWork';
 import { useInboxData } from '../../hooks/useInboxData';
 import { useTheme } from '../../hooks/useTheme';
+import { getInstructors } from '../../repository/instructorRepository';
 import { getCourseGrades } from '../../repository/gradesRepository';
 import { Course } from '../../types/course';
 import { buildGradeCourse } from '../../utils/buildGradeCourse';
@@ -33,6 +34,13 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
     staleTime: 10 * 60 * 1000,
     retry: false,
   });
+  const instructorsQuery = useQuery({
+    queryKey: ['instructors', course.id],
+    queryFn: () => getInstructors(course.id),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
+  const instructors = instructorsQuery.data?.data ?? [];
   const standing = useMemo(
     () =>
       gradesQuery.data ? buildGradeCourse(course, gradesQuery.data.data.objects, gradesQuery.data.data.values) : null,
@@ -151,6 +159,23 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
           </View>
         </View>,
       ),
+    );
+  }
+
+  if (instructors.length > 0) {
+    // Names only: the design's Email button needs an address, and Brightspace left that field empty for Dal.
+    cards.push(
+      <View key="Instructors" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        <View style={styles.cardHead}>
+          <Icon name="person" size={18} color={colors.muted} />
+          <Text style={[styles.cardTitle, { color: colors.text }]}>Instructors</Text>
+        </View>
+        {instructors.map((name) => (
+          <View key={name} style={[styles.row, { borderTopColor: colors.line }]}>
+            <Text style={{ color: colors.text, fontSize: textSizes.medium }}>{name}</Text>
+          </View>
+        ))}
+      </View>,
     );
   }
 
