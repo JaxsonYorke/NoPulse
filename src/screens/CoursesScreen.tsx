@@ -18,6 +18,7 @@ import { CourseCardSkeleton, CourseRowSkeleton } from '../components/ui/Skeleton
 import TopBar from '../components/layout/TopBar';
 import { useSavedSetting } from '../hooks/useSavedSetting';
 import { useCourseColours } from '../hooks/useCourseColours';
+import { useTodayData } from '../hooks/useTodayData';
 import { useCoursesData } from '../hooks/useCoursesData';
 import { useTheme } from '../hooks/useTheme';
 import { Course, CourseSummary } from '../types/course';
@@ -42,6 +43,11 @@ export default function CoursesScreen() {
   const [colourCourse, setColourCourse] = useState<CourseSummary | null>(null);
   const [detailsCourse, setDetailsCourse] = useState<Course | null>(null);
   const [showHidden, setShowHidden] = useState(false);
+  const { items: dueItems } = useTodayData();
+  const nextDueAt: Record<string, number> = {};
+  for (const item of dueItems) {
+    nextDueAt[item.course.id] = Math.min(nextDueAt[item.course.id] ?? Infinity, item.dueAt);
+  }
 
   // Hidden courses leave the lists and fold into a Hidden section at the bottom (design: CoursesScreen).
   const hiddenCourses = courses.filter((course) => course.isHidden);
@@ -50,7 +56,9 @@ export default function CoursesScreen() {
   const pastCourses = visibleCourses.filter((course) => course.isPast);
   const shownCourses = (showPast ? pastCourses : currentCourses).slice();
   if (sort === 'due') {
-    shownCourses.sort((a, b) => (b.dueCount ? 1 : 0) - (a.dueCount ? 1 : 0));
+    // Courses with something coming up first, soonest first; the rest keep their order. Only pinned courses are asked about
+    // (the same data as Today), so an unpinned course counts as having nothing due.
+    shownCourses.sort((a, b) => (nextDueAt[a.id] ?? Infinity) - (nextDueAt[b.id] ?? Infinity) || 0);
   }
   const pinnedCourses = shownCourses.filter((course) => course.isPinned);
   const otherCourses = shownCourses.filter((course) => !course.isPinned);

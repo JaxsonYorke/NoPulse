@@ -260,6 +260,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Course page menu (2026-12-15):** the Course page has a ⋯ menu with **Edit details** (the same sheet as on Courses) and **Open in browser** (`/d2l/home/{id}` in the phone's browser). Seen on the emulator: the menu and the sheet open. Not built: **Rearrange** (tabs hide, reorder, add), and Change colour inside the sheet just closes it (the colour sheet is on Courses and Today). Also fixed: the launch-tap handler for notifications cleared its saved tap and ignores one older than two minutes, so an old tap cannot reopen a page every time the app starts.
 
+**Small ones (2026-12-15):** Courses "Sort by what is due next" now works from Today's data (courses with something coming up first, soonest first; only pinned courses are asked about, so others count as nothing due; unverified on the emulator because nothing is due). A discussion topic shows "N posts · M unread" above its posts (not re-run on the emulator). The Files fix (quick links no longer listed) is confirmed on the emulator: only the syllabus PDF shows.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

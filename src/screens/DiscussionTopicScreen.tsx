@@ -64,6 +64,17 @@ export default function DiscussionTopicScreen({ route }: Props) {
     <ScreenContainer>
       <TopBar kind="pushed" title={title} />
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
+      {status === 'ready' || status === 'offline' ? (
+        <Text
+          style={[
+            styles.summary,
+            { color: colors.muted, backgroundColor: colors.surface, borderBottomColor: colors.line },
+          ]}
+        >
+          {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+          {posts.some((post) => !post.isRead) ? ` · ${posts.filter((post) => !post.isRead).length} unread` : ''}
+        </Text>
+      ) : null}
       <ScrollView
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.content}
@@ -77,6 +88,7 @@ export default function DiscussionTopicScreen({ route }: Props) {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1 },
+  summary: { paddingHorizontal: 16, paddingVertical: 8, fontSize: textSizes.small, borderBottomWidth: 1 },
   post: { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, gap: 6 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
