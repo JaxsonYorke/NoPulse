@@ -284,6 +284,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Search pass (2026-12-15):** compared with the design: added the scope chips (All, Courses, Work, News) and **Recent** searches saved on the phone (`recentSearches` in `settings`, up to six, saved when the person presses search, tap to reuse, Clear recent); `src/utils/recentSearches.ts` with 4 tests. Seen on the emulator. No Files or Yours chips, because files and notes are not searched yet. Licenses, Privacy, Downloads, Update and Error not compared yet.
 
+**Privacy pass (2026-12-15):** the design's Privacy page text (short version card, Who it talks to, Never sent, the usage switch, Error reports always on) was read against `PrivacyScreen` and matches; it was written from the design. Licenses is the one page that differs on purpose (the design lists sample packages; the app lists the real direct dependencies). Downloads, Update and Error are not compared because the features behind them are not built.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
