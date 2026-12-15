@@ -67,6 +67,7 @@ export default function ProfileScreen() {
           showArrow
           onPress={() => navigation.navigate('Appearance')}
         />
+        <SettingsRow icon="school" label="Your data" showArrow onPress={() => navigation.navigate('YourData')} />
         <SettingsRow icon="info" label="About" showArrow onPress={() => navigation.navigate('About')} />
         <View style={styles.footer}>
           <PrimaryButton danger label="Sign out" onPress={() => setIsConfirmingSignOut(true)} />
