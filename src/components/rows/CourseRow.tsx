@@ -36,7 +36,7 @@ export default function CourseRow({ course, hue, menuItems, onPress, onPressColo
             {course.name}
           </Text>
           <Text numberOfLines={1} style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {course.code} · {course.term}
+            {[course.code, course.term].filter(Boolean).join(' · ')}
           </Text>
           {course.nextDue ? (
             <Text numberOfLines={1} style={{ color: colors.muted, fontSize: textSizes.small }}>

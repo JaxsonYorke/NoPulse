@@ -76,4 +76,21 @@ describe('getCourses', () => {
       ['2', true, false],
     ]);
   });
+
+  it("uses Brightspace's own short code when the name has none", async () => {
+    (cachedGet as jest.Mock).mockResolvedValue({
+      data: {
+        Items: [
+          {
+            OrgUnit: { Id: 5, Name: 'FCS TAs', Code: 'ONLC.FCS.TS', Type: { Code: 'Course Offering' } },
+            Access: { IsActive: true, CanAccess: true, ClasslistRoleName: 'Student' },
+          },
+        ],
+      },
+      fetchedAt: 0,
+      fromCache: false,
+    });
+    const { data } = await getCourses();
+    expect(data[0]).toMatchObject({ code: 'ONLC.FCS.TS', prefix: 'ONLC', term: '' });
+  });
 });
