@@ -6,7 +6,6 @@ import { Course, CourseSummary } from '../types/course';
 import { DueItem, DueItemGroup, DueItemType } from '../types/dueItem';
 import { GradeCourse, GradeItem } from '../types/gradeCourse';
 import { NotificationItem, NotificationKind } from '../types/notification';
-import { Profile } from '../types/profile';
 import { ScreenStatus } from '../types/screenStatus';
 
 // Change this to 'loading', 'error' or 'offline' to look at those states on every screen.
@@ -291,16 +290,4 @@ export function getFakeGradeCourses(): GradeCourse[] {
     });
   }
   return courses;
-}
-
-export function getFakeProfile(): Profile {
-  return {
-    name: 'Alex Student',
-    userName: 'astudent',
-    pronouns: 'they/them',
-    initials: 'AS',
-    notificationsSummary: '3 on',
-    appearanceSummary: 'System',
-    isNotificationPermissionBlocked: false,
-  };
 }

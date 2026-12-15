@@ -228,6 +228,8 @@ Screens: none visible except a small hidden "Session log" under About. This phas
 - Live mode (U4): only built if the numbers show it is needed.
 Tests: U1 to U4. Done when: the notes say how long a session lasts and how reliable a check is.
 
+**Small basics (2026-12-15):** the Appearance theme (System, Light, Dark) is saved in `settings` (`theme`) and applied app-wide with React Native's `Appearance.setColorScheme`, and the Courses cards or compact choice is saved (`coursesLayout`), both through `useSavedSetting`. Profile no longer has fake data: its two summaries (Notifications "N on", Appearance) come from what is saved. Seen on the emulator: Dark applied at once, kept after a restart, and the layout kept after a restart. Still local only: the Courses sort. Other Appearance options in the design (colours, text, density) are not built.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

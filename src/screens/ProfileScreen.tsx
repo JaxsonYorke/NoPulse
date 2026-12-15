@@ -12,7 +12,6 @@ import ScreenContainer from '../components/layout/ScreenContainer';
 import SettingsRow from '../components/rows/SettingsRow';
 import { ProfileSkeleton } from '../components/ui/Skeletons';
 import TopBar from '../components/layout/TopBar';
-import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { signOut } from '../repository/sessionRepository';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
@@ -79,7 +78,6 @@ export default function ProfileScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="pushed" title="Profile" />
-      <FakeDataBanner what="THE SETTINGS BELOW THE NAME" />
       {status === 'offline' ? (
         <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
       ) : null}

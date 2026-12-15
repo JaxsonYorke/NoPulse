@@ -16,6 +16,7 @@ import OfflineNotice from '../components/layout/OfflineNotice';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import { CourseCardSkeleton, CourseRowSkeleton } from '../components/ui/Skeletons';
 import TopBar from '../components/layout/TopBar';
+import { useSavedSetting } from '../hooks/useSavedSetting';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useCoursesData } from '../hooks/useCoursesData';
 import { useTheme } from '../hooks/useTheme';
@@ -31,8 +32,11 @@ export default function CoursesScreen() {
     useCoursesData();
   const { getHue } = useCourseColours();
   const [showPast, setShowPast] = useState(false);
-  // Cards or compact list is a setting in the ⋯ menu (decision 0013). It should be remembered on the phone later.
-  const [layout, setLayout] = useState<CourseLayout>('cards');
+  // Cards or compact list is a setting in the ⋯ menu (decision 0013), remembered on the phone.
+  const { value: layout, setValue: setLayout } = useSavedSetting<CourseLayout>('coursesLayout', 'cards', [
+    'cards',
+    'compact',
+  ]);
   const [sort, setSort] = useState<CourseSort>('name');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [colourCourse, setColourCourse] = useState<CourseSummary | null>(null);

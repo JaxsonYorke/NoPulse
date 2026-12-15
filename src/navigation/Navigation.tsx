@@ -2,13 +2,16 @@ import { createStaticNavigation, StaticParamList } from '@react-navigation/nativ
 
 import { trackScreen } from '../api/analytics';
 import { isScreenName } from '../api/analyticsEvents';
+import { useIsSignedIn } from '../hooks/useIsSignedIn';
 import { useNavigationTheme } from '../hooks/useTheme';
+import { useApplyThemeChoice } from '../hooks/useThemeChoice';
 import { RootStack } from './RootStack';
 
 const StaticNavigation = createStaticNavigation(RootStack);
 
 // A small wrapper so the navigator uses the design's colours (light and dark). App.tsx still renders <Navigation />.
 export function Navigation() {
+  useApplyThemeChoice(useIsSignedIn());
   return <StaticNavigation theme={useNavigationTheme()} onStateChange={countScreen} />;
 }
 
