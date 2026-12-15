@@ -9,7 +9,7 @@ import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
 import CourseTabsSheet from '../components/overlays/CourseTabsSheet';
-import { CourseTab, useCourseTabLayout } from '../hooks/useCourseTabLayout';
+import { CourseTab, OverviewWidget, useCourseTabLayout, useOverviewLayout } from '../hooks/useCourseTabLayout';
 import CourseHeader from '../components/layout/CourseHeader';
 import UnderlineTabs from '../components/ui/UnderlineTabs';
 import ContentList from '../components/views/ContentList';
@@ -33,7 +33,9 @@ export default function CourseScreen({ route }: CourseScreenProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isRearranging, setIsRearranging] = useState(false);
+  const [isRearrangingOverview, setIsRearrangingOverview] = useState(false);
   const tabLayout = useCourseTabLayout();
+  const overviewLayout = useOverviewLayout();
   const { getHue } = useCourseColours();
   // Opens on the Overview, like the design.
   const [tab, setTab] = useState<Tab>('Overview');
@@ -90,6 +92,9 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         items={[
           { label: 'Edit details', icon: 'settings', onPress: () => setIsEditing(true) },
           { label: 'Rearrange tabs', icon: 'filter', onPress: () => setIsRearranging(true) },
+          ...(tab === 'Overview'
+            ? [{ label: 'Rearrange Overview', icon: 'filter' as const, onPress: () => setIsRearrangingOverview(true) }]
+            : []),
           {
             label: 'Open in browser',
             icon: 'external',
@@ -101,6 +106,7 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         visible={isRearranging}
         shown={tabLayout.shown}
         hidden={tabLayout.hidden}
+        locked="Overview"
         onChange={(next) => {
           void tabLayout.setShown(next);
           // The open tab may have just been hidden.
@@ -108,6 +114,15 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         }}
         onReset={() => void tabLayout.setShown(null)}
         onClose={() => setIsRearranging(false)}
+      />
+      <CourseTabsSheet<OverviewWidget>
+        visible={isRearrangingOverview}
+        title="Rearrange Overview"
+        shown={overviewLayout.shown}
+        hidden={overviewLayout.hidden}
+        onChange={(next) => void overviewLayout.setShown(next)}
+        onReset={() => void overviewLayout.setShown(null)}
+        onClose={() => setIsRearrangingOverview(false)}
       />
       <CourseDetailsSheet
         course={isEditing ? course : null}

@@ -14,6 +14,21 @@ import {
   readSubmittedAt,
 } from './dueRepository';
 
+// Which assignment folder a grade item belongs to, by the grade item's id, so a grade can open its assignment. Asks for the
+// same list as the Work tab, so the saved copy is shared.
+export async function getAssignmentsByGradeItem(
+  courseId: string,
+): Promise<Record<string, { folderId: string; title: string }>> {
+  const folders = await getOrEmpty(foldersPath(courseId), listOf(dropboxFolderSchema), []);
+  const byGradeItem: Record<string, { folderId: string; title: string }> = {};
+  for (const folder of folders.data) {
+    if (folder.GradeItemId != null && !folder.IsHidden) {
+      byGradeItem[String(folder.GradeItemId)] = { folderId: String(folder.Id), title: folder.Name };
+    }
+  }
+  return byGradeItem;
+}
+
 // Every assignment and quiz of one course (the Work tab), with when it was handed in and whether a grade is posted.
 // Hidden folders and inactive quizzes are left out. A quiz's Password field is never read (Zod drops it).
 // Submissions are asked for only on folders with no posted grade (a grade already proves the hand-in), to keep the

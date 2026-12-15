@@ -292,6 +292,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Course page design pass (2026-12-15).** The Course page now has the design's coloured header (code, name, term, instructors from the classlist, Syllabus button that opens a file named syllabus or course outline), underlined tabs, an Instructors card (names only; no Email because Dal's classlist email is empty) and "Rearrange tabs" in the ⋯ menu (order and hide, one layout for every course, setting `courseTabs`). Grades that are only a letter are listed but not counted in the percentage. Not built: Course links, Overview widget rearranging, Email buttons.
 
+**Course Overview and Grades (2026-12-15).** Overview widgets (Announcements, Due soon, New in Content, Grades, Instructors) can be moved and hidden from the ⋯ menu, "Rearrange Overview" (setting `courseWidgets`). The Grades widget and the Grades tab now follow the design's Grades screen: the standing with a bar, then each item with its weight and the letter Brightspace shows; tapping an item opens its assignment (found by the folder's grade item id). Not built: "What do I need?", the feedback sheet, Course links.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
