@@ -8,6 +8,7 @@ export type AccentChoice = (typeof accentChoices)[number];
 
 export const accentSettingKey = 'accent';
 export const pureBlackSettingKey = 'pureBlack';
+export const highContrastSettingKey = 'highContrast';
 
 export function useAccentChoice(enabled = true) {
   return useSavedSetting<AccentChoice>(accentSettingKey, 'auto', accentChoices, enabled);
@@ -17,8 +18,13 @@ export function usePureBlackChoice(enabled = true) {
   return useSavedSetting<'on' | 'off'>(pureBlackSettingKey, 'off', ['on', 'off'], enabled);
 }
 
-// Loads both choices once the person is signed in, so useTheme can use them.
+export function useHighContrastChoice(enabled = true) {
+  return useSavedSetting<'on' | 'off'>(highContrastSettingKey, 'off', ['on', 'off'], enabled);
+}
+
+// Loads all choices once the person is signed in, so useTheme can use them.
 export function useLoadAppearanceChoices(isSignedIn: boolean) {
   useAccentChoice(isSignedIn);
   usePureBlackChoice(isSignedIn);
+  useHighContrastChoice(isSignedIn);
 }

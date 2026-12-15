@@ -4,7 +4,7 @@ import { useColorScheme } from 'react-native';
 
 import { readSetting } from '../db/settings';
 import { darkColors, lightColors, ThemeColors } from '../utils/theme';
-import { accentHues, accentSettingKey, pureBlackSettingKey } from './useAppearanceChoices';
+import { accentHues, accentSettingKey, highContrastSettingKey, pureBlackSettingKey } from './useAppearanceChoices';
 
 // A saved Appearance choice, read from the cache only: useLoadAppearanceChoices fetches it once the person is signed in, and
 // this observer is disabled so it never reads the database itself (it may not be open yet, for example on the sign-in screen).
@@ -23,6 +23,7 @@ export function useTheme(): { colors: ThemeColors; isDark: boolean } {
   const isDark = useColorScheme() === 'dark';
   const accent = useCachedChoice(accentSettingKey);
   const isPureBlack = useCachedChoice(pureBlackSettingKey) === 'on';
+  const isHighContrast = useCachedChoice(highContrastSettingKey) === 'on';
   const base = isDark ? darkColors : lightColors;
   const colors: ThemeColors = { ...base };
   if (isDark && isPureBlack) {
@@ -30,6 +31,12 @@ export function useTheme(): { colors: ThemeColors; isDark: boolean } {
     colors.surface = '#121212';
     colors.surfaceRaised = '#1e1e1e';
     colors.line = '#2a2a2a';
+  }
+  if (isHighContrast) {
+    // Stronger text and borders, for people who find the default greys too faint.
+    colors.text = isDark ? '#ffffff' : '#000000';
+    colors.muted = isDark ? '#d6d3cb' : '#3d3b36';
+    colors.line = isDark ? '#8a8a8a' : '#8a867c';
   }
   if (accent && (accentHues as readonly string[]).includes(accent)) {
     colors.accent = `hsl(${accent} 62% 42%)`;

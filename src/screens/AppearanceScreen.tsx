@@ -4,7 +4,7 @@ import GroupTitle from '../components/ui/GroupTitle';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import SettingsRow from '../components/rows/SettingsRow';
 import TopBar from '../components/layout/TopBar';
-import { accentHues, useAccentChoice, usePureBlackChoice } from '../hooks/useAppearanceChoices';
+import { accentHues, useAccentChoice, useHighContrastChoice, usePureBlackChoice } from '../hooks/useAppearanceChoices';
 import { useTheme } from '../hooks/useTheme';
 import { ThemeChoice, useThemeChoice } from '../hooks/useThemeChoice';
 import { textSizes } from '../utils/theme';
@@ -20,6 +20,7 @@ export default function AppearanceScreen() {
   const { colors } = useTheme();
   const { value: selectedTheme, setValue: setSelectedTheme } = useThemeChoice();
   const { value: accent, setValue: setAccent } = useAccentChoice();
+  const { value: highContrast, setValue: setHighContrast } = useHighContrastChoice();
   const { value: pureBlack, setValue: setPureBlack } = usePureBlackChoice();
 
   return (
@@ -73,6 +74,18 @@ export default function AppearanceScreen() {
             </Text>
           </Pressable>
         </View>
+        <SettingsRow
+          label="High contrast"
+          subLabel="Stronger text and borders"
+          right={
+            <Switch
+              value={highContrast === 'on'}
+              onValueChange={(value) => void setHighContrast(value ? 'on' : 'off')}
+              trackColor={{ false: colors.surfaceRaised, true: colors.accent }}
+              thumbColor={highContrast === 'on' ? colors.accentText : colors.muted}
+            />
+          }
+        />
         <Text style={[styles.note, { color: colors.muted }]}>
           Text size follows the font size you set in your phone&apos;s settings.
         </Text>
