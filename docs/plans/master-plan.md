@@ -282,6 +282,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **GPA pass (2026-12-15):** compared with the design: the course rows (code, course, now %, − letter +, credits) and the number on top match. Missing, as already listed: Cumulative and Finished terms numbers, the goal control, and the term tabs (Fall 2026 now, Winter 2026, Fall 2025) with their own course lists. They need past terms saved on the phone, which needs a migration and the owner's decision on how past terms are entered. Search, Licenses, Privacy, Downloads, Update and Error not compared yet.
 
+**Search pass (2026-12-15):** compared with the design: added the scope chips (All, Courses, Work, News) and **Recent** searches saved on the phone (`recentSearches` in `settings`, up to six, saved when the person presses search, tap to reuse, Clear recent); `src/utils/recentSearches.ts` with 4 tests. Seen on the emulator. No Files or Yours chips, because files and notes are not searched yet. Licenses, Privacy, Downloads, Update and Error not compared yet.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
