@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReminders } from '../../hooks/useReminders';
 import { useTheme } from '../../hooks/useTheme';
 import { useTopBarData } from '../../hooks/useTopBarData';
 import { textSizes } from '../../utils/theme';
@@ -23,6 +24,7 @@ export default function TopBar({ title, kind, action }: TopBarProps) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { initials, unreadCount } = useTopBarData();
+  const { reminders } = useReminders();
 
   return (
     <View style={[styles.bar, { backgroundColor: colors.surface, paddingTop: insets.top, minHeight: 56 + insets.top }]}>
@@ -35,10 +37,25 @@ export default function TopBar({ title, kind, action }: TopBarProps) {
           <IconButton label="Back" icon="back" onPress={() => navigation.goBack()} />
         )}
       </View>
-      <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>
+      <Text numberOfLines={1} style={[styles.title, { color: colors.text }, kind === 'main' && { maxWidth: 110 }]}>
         {title}
       </Text>
       <View style={styles.right}>
+        {kind === 'main' ? (
+          <IconButton label="Search" icon="search" onPress={() => navigation.navigate('Search')} />
+        ) : null}
+        {kind === 'main' ? (
+          <IconButton label="Reminders" onPress={() => navigation.navigate('Reminders')}>
+            <Icon name="clock" color={colors.text} />
+            {reminders.length > 0 ? (
+              <View style={[styles.badge, { backgroundColor: colors.accent, borderColor: colors.surface }]}>
+                <Text style={[styles.badgeText, { color: colors.accentText }]}>
+                  {reminders.length > 99 ? '99+' : reminders.length}
+                </Text>
+              </View>
+            ) : null}
+          </IconButton>
+        ) : null}
         {kind === 'main' ? (
           <IconButton label="Notifications" onPress={() => navigation.navigate('Notifications')}>
             <Icon name="bell" color={colors.text} />
