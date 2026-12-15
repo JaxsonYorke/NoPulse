@@ -216,6 +216,8 @@ Done when: pin, hide, colour and edited details all survive closing the app, pas
 **Status 2026-12-14: built, not yet tested with a real key.** PostHog sending, the filter (tested), the consent switch on Privacy and the
 Privacy and About wording, the per-person consent (`settings` table) and the first-run onboarding page (page 8 only). Left: a project key in `.env`, a release build to try it, and the other nine onboarding pages.
 
+**Offline pill (owner, 2026-12-15):** it stays a floating pill under the top bar (decision 0013), even though it can cover chips on the Inbox, Today and the Course page. Settled, do not change it to its own row.
+
 ### Phase 3: Session and background checks (spike)
 **Status 2026-12-14: tooling built and the mechanism verified on the emulator. The timing tests (U1 to U4) have not started: they need the owner's phone for days.** Built: `expo-background-task` and `expo-task-manager` (approved), `session_log` table, `src/api/sessionCheckTask.ts`, and the testing page under Profile, About, Session log. Verified on the emulator: the task runs with the app's process dead, logs a signed-in answer and schedules itself again. Found: Android cancels the job on force-stop while the library still says it is registered, so the app registers it again on every start. The emulator cannot say how Android's battery management delays the real task (U3). Added (decision 0032): a debug mode (seven taps on the version in About) that shows the testing page, and automated idle-timeout and keep-alive tests on it.
 Screens: none visible except a small hidden "Session log" under About. This phase exists to answer U1 to U4 before notifications are built.
