@@ -1,6 +1,7 @@
 export type DiscussionForum = { id: string; name: string; isLocked: boolean };
 
-export type DiscussionTopic = { id: string; forumId: string; name: string; isLocked: boolean };
+// mustPost: the student has to post in this topic (Brightspace's MustPostToParticipate).
+export type DiscussionTopic = { id: string; forumId: string; name: string; isLocked: boolean; mustPost: boolean };
 
 // One post. A thread starts with a post that has no parent; replies point to the post they answer.
 export type DiscussionPost = {

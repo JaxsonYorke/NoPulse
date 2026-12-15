@@ -1,6 +1,6 @@
 import { ContentTopic } from '../types/courseContent';
 
-export type TileKind = 'pdf' | 'sld' | 'doc' | 'xls' | 'img' | 'vid' | 'web' | 'list';
+export type TileKind = 'pdf' | 'sld' | 'doc' | 'xls' | 'img' | 'vid' | 'web' | 'list' | 'task' | 'quiz' | 'chat';
 
 // What a topic looks like in a list (design: the coloured file tile). Brightspace does not say what kind a topic is (the
 // ActivityType numbers are unexplained), so this goes by the link: a file extension, another site, or a page.

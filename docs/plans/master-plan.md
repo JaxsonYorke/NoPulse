@@ -294,6 +294,8 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **Course Overview and Grades (2026-12-15).** Overview widgets (Announcements, Due soon, New in Content, Grades, Instructors) can be moved and hidden from the ⋯ menu, "Rearrange Overview" (setting `courseWidgets`). The Grades widget and the Grades tab now follow the design's Grades screen: the standing with a bar, then each item with its weight and the letter Brightspace shows; tapping an item opens its assignment (found by the folder's grade item id). Not built: "What do I need?", the feedback sheet, Course links.
 
+**Course tabs design pass (2026-12-15).** Content now has the design's filters (All, New, Has a due date), search, the View menu with all four views (kept as `contentView`), coloured file tiles, New and Locked pills, and Expand/Collapse all. Files has search, kind chips, View (one list or grouped by module, `filesView`), sort and tiles. Work has the View menu (one list, or grouped by status, `workView`), "Rearrange filters" (`workFilters`) and tiles. Discussions has an All / Required to post filter and badges. Not built: file sizes and dates and keeping files on the phone (needs the download feature), Work group rearranging, the News compact view, the Discussions flat list and unread counts, quiz and assignment detail extras.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

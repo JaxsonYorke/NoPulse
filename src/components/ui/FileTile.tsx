@@ -12,6 +12,9 @@ const tiles: Record<TileKind, { text: string; colour: string }> = {
   vid: { text: 'VID', colour: '#137a73' },
   web: { text: 'WEB', colour: '#566573' },
   list: { text: 'LIST', colour: '#707b7c' },
+  task: { text: 'TASK', colour: '#5b4fc4' },
+  quiz: { text: 'QUIZ', colour: '#9a6a08' },
+  chat: { text: 'CHAT', colour: '#2471a3' },
 };
 
 // The small coloured square that stands for a kind of file or topic (design: .ftile).

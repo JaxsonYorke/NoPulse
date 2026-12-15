@@ -10,18 +10,23 @@ import { DiscussionForum } from '../../types/discussion';
 import { textSizes } from '../../utils/theme';
 import CenteredMessage from '../layout/CenteredMessage';
 import OfflineNotice from '../layout/OfflineNotice';
+import { Chip, ChipBar } from '../ui/Chip';
+import FileTile from '../ui/FileTile';
 import Icon from '../ui/Icon';
+import Pill from '../ui/Pill';
 import { AnnouncementRowSkeleton } from '../ui/Skeletons';
 
 function ForumBlock({
   course,
   forum,
   isOpen,
+  onlyRequired,
   onToggle,
 }: {
   course: Course;
   forum: DiscussionForum;
   isOpen: boolean;
+  onlyRequired: boolean;
   onToggle: () => void;
 }) {
   const { colors } = useTheme();
@@ -35,6 +40,7 @@ function ForumBlock({
         onPress={onToggle}
         style={[styles.forum, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}
       >
+        <FileTile kind="chat" />
         <Text style={[styles.forumName, { color: colors.text }]}>{forum.name}</Text>
         {forum.isLocked ? <Icon name="lock" size={14} color={colors.muted} /> : null}
         <View style={{ transform: [{ rotate: isOpen ? '90deg' : '0deg' }] }}>
@@ -49,25 +55,28 @@ function ForumBlock({
         <Text style={[styles.note, { color: colors.muted }]}>No topics.</Text>
       ) : null}
       {isOpen
-        ? topics.map((topic) => (
-            <Pressable
-              key={topic.id}
-              accessibilityRole="button"
-              onPress={() =>
-                navigation.navigate('DiscussionTopic', {
-                  courseId: course.id,
-                  forumId: forum.id,
-                  topicId: topic.id,
-                  title: topic.name,
-                })
-              }
-              style={[styles.topic, { borderTopColor: colors.line }]}
-            >
-              <Text style={[styles.topicName, { color: colors.text }]}>{topic.name}</Text>
-              {topic.isLocked ? <Icon name="lock" size={14} color={colors.muted} /> : null}
-              <Icon name="forward" size={16} color={colors.muted} />
-            </Pressable>
-          ))
+        ? topics
+            .filter((topic) => !onlyRequired || topic.mustPost)
+            .map((topic) => (
+              <Pressable
+                key={topic.id}
+                accessibilityRole="button"
+                onPress={() =>
+                  navigation.navigate('DiscussionTopic', {
+                    courseId: course.id,
+                    forumId: forum.id,
+                    topicId: topic.id,
+                    title: topic.name,
+                  })
+                }
+                style={[styles.topic, { borderTopColor: colors.line }]}
+              >
+                <Text style={[styles.topicName, { color: colors.text }]}>{topic.name}</Text>
+                {topic.mustPost ? <Pill tone="due" label="Required to post" /> : null}
+                {topic.isLocked ? <Pill icon="lock" label="Closed" /> : null}
+                <Icon name="forward" size={16} color={colors.muted} />
+              </Pressable>
+            ))
         : null}
     </View>
   );
@@ -77,6 +86,7 @@ function ForumBlock({
 export default function DiscussionList({ course }: { course: Course }) {
   const { colors } = useTheme();
   const { status, minutesSinceUpdate, forums, refresh, isRefreshing } = useForums(course.id);
+  const [onlyRequired, setOnlyRequired] = useState(false);
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
 
   function renderContent() {
@@ -102,6 +112,7 @@ export default function DiscussionList({ course }: { course: Course }) {
         course={course}
         forum={forum}
         isOpen={openIds[forum.id] ?? index === 0}
+        onlyRequired={onlyRequired}
         onToggle={() => setOpenIds((current) => ({ ...current, [forum.id]: !(current[forum.id] ?? index === 0) }))}
       />
     ));
@@ -110,6 +121,12 @@ export default function DiscussionList({ course }: { course: Course }) {
   return (
     <>
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
+      {status === 'ready' || status === 'offline' ? (
+        <ChipBar>
+          <Chip label="All" selected={!onlyRequired} onPress={() => setOnlyRequired(false)} />
+          <Chip label="Required to post" selected={onlyRequired} onPress={() => setOnlyRequired(true)} />
+        </ChipBar>
+      ) : null}
       <ScrollView
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.content}

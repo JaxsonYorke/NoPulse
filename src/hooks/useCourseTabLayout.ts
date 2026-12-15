@@ -36,6 +36,13 @@ function useArrangeableList<T extends string>(settingKey: string, all: readonly 
   return { shown, hidden: all.filter((name) => !shown.includes(name)), setShown };
 }
 
+export const allWorkFilters = ['All', 'Assignments', 'Quizzes', 'To do', 'Submitted', 'Graded'] as const;
+export type WorkFilterName = (typeof allWorkFilters)[number];
+
+export function useWorkFilterLayout() {
+  return useArrangeableList<WorkFilterName>('workFilters', allWorkFilters, 'All');
+}
+
 export function useCourseTabLayout() {
   return useArrangeableList<CourseTab>('courseTabs', allCourseTabs, 'Overview');
 }

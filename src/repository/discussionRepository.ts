@@ -21,6 +21,7 @@ const topicSchema = z.object({
   Name: z.string(),
   IsHidden: z.boolean().nullish(),
   IsLocked: z.boolean().nullish(),
+  MustPostToParticipate: z.boolean().nullish(),
 });
 
 const postSchema = z.object({
@@ -51,7 +52,13 @@ export async function getForumTopics(courseId: string, forumId: string): Promise
     ...result,
     data: result.data
       .filter((topic) => !topic.IsHidden)
-      .map((topic) => ({ id: String(topic.TopicId), forumId, name: topic.Name, isLocked: topic.IsLocked === true })),
+      .map((topic) => ({
+        id: String(topic.TopicId),
+        forumId,
+        name: topic.Name,
+        isLocked: topic.IsLocked === true,
+        mustPost: topic.MustPostToParticipate === true,
+      })),
   };
 }
 

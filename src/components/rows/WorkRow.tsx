@@ -5,7 +5,7 @@ import Text from '../ui/Text';
 import { useTheme } from '../../hooks/useTheme';
 import { WorkItem, WorkStatus } from '../../utils/buildWorkItems';
 import { textSizes } from '../../utils/theme';
-import Icon from '../ui/Icon';
+import FileTile from '../ui/FileTile';
 import Pill from '../ui/Pill';
 
 const statusPills: Record<WorkStatus, { label: string; tone: 'due' | 'ok' | 'plain' } | null> = {
@@ -43,9 +43,9 @@ export default function WorkRow({ item }: { item: WorkItem }) {
           statusLabel,
         })
       }
-      style={[styles.row, { borderBottomColor: colors.line }]}
+      style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}
     >
-      <Icon name={item.type === 'quiz' ? 'quiz' : 'assignment'} size={20} color={colors.muted} />
+      <FileTile kind={item.type === 'quiz' ? 'quiz' : 'task'} />
       <View style={styles.body}>
         <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
         <View style={styles.meta}>
