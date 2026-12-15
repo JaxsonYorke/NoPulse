@@ -1,9 +1,10 @@
-import { createStaticNavigation, StaticParamList } from '@react-navigation/native';
+import { createStaticNavigation, StaticParamList, useNavigationContainerRef } from '@react-navigation/native';
 
 import { trackScreen } from '../api/analytics';
 import { isScreenName } from '../api/analyticsEvents';
 import { useIsSignedIn } from '../hooks/useIsSignedIn';
 import { useNavigationTheme } from '../hooks/useTheme';
+import { useOpenOnNotificationTap } from '../hooks/useOpenOnNotificationTap';
 import { useApplyThemeChoice } from '../hooks/useThemeChoice';
 import { RootStack } from './RootStack';
 
@@ -11,8 +12,19 @@ const StaticNavigation = createStaticNavigation(RootStack);
 
 // A small wrapper so the navigator uses the design's colours (light and dark). App.tsx still renders <Navigation />.
 export function Navigation() {
-  useApplyThemeChoice(useIsSignedIn());
-  return <StaticNavigation theme={useNavigationTheme()} onStateChange={countScreen} />;
+  const isSignedIn = useIsSignedIn();
+  useApplyThemeChoice(isSignedIn);
+  const navigationRef = useNavigationContainerRef();
+  const openLaunchNotification = useOpenOnNotificationTap(navigationRef, isSignedIn);
+  return (
+    <StaticNavigation
+      // The static navigator's ref prop is typed for a plain param list, not the app's route list; it is the same object.
+      ref={navigationRef as never}
+      theme={useNavigationTheme()}
+      onStateChange={countScreen}
+      onReady={openLaunchNotification}
+    />
+  );
 }
 
 type RouteState = { index?: number; routes: { name: string; state?: RouteState }[] };
