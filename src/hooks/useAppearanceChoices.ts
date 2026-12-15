@@ -1,0 +1,24 @@
+import { useSavedSetting } from './useSavedSetting';
+
+// Appearance choices that change the colours of the whole app. Saved in `settings`; useTheme reads them from the query
+// cache (see useTheme), so they are loaded once here, after sign-in, and every screen follows without being touched.
+export const accentHues = ['0', '25', '45', '90', '150', '185', '215', '260', '300', '335'] as const;
+export const accentChoices = ['auto', ...accentHues] as const;
+export type AccentChoice = (typeof accentChoices)[number];
+
+export const accentSettingKey = 'accent';
+export const pureBlackSettingKey = 'pureBlack';
+
+export function useAccentChoice(enabled = true) {
+  return useSavedSetting<AccentChoice>(accentSettingKey, 'auto', accentChoices, enabled);
+}
+
+export function usePureBlackChoice(enabled = true) {
+  return useSavedSetting<'on' | 'off'>(pureBlackSettingKey, 'off', ['on', 'off'], enabled);
+}
+
+// Loads both choices once the person is signed in, so useTheme can use them.
+export function useLoadAppearanceChoices(isSignedIn: boolean) {
+  useAccentChoice(isSignedIn);
+  usePureBlackChoice(isSignedIn);
+}

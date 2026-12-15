@@ -5,6 +5,7 @@ import { isScreenName } from '../api/analyticsEvents';
 import { useIsSignedIn } from '../hooks/useIsSignedIn';
 import { useNavigationTheme } from '../hooks/useTheme';
 import { useOpenOnNotificationTap } from '../hooks/useOpenOnNotificationTap';
+import { useLoadAppearanceChoices } from '../hooks/useAppearanceChoices';
 import { useApplyThemeChoice } from '../hooks/useThemeChoice';
 import { RootStack } from './RootStack';
 
@@ -14,6 +15,7 @@ const StaticNavigation = createStaticNavigation(RootStack);
 export function Navigation() {
   const isSignedIn = useIsSignedIn();
   useApplyThemeChoice(isSignedIn);
+  useLoadAppearanceChoices(isSignedIn);
   const navigationRef = useNavigationContainerRef();
   const openLaunchNotification = useOpenOnNotificationTap(navigationRef, isSignedIn);
   return (
