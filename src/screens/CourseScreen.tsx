@@ -1,8 +1,9 @@
-import { StaticScreenProps } from '@react-navigation/native';
+import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';
+import CourseColourSheet from '../components/overlays/CourseColourSheet';
 import CourseDetailsSheet from '../components/overlays/CourseDetailsSheet';
 import PopupMenu from '../components/overlays/Menu';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -29,7 +30,9 @@ type CourseScreenProps = StaticScreenProps<{ courseId: string }>;
 
 export default function CourseScreen({ route }: CourseScreenProps) {
   const { colors } = useTheme();
-  const { courses, status, originals, prefs, saveDetails } = useCoursesData();
+  const { courses, status, originals, prefs, saveDetails, changePrefs } = useCoursesData();
+  const navigation = useNavigation();
+  const [isColouring, setIsColouring] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isRearranging, setIsRearranging] = useState(false);
@@ -91,15 +94,26 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         visible={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
         items={[
-          { label: 'Edit details', icon: 'settings', onPress: () => setIsEditing(true) },
-          { label: 'Rearrange tabs', icon: 'filter', onPress: () => setIsRearranging(true) },
+          tab === 'Overview'
+            ? { label: 'Rearrange this page', icon: 'settings', onPress: () => setIsRearrangingOverview(true) }
+            : { label: 'Rearrange tabs', icon: 'settings', onPress: () => setIsRearranging(true) },
           ...(tab === 'Overview'
-            ? [{ label: 'Rearrange Overview', icon: 'filter' as const, onPress: () => setIsRearrangingOverview(true) }]
+            ? [{ label: 'Rearrange tabs', icon: 'filter' as const, onPress: () => setIsRearranging(true) }]
             : []),
+          { label: 'Edit details', icon: 'settings', onPress: () => setIsEditing(true) },
+          { label: 'Change colour', icon: 'courses', onPress: () => setIsColouring(true) },
           {
             label: 'Open in browser',
             icon: 'external',
             onPress: () => void Linking.openURL(`${brightspaceBaseUrl}/d2l/home/${course.id}`),
+          },
+          {
+            label: 'Hide this course',
+            icon: 'close',
+            onPress: () => {
+              void changePrefs(course.id, { isHidden: true });
+              navigation.goBack();
+            },
           },
         ]}
       />
@@ -125,6 +139,7 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         onReset={() => void overviewLayout.setShown(null)}
         onClose={() => setIsRearrangingOverview(false)}
       />
+      <CourseColourSheet course={isColouring ? course : null} onClose={() => setIsColouring(false)} />
       <CourseDetailsSheet
         course={isEditing ? course : null}
         original={originals[course.id]}

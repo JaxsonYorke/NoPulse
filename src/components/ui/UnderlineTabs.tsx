@@ -43,6 +43,6 @@ export default function UnderlineTabs<T extends string>({ tabs, selected, onSele
 }
 
 const styles = StyleSheet.create({
-  bar: { flexGrow: 0, borderBottomWidth: 1 },
+  bar: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1 },
   tab: { paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: 3 },
 });

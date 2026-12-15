@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
 import { useCourseContent } from '../../hooks/useCourseContent';
+import { openFeedbackForm } from '../../utils/openFeedbackForm';
 import { getInstructors } from '../../repository/instructorRepository';
 import { Course } from '../../types/course';
 import { listCourseFiles } from '../../utils/listCourseFiles';
@@ -53,6 +54,18 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
     });
   }
 
+  // The round feedback button of the design (Design.feedbackBtn), opened as a GitHub issue the person writes themself.
+  const feedbackButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Send feedback"
+      onPress={() => void openFeedbackForm()}
+      style={styles.feedback}
+    >
+      <Icon name="forum" size={20} color="#ffffff" />
+    </Pressable>
+  );
+
   if (isCompact) {
     return (
       <View style={[styles.compact, { backgroundColor: courseColour(hue), paddingTop: insets.top + 2 }]}>
@@ -63,6 +76,7 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
             {course.name}
           </Text>
         </View>
+        {feedbackButton}
         <IconButton label="Course options" icon="more" color="#ffffff" onPress={onPressMore} />
       </View>
     );
@@ -73,6 +87,7 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
       <View style={styles.top}>
         <IconButton label="Back" icon="back" color="#ffffff" onPress={() => navigation.goBack()} />
         <View style={styles.spacer} />
+        {feedbackButton}
         <IconButton label="Course options" icon="more" color="#ffffff" onPress={onPressMore} />
       </View>
       {course.code ? <Text style={styles.code}>{course.code}</Text> : null}
@@ -95,6 +110,15 @@ const styles = StyleSheet.create({
   compactName: { color: '#ffffff', fontSize: 17, fontWeight: '700', lineHeight: 20 },
   top: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -10, marginBottom: 4 },
   spacer: { flex: 1 },
+  feedback: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    marginHorizontal: 2,
+  },
   code: { color: '#ffffff', fontSize: 12, fontWeight: '700', letterSpacing: 0.5, opacity: 0.92 },
   name: { color: '#ffffff', fontSize: 22, lineHeight: 26, fontWeight: '700', marginTop: 2, marginBottom: 4 },
   sub: { color: '#ffffff', fontSize: 13, opacity: 0.92 },

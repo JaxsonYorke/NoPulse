@@ -19,9 +19,9 @@ import TextButton from '../ui/TextButton';
 
 type OverviewListProps = { course: Course; onSeeAll: (tab: 'Content' | 'News' | 'Work' | 'Grades') => void };
 
-// The Overview tab of a course: a few cards made from the data of the other tabs (announcements, what is due, new content, the
-// standing). A card with nothing to show is left out. The design also has Instructors, Course links and Recent files, which
-// need the class list (the app does not read it), the course links and the file list; they are not built.
+// The Overview tab of a course (design: CourseScreen): sections made from the data of the other tabs, each a small heading with
+// See all and a flat white block of rows with round icons. A section with nothing to show is left out. Not built: Course links
+// and Recent files (no data source yet), and the Email button on instructors (Dal's class list has no addresses).
 export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
   const { colors } = useTheme();
   const navigation = useNavigation();
@@ -43,16 +43,66 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
   const newTopics = content.modules.reduce((sum, module) => sum + module.unreadCount, 0);
   const isLoading = inbox.status === 'loading' && work.status === 'loading' && content.status === 'loading';
 
-  function card(title: string, icon: IconName, seeAll: 'Content' | 'News' | 'Work' | 'Grades', body: ReactNode) {
+  function card(
+    title: string,
+    _icon: IconName,
+    seeAll: 'Content' | 'News' | 'Work' | 'Grades' | null,
+    rows: ReactNode,
+  ) {
     return (
-      <View key={title} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <View style={styles.cardHead}>
-          <Icon name={icon} size={18} color={colors.muted} />
-          <Text style={[styles.cardTitle, { color: colors.text }]}>{title}</Text>
-          <TextButton small label="See all" onPress={() => onSeeAll(seeAll)} />
+      <View key={title} style={styles.section}>
+        <View style={styles.sectionHead}>
+          <Text style={[styles.sectionTitle, { color: colors.muted }]}>{title}</Text>
+          {seeAll ? <TextButton small label="See all" onPress={() => onSeeAll(seeAll)} /> : null}
         </View>
-        {body}
+        <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.line }]}>{rows}</View>
       </View>
+    );
+  }
+
+  // One row: a round icon (or initials), a title and a line under it, and something at the right.
+  function crow(
+    key: string,
+    icon: IconName | string,
+    title: string,
+    sub: string,
+    options: { unread?: boolean; right?: ReactNode; onPress?: () => void } = {},
+  ) {
+    return (
+      <Pressable
+        key={key}
+        disabled={!options.onPress}
+        accessibilityRole={options.onPress ? 'button' : undefined}
+        onPress={options.onPress}
+        style={[styles.row, { borderBottomColor: colors.line }]}
+      >
+        <View style={[styles.circle, { backgroundColor: colors.surfaceRaised }]}>
+          {icon.length <= 2 ? (
+            <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>{icon}</Text>
+          ) : (
+            <Icon name={icon as IconName} size={18} color={colors.muted} />
+          )}
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text
+            style={{
+              color: colors.text,
+              fontSize: textSizes.large,
+              lineHeight: 21,
+              fontWeight: options.unread ? '700' : '400',
+            }}
+          >
+            {title}
+          </Text>
+          {sub ? (
+            <Text numberOfLines={2} style={{ color: colors.muted, fontSize: textSizes.small }}>
+              {sub}
+            </Text>
+          ) : null}
+        </View>
+        {options.right}
+        {options.unread ? <View style={[styles.dot, { backgroundColor: colors.accentInk }]} /> : null}
+      </Pressable>
     );
   }
 
@@ -62,37 +112,23 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
       'Announcements',
       'news',
       'News',
-      latestNews.map((announcement) => (
-        <Pressable
-          key={announcement.id}
-          accessibilityRole="button"
-          onPress={() =>
+      latestNews.map((announcement) =>
+        crow('a' + announcement.id, 'inbox', announcement.title, announcement.preview, {
+          unread: announcement.isUnread,
+          right: (
+            <Text style={{ color: colors.muted, fontSize: textSizes.small, alignSelf: 'flex-start' }}>
+              {announcement.timeLabel}
+            </Text>
+          ),
+          onPress: () =>
             navigation.navigate('Announcement', {
               title: announcement.title,
               body: announcement.body,
               courseCode: announcement.course.code,
               postedLabel: announcement.timeLabel,
-            })
-          }
-          style={[styles.row, { borderTopColor: colors.line }]}
-        >
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{
-                color: colors.text,
-                fontSize: textSizes.medium,
-                fontWeight: announcement.isUnread ? '700' : '400',
-              }}
-            >
-              {announcement.title}
-            </Text>
-            <Text numberOfLines={1} style={{ color: colors.muted, fontSize: textSizes.small }}>
-              {announcement.preview}
-            </Text>
-          </View>
-          <Text style={{ color: colors.muted, fontSize: textSizes.small }}>{announcement.timeLabel}</Text>
-        </Pressable>
-      )),
+            }),
+        }),
+      ),
     );
   }
   if (dueSoon.length > 0) {
@@ -100,19 +136,35 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
       'Due soon',
       'clock',
       'Work',
-      dueSoon.map((item) => (
-        <View key={item.id} style={[styles.row, { borderTopColor: colors.line }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontSize: textSizes.medium }}>{item.title}</Text>
-            <Text
-              style={{ color: item.status === 'overdue' ? colors.danger : colors.muted, fontSize: textSizes.small }}
-            >
-              {item.dueLabel ? `Due ${item.dueLabel}` : 'No due date'}
-            </Text>
-          </View>
-          {item.status === 'overdue' ? <Pill tone="due" label="Overdue" /> : null}
-        </View>
-      )),
+      dueSoon.map((item) => {
+        const [kind, courseId, folderId] = item.id.split(':');
+        const isSoon = /^(Today|Tomorrow)/.test(item.dueLabel);
+        return crow(
+          'd' + item.id,
+          item.type === 'quiz' ? 'quiz' : 'assignment',
+          item.title,
+          item.dueLabel ? item.dueLabel : 'No due date',
+          {
+            right:
+              item.status === 'overdue' ? (
+                <Pill tone="due" icon="clock" label="Overdue" />
+              ) : isSoon ? (
+                <Pill tone="due" icon="clock" label="Soon" />
+              ) : undefined,
+            onPress:
+              kind === 'assignment' && courseId && folderId
+                ? () =>
+                    navigation.navigate('Assignment', {
+                      courseId,
+                      folderId,
+                      title: item.title,
+                      dueLabel: item.dueLabel,
+                      statusLabel: '',
+                    })
+                : undefined,
+          },
+        );
+      }),
     );
   }
   if (newTopics > 0) {
@@ -120,74 +172,82 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
       'New in Content',
       'news',
       'Content',
-      <View style={[styles.row, { borderTopColor: colors.line }]}>
-        <Text style={{ color: colors.text, fontSize: textSizes.medium }}>
-          {newTopics} new {newTopics === 1 ? 'topic' : 'topics'} you have not opened
-        </Text>
-      </View>,
+      crow(
+        'n',
+        'news',
+        `${newTopics} new ${newTopics === 1 ? 'item' : 'items'} since your last visit`,
+        content.modules
+          .flatMap((module) => module.topics.filter((topic) => topic.isUnread).map((topic) => topic.title))
+          .slice(0, 3)
+          .join(', '),
+        { unread: true, onPress: () => onSeeAll('Content') },
+      ),
     );
   }
   if (standing) {
-    // Like the Grades tab: the standing, then the first few items, each opening its assignment when it has one.
-    const firstRows = grades.rows.filter((row) => row.valueText).slice(0, 3);
+    // The standing like the Grades screen's summary (design: .gsum), then the graded items; each opens its assignment.
+    const graded = grades.rows.filter((row) => row.valueText);
     cards.Grades = card(
       'Grades',
       'grades',
       'Grades',
       <>
-        <View style={[styles.row, { borderTopColor: colors.line }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontSize: textSizes.large, fontWeight: '800' }}>
-              {standing.percent}%{standing.isWeighted ? ' weighted' : ' estimate'}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onSeeAll('Grades')}
+          style={[styles.gsum, { borderBottomColor: colors.line }]}
+        >
+          <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}>
+            {standing.percent}%
+            <Text style={{ color: colors.muted, fontSize: textSizes.small, fontWeight: '500' }}>
+              {standing.isWeighted ? ' weighted' : ' estimate'}
             </Text>
-            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-              {grades.rows.filter((row) => row.valueText).length} of {grades.rows.length} graded
-            </Text>
+          </Text>
+          <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
+            {graded.length} of {grades.rows.length} items graded
+          </Text>
+          <View style={[styles.bar, { backgroundColor: colors.surfaceRaised }]}>
+            <View style={{ width: `${standing.percent}%`, height: '100%', backgroundColor: colors.grade }} />
           </View>
-        </View>
-        {firstRows.map((row) => {
+        </Pressable>
+        {graded.slice(0, 3).map((row) => {
           const assignment = grades.assignments[row.id];
-          return (
-            <Pressable
-              key={row.id}
-              disabled={!assignment}
-              accessibilityRole={assignment ? 'button' : undefined}
-              onPress={() =>
-                assignment &&
-                navigation.navigate('Assignment', {
-                  courseId: course.id,
-                  folderId: assignment.folderId,
-                  title: assignment.title,
-                  dueLabel: '',
-                  statusLabel: 'Graded',
-                })
-              }
-              style={[styles.row, { borderTopColor: colors.line }]}
-            >
-              <Text style={{ flex: 1, color: colors.text, fontSize: textSizes.medium }}>{row.name}</Text>
+          return crow('g' + row.id, 'grades', row.name, '', {
+            right: (
               <Text style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700' }}>{row.valueText}</Text>
-              {assignment ? <Icon name="forward" size={16} color={colors.muted} /> : null}
-            </Pressable>
-          );
+            ),
+            onPress: assignment
+              ? () =>
+                  navigation.navigate('Assignment', {
+                    courseId: course.id,
+                    folderId: assignment.folderId,
+                    title: assignment.title,
+                    dueLabel: '',
+                    statusLabel: 'Graded',
+                  })
+              : undefined,
+          });
         })}
       </>,
     );
   }
-
   if (instructors.length > 0) {
-    // Names only: the design's Email button needs an address, and Brightspace left that field empty for Dal.
-    cards.Instructors = (
-      <View key="Instructors" style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <View style={styles.cardHead}>
-          <Icon name="person" size={18} color={colors.muted} />
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Instructors</Text>
-        </View>
-        {instructors.map((name) => (
-          <View key={name} style={[styles.row, { borderTopColor: colors.line }]}>
-            <Text style={{ color: colors.text, fontSize: textSizes.medium }}>{name}</Text>
-          </View>
-        ))}
-      </View>
+    cards.Instructors = card(
+      'Instructors',
+      'person',
+      null,
+      instructors.map((name) =>
+        crow(
+          'i' + name,
+          name
+            .split(' ')
+            .map((word) => word.charAt(0))
+            .join('')
+            .slice(0, 2),
+          name,
+          'Instructor',
+        ),
+      ),
     );
   }
 
@@ -199,29 +259,35 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
           {isLoading ? 'Loading…' : 'Nothing to show here yet. Content, Work, News and Grades have the details.'}
         </Text>
       ) : null}
+      <View style={{ height: 16 }} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 12, gap: 12, flexGrow: 1 },
-  card: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
-  cardHead: {
+  content: { flexGrow: 1 },
+  section: { marginTop: 14 },
+  sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingLeft: 14,
+    justifyContent: 'space-between',
+    paddingLeft: 16,
     paddingRight: 6,
-    paddingVertical: 4,
+    minHeight: 28,
   },
-  cardTitle: { flex: 1, fontSize: textSizes.medium, fontWeight: '700' },
+  sectionTitle: { fontSize: textSizes.small, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
+  box: { borderTopWidth: 1, borderBottomWidth: 1 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
+    gap: 12,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    borderTopWidth: 1,
+    borderBottomWidth: 1,
   },
+  circle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  gsum: { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1 },
+  bar: { height: 6, borderRadius: 3, overflow: 'hidden', marginTop: 8, marginBottom: 2 },
   empty: { padding: 24, textAlign: 'center', fontSize: textSizes.medium },
 });
