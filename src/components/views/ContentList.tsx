@@ -1,3 +1,4 @@
+import { topicScreenFor } from '../../utils/topicScreenFor';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -74,7 +75,7 @@ export default function ContentList({ course }: { course: Course }) {
   const searchText = query.trim().toLowerCase();
 
   function openThis(topic: ContentTopic) {
-    openTopic(topic, (url, title) => navigation.navigate('TopicViewer', { url, title }));
+    openTopic(topic, (url, title) => navigation.navigate(topicScreenFor(url), { url, title }));
   }
 
   function topicRow(topic: ContentTopic, where?: string) {

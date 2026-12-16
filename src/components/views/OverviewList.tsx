@@ -1,10 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../ui/Text';
 
 import { useCourseContent } from '../../hooks/useCourseContent';
+import { useCensorMode } from '../../hooks/useCensorMode';
 import { useCourseGrades } from '../../hooks/useCourseGrades';
 import { OverviewWidget, useOverviewLayout } from '../../hooks/useCourseTabLayout';
 import { useCourseWork } from '../../hooks/useCourseWork';
@@ -13,6 +14,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { getInstructors } from '../../repository/instructorRepository';
 import { Course } from '../../types/course';
 import { textSizes } from '../../utils/theme';
+import HiddenValue from '../ui/HiddenValue';
 import Icon, { IconName } from '../ui/Icon';
 import Pill from '../ui/Pill';
 import TextButton from '../ui/TextButton';
@@ -31,6 +33,9 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
   const grades = useCourseGrades(course);
   const standing = grades.standing;
   const layout = useOverviewLayout();
+  // Censor mode (set on the Grades tab) hides every grade here too until it is tapped.
+  const { isCensored } = useCensorMode();
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const instructorsQuery = useQuery({
     queryKey: ['instructors', course.id],
     queryFn: () => getInstructors(course.id),
@@ -186,6 +191,7 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
   }
   if (standing) {
     // The standing like the Grades screen's summary (design: .gsum), then the graded items; each opens its assignment.
+    const isStandingHidden = isCensored && !revealed.standing;
     const graded = grades.rows.filter((row) => row.valueText);
     cards.Grades = card(
       'Grades',
@@ -197,24 +203,42 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
           onPress={() => onSeeAll('Grades')}
           style={[styles.gsum, { borderBottomColor: colors.line }]}
         >
-          <Text style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}>
-            {standing.percent}%
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+            <HiddenValue
+              isHidden={isStandingHidden}
+              onReveal={() => setRevealed({ ...revealed, standing: true })}
+              style={{ color: colors.text, fontSize: 26, fontWeight: '800' }}
+            >
+              {`${standing.percent}%`}
+            </HiddenValue>
             <Text style={{ color: colors.muted, fontSize: textSizes.small, fontWeight: '500' }}>
-              {standing.isWeighted ? ' weighted' : ' estimate'}
+              {standing.isWeighted ? 'weighted' : 'estimate'}
             </Text>
-          </Text>
+          </View>
           <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
             {graded.length} of {grades.rows.length} items graded
           </Text>
           <View style={[styles.bar, { backgroundColor: colors.surfaceRaised }]}>
-            <View style={{ width: `${standing.percent}%`, height: '100%', backgroundColor: colors.grade }} />
+            <View
+              style={{
+                width: `${isStandingHidden ? 0 : standing.percent}%`,
+                height: '100%',
+                backgroundColor: colors.grade,
+              }}
+            />
           </View>
         </Pressable>
         {graded.slice(0, 3).map((row) => {
           const assignment = grades.assignments[row.id];
           return crow('g' + row.id, 'grades', row.name, '', {
             right: (
-              <Text style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700' }}>{row.valueText}</Text>
+              <HiddenValue
+                isHidden={isCensored && !revealed[row.id]}
+                onReveal={() => setRevealed({ ...revealed, [row.id]: true })}
+                style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700' }}
+              >
+                {row.valueText}
+              </HiddenValue>
             ),
             onPress: assignment
               ? () =>

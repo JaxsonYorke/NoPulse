@@ -1,3 +1,4 @@
+import { topicScreenFor } from '../../utils/topicScreenFor';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -63,10 +64,8 @@ export default function FileList({ course }: { course: Course }) {
     .sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : 0));
 
   function open(file: CourseFile) {
-    navigation.navigate('TopicViewer', {
-      url: file.url.startsWith('/') ? `${brightspaceBaseUrl}${file.url}` : file.url,
-      title: file.name,
-    });
+    const url = file.url.startsWith('/') ? `${brightspaceBaseUrl}${file.url}` : file.url;
+    navigation.navigate(topicScreenFor(url), { url, title: file.name });
   }
 
   function row(file: CourseFile) {

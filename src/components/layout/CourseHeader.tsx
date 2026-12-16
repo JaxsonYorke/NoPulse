@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
 import { useCourseContent } from '../../hooks/useCourseContent';
 import { openFeedbackForm } from '../../utils/openFeedbackForm';
+import { topicScreenFor } from '../../utils/topicScreenFor';
 import { getInstructors } from '../../repository/instructorRepository';
 import { Course } from '../../types/course';
 import { listCourseFiles } from '../../utils/listCourseFiles';
@@ -48,10 +49,8 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
       onNoSyllabus();
       return;
     }
-    navigation.navigate('TopicViewer', {
-      url: syllabus.url.startsWith('/') ? `${brightspaceBaseUrl}${syllabus.url}` : syllabus.url,
-      title: syllabus.name,
-    });
+    const url = syllabus.url.startsWith('/') ? `${brightspaceBaseUrl}${syllabus.url}` : syllabus.url;
+    navigation.navigate(topicScreenFor(url), { url, title: syllabus.name });
   }
 
   // The round feedback button of the design (Design.feedbackBtn), opened as a GitHub issue the person writes themself.
