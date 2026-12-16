@@ -1,32 +1,11 @@
-import { forgetGoogleAccessToken, googleAccessToken } from './googleAuth';
+import { GoogleApiError, googleRequest } from './googleRequest';
 import { CalendarEventBody, ExistingCalendarEvent, appEventIdPrefix } from './planCalendarSync';
 
 // Plain calls to Google Calendar's REST API (decision 0036). Only the calendar the app made is touched.
 const base = 'https://www.googleapis.com/calendar/v3';
 
-export class CalendarApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
-
-// One request. A 401 (the token ran out) clears the saved token and tries once more with a fresh one.
-async function call(method: string, path: string, body?: unknown, isRetry = false): Promise<unknown> {
-  const token = await googleAccessToken();
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (response.status === 401 && !isRetry) {
-    await forgetGoogleAccessToken(token);
-    return call(method, path, body, true);
-  }
-  if (!response.ok) throw new CalendarApiError(`Google Calendar answered ${response.status}`, response.status);
-  return response.status === 204 ? null : await response.json();
+function call(method: string, path: string, body?: unknown) {
+  return googleRequest(`${base}${path}`, method, body);
 }
 
 export async function createBrightspaceCalendar(): Promise<string> {
@@ -88,7 +67,7 @@ export async function addEvent(calendarId: string, body: CalendarEventBody) {
     await call('POST', path, googleEventFor(body));
   } catch (error) {
     // 409: an event with this id was made and deleted before; Google keeps it as cancelled, so it is brought back instead.
-    if (error instanceof CalendarApiError && error.status === 409) await changeEvent(calendarId, body);
+    if (error instanceof GoogleApiError && error.status === 409) await changeEvent(calendarId, body);
     else throw error;
   }
 }
@@ -102,6 +81,6 @@ export async function removeEvent(calendarId: string, eventId: string) {
     await call('DELETE', `/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`);
   } catch (error) {
     // Already gone is fine.
-    if (!(error instanceof CalendarApiError && (error.status === 404 || error.status === 410))) throw error;
+    if (!(error instanceof GoogleApiError && (error.status === 404 || error.status === 410))) throw error;
   }
 }

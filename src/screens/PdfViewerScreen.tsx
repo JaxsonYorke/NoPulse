@@ -6,7 +6,7 @@ import { WebView } from 'react-native-webview';
 import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
-import { readStoredFile, saveStoredFile } from '../files/storedFiles';
+import { loadPdfBytes, toBase64 } from '../files/loadPdfBytes';
 import { useTheme } from '../hooks/useTheme';
 
 type Props = StaticScreenProps<{ url: string; title: string; courseId?: string }>;
@@ -14,15 +14,6 @@ type Props = StaticScreenProps<{ url: string; title: string; courseId?: string }
 // Why pdf.js in a web view: Android's own PDF code cannot select text, and the person wants to select and copy. The page
 // android/app/src/main/assets/pdfviewer/viewer.html draws each page with a real text layer on top.
 const viewerUrl = 'file:///android_asset/pdfviewer/viewer.html';
-
-// Turns the file's bytes into base64 in small pieces, because one huge String.fromCharCode call would overflow.
-function toBase64(bytes: Uint8Array) {
-  let binary = '';
-  for (let start = 0; start < bytes.length; start += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
-  }
-  return btoa(binary);
-}
 
 // A PDF from Brightspace shown inside the app. The file is fetched with the person's own sign-in (a plain GET to Brightspace,
 // the same cookies as every other request) and handed to the viewer page, which never touches the network.
@@ -38,18 +29,7 @@ export default function PdfViewerScreen({ route }: Props) {
     let isCurrent = true;
     async function download() {
       try {
-        // A copy kept on the phone opens without the network.
-        const kept = courseId ? readStoredFile(courseId, url) : null;
-        if (kept) {
-          if (isCurrent) setBase64(toBase64(kept));
-          return;
-        }
-        const response = await fetch(url, { credentials: 'include' });
-        if (!response.ok) throw new Error(`Status ${response.status}`);
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        // A signed-out session answers 200 with a web page; a real PDF starts with "%PDF".
-        if (String.fromCharCode(...bytes.slice(0, 4)) !== '%PDF') throw new Error('Not a PDF');
-        if (courseId) saveStoredFile(courseId, url, bytes);
+        const bytes = await loadPdfBytes(url, courseId);
         if (isCurrent) setBase64(toBase64(bytes));
       } catch {
         if (isCurrent) setFailed(true);

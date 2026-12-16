@@ -8,6 +8,9 @@ import {
 // Decision 0036. The narrowest Google Calendar permission there is: the app may see and change only calendars it made itself,
 // so it cannot read or touch the person's other calendars.
 const calendarScope = 'https://www.googleapis.com/auth/calendar.app.created';
+// Google has no narrower Tasks permission: this one covers all of the person's task lists, but the app only ever touches the
+// list it made, named Brightspace. Asked for only when the person turns the tasks option on.
+const tasksScope = 'https://www.googleapis.com/auth/tasks';
 let isConfigured = false;
 
 function configure() {
@@ -56,4 +59,15 @@ export async function googleAccessToken(): Promise<string> {
 
 export async function forgetGoogleAccessToken(token: string) {
   await GoogleSignin.clearCachedAccessToken(token);
+}
+
+// Asks Google (in its own sheet) to let the app use Tasks. False when the person backed out.
+export async function allowGoogleTasks(): Promise<boolean> {
+  configure();
+  const response = await GoogleSignin.addScopes({ scopes: [tasksScope] });
+  if (response?.type !== 'success') return false;
+  // The saved token was made before this permission, so it is dropped and a new one is asked for next time.
+  const { accessToken } = await GoogleSignin.getTokens();
+  await GoogleSignin.clearCachedAccessToken(accessToken);
+  return true;
 }

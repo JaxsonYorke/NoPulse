@@ -30,23 +30,61 @@ describe('eventIdFor', () => {
 
 describe('planCalendarSync', () => {
   it('adds new items and ends the event at the due time', () => {
-    const plan = planCalendarSync([item('a')], []);
+    const plan = planCalendarSync([item('a')], [], { includePast: false, tasksOn: false });
     expect(plan.toAdd).toHaveLength(1);
-    expect(plan.toAdd[0].summary).toBe('Assignment 3 (SMPL 3101)');
+    expect(plan.toAdd[0].summary).toBe('SMPL 3101 · Assignment 3');
     expect(plan.toAdd[0].endMs - plan.toAdd[0].startMs).toBe(30 * 60 * 1000);
   });
 
   it('leaves unchanged events alone and changes moved ones', () => {
-    const body = planCalendarSync([item('a')], []).toAdd[0];
-    expect(planCalendarSync([item('a')], [body])).toEqual({ toAdd: [], toChange: [], toRemoveIds: [] });
-    const moved = planCalendarSync([item('a', { dueAt: body.endMs + 86400000 })], [body]);
+    const body = planCalendarSync([item('a')], [], { includePast: false, tasksOn: false }).toAdd[0];
+    expect(planCalendarSync([item('a')], [body], { includePast: false, tasksOn: false })).toEqual({
+      toAdd: [],
+      toChange: [],
+      toRemoveIds: [],
+    });
+    const moved = planCalendarSync([item('a', { dueAt: body.endMs + 86400000 })], [body], {
+      includePast: false,
+      tasksOn: false,
+    });
     expect(moved.toChange).toHaveLength(1);
   });
 
   it('removes events whose item is gone, overdue or past, and skips reminders', () => {
-    const body = planCalendarSync([item('a')], []).toAdd[0];
-    expect(planCalendarSync([], [body]).toRemoveIds).toEqual([body.id]);
-    expect(planCalendarSync([item('a', { dayOffset: -2 })], [body]).toRemoveIds).toEqual([body.id]);
-    expect(planCalendarSync([item('r', { type: 'reminder' })], []).toAdd).toEqual([]);
+    const body = planCalendarSync([item('a')], [], { includePast: false, tasksOn: false }).toAdd[0];
+    expect(planCalendarSync([], [body], { includePast: false, tasksOn: false }).toRemoveIds).toEqual([body.id]);
+    expect(
+      planCalendarSync([item('a', { dayOffset: -2 })], [body], { includePast: false, tasksOn: false }).toRemoveIds,
+    ).toEqual([body.id]);
+    expect(
+      planCalendarSync([item('r', { type: 'reminder' })], [], { includePast: false, tasksOn: false }).toAdd,
+    ).toEqual([]);
+  });
+
+  it('puts past and overdue items in only when includePast is on', () => {
+    const past = item('p', { dayOffset: -10, group: 'Past' });
+    expect(planCalendarSync([past], [], { includePast: false, tasksOn: false }).toAdd).toEqual([]);
+    expect(planCalendarSync([past], [], { includePast: true, tasksOn: false }).toAdd).toHaveLength(1);
+    const body = planCalendarSync([past], [], { includePast: true, tasksOn: false }).toAdd[0];
+    expect(planCalendarSync([], [body], { includePast: false, tasksOn: false }).toRemoveIds).toEqual([body.id]);
+  });
+
+  it('ticks an item once it is submitted, as a change to the existing event', () => {
+    const body = planCalendarSync([item('a')], [], { includePast: true, tasksOn: false }).toAdd[0];
+    const done = planCalendarSync([item('a', { submittedDate: 'Dec 15' })], [body], {
+      includePast: true,
+      tasksOn: false,
+    });
+    expect(done.toChange).toHaveLength(1);
+    expect(done.toChange[0].summary).toBe('✓ SMPL 3101 · Assignment 3');
+    expect(done.toChange[0].description).toContain('Submitted Dec 15');
+  });
+
+  it('leaves assignments and quizzes out of the calendar when tasks are on, and removes their old events', () => {
+    const body = planCalendarSync([item('a')], [], { includePast: true, tasksOn: false }).toAdd[0];
+    const withTasks = { includePast: true, tasksOn: true };
+    expect(planCalendarSync([item('a')], [], withTasks).toAdd).toEqual([]);
+    expect(planCalendarSync([item('a')], [body], withTasks).toRemoveIds).toEqual([body.id]);
+    expect(planCalendarSync([item('d', { type: 'discussion' })], [], withTasks).toAdd).toHaveLength(1);
   });
 });

@@ -15,6 +15,8 @@ export type DueSource = {
   submittedAt?: number;
   // A grade is posted for it, which also means it was handed in even when the submission itself cannot be read.
   isGraded?: boolean;
+  // When it was released to the student (Brightspace's availability start), in milliseconds. Undefined when not given.
+  startsAt?: number;
 };
 
 // How far back an unfinished item still shows as overdue, and how far ahead the list looks. Both are guesses to be
@@ -91,6 +93,7 @@ export function buildDueItems(
           course,
           group: 'Past',
           dueAt: source.dueAt,
+          startsAt: source.startsAt,
           dayOffset,
           dueLabel: formatHalifaxShortDate(source.dueAt),
           dueTime: formatHalifaxTime(source.dueAt),
@@ -112,6 +115,7 @@ export function buildDueItems(
       course,
       group: groupFor(dayOffset, isOverdue),
       dueAt: source.dueAt,
+      startsAt: source.startsAt,
       dayOffset,
       dueLabel: dueLabelFor(source, dayOffset, isOverdue, now),
       dueTime: formatHalifaxTime(source.dueAt),
