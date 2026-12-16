@@ -7,7 +7,7 @@ import TopBar from '../components/layout/TopBar';
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';
 import { useTheme } from '../hooks/useTheme';
 
-type Props = StaticScreenProps<{ url: string; title: string }>;
+type Props = StaticScreenProps<{ url: string; title: string; courseId?: string }>;
 
 // A course page or document opened inside the app with the person's own Brightspace sign-in (decisions D10, T9: pages have
 // scripts, so they need a real web view). Like opening the same link in a browser, Brightspace may note the topic as viewed.

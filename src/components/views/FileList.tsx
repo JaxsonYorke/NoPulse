@@ -66,7 +66,7 @@ export default function FileList({ course }: { course: Course }) {
 
   function open(file: CourseFile) {
     const url = file.url.startsWith('/') ? `${brightspaceBaseUrl}${file.url}` : file.url;
-    navigation.navigate(topicScreenFor(url), { url, title: file.name });
+    navigation.navigate(topicScreenFor(url), { url, title: file.name, courseId: course.id });
   }
 
   function row(file: CourseFile) {

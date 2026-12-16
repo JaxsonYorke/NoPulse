@@ -313,7 +313,7 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
         crow('f' + file.id, 'assignment', file.name, file.folder, {
           onPress: () => {
             const url = file.url.startsWith('/') ? `${brightspaceBaseUrl}${file.url}` : file.url;
-            navigation.navigate(topicScreenFor(url), { url, title: file.name });
+            navigation.navigate(topicScreenFor(url), { url, title: file.name, courseId: course.id });
           },
         }),
       ),

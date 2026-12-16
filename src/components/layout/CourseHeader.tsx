@@ -50,7 +50,7 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
       return;
     }
     const url = syllabus.url.startsWith('/') ? `${brightspaceBaseUrl}${syllabus.url}` : syllabus.url;
-    navigation.navigate(topicScreenFor(url), { url, title: syllabus.name });
+    navigation.navigate(topicScreenFor(url), { url, title: syllabus.name, courseId: course.id });
   }
 
   // The round feedback button of the design (Design.feedbackBtn), opened as a GitHub issue the person writes themself.

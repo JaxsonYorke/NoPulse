@@ -32,6 +32,7 @@ const icons = {
   lock: { outline: 'lock-closed-outline', filled: 'lock-closed' },
   assignment: { outline: 'document-text-outline', filled: 'document-text' },
   quiz: { outline: 'help-circle-outline', filled: 'help-circle' },
+  download: { outline: 'download-outline', filled: 'download' },
   forum: { outline: 'chatbubbles-outline', filled: 'chatbubbles' },
 } satisfies Record<string, { outline: IoniconsIconName; filled: IoniconsIconName }>;
 

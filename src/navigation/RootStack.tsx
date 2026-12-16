@@ -15,6 +15,7 @@ import FeedbackScreen from '../screens/FeedbackScreen';
 import TopicViewerScreen from '../screens/TopicViewerScreen';
 import PdfViewerScreen from '../screens/PdfViewerScreen';
 import SearchScreen from '../screens/SearchScreen';
+import DownloadsScreen from '../screens/DownloadsScreen';
 import YourDataScreen from '../screens/YourDataScreen';
 import GpaScreen from '../screens/GpaScreen';
 import SetupAgainScreen from '../screens/SetupAgainScreen';
@@ -46,6 +47,7 @@ export const RootStack = createNativeStackNavigator({
     PdfViewer: { screen: PdfViewerScreen, if: useIsSignedIn, options: { headerShown: false } },
     TopicViewer: { screen: TopicViewerScreen, if: useIsSignedIn, options: { headerShown: false } },
     Search: { screen: SearchScreen, if: useIsSignedIn, options: { headerShown: false } },
+    Downloads: { screen: DownloadsScreen, if: useIsSignedIn, options: { headerShown: false } },
     YourData: { screen: YourDataScreen, if: useIsSignedIn, options: { headerShown: false } },
     Gpa: { screen: GpaScreen, if: useIsSignedIn, options: { headerShown: false } },
     SetupAgain: { screen: SetupAgainScreen, if: useIsSignedIn, options: { headerShown: false } },

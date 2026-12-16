@@ -75,7 +75,7 @@ export default function ContentList({ course }: { course: Course }) {
   const searchText = query.trim().toLowerCase();
 
   function openThis(topic: ContentTopic) {
-    openTopic(topic, (url, title) => navigation.navigate(topicScreenFor(url), { url, title }));
+    openTopic(topic, (url, title) => navigation.navigate(topicScreenFor(url), { url, title, courseId: course.id }));
   }
 
   function topicRow(topic: ContentTopic, where?: string) {
