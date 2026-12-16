@@ -45,7 +45,7 @@ option.
 - Keep request rates low. Cache results.
 - Never commit session cookies, tokens, passwords, or `.env` files. Never print them in logs or chat.
 - Each person uses the app only with their own Dal account, on their own phone. Your courses, grades and notes
-  are never sent to a server or to anyone else (decision 0009). The only things that leave the phone go to PostHog
+  are never sent to a server or to anyone else (decision 0009). The one exception is decision 0036: if the person connects Google Calendar, the title, course code and due time of upcoming items go to their own Google account (never grades or notes). The only other things that leave the phone go to PostHog
   (decision 0033): error reports (including a refused Brightspace request, as a fixed kind and a status number), always, and usage counts, only if the person allows them. Never add data about
   a course, grade or person to an event or an error report.
 - Do not enter anyone's credentials anywhere. Each person signs in themself.

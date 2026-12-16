@@ -5,7 +5,10 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "platforms": ["android", "ios"],
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "ios": {
       "bundleIdentifier": "com.jaxsonyorke.nopulse"
     },
@@ -18,13 +21,21 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["android.permission.USE_EXACT_ALARM"]
+      "permissions": [
+        "android.permission.USE_EXACT_ALARM"
+      ]
     },
     "plugins": [
       "expo-sqlite",
       "expo-background-task",
       "expo-localization",
-      ["expo-notifications", { "color": "#FFD400" }]
+      [
+        "expo-notifications",
+        {
+          "color": "#FFD400"
+        }
+      ],
+      "@react-native-google-signin/google-signin"
     ]
   }
 }

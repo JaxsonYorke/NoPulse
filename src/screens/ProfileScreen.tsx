@@ -68,6 +68,12 @@ export default function ProfileScreen() {
           showArrow
           onPress={() => navigation.navigate('Appearance')}
         />
+        <SettingsRow
+          icon="today"
+          label="Google Calendar"
+          showArrow
+          onPress={() => navigation.navigate('CalendarSync')}
+        />
         <SettingsRow icon="download" label="Downloads" showArrow onPress={() => navigation.navigate('Downloads')} />
         <SettingsRow icon="school" label="Your data" showArrow onPress={() => navigation.navigate('YourData')} />
         <SettingsRow icon="external" label="Send feedback" onPress={() => navigation.navigate('Feedback')} />

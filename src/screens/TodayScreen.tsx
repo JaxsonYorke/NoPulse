@@ -22,6 +22,7 @@ import { useItemState } from '../hooks/useItemState';
 import { useNotificationSync } from '../hooks/useNotificationSync';
 import { useReminders } from '../hooks/useReminders';
 import { useTheme } from '../hooks/useTheme';
+import { useCalendarSync } from '../hooks/useCalendarSync';
 import { useTodayData } from '../hooks/useTodayData';
 import { trackFeature } from '../api/analytics';
 import { CourseSummary } from '../types/course';
@@ -57,6 +58,7 @@ export default function TodayScreen() {
   const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } =
     useTodayData(pastOptions);
   useNotificationSync(items, doneIds);
+  useCalendarSync(items, status);
   const now = useNow();
   const { getHue } = useCourseColours();
   const navigation = useNavigation();
