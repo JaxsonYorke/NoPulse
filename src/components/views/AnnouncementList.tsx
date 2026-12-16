@@ -7,6 +7,8 @@ import CenteredMessage from '../../components/layout/CenteredMessage';
 import { Chip, ChipBar } from '../../components/ui/Chip';
 import GroupTitle from '../../components/ui/GroupTitle';
 import OfflineNotice from '../../components/layout/OfflineNotice';
+import PopupMenu from '../../components/overlays/Menu';
+import { useSavedSetting } from '../../hooks/useSavedSetting';
 import RowSheet from '../../components/overlays/RowSheet';
 import { AnnouncementRowSkeleton, SkeletonGroupTitle } from '../../components/ui/Skeletons';
 import TextButton from '../../components/ui/TextButton';
@@ -21,6 +23,8 @@ import { formatReminderTime, quickReminder } from '../../utils/reminderOptions';
 import { useNow } from '../../hooks/useNow';
 
 type InboxFilter = 'all' | 'unread' | 'pinned';
+const newsViews = ['previews', 'compact'] as const;
+type NewsView = (typeof newsViews)[number];
 
 // The announcement list with its filters, shared by the Inbox (pinned courses) and a course's News tab (one course).
 export default function AnnouncementList({ courseId }: { courseId?: string }) {
@@ -43,6 +47,8 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
     return setForItem({ id: announcement.id, title: announcement.title, courseId: announcement.course.id }, option);
   }
   const [filter, setFilter] = useState<InboxFilter>('all');
+  const { value: view, setValue: setView } = useSavedSetting<NewsView>('newsView', 'previews', newsViews);
+  const [isViewMenuOpen, setIsViewMenuOpen] = useState(false);
   // The owner's own pins. An instructor's pin comes with the announcement.
   const [ownerPins, setOwnerPins] = useState<Record<string, boolean>>({});
   const [sheetAnnouncement, setSheetAnnouncement] = useState<Announcement | null>(null);
@@ -85,6 +91,8 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
         courseHue={getHue(announcement.course)}
         isUnread={isUnread(announcement)}
         isPinnedByOwner={!!ownerPins[announcement.id]}
+        isInCourse={!!courseId}
+        isCompact={view === 'compact'}
         note={notes[announcement.id]}
         reminder={reminders[announcement.id]}
         menuItems={[
@@ -161,7 +169,8 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
     let lastGroup = '';
     for (const announcement of shown) {
       const group = isPinned(announcement) ? 'Pinned' : announcement.group;
-      if (group !== lastGroup) {
+      // A course's News tab is one list with no date headings (design: CourseNewsScreen); only the Inbox groups by date.
+      if (group !== lastGroup && (!courseId || group === 'Pinned')) {
         lastGroup = group;
         nodes.push(<GroupTitle key={`group-${group}`} label={group} />);
       }
@@ -179,7 +188,14 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
   return (
     <>
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
-      <ChipBar trailing={<TextButton small label="Mark all read" onPress={markAllRead} />}>
+      <ChipBar
+        trailing={
+          <>
+            <TextButton small label="Mark all read" onPress={markAllRead} />
+            {courseId ? <TextButton small label="View ▾" onPress={() => setIsViewMenuOpen(true)} /> : null}
+          </>
+        }
+      >
         {filters.map((item) => (
           <Chip
             key={item.value}
@@ -196,6 +212,15 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
       >
         {renderContent()}
       </ScrollView>
+      <PopupMenu
+        low
+        visible={isViewMenuOpen}
+        onClose={() => setIsViewMenuOpen(false)}
+        items={[
+          { label: 'With previews', checked: view === 'previews', onPress: () => void setView('previews') },
+          { label: 'Compact', checked: view === 'compact', onPress: () => void setView('compact') },
+        ]}
+      />
       <RowSheet
         title={sheetAnnouncement ? sheetAnnouncement.title : null}
         onClose={() => setSheetAnnouncement(null)}

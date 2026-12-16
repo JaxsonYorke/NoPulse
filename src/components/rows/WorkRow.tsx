@@ -51,17 +51,23 @@ export default function WorkRow({ item }: { item: WorkItem }) {
       <FileTile kind={item.type === 'quiz' ? 'quiz' : 'task'} />
       <View style={styles.body}>
         <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
+        <Text
+          style={{
+            color: item.status === 'overdue' ? colors.danger : colors.muted,
+            fontSize: textSizes.small,
+            marginTop: 2,
+          }}
+        >
+          {item.dueLabel ? `Due ${item.dueLabel}` : 'No due date'}
+        </Text>
         <View style={styles.meta}>
-          <Text style={{ color: item.status === 'overdue' ? colors.danger : colors.muted, fontSize: textSizes.small }}>
-            {item.dueLabel ? `Due ${item.dueLabel}` : 'No due date'}
-          </Text>
-          {pill ? (
-            <Pill
-              tone={pill.tone}
-              icon={pill.tone === 'ok' ? 'check' : undefined}
-              label={item.submittedDate && item.status === 'submitted' ? `Submitted ${item.submittedDate}` : pill.label}
-            />
+          {pill ? <Pill tone={pill.tone} icon={pill.tone === 'ok' ? 'check' : undefined} label={statusLabel} /> : null}
+          {item.opensDate ? <Pill icon="lock" label={`Opens ${item.opensDate}`} /> : null}
+          {item.timeLimitMinutes ? <Pill icon="clock" label={`${item.timeLimitMinutes} min`} /> : null}
+          {item.attemptsAllowed ? (
+            <Pill label={`${item.attemptsAllowed} ${item.attemptsAllowed === 1 ? 'attempt' : 'attempts'}`} />
           ) : null}
+          {item.hasFeedback ? <Pill label="Feedback" /> : null}
         </View>
       </View>
     </Pressable>
@@ -72,5 +78,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
   body: { flex: 1, minWidth: 0 },
   title: { fontSize: textSizes.large, lineHeight: 21 },
-  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4, marginTop: 4 },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4, marginTop: 6 },
 });

@@ -9,6 +9,11 @@ export type WorkSource = {
   dueAt?: number;
   submittedAt?: number;
   isGraded?: boolean;
+  // Quiz details and the instructor's feedback, shown as small tags on the row. Left out when not known.
+  opensAt?: number;
+  timeLimitMinutes?: number;
+  attemptsAllowed?: number;
+  hasFeedback?: boolean;
 };
 
 export type WorkStatus = 'todo' | 'overdue' | 'submitted' | 'graded' | 'done' | 'none';
@@ -25,6 +30,11 @@ export type WorkItem = {
   dueLabel: string;
   // For example "Nov 21". Empty when not known.
   submittedDate: string;
+  // "Dec 7" while a quiz has not opened yet, else empty.
+  opensDate: string;
+  timeLimitMinutes?: number;
+  attemptsAllowed?: number;
+  hasFeedback: boolean;
 };
 
 // A graded item was handed in, and a submission date means the same. The phone's Done tick counts as finished too. A quiz has
@@ -75,6 +85,10 @@ export function buildWorkItems(
         status,
         dueLabel: dueLabelOf(source.dueAt, now),
         submittedDate: source.submittedAt !== undefined ? formatHalifaxShortDate(source.submittedAt) : '',
+        opensDate: source.opensAt !== undefined && source.opensAt > now ? formatHalifaxShortDate(source.opensAt) : '',
+        timeLimitMinutes: source.timeLimitMinutes,
+        attemptsAllowed: source.attemptsAllowed,
+        hasFeedback: source.hasFeedback ?? false,
       } satisfies WorkItem,
     };
   });

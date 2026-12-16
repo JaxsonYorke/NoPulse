@@ -18,6 +18,7 @@ import PopupMenu from '../overlays/Menu';
 import { Chip, ChipBar } from '../ui/Chip';
 import FileTile from '../ui/FileTile';
 import GroupTitle from '../ui/GroupTitle';
+import Icon from '../ui/Icon';
 import IconButton from '../ui/IconButton';
 import { AnnouncementRowSkeleton } from '../ui/Skeletons';
 import TextButton from '../ui/TextButton';
@@ -134,13 +135,16 @@ export default function FileList({ course }: { course: Course }) {
       {isLive ? (
         <>
           <View style={[styles.search, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search files"
-              placeholderTextColor={colors.muted}
-              style={{ color: colors.text, fontSize: textSizes.medium, paddingVertical: 8 }}
-            />
+            <View style={[styles.searchBox, { backgroundColor: colors.surfaceRaised }]}>
+              <Icon name="search" size={18} color={colors.muted} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search files"
+                placeholderTextColor={colors.muted}
+                style={{ flex: 1, color: colors.text, fontSize: textSizes.medium, paddingVertical: 8 }}
+              />
+            </View>
           </View>
           <ChipBar
             trailing={
@@ -200,5 +204,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderBottomWidth: 1,
   },
-  search: { paddingHorizontal: 16, borderBottomWidth: 1 },
+  search: { paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 999 },
 });

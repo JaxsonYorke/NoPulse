@@ -30,6 +30,8 @@ export const dropboxFolderSchema = z.object({
 export const gradeValuesSchema = z.object({
   GradeObjectIdentifier: z.union([z.string(), z.number()]),
   PointsNumerator: z.number().nullish(),
+  // The instructor's written feedback. Only whether there is any is used. UNVERIFIED shape, so a different one reads as none.
+  Comments: z.object({ Text: z.string().nullish(), Html: z.string().nullish() }).nullish().catch(undefined),
 });
 
 export const quizSchema = z.object({
@@ -37,6 +39,16 @@ export const quizSchema = z.object({
   Name: z.string(),
   DueDate: z.string().nullish(),
   IsActive: z.boolean().nullish(),
+  StartDate: z.string().nullish(),
+  // UNVERIFIED shapes (only the field names are verified), so anything unexpected reads as not given.
+  SubmissionTimeLimit: z
+    .object({ IsEnforced: z.boolean().nullish(), TimeLimitValue: z.number().nullish() })
+    .nullish()
+    .catch(undefined),
+  AttemptsAllowed: z
+    .object({ IsUnlimited: z.boolean().nullish(), NumberOfAttemptsAllowed: z.number().nullish() })
+    .nullish()
+    .catch(undefined),
 });
 
 // The student's own submissions for one folder. A submission with a date means it was handed in.

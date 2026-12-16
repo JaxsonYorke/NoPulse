@@ -43,6 +43,11 @@ export async function getCourseWork(course: Course): Promise<Cached<WorkSource[]
     grades.data.filter((grade) => grade.PointsNumerator != null).map((grade) => String(grade.GradeObjectIdentifier)),
   );
   const visibleFolders = folders.data.filter((folder) => !folder.IsHidden);
+  const feedbackIds = new Set(
+    grades.data
+      .filter((grade) => (grade.Comments?.Text ?? '').trim() !== '' || (grade.Comments?.Html ?? '').trim() !== '')
+      .map((grade) => String(grade.GradeObjectIdentifier)),
+  );
   const isGraded = (gradeItemId: number | null | undefined) =>
     gradeItemId != null && gradedIds.has(String(gradeItemId));
   const submissions = await Promise.all(
@@ -58,6 +63,7 @@ export async function getCourseWork(course: Course): Promise<Cached<WorkSource[]
     dueAt: parseTime(folder.DueDate),
     submittedAt: submissions[index]?.submittedAt,
     isGraded: isGraded(folder.GradeItemId),
+    hasFeedback: folder.GradeItemId != null && feedbackIds.has(String(folder.GradeItemId)),
   }));
   for (const quiz of quizzes.data) {
     if (quiz.IsActive === false) continue;
@@ -66,6 +72,14 @@ export async function getCourseWork(course: Course): Promise<Cached<WorkSource[]
       title: quiz.Name,
       type: 'quiz',
       dueAt: parseTime(quiz.DueDate),
+      opensAt: parseTime(quiz.StartDate),
+      timeLimitMinutes: quiz.SubmissionTimeLimit?.IsEnforced
+        ? (quiz.SubmissionTimeLimit.TimeLimitValue ?? undefined)
+        : undefined,
+      attemptsAllowed:
+        quiz.AttemptsAllowed && !quiz.AttemptsAllowed.IsUnlimited
+          ? (quiz.AttemptsAllowed.NumberOfAttemptsAllowed ?? undefined)
+          : undefined,
     });
   }
 

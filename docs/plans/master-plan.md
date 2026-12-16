@@ -303,6 +303,12 @@ The feedback bubble and both feedback screens of the design are built, see decis
 works through named targets on the shared pieces (rows, cards, chips, tabs, icon buttons), so a new shared piece should call
 `useFeedbackTarget` with a fixed name. GitHub only, no screenshot. Variant B of `FeedbackScreen` (write it first) is not built.
 
+### Course Work, Files, News and Grades tabs follow the design (2026-12-15)
+- **Work:** the due date has its own line and tags sit below: status, "Opens Dec 7", time limit, attempts, "Feedback". Quiz time limit, attempts and opening date come from the quiz list (`SubmissionTimeLimit`, `AttemptsAllowed`, `StartDate`; field names verified, object shapes UNVERIFIED, so anything unexpected shows no tag). "Feedback" shows when the grade for the assignment has instructor comments.
+- **Files:** rounded search box with a magnifier. Not built: size and age per row and the download button (Brightspace's content table gives neither; downloads belong with the Downloads page).
+- **News (a course):** no course dot or code, no date headings, the unread dot sits next to the time, no ⋯ button on the row (long press still has the menu), and View ▾ switches previews and compact.
+- **Grades (a course):** "84% A-" headline, "What do I need?" letter picker (A+ to B, `src/utils/whatDoINeed.ts`; only when every item has a weight and the weights add up to 100%), groups by kind of work (guessed from the item name), weight tag, score, percent and letter per row. The design's "in date order" view is "in course order" here, since grade items have no dates.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

@@ -19,6 +19,11 @@ export type CourseGradeRow = {
   // For example "18 / 20 · 90%". Empty when nothing is graded yet.
   valueText: string;
   hasFeedback: boolean;
+  // The same value split for the Grades tab: "18 / 20" and its percent (null for a letter-only or points-only value).
+  scoreText: string;
+  percent: number | null;
+  // Brightspace's own letter, when it gives one.
+  givenLetter?: string;
 };
 
 function trimNumber(value: number): string {
@@ -52,6 +57,15 @@ export function buildCourseGrades(objects: GradeObjectSource[], values: GradeVal
       weight: object.weight ?? null,
       valueText: valueTextOf(value),
       hasFeedback: value?.hasFeedback ?? false,
+      scoreText:
+        value && value.points !== undefined && value.outOf !== undefined && value.outOf > 0
+          ? `${trimNumber(value.points)} / ${trimNumber(value.outOf)}`
+          : '',
+      percent:
+        value && value.points !== undefined && value.outOf !== undefined && value.outOf > 0
+          ? Math.round((value.points / value.outOf) * 100)
+          : null,
+      givenLetter: value && isLetterGrade(value.displayed) ? value.displayed.trim() : undefined,
     };
   });
 }
