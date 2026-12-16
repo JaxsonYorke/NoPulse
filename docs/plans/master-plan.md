@@ -309,6 +309,9 @@ works through named targets on the shared pieces (rows, cards, chips, tabs, icon
 - **News (a course):** no course dot or code, no date headings, the unread dot sits next to the time, no ⋯ button on the row (long press still has the menu), and View ▾ switches previews and compact.
 - **Grades (a course):** "84% A-" headline, "What do I need?" letter picker (A+ to B, `src/utils/whatDoINeed.ts`; only when every item has a weight and the weights add up to 100%), groups by kind of work (guessed from the item name), weight tag, score, percent and letter per row. The design's "in date order" view is "in course order" here, since grade items have no dates.
 
+### Course Discussions tab follows the design (2026-12-15)
+One list of topics (not forums that open), newest activity first, each with "N threads · N posts · last 2h ago", unread in bold with a "N new" tag and dot, "Required to post" and "Closed" tags. Filters All, Unread, Required to post; View ▾ groups by forum. The counts come from each topic's posts call, so a course opens with one request per forum and one per topic (all through the request queue, saved copies reused, and the topic page reuses the same posts). The Content tab already matched the design when checked (sections open in place, "N new" and "Opens" tags), so it was left as it is.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.
