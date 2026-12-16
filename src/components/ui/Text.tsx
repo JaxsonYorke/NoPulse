@@ -1,4 +1,5 @@
 import { ComponentProps, useSyncExternalStore } from 'react';
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { StyleSheet, Text as NativeText } from 'react-native';
 
 // The app's Text. It is React Native's Text with the Appearance choices for text applied (size, bold, line spacing, and
@@ -21,9 +22,12 @@ function subscribe(listener: () => void) {
 }
 
 export default function Text({ style, ...rest }: ComponentProps<typeof NativeText>) {
+  // Feedback mode can point at a single piece of text. The name never holds the words shown, which may be a course or a grade.
+  const flatSize = StyleSheet.flatten(style)?.fontSize ?? 14;
+  const feedbackRef = useFeedbackTarget(flatSize >= 18 ? 'A heading' : 'A line of text');
   const current = useSyncExternalStore(subscribe, () => options);
   const isPlain = current.scale === 1 && !current.isBold && current.lineSpacing === 1 && current.followPhoneFont;
-  if (isPlain) return <NativeText style={style} {...rest} />;
+  if (isPlain) return <NativeText ref={feedbackRef} style={style} {...rest} />;
   const flat = StyleSheet.flatten(style) ?? {};
   const fontSize = (flat.fontSize ?? 14) * current.scale;
   const scaled = {
@@ -37,5 +41,5 @@ export default function Text({ style, ...rest }: ComponentProps<typeof NativeTex
       ? { fontWeight: '700' as const }
       : {}),
   };
-  return <NativeText style={scaled} allowFontScaling={current.followPhoneFont} {...rest} />;
+  return <NativeText ref={feedbackRef} style={scaled} allowFontScaling={current.followPhoneFont} {...rest} />;
 }

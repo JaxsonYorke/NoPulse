@@ -24,7 +24,7 @@ Pushed screens (with a back arrow) do not show the bubble.
   send them all at once. "Write it myself" opens `FeedbackScreen` (`src/screens/FeedbackScreen.tsx`), variant A of the design
   (pick a kind, then a sheet, then GitHub). Profile and About open the same screen.
 - Things you can point at are shared pieces that call `useFeedbackTarget("A course row")` (`src/feedback/feedbackTargets.ts`).
-  A tap picks the smallest one under the finger, or the whole screen. Their names are fixed words, never a course, grade or
+  Text, icons, tags, buttons and the profile picture register themselves too, so a tap picks the smallest piece under the finger (a line of text, an icon), then a row or card, or else the whole screen. Their names are fixed words, never a course, grade or
   person, because the comment goes into a public issue.
 - Deviations from the design, chosen by the owner: no "Send by email" (GitHub only, decision 0030 item 11) and no screenshot
   switch. No screenshot is ever attached, since it could show grades or course names on a public page. Comments are sent as

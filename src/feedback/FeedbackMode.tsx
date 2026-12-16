@@ -45,6 +45,7 @@ export function FeedbackModeProvider({
   const [isSending, setIsSending] = useState(false);
   const [highlight, setHighlight] = useState<TargetRectangle | null>(null);
   const touchCount = useRef(0);
+  const lastLookAt = useRef(0);
 
   function currentScreen() {
     return getScreenName() ?? 'the app';
@@ -119,7 +120,13 @@ export function FeedbackModeProvider({
             style={StyleSheet.absoluteFill}
             onStartShouldSetResponder={() => true}
             onResponderGrant={(event) => void lookAt(event.nativeEvent.pageX, event.nativeEvent.pageY)}
-            onResponderMove={(event) => void lookAt(event.nativeEvent.pageX, event.nativeEvent.pageY)}
+            onResponderMove={(event) => {
+              // Measuring every piece is work, so while a finger drags it only looks about ten times a second.
+              const now = Date.now();
+              if (now - lastLookAt.current < 100) return;
+              lastLookAt.current = now;
+              void lookAt(event.nativeEvent.pageX, event.nativeEvent.pageY);
+            }}
             onResponderRelease={(event) => void pickAt(event.nativeEvent.pageX, event.nativeEvent.pageY)}
           >
             {highlight ? (

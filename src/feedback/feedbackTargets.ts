@@ -1,7 +1,8 @@
-import { useIsFocused } from '@react-navigation/native';
-import { ComponentRef, RefObject, useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
+import { ComponentRef, RefObject, useContext, useEffect, useRef, useState } from 'react';
+import type { View } from 'react-native';
 
+// Anything that can report where it is on screen: a View, a Text, an Image.
 type ViewInstance = ComponentRef<typeof View>;
 
 // Feedback mode lets the person point at a thing in the app. Pieces that can be pointed at register themselves here with a
@@ -21,7 +22,18 @@ export function useFeedbackTarget(
 ) {
   const ownRef = useRef<ViewInstance>(null);
   const ref = existingRef ?? ownRef;
-  const isFocused = useIsFocused();
+  // Not useIsFocused: text and icons are also drawn outside any screen (pop-ups, the pointing layer), where it would throw.
+  const navigation = useContext(NavigationContext);
+  const [isFocused, setIsFocused] = useState(() => navigation?.isFocused() ?? true);
+  useEffect(() => {
+    if (!navigation) return;
+    const stopFocus = navigation.addListener('focus', () => setIsFocused(true));
+    const stopBlur = navigation.addListener('blur', () => setIsFocused(false));
+    return () => {
+      stopFocus();
+      stopBlur();
+    };
+  }, [navigation]);
   useEffect(() => {
     if ((!isFocused && !ignoreFocus) || !ref.current) return;
     const target: Target = { name, view: ref.current };

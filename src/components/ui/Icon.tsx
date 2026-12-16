@@ -1,4 +1,6 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons/static';
+import { View } from 'react-native';
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import type { IoniconsIconName } from '@react-native-vector-icons/ionicons/static';
 
 // The design's icon names, mapped to Ionicons. `filled` is used for an active tab, a pinned item and the like.
@@ -38,5 +40,11 @@ export type IconName = keyof typeof icons;
 type IconProps = { name: IconName; color: string; size?: number; filled?: boolean };
 
 export default function Icon({ name, color, size = 22, filled = false }: IconProps) {
-  return <Ionicons name={filled ? icons[name].filled : icons[name].outline} size={size} color={color} />;
+  const feedbackRef = useFeedbackTarget(`The ${name} icon`);
+  // The wrapper gives feedback mode something to measure; the icon font draws no view of its own to point at.
+  return (
+    <View ref={feedbackRef} collapsable={false}>
+      <Ionicons name={filled ? icons[name].filled : icons[name].outline} size={size} color={color} />
+    </View>
+  );
 }

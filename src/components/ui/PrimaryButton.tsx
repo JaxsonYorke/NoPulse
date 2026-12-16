@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 import Text from './Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 
 type PrimaryButtonProps = { label: string; onPress: () => void; danger?: boolean };
@@ -8,8 +9,10 @@ type PrimaryButtonProps = { label: string; onPress: () => void; danger?: boolean
 // The gold pill button. `danger` is the outlined red one used for sign out.
 export default function PrimaryButton({ label, onPress, danger = false }: PrimaryButtonProps) {
   const { colors } = useTheme();
+  const feedbackRef = useFeedbackTarget(`The ${label} button`);
   return (
     <Pressable
+      ref={feedbackRef}
       accessibilityRole="button"
       onPress={onPress}
       style={[
