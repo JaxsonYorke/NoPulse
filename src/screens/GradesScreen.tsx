@@ -34,7 +34,7 @@ export default function GradesScreen() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Weights typed in by hand, for items where Brightspace gave none. Not saved; the standing uses them.
   const [weightOverrides, setWeightOverrides] = useState<Record<string, number>>({});
-  const { status, minutesSinceUpdate, gradeCourses, hasNoPinnedCourses, refresh, isRefreshing } =
+  const { status, minutesSinceUpdate, gradeCourses, hasNoCourses, refresh, isRefreshing } =
     useGradesData(weightOverrides);
   const [weightItemKey, setWeightItemKey] = useState<string | null>(null);
   const [weightDraft, setWeightDraft] = useState('');
@@ -79,12 +79,12 @@ export default function GradesScreen() {
         />
       );
     }
-    if (hasNoPinnedCourses) {
+    if (hasNoCourses) {
       return (
         <CenteredMessage
           icon="courses"
-          title="No courses pinned"
-          message="Go pin courses to have their grades show here. On Courses, press and hold a course and choose Pin to the top."
+          title="No courses to show"
+          message="Every current course is hidden. Open the Hidden section at the bottom of Courses to bring one back."
         />
       );
     }

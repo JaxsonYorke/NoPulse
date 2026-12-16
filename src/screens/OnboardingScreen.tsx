@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Image, ScrollView, Share, StyleSheet, Switch, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from '../components/ui/Text';
 
 import { getNotificationPermission, requestNotificationPermission } from '../api/localNotifications';
@@ -38,6 +39,7 @@ const settingsKey = ['notificationSettings'];
 // `onFinished` is set when the person opens this again from Profile: the screen then closes itself, since the app is already open.
 export default function OnboardingScreen({ onFinished }: { onFinished?: () => void }) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [stepIndex, setStepIndex] = useState(0);
   const [isUsageAllowed, setIsUsageAllowed] = useState(hasAnalyticsConsent);
@@ -212,7 +214,7 @@ export default function OnboardingScreen({ onFinished }: { onFinished?: () => vo
 
   return (
     <ScreenContainer>
-      <View style={styles.top}>
+      <View style={[styles.top, { paddingTop: Math.max(insets.top, 24) + 8 }]}>
         <View style={styles.dots}>
           {steps.map((name, index) => (
             <View
@@ -232,7 +234,13 @@ export default function OnboardingScreen({ onFinished }: { onFinished?: () => vo
         {renderStep()}
         {message ? <Text style={[styles.note, { color: colors.text }]}>{message}</Text> : null}
       </ScrollView>
-      <View style={[styles.foot, { backgroundColor: colors.surface, borderTopColor: colors.line }]}>
+      <View
+        style={[
+          styles.foot,
+          // The phone's own buttons (or gesture bar) are drawn over the app, so the Start button needs room above them.
+          { backgroundColor: colors.surface, borderTopColor: colors.line, paddingBottom: 12 + insets.bottom },
+        ]}
+      >
         {stepIndex === 0 ? (
           <View style={styles.footSide} />
         ) : (
@@ -256,7 +264,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 48,
     paddingBottom: 8,
   },
   dots: { flexDirection: 'row', gap: 6 },

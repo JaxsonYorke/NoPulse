@@ -25,7 +25,7 @@ import { matchesQuery } from '../utils/matchesQuery';
 import { addRecentSearch, parseRecentSearches } from '../utils/recentSearches';
 import { textSizes } from '../utils/theme';
 
-// Search over what is already on the phone: courses, announcements from pinned courses, what is due (and the notes written on
+// Search over what is already on the phone: courses, announcements from current courses, what is due (and the notes written on
 // it), and files from the courses opened since the app started. Nothing is sent to Brightspace (decision: local only). Content
 // topics that are not files are not searched. Recent searches are kept on the phone (settings key `recentSearches`).
 export default function SearchScreen() {

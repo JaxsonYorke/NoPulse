@@ -6,7 +6,10 @@ import { WebView } from 'react-native-webview';
 import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
 import TopBar from '../components/layout/TopBar';
+import IconButton from '../components/ui/IconButton';
+import Icon from '../components/ui/Icon';
 import { loadPdfBytes, toBase64 } from '../files/loadPdfBytes';
+import { saveFileAndTell } from '../files/saveFileToPhone';
 import { useTheme } from '../hooks/useTheme';
 
 type Props = StaticScreenProps<{ url: string; title: string; courseId?: string }>;
@@ -47,7 +50,15 @@ export default function PdfViewerScreen({ route }: Props) {
 
   return (
     <ScreenContainer>
-      <TopBar kind="pushed" title={title} />
+      <TopBar
+        kind="pushed"
+        title={title}
+        action={
+          <IconButton label="Download to the phone" onPress={() => void saveFileAndTell(url, title, courseId)}>
+            <Icon name="download" color={colors.text} />
+          </IconButton>
+        }
+      />
       <View style={[styles.fill, { backgroundColor: colors.background }]}>
         {failed ? (
           <CenteredMessage

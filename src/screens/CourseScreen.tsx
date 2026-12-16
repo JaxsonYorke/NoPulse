@@ -1,6 +1,6 @@
 import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';
 import CourseColourSheet from '../components/overlays/CourseColourSheet';
@@ -67,12 +67,6 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         hue={getHue(course)}
         isCompact={tab !== 'Overview'}
         onPressMore={() => setIsMenuOpen(true)}
-        onNoSyllabus={() =>
-          Alert.alert(
-            'No syllabus found',
-            'No file named syllabus or course outline was found in this course. Look in Files.',
-          )
-        }
       />
       <UnderlineTabs tabs={tabLayout.shown} selected={tab} onSelect={setTab} />
       {tab === 'Files' ? (
@@ -116,6 +110,11 @@ export default function CourseScreen({ route }: CourseScreenProps) {
           ...(tab === 'Overview'
             ? [{ label: 'Rearrange tabs', icon: 'filter' as const, onPress: () => setIsRearranging(true) }]
             : []),
+          {
+            label: 'Choose the syllabus file',
+            icon: 'assignment',
+            onPress: () => navigation.navigate('SyllabusPicker', { courseId: course.id }),
+          },
           { label: 'Edit details', icon: 'settings', onPress: () => setIsEditing(true) },
           { label: 'Change colour', icon: 'courses', onPress: () => setIsColouring(true) },
           {

@@ -8,13 +8,14 @@ import { buildDueItems, overdueWindowDays, PastOptions, pastWindowDays } from '.
 import { useCoursesData } from './useCoursesData';
 import { useMinutesSince } from './useMinutesSince';
 import { useNow } from './useNow';
+import { isFollowedCourse } from '../utils/courseFilters';
 
 export type TodayData = {
   status: ScreenStatus;
   minutesSinceUpdate: number;
   items: DueItem[];
   // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
-  hasNoPinnedCourses: boolean;
+  hasNoCourses: boolean;
   // True while fresh answers are on their way and the saved list is shown meanwhile.
   isUpdating: boolean;
   refresh: () => void;
@@ -30,25 +31,23 @@ export function useTodayData(past?: PastOptions): TodayData {
   const { courses, status: coursesStatus, refresh: refreshCourses } = useCoursesData();
   const now = useNow();
 
-  const pinnedCourses = courses.filter(
-    (course) => course.canOpen && !course.isPast && !course.isHidden && course.isPinned,
-  );
-  const hasNoPinnedCourses = pinnedCourses.length === 0;
+  const followedCourses = courses.filter(isFollowedCourse);
+  const hasNoCourses = followedCourses.length === 0;
   // The key lists the ids, so pinning or hiding a course asks again.
-  const pinnedIds = pinnedCourses.map((course) => course.id);
-  const pinnedKey = pinnedIds.join(',');
+  const followedIds = followedCourses.map((course) => course.id);
+  const followedKey = followedIds.join(',');
   const lookBackDays = past ? pastWindowDays : overdueWindowDays;
-  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && !hasNoPinnedCourses;
+  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && !hasNoCourses;
 
   const saved = useQuery({
-    queryKey: ['dueSaved', pinnedKey, lookBackDays],
-    queryFn: () => readSavedDueSources(pinnedIds, lookBackDays),
-    enabled: !hasNoPinnedCourses,
+    queryKey: ['dueSaved', followedKey, lookBackDays],
+    queryFn: () => readSavedDueSources(followedIds, lookBackDays),
+    enabled: !hasNoCourses,
     staleTime: Infinity,
   });
   const query = useQuery({
-    queryKey: ['dueSources', pinnedKey, lookBackDays],
-    queryFn: () => getDueSources(pinnedCourses, Date.now(), lookBackDays),
+    queryKey: ['dueSources', followedKey, lookBackDays],
+    queryFn: () => getDueSources(followedCourses, Date.now(), lookBackDays),
     enabled: canAsk,
     staleTime: 10 * 60 * 1000,
     retry: false,
@@ -63,7 +62,7 @@ export function useTodayData(past?: PastOptions): TodayData {
   const minutesSinceUpdate = useMinutesSince(shown?.fetchedAt);
 
   let status: ScreenStatus = 'ready';
-  if (hasNoPinnedCourses && coursesStatus !== 'loading') {
+  if (hasNoCourses && coursesStatus !== 'loading') {
     status = 'ready';
   } else if (coursesStatus === 'loading' || (shown === undefined && (saved.isPending || query.isPending))) {
     status = 'loading';
@@ -79,7 +78,7 @@ export function useTodayData(past?: PastOptions): TodayData {
     status,
     minutesSinceUpdate,
     items,
-    hasNoPinnedCourses,
+    hasNoCourses,
     isUpdating: query.isFetching && !query.isRefetching,
     refresh: () => {
       refreshCourses();

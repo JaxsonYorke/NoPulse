@@ -57,7 +57,7 @@ export default function TodayScreen() {
     [stateById],
   );
   const pastOptions = useMemo(() => (showPast ? { doneIds } : undefined), [showPast, doneIds]);
-  const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } =
+  const { status, minutesSinceUpdate, items, hasNoCourses, isUpdating, refresh, isRefreshing } =
     useTodayData(pastOptions);
   useNotificationSync(items, doneIds);
   useCalendarSync();
@@ -240,13 +240,13 @@ export default function TodayScreen() {
         />
       );
     }
-    // Only pinned courses show here (it keeps Today quick), so with none pinned the person is told how to choose.
-    if (hasNoPinnedCourses && reminders.length === 0) {
+    // Every current course that is not hidden shows here, so this only happens when all of them are hidden.
+    if (hasNoCourses && reminders.length === 0) {
       return (
         <CenteredMessage
           icon="courses"
-          title="No courses pinned"
-          message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin to the top."
+          title="No courses to show"
+          message="Every current course is hidden. Open the Hidden section at the bottom of Courses to bring one back."
         />
       );
     }
@@ -289,11 +289,11 @@ export default function TodayScreen() {
     return (
       <>
         {filter === 'all' ? renderRemindersCard() : null}
-        {hasNoPinnedCourses ? (
+        {hasNoCourses ? (
           <CenteredMessage
             icon="courses"
-            title="No courses pinned"
-            message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin to the top."
+            title="No courses to show"
+            message="Every current course is hidden. Open the Hidden section at the bottom of Courses to bring one back."
           />
         ) : null}
         {renderList()}

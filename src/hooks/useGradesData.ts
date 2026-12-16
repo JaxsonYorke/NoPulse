@@ -7,13 +7,14 @@ import { ScreenStatus } from '../types/screenStatus';
 import { buildGradeCourse } from '../utils/buildGradeCourse';
 import { useCoursesData } from './useCoursesData';
 import { useMinutesSince } from './useMinutesSince';
+import { isFollowedCourse } from '../utils/courseFilters';
 
 export type GradesData = {
   status: ScreenStatus;
   minutesSinceUpdate: number;
   gradeCourses: GradeCourse[];
   // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
-  hasNoPinnedCourses: boolean;
+  hasNoCourses: boolean;
   refresh: () => void;
   // True while a pull-to-refresh is running.
   isRefreshing: boolean;
@@ -24,19 +25,17 @@ export type GradesData = {
 // the person typed in for items that have none, by item id.
 export function useGradesData(weightOverrides: Record<string, number> = {}): GradesData {
   const { courses, status: coursesStatus } = useCoursesData();
-  const pinnedCourses = courses.filter(
-    (course) => course.canOpen && !course.isPast && !course.isHidden && course.isPinned,
-  );
-  const hasNoPinnedCourses = pinnedCourses.length === 0;
-  const pinnedKey = pinnedCourses.map((course) => course.id).join(',');
-  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && !hasNoPinnedCourses;
+  const followedCourses = courses.filter(isFollowedCourse);
+  const hasNoCourses = followedCourses.length === 0;
+  const followedKey = followedCourses.map((course) => course.id).join(',');
+  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && !hasNoCourses;
 
   const query = useQuery({
-    queryKey: ['courseGradesAll', pinnedKey],
+    queryKey: ['courseGradesAll', followedKey],
     queryFn: async () => {
-      const results = await Promise.all(pinnedCourses.map((course) => getCourseGrades(course)));
+      const results = await Promise.all(followedCourses.map((course) => getCourseGrades(course)));
       return {
-        perCourse: results.map((result, index) => ({ course: pinnedCourses[index], ...result.data })),
+        perCourse: results.map((result, index) => ({ course: followedCourses[index], ...result.data })),
         fetchedAt: Math.min(...results.map((result) => result.fetchedAt)),
         fromCache: results.some((result) => result.fromCache),
       };
@@ -56,7 +55,7 @@ export function useGradesData(weightOverrides: Record<string, number> = {}): Gra
   const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
 
   let status: ScreenStatus = 'ready';
-  if (hasNoPinnedCourses && coursesStatus !== 'loading') {
+  if (hasNoCourses && coursesStatus !== 'loading') {
     status = 'ready';
   } else if (coursesStatus === 'loading' || query.isPending) {
     status = 'loading';
@@ -70,7 +69,7 @@ export function useGradesData(weightOverrides: Record<string, number> = {}): Gra
     status,
     minutesSinceUpdate,
     gradeCourses,
-    hasNoPinnedCourses,
+    hasNoCourses,
     refresh: () => void query.refetch(),
     isRefreshing: query.isRefetching,
   };

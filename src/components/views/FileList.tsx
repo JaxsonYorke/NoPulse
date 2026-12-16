@@ -1,7 +1,7 @@
 import { topicScreenFor } from '../../utils/topicScreenFor';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, useState } from 'react';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Linking, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Text from '../ui/Text';
 
 import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
@@ -14,7 +14,9 @@ import { textSizes } from '../../utils/theme';
 import { TileKind, topicKind } from '../../utils/topicKind';
 import CenteredMessage from '../layout/CenteredMessage';
 import OfflineNotice from '../layout/OfflineNotice';
+import LongPressMenu from '../overlays/LongPressMenu';
 import PopupMenu from '../overlays/Menu';
+import { saveFileAndTell } from '../../files/saveFileToPhone';
 import { Chip, ChipBar } from '../ui/Chip';
 import FileTile from '../ui/FileTile';
 import GroupTitle from '../ui/GroupTitle';
@@ -72,20 +74,30 @@ export default function FileList({ course }: { course: Course }) {
   function row(file: CourseFile) {
     const kind = kindOf(file);
     return (
-      <Pressable
+      <LongPressMenu
         key={file.id}
-        accessibilityRole="button"
+        feedbackName="A file row"
         onPress={() => open(file)}
-        style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}
+        liftedRadius={0}
+        style={{ borderBottomWidth: 1, borderBottomColor: colors.line }}
+        menuItems={[
+          {
+            label: 'Download to the phone',
+            icon: 'download',
+            onPress: () => void saveFileAndTell(file.url, file.name, course.id),
+          },
+        ]}
       >
-        <FileTile kind={kind.tile} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: colors.text, fontSize: textSizes.large, lineHeight: 21 }}>{file.name}</Text>
-          <Text numberOfLines={1} style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {file.folder} · {kind.label}
-          </Text>
+        <View style={styles.row}>
+          <FileTile kind={kind.tile} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ color: colors.text, fontSize: textSizes.large, lineHeight: 21 }}>{file.name}</Text>
+            <Text numberOfLines={1} style={{ color: colors.muted, fontSize: textSizes.small }}>
+              {file.folder} · {kind.label}
+            </Text>
+          </View>
         </View>
-      </Pressable>
+      </LongPressMenu>
     );
   }
 
@@ -202,7 +214,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderBottomWidth: 1,
   },
   search: { paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1 },
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 999 },

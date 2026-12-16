@@ -9,6 +9,7 @@ import { readNotificationSettings } from '../db/notificationSettings';
 import { Course } from '../types/course';
 import { baselineKey, decideNewNotifications, FoundThing } from '../utils/decideNewNotifications';
 import { applyCoursePrefs, getCoursePrefs, getCourses } from './courseRepository';
+import { isFollowedCourse } from '../utils/courseFilters';
 
 // The background check (phase 6): looks in each pinned course for new announcements, posted grades and new feedback, and
 // posts a notification for what is new. It never reads or stores a grade's value, only that one exists (decision 0013).
@@ -80,18 +81,16 @@ async function findInCourse(course: Course, now: number): Promise<FoundThing[]> 
   return found;
 }
 
-async function pinnedCourses(): Promise<Course[]> {
+async function followedCourses(): Promise<Course[]> {
   const [{ data }, prefs] = await Promise.all([getCourses(), getCoursePrefs()]);
-  return applyCoursePrefs(data, prefs).courses.filter(
-    (course) => course.canOpen && !course.isPast && !course.isHidden && course.isPinned,
-  );
+  return applyCoursePrefs(data, prefs).courses.filter(isFollowedCourse);
 }
 
 // Run by the background task, and once when the app opens. A signed-out session posts one "Sign-in needed" notification
 // (not one every check). No connection is not a problem: the check just tries again later.
 export async function runNotificationCheck(now: number = Date.now()): Promise<void> {
   try {
-    const courses = await pinnedCourses();
+    const courses = await followedCourses();
     const found = (await Promise.all(courses.map((course) => findInCourse(course, now)))).flat();
     const seenKeys = await readSeenKeys();
     const postedInLastHour = await countLoggedSince(now - 60 * 60 * 1000);

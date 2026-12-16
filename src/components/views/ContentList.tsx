@@ -13,7 +13,9 @@ import { ContentModule, ContentTopic } from '../../types/courseContent';
 import { formatHalifaxShortDate } from '../../utils/halifaxTime';
 import { textSizes } from '../../utils/theme';
 import { topicKind } from '../../utils/topicKind';
+import LongPressMenu from '../overlays/LongPressMenu';
 import PopupMenu from '../overlays/Menu';
+import { saveFileAndTell } from '../../files/saveFileToPhone';
 import BottomSheet from '../overlays/BottomSheet';
 import CenteredMessage from '../layout/CenteredMessage';
 import OfflineNotice from '../layout/OfflineNotice';
@@ -38,6 +40,14 @@ const viewLabels: Record<View_, string> = {
   pickers: 'Section pickers with arrows',
 };
 type Filter = 'all' | 'new' | 'due';
+
+// Only a file that sits on Brightspace (by its extension) can be saved; pages, links to other sites and quizzes cannot.
+function isDownloadable(tile: string, url: string) {
+  return (
+    ['pdf', 'sld', 'doc', 'xls', 'img', 'vid'].includes(tile) &&
+    (url.startsWith('/') || url.startsWith(brightspaceBaseUrl))
+  );
+}
 
 function openTopic(topic: ContentTopic, open: (url: string, title: string) => void) {
   if (!topic.url || topic.isLocked) return;
@@ -84,21 +94,39 @@ export default function ContentList({ course }: { course: Course }) {
       .filter(Boolean)
       .join(' · ');
     return (
-      <Pressable
+      <LongPressMenu
         key={topic.id}
-        accessibilityRole="button"
+        feedbackName="A content topic"
         onPress={() => openThis(topic)}
-        style={[styles.topic, { borderBottomColor: colors.line, opacity: topic.isLocked ? 0.6 : 1 }]}
+        liftedRadius={0}
+        style={{ borderBottomWidth: 1, borderBottomColor: colors.line, opacity: topic.isLocked ? 0.6 : 1 }}
+        menuItems={
+          topic.url && !topic.isLocked && isDownloadable(kind.tile, topic.url)
+            ? [
+                {
+                  label: 'Download to the phone',
+                  icon: 'download',
+                  onPress: () => void saveFileAndTell(topic.url ?? '', topic.title, course.id),
+                },
+              ]
+            : [{ label: 'Open', onPress: () => openThis(topic) }]
+        }
       >
-        <FileTile kind={kind.tile} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: colors.text, fontSize: textSizes.large, lineHeight: 21 }}>{topic.title}</Text>
-          <Text numberOfLines={2} style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {sub}
-          </Text>
+        <View style={styles.topic}>
+          <FileTile kind={kind.tile} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ color: colors.text, fontSize: textSizes.large, lineHeight: 21 }}>{topic.title}</Text>
+            <Text numberOfLines={2} style={{ color: colors.muted, fontSize: textSizes.small }}>
+              {sub}
+            </Text>
+          </View>
+          {topic.isLocked ? (
+            <Pill icon="lock" label="Locked" />
+          ) : topic.isUnread ? (
+            <Pill tone="new" label="New" />
+          ) : null}
         </View>
-        {topic.isLocked ? <Pill icon="lock" label="Locked" /> : topic.isUnread ? <Pill tone="new" label="New" /> : null}
-      </Pressable>
+      </LongPressMenu>
     );
   }
 
@@ -495,7 +523,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderBottomWidth: 1,
   },
   title: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, fontSize: 20, fontWeight: '800' },
   crumb: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingTop: 10 },

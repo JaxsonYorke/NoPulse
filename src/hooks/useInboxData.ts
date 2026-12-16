@@ -9,13 +9,14 @@ import { useCoursesData } from './useCoursesData';
 import { useItemState } from './useItemState';
 import { useMinutesSince } from './useMinutesSince';
 import { useNow } from './useNow';
+import { isFollowedCourse } from '../utils/courseFilters';
 
 export type InboxData = {
   status: ScreenStatus;
   minutesSinceUpdate: number;
   announcements: Announcement[];
   // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
-  hasNoPinnedCourses: boolean;
+  hasNoCourses: boolean;
   refresh: () => void;
   // True while a pull-to-refresh is running.
   isRefreshing: boolean;
@@ -29,19 +30,17 @@ export function useInboxData(courseId?: string): InboxData {
   const { stateById } = useItemState();
   const now = useNow();
 
-  const pinnedCourses = courses.filter((course) =>
-    courseId
-      ? course.id === courseId && course.canOpen
-      : course.canOpen && !course.isPast && !course.isHidden && course.isPinned,
+  const followedCourses = courses.filter((course) =>
+    courseId ? course.id === courseId && course.canOpen : isFollowedCourse(course),
   );
-  const hasNoPinnedCourses = !courseId && pinnedCourses.length === 0;
+  const hasNoCourses = !courseId && followedCourses.length === 0;
   // The key lists the ids, so pinning or hiding a course asks again.
-  const pinnedKey = pinnedCourses.map((course) => course.id).join(',');
-  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && pinnedCourses.length > 0;
+  const followedKey = followedCourses.map((course) => course.id).join(',');
+  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && followedCourses.length > 0;
 
   const query = useQuery({
-    queryKey: ['announcements', pinnedKey],
-    queryFn: () => getAnnouncementSources(pinnedCourses),
+    queryKey: ['announcements', followedKey],
+    queryFn: () => getAnnouncementSources(followedCourses),
     enabled: canAsk,
     staleTime: 10 * 60 * 1000,
     retry: false,
@@ -53,15 +52,15 @@ export function useInboxData(courseId?: string): InboxData {
     return marks;
   }, [stateById]);
   const announcements = useMemo(
-    () => (query.data ? buildAnnouncements(query.data.data, pinnedCourses, readMarks, now) : []),
-    // pinnedCourses is a new array each render; its ids are what matter.
+    () => (query.data ? buildAnnouncements(query.data.data, followedCourses, readMarks, now) : []),
+    // followedCourses is a new array each render; its ids are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [query.data, pinnedKey, readMarks, now],
+    [query.data, followedKey, readMarks, now],
   );
   const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
 
   let status: ScreenStatus = 'ready';
-  if (hasNoPinnedCourses && coursesStatus !== 'loading') {
+  if (hasNoCourses && coursesStatus !== 'loading') {
     status = 'ready';
   } else if (coursesStatus === 'loading' || query.isPending) {
     status = 'loading';
@@ -75,7 +74,7 @@ export function useInboxData(courseId?: string): InboxData {
     status,
     minutesSinceUpdate,
     announcements,
-    hasNoPinnedCourses,
+    hasNoCourses,
     refresh: () => void query.refetch(),
     isRefreshing: query.isRefetching,
   };

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
 import { useCourseContent } from '../../hooks/useCourseContent';
+import { useSyllabusChoice } from '../../hooks/useSyllabusChoice';
 import { useFeedbackMode } from '../../feedback/FeedbackMode';
 import { topicScreenFor } from '../../utils/topicScreenFor';
 import { getInstructors } from '../../repository/instructorRepository';
@@ -22,12 +23,11 @@ type CourseHeaderProps = {
   // The short header used on every tab except Overview (design: .course-head.compact): back, code and name, ⋯.
   isCompact: boolean;
   onPressMore: () => void;
-  onNoSyllabus: () => void;
 };
 
 // The coloured top of a Course page (design: CourseScreen). There is no separate top bar: the back arrow and the ⋯ sit on the
 // course colour above the code, the name, the term and instructors, and the syllabus button.
-export default function CourseHeader({ course, hue, isCompact, onPressMore, onNoSyllabus }: CourseHeaderProps) {
+export default function CourseHeader({ course, hue, isCompact, onPressMore }: CourseHeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { modules } = useCourseContent(course);
@@ -38,15 +38,19 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
     retry: false,
   });
   const instructors = (instructorsQuery.data?.data ?? []).slice(0, 2).join(', ');
-  // A file whose name looks like a syllabus or course outline, found in the course's Content.
-  const syllabus = useMemo(
-    () => listCourseFiles(modules).find((file) => /syllab|course outline/i.test(file.name)),
-    [modules],
-  );
+  // The file the person chose for this course, else a file whose name looks like a syllabus or course outline.
+  const { chosenUrl } = useSyllabusChoice(course.id);
+  const syllabus = useMemo(() => {
+    const files = listCourseFiles(modules);
+    return (
+      (chosenUrl ? files.find((file) => file.url === chosenUrl) : undefined) ??
+      files.find((file) => /syllab|course outline/i.test(file.name))
+    );
+  }, [modules, chosenUrl]);
 
   function openSyllabus() {
     if (!syllabus) {
-      onNoSyllabus();
+      navigation.navigate('SyllabusPicker', { courseId: course.id });
       return;
     }
     const url = syllabus.url.startsWith('/') ? `${brightspaceBaseUrl}${syllabus.url}` : syllabus.url;
@@ -95,7 +99,13 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
       {course.term || instructors ? (
         <Text style={styles.sub}>{[course.term, instructors].filter(Boolean).join(' · ')}</Text>
       ) : null}
-      <Pressable accessibilityRole="button" onPress={openSyllabus} style={styles.syllabus}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint="Press and hold to choose a different file"
+        onPress={openSyllabus}
+        onLongPress={() => navigation.navigate('SyllabusPicker', { courseId: course.id })}
+        style={styles.syllabus}
+      >
         <Icon name={syllabus ? 'assignment' : 'search'} size={16} color="#ffffff" />
         <Text style={styles.syllabusText}>{syllabus ? 'Syllabus' : 'Find syllabus'}</Text>
       </Pressable>

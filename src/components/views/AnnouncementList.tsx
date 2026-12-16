@@ -30,8 +30,7 @@ type NewsView = (typeof newsViews)[number];
 export default function AnnouncementList({ courseId }: { courseId?: string }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { status, minutesSinceUpdate, announcements, hasNoPinnedCourses, refresh, isRefreshing } =
-    useInboxData(courseId);
+  const { status, minutesSinceUpdate, announcements, hasNoCourses, refresh, isRefreshing } = useInboxData(courseId);
   const { getHue } = useCourseColours();
   const now = useNow();
   const { stateById, setState, setNote: saveNote } = useItemState();
@@ -144,12 +143,12 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
         />
       );
     }
-    if (hasNoPinnedCourses) {
+    if (hasNoCourses) {
       return (
         <CenteredMessage
           icon="inbox"
-          title="No pinned courses"
-          message="Pin a course in Courses (hold it, then Pin to the top) and its announcements show up here."
+          title="No courses to show"
+          message="Every current course is hidden. Open the Hidden section at the bottom of Courses to bring one back."
         />
       );
     }

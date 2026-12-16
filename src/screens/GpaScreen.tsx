@@ -16,7 +16,7 @@ import { textSizes } from '../utils/theme';
 
 const creditChoices = [3, 4, 6];
 
-// Opened from the Grades screen. This term's grade point average from the standing of each pinned course, with a what-if:
+// Opened from the Grades screen. This term's grade point average from the standing of each current course, with a what-if:
 // change a letter and watch the number move. Credit hours are not in Brightspace, so each course starts at 3 and can be
 // changed. NOT built yet: past terms and the cumulative GPA (they need the person to type in finished terms), and saving
 // credit hours. Nothing here is saved.
@@ -59,7 +59,7 @@ export default function GpaScreen() {
           <CenteredMessage
             icon="grades"
             title="No grades yet"
-            message="A GPA needs at least one pinned course with a mark."
+            message="A GPA needs at least one current course with a mark."
           />
         ) : (
           <>
