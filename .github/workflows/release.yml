@@ -32,6 +32,12 @@ jobs:
       - run: npm run lint
       - run: npm test
 
+      - name: Install the Android NDK
+        # Gradle cannot fetch it by itself on the runner; the version is the one android/build.gradle asks for.
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006"
+
       - name: Read the version from the tag
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
