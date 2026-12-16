@@ -1,8 +1,7 @@
 import { StaticScreenProps } from '@react-navigation/native';
-import { File, Paths } from 'expo-file-system';
-import { useEffect, useState } from 'react';
+import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
-import Pdf from 'react-native-pdf';
+import { WebView } from 'react-native-webview';
 
 import CenteredMessage from '../components/layout/CenteredMessage';
 import ScreenContainer from '../components/layout/ScreenContainer';
@@ -11,13 +10,27 @@ import { useTheme } from '../hooks/useTheme';
 
 type Props = StaticScreenProps<{ url: string; title: string }>;
 
-// A PDF from Brightspace shown inside the app. The file is fetched with the person's own sign-in (the same cookies as every
-// other request, so only a GET to Brightspace), saved in the phone's cache folder and shown from there. Android's web view
-// cannot show a PDF, which is why the topic viewer is not used for these.
+// Why pdf.js in a web view: Android's own PDF code cannot select text, and the person wants to select and copy. The page
+// android/app/src/main/assets/pdfviewer/viewer.html draws each page with a real text layer on top.
+const viewerUrl = 'file:///android_asset/pdfviewer/viewer.html';
+
+// Turns the file's bytes into base64 in small pieces, because one huge String.fromCharCode call would overflow.
+function toBase64(bytes: Uint8Array) {
+  let binary = '';
+  for (let start = 0; start < bytes.length; start += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+  }
+  return btoa(binary);
+}
+
+// A PDF from Brightspace shown inside the app. The file is fetched with the person's own sign-in (a plain GET to Brightspace,
+// the same cookies as every other request) and handed to the viewer page, which never touches the network.
 export default function PdfViewerScreen({ route }: Props) {
   const { colors } = useTheme();
   const { url, title } = route.params;
-  const [fileUri, setFileUri] = useState<string | null>(null);
+  const webView = useRef<ComponentRef<typeof WebView>>(null);
+  const [base64, setBase64] = useState<string | null>(null);
+  const [isViewerReady, setIsViewerReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -29,10 +42,7 @@ export default function PdfViewerScreen({ route }: Props) {
         const bytes = new Uint8Array(await response.arrayBuffer());
         // A signed-out session answers 200 with a web page; a real PDF starts with "%PDF".
         if (String.fromCharCode(...bytes.slice(0, 4)) !== '%PDF') throw new Error('Not a PDF');
-        const file = new File(Paths.cache, `topic-${Date.now()}.pdf`);
-        file.create({ overwrite: true });
-        file.write(bytes);
-        if (isCurrent) setFileUri(file.uri);
+        if (isCurrent) setBase64(toBase64(bytes));
       } catch {
         if (isCurrent) setFailed(true);
       }
@@ -42,6 +52,10 @@ export default function PdfViewerScreen({ route }: Props) {
       isCurrent = false;
     };
   }, [url]);
+
+  useEffect(() => {
+    if (base64 && isViewerReady) webView.current?.injectJavaScript(`window.showPdf(${JSON.stringify(base64)}); true;`);
+  }, [base64, isViewerReady]);
 
   return (
     <ScreenContainer>
@@ -54,15 +68,24 @@ export default function PdfViewerScreen({ route }: Props) {
             buttonLabel="Open in browser"
             onButtonPress={() => void Linking.openURL(url)}
           />
-        ) : fileUri ? (
-          <Pdf
-            source={{ uri: fileUri }}
-            style={styles.fill}
-            onError={() => setFailed(true)}
-            renderActivityIndicator={() => <ActivityIndicator color={colors.muted} />}
-          />
         ) : (
-          <ActivityIndicator style={StyleSheet.absoluteFill} color={colors.muted} />
+          <>
+            <WebView
+              ref={webView}
+              source={{ uri: viewerUrl }}
+              originWhitelist={['*']}
+              allowFileAccess
+              allowFileAccessFromFileURLs
+              allowUniversalAccessFromFileURLs
+              javaScriptEnabled
+              style={styles.fill}
+              onMessage={(event) => {
+                if (event.nativeEvent.data === 'ready') setIsViewerReady(true);
+                if (event.nativeEvent.data === 'error') setFailed(true);
+              }}
+            />
+            {!base64 ? <ActivityIndicator style={StyleSheet.absoluteFill} color={colors.muted} /> : null}
+          </>
         )}
       </View>
     </ScreenContainer>
