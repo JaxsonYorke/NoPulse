@@ -5,7 +5,15 @@ import { readSetting, writeSetting } from '../db/settings';
 export const allCourseTabs = ['Overview', 'Content', 'Work', 'Discussions', 'Files', 'News', 'Grades'] as const;
 export type CourseTab = (typeof allCourseTabs)[number];
 
-export const allOverviewWidgets = ['Announcements', 'Due soon', 'New in Content', 'Grades', 'Instructors'] as const;
+export const allOverviewWidgets = [
+  'Announcements',
+  'Due soon',
+  'New in Content',
+  'Grades',
+  'Instructors',
+  'Course links',
+  'Recent files',
+] as const;
 export type OverviewWidget = (typeof allOverviewWidgets)[number];
 
 // A list the person has arranged (design: "Rearrange this page"): the shown names in their order, kept on the phone and the

@@ -10,6 +10,8 @@ export type ContentTopic = {
   endsAt?: number;
   // Where the topic is, as Brightspace gives it: a path on Brightspace or a full link to another site. Missing for some.
   url?: string;
+  // When the topic was last changed in Brightspace, if it says.
+  modifiedAt?: number;
 };
 
 export type ContentModule = {

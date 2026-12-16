@@ -312,6 +312,9 @@ works through named targets on the shared pieces (rows, cards, chips, tabs, icon
 ### Course Discussions tab follows the design (2026-12-15)
 One list of topics (not forums that open), newest activity first, each with "N threads · N posts · last 2h ago", unread in bold with a "N new" tag and dot, "Required to post" and "Closed" tags. Filters All, Unread, Required to post; View ▾ groups by forum. The counts come from each topic's posts call, so a course opens with one request per forum and one per topic (all through the request queue, saved copies reused, and the topic page reuses the same posts). The Content tab already matched the design when checked (sections open in place, "N new" and "Opens" tags), so it was left as it is.
 
+### Overview: Course links and Recent files (2026-12-15)
+Two new Overview sections, both built from the Content table of contents (no new request): Course links (topics that lead to another website, first three, open in the browser) and Recent files (files newest first by the topic's `LastModifiedDate`, first three, open in the app; See all goes to Files). The instructors section shows three people and "N more" because a big course lists dozens. Anyone who already saved a custom Overview layout will not see the two new sections until the layout is reset, since the saved list names what is shown. Still not built: the Email button (Dal's class list has no addresses). `LastModifiedDate` is read leniently and its format is unverified.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

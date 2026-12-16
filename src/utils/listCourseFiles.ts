@@ -24,7 +24,14 @@ const fileExtensions = new Set([
   'wav',
 ]);
 
-export type CourseFile = { id: string; name: string; extension: string; folder: string; url: string };
+export type CourseFile = {
+  id: string;
+  name: string;
+  extension: string;
+  folder: string;
+  url: string;
+  modifiedAt?: number;
+};
 
 // Files in a course, found in its Content: a topic whose link is a Brightspace path that ends in a file extension. Links to other
 // sites and topics without a link are not files. Findings T9: file topics carry the file's path in Url (the app cannot tell
@@ -39,7 +46,14 @@ export function listCourseFiles(modules: ContentModule[], folder = ''): CourseFi
         topic.url.split('?')[0] + (topic.url.includes('?') ? '?' : ''),
       );
       if (!match || !fileExtensions.has(match[1].toLowerCase())) continue;
-      files.push({ id: topic.id, name: topic.title, extension: match[1].toLowerCase(), folder: where, url: topic.url });
+      files.push({
+        id: topic.id,
+        name: topic.title,
+        extension: match[1].toLowerCase(),
+        folder: where,
+        url: topic.url,
+        modifiedAt: topic.modifiedAt,
+      });
     }
     files.push(...listCourseFiles(module.modules, where));
   }

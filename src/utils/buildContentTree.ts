@@ -10,6 +10,7 @@ export type TocTopicSource = {
   isHidden?: boolean;
   endsAt?: number;
   url?: string;
+  modifiedAt?: number;
 };
 
 export type TocModuleSource = {
@@ -36,6 +37,7 @@ export function buildContentTree(sources: TocModuleSource[]): ContentModule[] {
         isLocked: topic.isLocked === true,
         endsAt: topic.endsAt,
         url: topic.url,
+        modifiedAt: topic.modifiedAt,
       }));
     const inner = buildContentTree(source.modules);
     const unreadCount =

@@ -18,6 +18,7 @@ const topicSchema = z.object({
   IsHidden: z.boolean().nullish(),
   EndDateTime: z.string().nullish(),
   Url: z.string().nullish(),
+  LastModifiedDate: z.string().nullish(),
 });
 
 type TocModule = {
@@ -50,6 +51,7 @@ function toTopic(topic: z.infer<typeof topicSchema>): TocTopicSource {
     isHidden: topic.IsHidden ?? false,
     endsAt: parseTime(topic.EndDateTime),
     url: topic.Url ?? undefined,
+    modifiedAt: parseTime(topic.LastModifiedDate),
   };
 }
 

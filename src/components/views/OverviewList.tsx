@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { ReactNode, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Text from '../ui/Text';
 
 import { useCourseContent } from '../../hooks/useCourseContent';
@@ -13,17 +13,21 @@ import { useInboxData } from '../../hooks/useInboxData';
 import { useTheme } from '../../hooks/useTheme';
 import { getInstructors } from '../../repository/instructorRepository';
 import { Course } from '../../types/course';
+import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
+import { listCourseFiles } from '../../utils/listCourseFiles';
+import { listCourseLinks } from '../../utils/listCourseLinks';
+import { topicScreenFor } from '../../utils/topicScreenFor';
 import { textSizes } from '../../utils/theme';
 import HiddenValue from '../ui/HiddenValue';
 import Icon, { IconName } from '../ui/Icon';
 import Pill from '../ui/Pill';
 import TextButton from '../ui/TextButton';
 
-type OverviewListProps = { course: Course; onSeeAll: (tab: 'Content' | 'News' | 'Work' | 'Grades') => void };
+type OverviewListProps = { course: Course; onSeeAll: (tab: 'Content' | 'News' | 'Work' | 'Grades' | 'Files') => void };
 
 // The Overview tab of a course (design: CourseScreen): sections made from the data of the other tabs, each a small heading with
 // See all and a flat white block of rows with round icons. A section with nothing to show is left out. Not built: Course links
-// and Recent files (no data source yet), and the Email button on instructors (Dal's class list has no addresses).
+// and Recent files are built from Content; not built: the Email button on instructors (Dal's class list has no addresses).
 export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
   const { colors } = useTheme();
   const navigation = useNavigation();
@@ -51,7 +55,7 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
   function card(
     title: string,
     _icon: IconName,
-    seeAll: 'Content' | 'News' | 'Work' | 'Grades' | null,
+    seeAll: 'Content' | 'News' | 'Work' | 'Grades' | 'Files' | null,
     rows: ReactNode,
   ) {
     return (
@@ -260,17 +264,58 @@ export default function OverviewList({ course, onSeeAll }: OverviewListProps) {
       'Instructors',
       'person',
       null,
-      instructors.map((name) =>
-        crow(
-          'i' + name,
-          name
-            .split(' ')
-            .map((word) => word.charAt(0))
-            .join('')
-            .slice(0, 2),
-          name,
-          'Instructor',
+      // The design shows two or three; a big course lists dozens, which would push the rest of the page out of reach.
+      instructors
+        .slice(0, 3)
+        .map((name) =>
+          crow(
+            'i' + name,
+            name
+              .split(' ')
+              .map((word) => word.charAt(0))
+              .join('')
+              .slice(0, 2),
+            name,
+            'Instructor',
+          ),
+        )
+        .concat(
+          instructors.length > 3
+            ? [crow('more', 'person', `${instructors.length - 3} more`, 'Instructors and TAs in this course')]
+            : [],
         ),
+    );
+  }
+
+  const courseLinks = listCourseLinks(content.modules).slice(0, 3);
+  if (courseLinks.length > 0) {
+    cards['Course links'] = card(
+      'Course links',
+      'external',
+      null,
+      courseLinks.map((topic) =>
+        crow('l' + topic.id, 'external', topic.title, 'Opens in your browser', {
+          onPress: () => void Linking.openURL(topic.url as string),
+        }),
+      ),
+    );
+  }
+  // Newest first by the date Brightspace gives; files without a date come last.
+  const recentFiles = listCourseFiles(content.modules)
+    .sort((a, b) => (b.modifiedAt ?? 0) - (a.modifiedAt ?? 0))
+    .slice(0, 3);
+  if (recentFiles.length > 0) {
+    cards['Recent files'] = card(
+      'Recent files',
+      'assignment',
+      'Files',
+      recentFiles.map((file) =>
+        crow('f' + file.id, 'assignment', file.name, file.folder, {
+          onPress: () => {
+            const url = file.url.startsWith('/') ? `${brightspaceBaseUrl}${file.url}` : file.url;
+            navigation.navigate(topicScreenFor(url), { url, title: file.name });
+          },
+        }),
       ),
     );
   }
