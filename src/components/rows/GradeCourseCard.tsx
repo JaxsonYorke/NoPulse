@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from '../ui/Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { GradeCourse } from '../../types/gradeCourse';
 import { letterGrade } from '../../utils/letterGrade';
@@ -40,8 +41,12 @@ export default function GradeCourseCard({
   const newCount = items.filter((item) => item.isNew).length;
   const isCourseHidden = isCensored && !revealedKeys[course.id];
 
+  const feedbackRef = useFeedbackTarget('A grades course card');
   return (
-    <View style={{ backgroundColor: colors.surface, borderBottomColor: colors.line, borderBottomWidth: 1 }}>
+    <View
+      ref={feedbackRef}
+      style={{ backgroundColor: colors.surface, borderBottomColor: colors.line, borderBottomWidth: 1 }}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}

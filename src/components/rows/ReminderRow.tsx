@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from '../ui/Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { courseColour, textSizes } from '../../utils/theme';
 import Icon from '../ui/Icon';
@@ -29,8 +30,9 @@ export default function ReminderRow({
   onPressMore,
 }: ReminderRowProps) {
   const { colors } = useTheme();
+  const feedbackRef = useFeedbackTarget('A reminder row');
   return (
-    <View style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}>
+    <View ref={feedbackRef} style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}>
       <Pressable accessibilityRole="checkbox" accessibilityLabel="Done" onPress={onFinish} style={styles.checkArea}>
         <View style={[styles.circle, { borderColor: isMissed ? colors.danger : colors.muted }]} />
       </Pressable>

@@ -298,6 +298,11 @@ Tests: U1 to U4. Done when: the notes say how long a session lasts and how relia
 
 **PDF viewer and censor on Overview (2026-12-15):** a PDF (the Syllabus button, a Files row or a Content topic whose link ends in .pdf) now opens in `PdfViewerScreen`: the file is fetched with the person's own Brightspace sign-in (a plain GET), checked to start with %PDF (a signed-out answer is a web page) and handed to a small page inside the app (`android/app/src/main/assets/pdfviewer/viewer.html`) that draws it with pdf.js (`pdfjs-dist` 3.11.174, new dependency, files copied from `node_modules/pdfjs-dist/build` and `web`). Why not a native PDF library: I first used `react-native-pdf`, but its text selection works only on iPhone, and the owner wants to select and copy text, so it was removed. pdf.js puts a real text layer on each page: long-press selects, with Android's Copy / Share / Select all / Web search bar (seen on the emulator with the real syllabus). Pages draw as they scroll near; pinch zooms the whole page (it does not redraw sharper). Android only (the page loads from `file:///android_asset`). Not built: find in the document, jump to a page, saving a file to Downloads. Other files still go to the web view. Censor mode now also hides the standing and each letter in the Course Overview's Grades section, and a tab opened from a "See all" link scrolls into view in the tab row.
 
+### Feedback (2026-12-15)
+The feedback bubble and both feedback screens of the design are built, see decision 0015. Pointing at a thing in feedback mode
+works through named targets on the shared pieces (rows, cards, chips, tabs, icon buttons), so a new shared piece should call
+`useFeedbackTarget` with a fixed name. GitHub only, no screenshot. Variant B of `FeedbackScreen` (write it first) is not built.
+
 ### Phase 4: Today
 **Status (2026-12-14): built, with the checks below still to do.**
 - Today lists real assignments, quizzes, course calendar events and discussion topics with a due date, in Dal's time zone (America/Halifax), with the Submitted date and pull to refresh. Overdue shows for 14 days, the list looks 90 days ahead, and events that already started are dropped.

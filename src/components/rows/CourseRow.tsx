@@ -21,7 +21,7 @@ type CourseRowProps = {
 export default function CourseRow({ course, hue, menuItems, onPress, onPressColour }: CourseRowProps) {
   const { colors } = useTheme();
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
+    <LongPressMenu feedbackName="A course row" onPress={onPress} menuItems={menuItems}>
       <View style={[styles.row, { borderBottomColor: colors.line }]}>
         <Pressable
           accessibilityRole="button"

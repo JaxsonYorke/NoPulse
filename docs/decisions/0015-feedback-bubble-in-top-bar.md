@@ -1,6 +1,6 @@
 # 0015: A feedback bubble next to the profile picture
 
-Date: 2026-12-01. Status: accepted as a design. Not built yet. It adds to decision 0011 and does not replace it.
+Date: 2026-12-01. Status: built (2026-12-15), see the end of this note. It adds to decision 0011 and does not replace it.
 
 ## Decision
 The top bar of the four main screens gets a small **speech bubble button** right next to the profile picture. It opens
@@ -17,3 +17,16 @@ Pushed screens (with a back arrow) do not show the bubble.
 
 ## Where to see it
 `docs/design/index.html`: the `MainTopBar` component, any main screen, and `FeedbackScreen`.
+
+## Built (2026-12-15)
+- The bubble is in `TopBar` (main kind) and on the course header. It opens the "how it works" pop-up of
+  `FeedbackModeScreen` in the design (`src/feedback/FeedbackMode.tsx`): Start, tap what you mean, write a comment, add more,
+  send them all at once. "Write it myself" opens `FeedbackScreen` (`src/screens/FeedbackScreen.tsx`), variant A of the design
+  (pick a kind, then a sheet, then GitHub). Profile and About open the same screen.
+- Things you can point at are shared pieces that call `useFeedbackTarget("A course row")` (`src/feedback/feedbackTargets.ts`).
+  A tap picks the smallest one under the finger, or the whole screen. Their names are fixed words, never a course, grade or
+  person, because the comment goes into a public issue.
+- Deviations from the design, chosen by the owner: no "Send by email" (GitHub only, decision 0030 item 11) and no screenshot
+  switch. No screenshot is ever attached, since it could show grades or course names on a public page. Comments are sent as
+  text in the GitHub form (screen, named thing, comment, app and Android version); nothing is posted until the person presses
+  the button on GitHub.

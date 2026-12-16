@@ -7,6 +7,9 @@ import { useNavigationTheme } from '../hooks/useTheme';
 import { useOpenOnNotificationTap } from '../hooks/useOpenOnNotificationTap';
 import { useLoadAppearanceChoices } from '../hooks/useAppearanceChoices';
 import { useApplyThemeChoice } from '../hooks/useThemeChoice';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { FeedbackModeProvider } from '../feedback/FeedbackMode';
 import { RootStack } from './RootStack';
 
 const StaticNavigation = createStaticNavigation(RootStack);
@@ -19,13 +22,20 @@ export function Navigation() {
   const navigationRef = useNavigationContainerRef();
   const openLaunchNotification = useOpenOnNotificationTap(navigationRef, isSignedIn);
   return (
-    <StaticNavigation
-      // The static navigator's ref prop is typed for a plain param list, not the app's route list; it is the same object.
-      ref={navigationRef as never}
-      theme={useNavigationTheme()}
-      onStateChange={countScreen}
-      onReady={openLaunchNotification}
-    />
+    <SafeAreaProvider>
+      <FeedbackModeProvider
+        getScreenName={() => navigationRef.getCurrentRoute()?.name}
+        onGoToFeedbackScreen={() => navigationRef.navigate('Feedback')}
+      >
+        <StaticNavigation
+          // The static navigator's ref prop is typed for a plain param list, not the app's route list; it is the same object.
+          ref={navigationRef as never}
+          theme={useNavigationTheme()}
+          onStateChange={countScreen}
+          onReady={openLaunchNotification}
+        />
+      </FeedbackModeProvider>
+    </SafeAreaProvider>
   );
 }
 

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { brightspaceBaseUrl } from '../../api/brightspaceConfig';
 import { useCourseContent } from '../../hooks/useCourseContent';
-import { openFeedbackForm } from '../../utils/openFeedbackForm';
+import { useFeedbackMode } from '../../feedback/FeedbackMode';
 import { topicScreenFor } from '../../utils/topicScreenFor';
 import { getInstructors } from '../../repository/instructorRepository';
 import { Course } from '../../types/course';
@@ -54,11 +54,12 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore, onNo
   }
 
   // The round feedback button of the design (Design.feedbackBtn), opened as a GitHub issue the person writes themself.
+  const feedbackMode = useFeedbackMode();
   const feedbackButton = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Send feedback"
-      onPress={() => void openFeedbackForm()}
+      onPress={feedbackMode.start}
       style={styles.feedback}
     >
       <Icon name="forum" size={20} color="#ffffff" />

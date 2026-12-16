@@ -48,7 +48,7 @@ export default function NotificationRow({
           : ' · ';
 
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
+    <LongPressMenu feedbackName="A notification row" onPress={onPress} menuItems={menuItems}>
       <View style={[styles.row, { borderBottomColor: colors.line }]}>
         <View style={[styles.badge, { backgroundColor: colors.surfaceRaised }]}>
           <Icon name={kindIcons[item.kind]} size={20} color={kindColour} />

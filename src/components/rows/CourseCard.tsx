@@ -21,7 +21,14 @@ type CourseCardProps = {
 export default function CourseCard({ course, hue, menuItems, onPress, onPressColour }: CourseCardProps) {
   const { colors } = useTheme();
   return (
-    <LongPressMenu isCard liftedRadius={radius.medium} onPress={onPress} menuItems={menuItems} style={styles.margin}>
+    <LongPressMenu
+      feedbackName="A course card"
+      isCard
+      liftedRadius={radius.medium}
+      onPress={onPress}
+      menuItems={menuItems}
+      style={styles.margin}
+    >
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <View style={[styles.banner, { backgroundColor: courseColour(hue) }]}>
           <Text style={styles.code}>{course.code}</Text>

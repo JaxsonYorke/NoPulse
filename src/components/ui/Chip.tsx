@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Text from './Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { textSizes } from '../../utils/theme';
 
@@ -10,8 +11,10 @@ type ChipProps = { label: string; selected: boolean; onPress: () => void; dotCol
 // A filter pill, 28 px tall. A dot in a course colour can come first.
 export function Chip({ label, selected, onPress, dotColour }: ChipProps) {
   const { colors } = useTheme();
+  const feedbackRef = useFeedbackTarget('A filter chip');
   return (
     <Pressable
+      ref={feedbackRef}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}

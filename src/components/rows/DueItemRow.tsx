@@ -60,7 +60,7 @@ export default function DueItemRow({
   const whenColour = item.isOverdue ? colors.danger : item.isSoon ? colors.due : colors.muted;
 
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
+    <LongPressMenu feedbackName="A due item row" onPress={onPress} menuItems={menuItems}>
       <View style={[styles.row, { borderBottomColor: colors.line }]}>
         <Pressable
           accessibilityRole="checkbox"

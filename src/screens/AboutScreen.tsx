@@ -12,7 +12,6 @@ import { brightspaceBaseUrl } from '../api/brightspaceConfig';
 import { setDebugMode, useDebugMode } from '../hooks/useDebugMode';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
-import { openFeedbackForm } from '../utils/openFeedbackForm';
 import { textSizes } from '../utils/theme';
 
 // Pushed from Profile. The icon is the app's own icon file, so it changes when the real app icon replaces it.
@@ -77,7 +76,7 @@ export default function AboutScreen() {
         <SettingsRow
           label="Send feedback"
           right={<Icon name="external" size={22} color={colors.muted} />}
-          onPress={() => void openFeedbackForm()}
+          onPress={() => navigation.navigate('Feedback')}
         />
         {isDebugMode ? (
           <>

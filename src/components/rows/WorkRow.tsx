@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from '../ui/Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { WorkItem, WorkStatus } from '../../utils/buildWorkItems';
 import { textSizes } from '../../utils/theme';
@@ -22,6 +23,7 @@ export default function WorkRow({ item }: { item: WorkItem }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const pill = statusPills[item.status];
+  const feedbackRef = useFeedbackTarget(item.type === 'quiz' ? 'A quiz row' : 'An assignment row');
   // Only assignments open (a quiz's questions and attempts are not readable by a student). The id is assignment:{course}:{folder}.
   const [kind, courseId, folderId] = item.id.split(':');
   const canOpen = kind === 'assignment' && !!courseId && !!folderId;
@@ -32,6 +34,7 @@ export default function WorkRow({ item }: { item: WorkItem }) {
     : '';
   return (
     <Pressable
+      ref={feedbackRef}
       disabled={!canOpen}
       accessibilityRole={canOpen ? 'button' : undefined}
       onPress={() =>

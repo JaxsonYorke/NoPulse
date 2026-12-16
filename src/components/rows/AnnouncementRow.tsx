@@ -37,7 +37,7 @@ export default function AnnouncementRow({
 }: AnnouncementRowProps) {
   const { colors } = useTheme();
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
+    <LongPressMenu feedbackName="An announcement row" onPress={onPress} menuItems={menuItems}>
       <View style={[styles.row, { borderBottomColor: colors.line }]}>
         <View style={styles.main}>
           <View style={styles.top}>

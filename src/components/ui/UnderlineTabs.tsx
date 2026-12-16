@@ -1,6 +1,7 @@
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { textSizes } from '../../utils/theme';
 import Text from './Text';
@@ -30,33 +31,47 @@ export default function UnderlineTabs<T extends string>({ tabs, selected, onSele
       showsHorizontalScrollIndicator={false}
       style={[styles.bar, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}
     >
-      {tabs.map((tab) => {
-        const isSelected = tab === selected;
-        return (
-          <Pressable
-            key={tab}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isSelected }}
-            onLayout={(event) => {
-              const { x, width } = event.nativeEvent.layout;
-              setPositions((current) => ({ ...current, [tab]: { x, width } }));
-            }}
-            onPress={() => onSelect(tab)}
-            style={[styles.tab, { borderBottomColor: isSelected ? colors.accent : 'transparent' }]}
-          >
-            <Text
-              style={{
-                color: isSelected ? colors.accentInk : colors.muted,
-                fontSize: textSizes.medium,
-                fontWeight: '600',
-              }}
-            >
-              {tab}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {tabs.map((tab) => (
+        <UnderlineTab
+          key={tab}
+          tab={tab}
+          isSelected={tab === selected}
+          onSelect={onSelect}
+          onPlace={(x, width) => setPositions((current) => ({ ...current, [tab]: { x, width } }))}
+        />
+      ))}
     </ScrollView>
+  );
+}
+
+function UnderlineTab<T extends string>({
+  tab,
+  isSelected,
+  onSelect,
+  onPlace,
+}: {
+  tab: T;
+  isSelected: boolean;
+  onSelect: (tab: T) => void;
+  onPlace: (x: number, width: number) => void;
+}) {
+  const { colors } = useTheme();
+  const feedbackRef = useFeedbackTarget(`The ${tab} tab`);
+  return (
+    <Pressable
+      ref={feedbackRef}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isSelected }}
+      onLayout={(event) => onPlace(event.nativeEvent.layout.x, event.nativeEvent.layout.width)}
+      onPress={() => onSelect(tab)}
+      style={[styles.tab, { borderBottomColor: isSelected ? colors.accent : 'transparent' }]}
+    >
+      <Text
+        style={{ color: isSelected ? colors.accentInk : colors.muted, fontSize: textSizes.medium, fontWeight: '600' }}
+      >
+        {tab}
+      </Text>
+    </Pressable>
   );
 }
 

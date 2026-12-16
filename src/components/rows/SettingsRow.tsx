@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Text from '../ui/Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { textSizes } from '../../utils/theme';
 import Icon, { IconName } from '../ui/Icon';
@@ -37,8 +38,10 @@ export default function SettingsRow({
   onPress,
 }: SettingsRowProps) {
   const { colors } = useTheme();
+  const feedbackRef = useFeedbackTarget(`The "${label}" row`);
   return (
     <Pressable
+      ref={feedbackRef}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
