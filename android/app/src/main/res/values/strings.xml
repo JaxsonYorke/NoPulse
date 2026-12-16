@@ -1,3 +1,4 @@
 <resources>
   <string name="app_name">NoPulse</string>
+  <string name="widget_duesoon_description" translatable="false">The work due next, with its course and time.</string>
 </resources>

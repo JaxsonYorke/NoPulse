@@ -5,10 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "platforms": [
-      "android",
-      "ios"
-    ],
+    "platforms": ["android", "ios"],
     "ios": {
       "bundleIdentifier": "com.jaxsonyorke.nopulse"
     },
@@ -21,9 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.USE_EXACT_ALARM"
-      ]
+      "permissions": ["android.permission.USE_EXACT_ALARM", "android.permission.REQUEST_INSTALL_PACKAGES"]
     },
     "plugins": [
       "expo-sqlite",
@@ -35,7 +30,25 @@
           "color": "#FFD400"
         }
       ],
-      "@react-native-google-signin/google-signin"
+      "@react-native-google-signin/google-signin",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "DueSoon",
+              "label": "Due soon",
+              "description": "The work due next, with its course and time.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ]
   }
 }

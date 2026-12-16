@@ -1,0 +1,68 @@
+name: Release
+
+# Builds the signed APK and publishes a GitHub release when the owner pushes a tag such as v1.1.0 (decision 0030). It runs for tags
+# only, never for pull requests or forks, and the signing key sits in the protected "release" environment, which needs the owner's
+# approval. A tag with a dash (v1.1.0-beta.1) is published as a pre-release. Setup steps are in docs/guides/releasing.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository == 'JaxsonYorke/NoPulse'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+      - name: Read the version from the tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # The app shows and compares this number, so it must match the tag.
+          node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('app.json','utf8'));a.expo.version=process.argv[1];fs.writeFileSync('app.json',JSON.stringify(a,null,2)+'\n')" "$VERSION"
+
+      - name: Build the signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NOPULSE_KEYSTORE_BASE64 }}
+          NOPULSE_KEYSTORE_PASSWORD: ${{ secrets.NOPULSE_KEYSTORE_PASSWORD }}
+          NOPULSE_KEY_ALIAS: ${{ secrets.NOPULSE_KEY_ALIAS }}
+          NOPULSE_KEY_PASSWORD: ${{ secrets.NOPULSE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "The signing key secret is missing."; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export NOPULSE_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+          cd android
+          ./gradlew assembleRelease -PnopulseVersionName="$VERSION" -PnopulseVersionCode="$GITHUB_RUN_NUMBER"
+          cp app/build/outputs/apk/release/app-release.apk "../NoPulse-$VERSION.apk"
+          rm "$RUNNER_TEMP/release.keystore"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          HASH=$(sha256sum "NoPulse-$VERSION.apk" | cut -d' ' -f1)
+          NOTES_FILE="release-notes/$VERSION.md"
+          if [ -f "$NOTES_FILE" ]; then cp "$NOTES_FILE" notes.md; else echo "NoPulse $VERSION" > notes.md; fi
+          # The app reads this last line to check the download before it asks Android to install it.
+          printf '\n\nSHA-256: %s\n' "$HASH" >> notes.md
+          FLAGS=""
+          case "$VERSION" in *-*) FLAGS="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "NoPulse-$VERSION.apk" --title "NoPulse $VERSION" --notes-file notes.md $FLAGS

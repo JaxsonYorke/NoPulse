@@ -9,6 +9,7 @@ import ScreenContainer from '../components/layout/ScreenContainer';
 import SettingsRow from '../components/rows/SettingsRow';
 import TopBar from '../components/layout/TopBar';
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';
+import { installedVersion, useAvailableUpdate } from '../hooks/useAvailableUpdate';
 import { setDebugMode, useDebugMode } from '../hooks/useDebugMode';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
@@ -21,6 +22,7 @@ export default function AboutScreen() {
   const navigation = useNavigation();
   const isDebugMode = useDebugMode();
   const [versionTaps, setVersionTaps] = useState(0);
+  const { query: updateQuery } = useAvailableUpdate(false);
 
   // Seven taps on the version turn debug mode on, or off again if it is on.
   function tapVersion() {
@@ -42,7 +44,8 @@ export default function AboutScreen() {
           <Text style={[styles.name, { color: colors.text }]}>NoPulse</Text>
           <Pressable accessibilityRole="button" onPress={tapVersion}>
             <Text style={{ color: colors.muted, fontSize: textSizes.medium, marginTop: 2 }}>
-              Version 1.0.0{isDebugMode ? ' · debug mode on' : ''}
+              Version {installedVersion}
+              {isDebugMode ? ' · debug mode on' : ''}
               {versionTaps >= 3
                 ? ` · ${7 - versionTaps} taps to ${isDebugMode ? 'turn off' : 'turn on'} debug mode`
                 : ''}
@@ -71,6 +74,12 @@ export default function AboutScreen() {
           right={<Icon name="external" size={22} color={colors.muted} />}
           onPress={() => void Linking.openURL(brightspaceBaseUrl)}
         />
+        <SettingsRow
+          label="Update"
+          value={updateQuery.data ? `${updateQuery.data.version} available` : undefined}
+          showArrow
+          onPress={() => navigation.navigate('Update')}
+        />
         <SettingsRow label="Privacy" showArrow onPress={() => navigation.navigate('Privacy')} />
         <SettingsRow label="Open source licenses" showArrow onPress={() => navigation.navigate('Licenses')} />
         <SettingsRow
@@ -83,6 +92,12 @@ export default function AboutScreen() {
             {/* Phase 3 testing page (decision 0024). Removed or hidden once the session numbers are in. */}
             <SettingsRow label="Session log (testing)" showArrow onPress={() => navigation.navigate('SessionLog')} />
             <SettingsRow label="Analytics (testing)" showArrow onPress={() => navigation.navigate('AnalyticsTest')} />
+            <SettingsRow
+              label="Syllabus reader (testing)"
+              showArrow
+              onPress={() => navigation.navigate('SyllabusDebug')}
+            />
+            <SettingsRow label="Data check (testing)" showArrow onPress={() => navigation.navigate('DataCheck')} />
           </>
         ) : null}
       </ScrollView>

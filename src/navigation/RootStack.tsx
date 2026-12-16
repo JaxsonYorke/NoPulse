@@ -16,6 +16,9 @@ import TopicViewerScreen from '../screens/TopicViewerScreen';
 import PdfViewerScreen from '../screens/PdfViewerScreen';
 import SearchScreen from '../screens/SearchScreen';
 import CalendarSyncScreen from '../screens/CalendarSyncScreen';
+import UpdateScreen from '../screens/UpdateScreen';
+import DataCheckScreen from '../screens/DataCheckScreen';
+import SyllabusDebugScreen from '../screens/SyllabusDebugScreen';
 import DownloadsScreen from '../screens/DownloadsScreen';
 import YourDataScreen from '../screens/YourDataScreen';
 import GpaScreen from '../screens/GpaScreen';
@@ -49,6 +52,9 @@ export const RootStack = createNativeStackNavigator({
     TopicViewer: { screen: TopicViewerScreen, if: useIsSignedIn, options: { headerShown: false } },
     Search: { screen: SearchScreen, if: useIsSignedIn, options: { headerShown: false } },
     CalendarSync: { screen: CalendarSyncScreen, if: useIsSignedIn, options: { headerShown: false } },
+    Update: { screen: UpdateScreen, if: useIsSignedIn, options: { headerShown: false } },
+    DataCheck: { screen: DataCheckScreen, if: useIsSignedIn, options: { headerShown: false } },
+    SyllabusDebug: { screen: SyllabusDebugScreen, if: useIsSignedIn, options: { headerShown: false } },
     Downloads: { screen: DownloadsScreen, if: useIsSignedIn, options: { headerShown: false } },
     YourData: { screen: YourDataScreen, if: useIsSignedIn, options: { headerShown: false } },
     Gpa: { screen: GpaScreen, if: useIsSignedIn, options: { headerShown: false } },

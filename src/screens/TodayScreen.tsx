@@ -22,6 +22,8 @@ import { useItemState } from '../hooks/useItemState';
 import { useNotificationSync } from '../hooks/useNotificationSync';
 import { useReminders } from '../hooks/useReminders';
 import { useTheme } from '../hooks/useTheme';
+import { useAvailableUpdate } from '../hooks/useAvailableUpdate';
+import { useWidgetSync } from '../hooks/useWidgetSync';
 import { useCalendarSync } from '../hooks/useCalendarSync';
 import { useTodayData } from '../hooks/useTodayData';
 import { trackFeature } from '../api/analytics';
@@ -58,7 +60,10 @@ export default function TodayScreen() {
   const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } =
     useTodayData(pastOptions);
   useNotificationSync(items, doneIds);
-  useCalendarSync(items, status);
+  useCalendarSync();
+  // Looks for a newer release once a day when the app opens (Profile and About show the result).
+  useAvailableUpdate(false);
+  useWidgetSync();
   const now = useNow();
   const { getHue } = useCourseColours();
   const navigation = useNavigation();
