@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
+import { Directory, File } from 'expo-file-system';
 import { useState } from 'react';
 import { Alert, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
 import Text from '../components/ui/Text';
@@ -13,8 +14,8 @@ import { countSavedThings, createBackupText, deleteEverythingSaved, restoreBacku
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';
 
-// Pushed from Profile. Backup is text you share to somewhere safe (a note, an email to yourself); restore is pasting it back.
-// A file picker would need another package, so this is the plain way (decision to be confirmed by the owner).
+// Pushed from Profile. A backup is a file saved to a folder the person picks (a OneDrive or Drive folder works, decision 0030),
+// or text shared to somewhere safe. Restore reads a backup file or pasted text. Both use expo-file-system's own pickers.
 export default function YourDataScreen() {
   const { colors } = useTheme();
   const queryClient = useQueryClient();
@@ -32,15 +33,38 @@ export default function YourDataScreen() {
     }
   }
 
-  async function restore() {
-    const result = await restoreBackupText(pasted);
+  async function saveBackupFile() {
+    setMessage('');
+    try {
+      const folder = await Directory.pickDirectoryAsync();
+      const day = new Date().toISOString().slice(0, 10);
+      folder.createFile(`nopulse-backup-${day}.json`, 'application/json').write(await createBackupText());
+      setMessage('Saved the backup file.');
+    } catch {
+      // Closing the folder chooser without picking lands here too, so there is nothing to report.
+    }
+  }
+
+  async function applyRestore(text: string) {
+    const result = await restoreBackupText(text);
     if (!result.ok) {
       setMessage(result.reason);
       return;
     }
     setPasted('');
     await queryClient.invalidateQueries();
-    setMessage(`Restored ${result.rowCount} saved items. Reminders are not part of a backup.`);
+    setMessage(`Restored ${result.rowCount} saved items.`);
+  }
+
+  async function restoreFromFile() {
+    setMessage('');
+    try {
+      const picked = await File.pickFileAsync();
+      if (picked.canceled) return;
+      await applyRestore(await picked.result.text());
+    } catch {
+      setMessage('Could not read that file.');
+    }
   }
 
   function confirmDelete() {
@@ -87,12 +111,17 @@ export default function YourDataScreen() {
           </>
         ) : null}
         <Text style={[styles.body, { color: colors.text }]}>
-          Everything here lives only on this phone. A backup holds your notes, done ticks, course names and colours, and
-          settings. It does not hold your sign-in, your password, or anything from Brightspace.
+          Everything here lives only on this phone. A backup holds your notes, done ticks, reminders, course names and
+          colours, and settings. It does not hold your sign-in, your password, or anything from Brightspace.
         </Text>
         <Text style={[styles.heading, { color: colors.muted }]}>BACK UP</Text>
-        <PrimaryButton label="Share a backup" onPress={() => void backUp()} />
+        <PrimaryButton label="Save a backup file" onPress={() => void saveBackupFile()} />
+        <View style={styles.row}>
+          <TextButton label="Or share the backup as text" onPress={() => void backUp()} />
+        </View>
         <Text style={[styles.heading, { color: colors.muted }]}>RESTORE</Text>
+        <PrimaryButton label="Restore from a file" onPress={() => void restoreFromFile()} />
+        <Text style={[styles.body, { color: colors.muted }]}>Or paste a backup here:</Text>
         <TextInput
           value={pasted}
           onChangeText={setPasted}
@@ -101,7 +130,7 @@ export default function YourDataScreen() {
           placeholderTextColor={colors.muted}
           style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.line, color: colors.text }]}
         />
-        <PrimaryButton label="Restore" onPress={() => void restore()} />
+        <TextButton label="Restore the pasted text" onPress={() => void applyRestore(pasted)} />
         <Text style={[styles.heading, { color: colors.muted }]}>DELETE</Text>
         <View style={styles.row}>
           <TextButton label="Delete everything saved on this phone" onPress={confirmDelete} />

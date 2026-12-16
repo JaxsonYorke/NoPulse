@@ -21,6 +21,8 @@ export const dropboxFolderSchema = z.object({
   Id: z.number(),
   Name: z.string(),
   DueDate: z.string().nullish(),
+  // When the folder opens to the student (verified on Dal's data: Availability.StartDate and EndDate).
+  Availability: z.object({ StartDate: z.string().nullish() }).nullish().catch(undefined),
   IsHidden: z.boolean().nullish(),
   // Links the folder to its grade, so a posted grade can show the work was handed in.
   GradeItemId: z.number().nullish(),
@@ -40,6 +42,8 @@ export const quizSchema = z.object({
   DueDate: z.string().nullish(),
   IsActive: z.boolean().nullish(),
   StartDate: z.string().nullish(),
+  // When the quiz closes. Many quizzes at Dal have this but no DueDate (checked on 11 courses, 2026-12-16).
+  EndDate: z.string().nullish(),
   // UNVERIFIED shapes (only the field names are verified), so anything unexpected reads as not given.
   SubmissionTimeLimit: z
     .object({ IsEnforced: z.boolean().nullish(), TimeLimitValue: z.number().nullish() })
@@ -192,6 +196,7 @@ async function readCourse(course: Course, now: number, lookBackDays: number): Pr
       type: 'assignment',
       courseId: course.id,
       dueAt,
+      startsAt: parseTime(folder.Availability?.StartDate),
       submittedAt: submissionResults[index].submittedAt,
       // Dal refuses the submissions call for some assignments (403), so a posted grade is the other proof of hand-in.
       isGraded: folder.GradeItemId != null && gradedIds.has(String(folder.GradeItemId)),
@@ -199,7 +204,8 @@ async function readCourse(course: Course, now: number, lookBackDays: number): Pr
   });
 
   for (const quiz of quizzes.data) {
-    const dueAt = parseTime(quiz.DueDate);
+    // A quiz with no due date but a closing date is due when it closes, so it is not left off Today.
+    const dueAt = parseTime(quiz.DueDate) ?? parseTime(quiz.EndDate);
     if (dueAt !== undefined && quiz.IsActive !== false && isInRange(dueAt, now, lookBackDays)) {
       sources.push({
         id: `quiz:${course.id}:${quiz.QuizId}`,
@@ -207,6 +213,7 @@ async function readCourse(course: Course, now: number, lookBackDays: number): Pr
         type: 'quiz',
         courseId: course.id,
         dueAt,
+        startsAt: parseTime(quiz.StartDate),
       });
     }
   }

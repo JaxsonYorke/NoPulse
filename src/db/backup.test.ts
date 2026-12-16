@@ -21,6 +21,11 @@ describe('backup', () => {
     expect(mockRunAsync).toHaveBeenCalledWith('DELETE FROM settings');
   });
 
+  it('includes reminders, so a restored phone rings them again', async () => {
+    const backup = JSON.parse(await createBackupText()) as { tables: Record<string, unknown> };
+    expect(Object.keys(backup.tables)).toEqual(['settings', 'course_prefs', 'item_state', 'reminders']);
+  });
+
   it('refuses text that is not a backup and changes nothing', async () => {
     expect(await restoreBackupText('hello')).toMatchObject({ ok: false });
     expect(await restoreBackupText('{"app":"Other","version":1,"tables":{}}')).toMatchObject({ ok: false });

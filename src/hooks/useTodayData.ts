@@ -69,7 +69,9 @@ export function useTodayData(past?: PastOptions): TodayData {
     status = 'loading';
   } else if (coursesStatus === 'error' || (shown === undefined && query.isError)) {
     status = 'error';
-  } else if (coursesStatus === 'offline' || shown?.fromCache || (query.isError && shown !== undefined)) {
+  } else if (coursesStatus === 'offline' || query.data?.fromCache || (query.isError && shown !== undefined)) {
+    // Only an answer from a real request counts: the saved copy shown while the first request is still running is also
+    // marked as a copy, but that is not "offline", so the pill waits until a call has actually failed.
     status = 'offline';
   }
 

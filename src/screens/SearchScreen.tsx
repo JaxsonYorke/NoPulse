@@ -14,19 +14,25 @@ import { readSetting, writeSetting } from '../db/settings';
 import { useCoursesData } from '../hooks/useCoursesData';
 import { useInboxData } from '../hooks/useInboxData';
 import { useTheme } from '../hooks/useTheme';
+import { useItemState } from '../hooks/useItemState';
 import { useTodayData } from '../hooks/useTodayData';
+import { Cached } from '../api/cachedGet';
+import { buildContentTree, TocModuleSource } from '../utils/buildContentTree';
+import { CourseFile, listCourseFiles } from '../utils/listCourseFiles';
+import { brightspaceBaseUrl } from '../api/brightspaceConfig';
+import { topicScreenFor } from '../utils/topicScreenFor';
 import { matchesQuery } from '../utils/matchesQuery';
 import { addRecentSearch, parseRecentSearches } from '../utils/recentSearches';
 import { textSizes } from '../utils/theme';
 
-// Search over what is already on the phone: courses, announcements from pinned courses, and what is due. Nothing is sent to
-// Brightspace (decision: local only). Files, notes and Content topics are not searched yet, so there are no Files or Yours
-// chips. Recent searches are kept on the phone (settings key `recentSearches`).
+// Search over what is already on the phone: courses, announcements from pinned courses, what is due (and the notes written on
+// it), and files from the courses opened since the app started. Nothing is sent to Brightspace (decision: local only). Content
+// topics that are not files are not searched. Recent searches are kept on the phone (settings key `recentSearches`).
 export default function SearchScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<'all' | 'courses' | 'work' | 'news'>('all');
+  const [scope, setScope] = useState<'all' | 'courses' | 'work' | 'news' | 'files'>('all');
   const queryClient = useQueryClient();
   const recentQuery = useQuery({
     queryKey: ['recentSearches'],
@@ -49,6 +55,19 @@ export default function SearchScreen() {
   const { courses } = useCoursesData();
   const { announcements } = useInboxData();
   const { items } = useTodayData();
+  const { stateById } = useItemState();
+  // Only table-of-contents answers already loaded this session: searching never asks Brightspace for anything.
+  const loadedContent = queryClient.getQueriesData<Cached<TocModuleSource[]>>({ queryKey: ['courseContent'] });
+  const files: { file: CourseFile; courseId: string; courseCode: string }[] = loadedContent.flatMap(([key, cached]) => {
+    const course = courses.find((candidate) => candidate.id === key[1]);
+    return course && cached
+      ? listCourseFiles(buildContentTree(cached.data)).map((file) => ({
+          file,
+          courseId: course.id,
+          courseCode: course.code,
+        }))
+      : [];
+  });
 
   const courseResults =
     scope !== 'all' && scope !== 'courses'
@@ -63,8 +82,12 @@ export default function SearchScreen() {
   const dueResults =
     scope !== 'all' && scope !== 'work'
       ? []
-      : items.filter((item) => matchesQuery(query, item.title, item.course.code));
-  const hasResults = courseResults.length + announcementResults.length + dueResults.length > 0;
+      : items.filter((item) => matchesQuery(query, item.title, item.course.code, stateById[item.id]?.note));
+  const fileResults =
+    scope !== 'all' && scope !== 'files'
+      ? []
+      : files.filter(({ file, courseCode }) => matchesQuery(query, file.name, file.folder, courseCode));
+  const hasResults = courseResults.length + announcementResults.length + dueResults.length + fileResults.length > 0;
 
   function row(key: string, title: string, subtitle: string, onPress: () => void) {
     return (
@@ -92,7 +115,7 @@ export default function SearchScreen() {
           onChangeText={setQuery}
           onSubmitEditing={() => void remember(query)}
           returnKeyType="search"
-          placeholder="Search courses, announcements, work"
+          placeholder="Search courses, work, news, files"
           placeholderTextColor={colors.muted}
           style={[styles.input, { backgroundColor: colors.surfaceRaised, color: colors.text }]}
         />
@@ -104,6 +127,7 @@ export default function SearchScreen() {
             ['courses', 'Courses'],
             ['work', 'Work'],
             ['news', 'News'],
+            ['files', 'Files'],
           ] as const
         ).map(([value, label]) => (
           <Chip key={value} label={label} selected={scope === value} onPress={() => setScope(value)} />
@@ -163,6 +187,13 @@ export default function SearchScreen() {
           row(`due-${item.id}`, item.title, `${item.course.code} · ${item.dueLabel}`, () =>
             navigation.navigate('Course', { courseId: item.course.id }),
           ),
+        )}
+        {fileResults.length > 0 ? <GroupTitle label={`Files · ${fileResults.length}`} /> : null}
+        {fileResults.map(({ file, courseId, courseCode }) =>
+          row(`file-${courseId}-${file.id}`, file.name, `${courseCode} · ${file.folder}`, () => {
+            const url = file.url.startsWith('/') ? `${brightspaceBaseUrl}${file.url}` : file.url;
+            navigation.navigate(topicScreenFor(url), { url, title: file.name, courseId });
+          }),
         )}
       </ScrollView>
     </ScreenContainer>

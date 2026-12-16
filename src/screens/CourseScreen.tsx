@@ -19,9 +19,12 @@ import OverviewList from '../components/views/OverviewList';
 import FileList from '../components/views/FileList';
 import GradesList from '../components/views/GradesList';
 import WorkList from '../components/views/WorkList';
+import BookmarksList from '../components/views/BookmarksList';
+import CourseToolView from '../components/views/CourseToolView';
 import AnnouncementList from '../components/views/AnnouncementList';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useCoursesData } from '../hooks/useCoursesData';
+import { useSession } from '../hooks/useSession';
 import { useTheme } from '../hooks/useTheme';
 
 type Tab = CourseTab;
@@ -37,6 +40,7 @@ export default function CourseScreen({ route }: CourseScreenProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isRearranging, setIsRearranging] = useState(false);
   const [isRearrangingOverview, setIsRearrangingOverview] = useState(false);
+  const { user } = useSession();
   const tabLayout = useCourseTabLayout();
   const overviewLayout = useOverviewLayout();
   const { getHue } = useCourseColours();
@@ -85,9 +89,21 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         <WorkList course={course} />
       ) : tab === 'Grades' ? (
         <GradesList course={course} />
+      ) : tab === 'Bookmarks' ? (
+        <BookmarksList course={course} />
+      ) : tab === 'Attendance' ? (
+        <CourseToolView path={`/d2l/lms/attendance/index.d2l?ou=${course.id}`} />
+      ) : tab === 'Progress' ? (
+        <CourseToolView path={`/d2l/le/userprogress/${user?.Identifier ?? ''}/${course.id}/Summary`} />
       ) : (
         <View style={[styles.empty, { backgroundColor: colors.background }]}>
-          <CenteredMessage title={`${tab} is not built yet`} message="This tab is coming in a later step." />
+          <CenteredMessage
+            icon="check"
+            title="Completion is in Progress"
+            message="Brightspace does not give the app a list of which topics are complete. The Progress tab shows how much of the content you have completed."
+            buttonLabel="Open Progress"
+            onButtonPress={() => setTab('Progress')}
+          />
         </View>
       )}
       <PopupMenu

@@ -2,9 +2,10 @@ import { z } from 'zod';
 
 import { getDatabase } from './database';
 
-// What the person's own choices are made of: settings, course names and colours, and the ticks and notes. Brightspace data
-// is not backed up (it comes back by itself), and nothing here is a password or a session.
-const backedUpTables = ['settings', 'course_prefs', 'item_state'] as const;
+// What the person's own choices are made of: settings, course names and colours, the ticks and notes, and reminders. Brightspace
+// data is not backed up (it comes back by itself), and nothing here is a password or a session. A restored reminder rings again
+// because the alarms are planned from the reminders table whenever it changes.
+const backedUpTables = ['settings', 'course_prefs', 'item_state', 'reminders'] as const;
 
 // Everything the app saves on the phone, for "delete everything". The sign-in itself is not here (that is Sign out).
 const allTables = [
