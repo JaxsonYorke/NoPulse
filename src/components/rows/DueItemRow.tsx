@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useTheme } from '../../hooks/useTheme';
 import { DueItem, DueItemType } from '../../types/dueItem';
@@ -59,7 +60,7 @@ export default function DueItemRow({
   const whenColour = item.isOverdue ? colors.danger : item.isSoon ? colors.due : colors.muted;
 
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
+    <LongPressMenu feedbackName="A due item row" onPress={onPress} menuItems={menuItems}>
       <View style={[styles.row, { borderBottomColor: colors.line }]}>
         <Pressable
           accessibilityRole="checkbox"

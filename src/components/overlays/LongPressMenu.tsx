@@ -1,6 +1,7 @@
 import { ComponentRef, ReactNode, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View, ViewStyle } from 'react-native';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { MenuItem, MenuList } from './Menu';
 
@@ -13,6 +14,8 @@ type LongPressMenuProps = {
   // A card draws its own background, so the wrapper stays transparent. `style` can then hold the card's margin.
   isCard?: boolean;
   style?: ViewStyle;
+  // What the row is called in feedback mode, a fixed word such as "A course row", never the course shown.
+  feedbackName?: string;
 };
 
 type HeldBox = { x: number; y: number; width: number; height: number };
@@ -29,11 +32,13 @@ export default function LongPressMenu({
   liftedRadius = 12,
   isCard = false,
   style,
+  feedbackName = 'A row',
 }: LongPressMenuProps) {
   const { colors } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const rowRef = useRef<ComponentRef<typeof Pressable>>(null);
   const [heldBox, setHeldBox] = useState<HeldBox | null>(null);
+  useFeedbackTarget(feedbackName, rowRef);
 
   function hold() {
     rowRef.current?.measureInWindow((x, y, width, height) => setHeldBox({ x, y, width, height }));

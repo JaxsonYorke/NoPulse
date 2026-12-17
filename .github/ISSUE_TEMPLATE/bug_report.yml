@@ -27,3 +27,8 @@ body:
     attributes:
       label: Android version and phone
       description: For example Android 15, Samsung. The app can fill this in for you.
+  - type: input
+    id: screen
+    attributes:
+      label: Screen
+      description: The screen the person came from. The app can fill this in for you.

@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import Avatar from '../components/ui/Avatar';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -12,8 +13,8 @@ import ScreenContainer from '../components/layout/ScreenContainer';
 import SettingsRow from '../components/rows/SettingsRow';
 import { ProfileSkeleton } from '../components/ui/Skeletons';
 import TopBar from '../components/layout/TopBar';
-import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { signOut } from '../repository/sessionRepository';
+import { useAvailableUpdate } from '../hooks/useAvailableUpdate';
 import { useProfileData } from '../hooks/useProfileData';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';
@@ -23,6 +24,7 @@ export default function ProfileScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const { status, minutesSinceUpdate, profile } = useProfileData();
+  const { query: updateQuery } = useAvailableUpdate(false);
   const [isConfirmingSignOut, setIsConfirmingSignOut] = useState(false);
 
   function renderContent() {
@@ -68,6 +70,30 @@ export default function ProfileScreen() {
           showArrow
           onPress={() => navigation.navigate('Appearance')}
         />
+        <SettingsRow
+          icon="today"
+          label="Google Calendar"
+          showArrow
+          onPress={() => navigation.navigate('CalendarSync')}
+        />
+        <SettingsRow icon="download" label="Downloads" showArrow onPress={() => navigation.navigate('Downloads')} />
+        {updateQuery.data ? (
+          <SettingsRow
+            icon="download"
+            label="Update available"
+            value={updateQuery.data.version}
+            showArrow
+            onPress={() => navigation.navigate('Update')}
+          />
+        ) : null}
+        <SettingsRow icon="school" label="Your data" showArrow onPress={() => navigation.navigate('YourData')} />
+        <SettingsRow icon="external" label="Send feedback" onPress={() => navigation.navigate('Feedback')} />
+        <SettingsRow
+          icon="refresh"
+          label="Set up the app again"
+          showArrow
+          onPress={() => navigation.navigate('SetupAgain')}
+        />
         <SettingsRow icon="info" label="About" showArrow onPress={() => navigation.navigate('About')} />
         <View style={styles.footer}>
           <PrimaryButton danger label="Sign out" onPress={() => setIsConfirmingSignOut(true)} />
@@ -79,7 +105,6 @@ export default function ProfileScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="pushed" title="Profile" />
-      <FakeDataBanner what="THE SETTINGS BELOW THE NAME" />
       {status === 'offline' ? (
         <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
       ) : null}

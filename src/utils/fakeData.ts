@@ -2,12 +2,9 @@
 // Nothing here comes from Brightspace (the repo is public, so never paste real names, courses or grades).
 // Each screen reads its data through one hook in src/hooks/ (useTodayData and so on). To go real, change
 // that hook and delete the matching function here. Delete this file when none are left.
-import { Announcement } from '../types/announcement';
 import { Course, CourseSummary } from '../types/course';
 import { DueItem, DueItemGroup, DueItemType } from '../types/dueItem';
-import { GradeCourse, GradeItem } from '../types/gradeCourse';
 import { NotificationItem, NotificationKind } from '../types/notification';
-import { Profile } from '../types/profile';
 import { ScreenStatus } from '../types/screenStatus';
 
 // Change this to 'loading', 'error' or 'offline' to look at those states on every screen.
@@ -228,131 +225,4 @@ export function getFakeNotifications(): NotificationItem[] {
       dueTime: '11:59 PM',
     };
   });
-}
-
-const gradeNames = [
-  'Quiz 1',
-  'Assignment 1',
-  'Lab 1',
-  'Midterm',
-  'Quiz 2',
-  'Assignment 2',
-  'Lab 2',
-  'Participation',
-  'Quiz 3',
-  'Project',
-];
-const gradeOutOf = [20, 10, 50, 100, 25];
-const gradeWeights: Record<string, number> = {
-  Quiz: 5,
-  Assignment: 10,
-  Lab: 10,
-  Midterm: 25,
-  Participation: 5,
-  Project: 20,
-};
-
-export function getFakeGradeCourses(): GradeCourse[] {
-  const courses: GradeCourse[] = [];
-  for (let courseIndex = 0; courseIndex < 6; courseIndex++) {
-    const items: GradeItem[] = [];
-    let allWeightsKnown = true;
-    let weightSum = 0;
-    let weightedPercentSum = 0;
-    let percentSum = 0;
-    for (let itemIndex = 0; itemIndex < 4; itemIndex++) {
-      const name = gradeNames[(courseIndex + itemIndex) % 10];
-      const outOf = gradeOutOf[(courseIndex + itemIndex) % 5];
-      const score = Math.min(outOf, Math.round(outOf * (0.55 + ((courseIndex * 7 + itemIndex * 13) % 40) / 100)));
-      const percent = Math.round((100 * score) / outOf);
-      const weight = (courseIndex * 7 + itemIndex * 5) % 100 < 50 ? gradeWeights[name.split(' ')[0]] : null;
-      if (weight === null) {
-        allWeightsKnown = false;
-      } else {
-        weightSum += weight;
-        weightedPercentSum += weight * percent;
-      }
-      percentSum += percent;
-      items.push({
-        key: `${courseIndex}-${itemIndex}`,
-        name,
-        score,
-        outOf,
-        percent,
-        weight,
-        isNew: (courseIndex * 7 + itemIndex * 3) % 100 < 25,
-      });
-    }
-    const isWeighted = allWeightsKnown && weightSum > 0;
-    courses.push({
-      course: fakeCourseSummary(courseIndex),
-      items,
-      isWeighted,
-      percent: Math.round(isWeighted ? weightedPercentSum / weightSum : percentSum / items.length),
-    });
-  }
-  return courses;
-}
-
-const announcementTitles = [
-  'Midterm room has changed',
-  'Reading list updated',
-  'Office hours moved',
-  'Class cancelled on Monday',
-  'New study guide posted',
-  'Reminder about the exam',
-  'Lab groups are posted',
-  'Welcome to the course',
-];
-const announcementPreviews = [
-  'The midterm will now be held in the larger lecture hall on the second floor. Please bring your student card and arrive ten minutes early.',
-  'I added three readings for next week and moved one to the following week. The updated list is in the content area under Week 7.',
-  'Office hours this week move to Thursday afternoon because of a faculty meeting. The usual time is back next week.',
-  "Because of the storm warning, Monday's class is cancelled. We will cover the material on Wednesday, and the quiz moves with it.",
-];
-const announcementTimes: Record<Announcement['group'], string[]> = {
-  Today: ['2h', '5h', '9h'],
-  Yesterday: ['1d'],
-  'This week': ['3d', '4d', '5d'],
-  Earlier: ['2w', '3w', '5w'],
-};
-
-export function getFakeAnnouncements(): Announcement[] {
-  const count = 9;
-  const unreadCount = Math.round((count * 40) / 100);
-  const items: Announcement[] = [];
-  let pinsGiven = 0;
-  for (let index = 0; index < count; index++) {
-    const position = index / count;
-    const group: Announcement['group'] =
-      position < 0.25 ? 'Today' : position < 0.45 ? 'Yesterday' : position < 0.75 ? 'This week' : 'Earlier';
-    const isPinned = index % 4 === 1 && pinsGiven < 1;
-    if (isPinned) {
-      pinsGiven++;
-    }
-    const times = announcementTimes[group];
-    items.push({
-      id: `announcement-${index}`,
-      title: announcementTitles[index % announcementTitles.length],
-      preview: announcementPreviews[index % announcementPreviews.length],
-      course: fakeCourseSummary(index * 5 + 2),
-      group,
-      timeLabel: times[index % times.length],
-      isPinnedByInstructor: isPinned,
-      isUnread: index < unreadCount,
-    });
-  }
-  return items;
-}
-
-export function getFakeProfile(): Profile {
-  return {
-    name: 'Alex Student',
-    userName: 'astudent',
-    pronouns: 'they/them',
-    initials: 'AS',
-    notificationsSummary: '3 on',
-    appearanceSummary: 'System',
-    isNotificationPermissionBlocked: false,
-  };
 }

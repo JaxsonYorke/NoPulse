@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useTheme } from '../../hooks/useTheme';
 import { Announcement } from '../../types/announcement';
@@ -18,6 +19,10 @@ type AnnouncementRowProps = {
   note?: string;
   reminder?: string;
   menuItems: MenuItem[];
+  // In a course's News tab the course is already known, so the dot, code and ⋯ button of the Inbox row are left out (design:
+  // CourseNewsScreen), the unread dot sits next to the time, and the compact view hides the preview.
+  isInCourse?: boolean;
+  isCompact?: boolean;
   onPress: () => void;
   onPressMore: () => void;
 };
@@ -31,19 +36,27 @@ export default function AnnouncementRow({
   note,
   reminder,
   menuItems,
+  isInCourse = false,
+  isCompact = false,
   onPress,
   onPressMore,
 }: AnnouncementRowProps) {
   const { colors } = useTheme();
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
-      <View style={[styles.row, { borderBottomColor: colors.line }]}>
+    <LongPressMenu feedbackName="An announcement row" onPress={onPress} menuItems={menuItems}>
+      <View style={[styles.row, { borderBottomColor: colors.line }, isInCourse && { paddingRight: 16 }]}>
         <View style={styles.main}>
           <View style={styles.top}>
-            <View style={[styles.dot, { backgroundColor: courseColour(courseHue, 45) }]} />
-            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>{announcement.course.code}</Text>
+            {isInCourse ? null : (
+              <>
+                <View style={[styles.dot, { backgroundColor: courseColour(courseHue, 45) }]} />
+                <Text style={{ color: colors.muted, fontSize: textSizes.small }}>{announcement.course.code}</Text>
+              </>
+            )}
             {announcement.isPinnedByInstructor ? (
-              <Text style={{ color: colors.muted, fontSize: textSizes.small }}>· Pinned by instructor</Text>
+              <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
+                {isInCourse ? 'Pinned by instructor' : '· Pinned by instructor'}
+              </Text>
             ) : null}
             {isPinnedByOwner ? (
               <View style={styles.ownerPin}>
@@ -52,17 +65,26 @@ export default function AnnouncementRow({
               </View>
             ) : null}
             <Text style={[styles.when, { color: colors.muted }]}>{announcement.timeLabel}</Text>
+            {isInCourse && isUnread ? (
+              <View style={[styles.unreadDot, { backgroundColor: colors.accentInk, marginTop: 0 }]} />
+            ) : null}
           </View>
           <Text style={[styles.title, { color: colors.text, fontWeight: isUnread ? '700' : '400' }]}>
             {announcement.title}
           </Text>
-          <Text numberOfLines={2} style={{ color: colors.muted, fontSize: textSizes.medium, marginTop: 2 }}>
-            {announcement.preview}
-          </Text>
+          {isCompact ? null : (
+            <Text numberOfLines={2} style={{ color: colors.muted, fontSize: textSizes.medium, marginTop: 2 }}>
+              {announcement.preview}
+            </Text>
+          )}
           <RowExtras note={note} reminder={reminder} />
         </View>
-        {isUnread ? <View style={[styles.unreadDot, { backgroundColor: colors.accentInk }]} /> : null}
-        <IconButton label="More" icon="more" size={20} color={colors.muted} onPress={onPressMore} />
+        {isInCourse ? null : (
+          <>
+            {isUnread ? <View style={[styles.unreadDot, { backgroundColor: colors.accentInk }]} /> : null}
+            <IconButton label="More" icon="more" size={20} color={colors.muted} onPress={onPressMore} />
+          </>
+        )}
       </View>
     </LongPressMenu>
   );

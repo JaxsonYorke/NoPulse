@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useTheme } from '../../hooks/useTheme';
 import { NotificationItem, NotificationKind } from '../../types/notification';
@@ -37,10 +38,17 @@ export default function NotificationRow({
 }: NotificationRowProps) {
   const { colors } = useTheme();
   const kindColour = item.kind === 'due' ? colors.due : item.kind === 'grade' ? colors.grade : colors.news;
-  const detail = item.kind === 'due' ? ` · ${item.dueTime}` : item.kind === 'news' ? ' · Announcement' : ' · ';
+  const detail =
+    item.kind === 'due'
+      ? ` · ${item.dueTime}`
+      : item.kind === 'news'
+        ? ' · Announcement'
+        : item.scoreText === ''
+          ? ' · Grade'
+          : ' · ';
 
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
+    <LongPressMenu feedbackName="A notification row" onPress={onPress} menuItems={menuItems}>
       <View style={[styles.row, { borderBottomColor: colors.line }]}>
         <View style={[styles.badge, { backgroundColor: colors.surfaceRaised }]}>
           <Icon name={kindIcons[item.kind]} size={20} color={kindColour} />
@@ -52,7 +60,7 @@ export default function NotificationRow({
               {item.course.code}
               {detail}
             </Text>
-            {item.kind === 'grade' ? (
+            {item.kind === 'grade' && item.scoreText !== '' ? (
               <HiddenValue
                 isHidden={isScoreHidden}
                 onReveal={onPress}

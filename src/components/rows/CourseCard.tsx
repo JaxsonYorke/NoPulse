@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useTheme } from '../../hooks/useTheme';
 import { Course } from '../../types/course';
@@ -20,7 +21,14 @@ type CourseCardProps = {
 export default function CourseCard({ course, hue, menuItems, onPress, onPressColour }: CourseCardProps) {
   const { colors } = useTheme();
   return (
-    <LongPressMenu isCard liftedRadius={radius.medium} onPress={onPress} menuItems={menuItems} style={styles.margin}>
+    <LongPressMenu
+      feedbackName="A course card"
+      isCard
+      liftedRadius={radius.medium}
+      onPress={onPress}
+      menuItems={menuItems}
+      style={styles.margin}
+    >
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <View style={[styles.banner, { backgroundColor: courseColour(hue) }]}>
           <Text style={styles.code}>{course.code}</Text>
@@ -39,7 +47,10 @@ export default function CourseCard({ course, hue, menuItems, onPress, onPressCol
         </View>
         <View style={styles.body}>
           <Text style={[styles.name, { color: colors.text }]}>{course.name}</Text>
-          <Text style={{ color: colors.muted, fontSize: textSizes.small, marginTop: 2 }}>{course.term}</Text>
+          {/* No empty line when Brightspace's name gives no term, so the card does not keep a blank gap. */}
+          {course.term ? (
+            <Text style={{ color: colors.muted, fontSize: textSizes.small, marginTop: 2 }}>{course.term}</Text>
+          ) : null}
           {course.dueCount || course.unreadCount ? (
             <View style={styles.pills}>
               {course.dueCount ? <Pill tone="due" icon="clock" label={`${course.dueCount} due soon`} /> : null}

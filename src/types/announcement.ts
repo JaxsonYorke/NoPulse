@@ -6,6 +6,8 @@ export type Announcement = {
   id: string;
   title: string;
   preview: string;
+  // The whole text, for the announcement's own screen.
+  body: string;
   course: CourseSummary;
   group: DayGroup;
   timeLabel: string;

@@ -1,5 +1,7 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import BottomSheet from '../components/overlays/BottomSheet';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -13,32 +15,33 @@ import ScreenContainer from '../components/layout/ScreenContainer';
 import { GradeCourseSkeleton } from '../components/ui/Skeletons';
 import TextButton from '../components/ui/TextButton';
 import TopBar from '../components/layout/TopBar';
-import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useCourseColours } from '../hooks/useCourseColours';
+import { useCensorMode } from '../hooks/useCensorMode';
 import { useGradesData } from '../hooks/useGradesData';
 import { useTheme } from '../hooks/useTheme';
 import { textSizes } from '../utils/theme';
 
 export default function GradesScreen() {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, gradeCourses } = useGradesData();
+  const navigation = useNavigation();
   const { getHue } = useCourseColours();
-  const [openCourseIds, setOpenCourseIds] = useState<Record<string, boolean>>(() =>
-    gradeCourses[0] ? { [gradeCourses[0].course.id]: true } : {},
-  );
-  // In censor mode a grade is hidden until tapped. Turning the mode off and on again hides them all again.
-  const [isCensored, setIsCensored] = useState(false);
+  // Cards the person opened or closed. A card they have not touched is open only if it is the first.
+  const [openCourseIds, setOpenCourseIds] = useState<Record<string, boolean>>({});
+  // In censor mode a grade is hidden until tapped. The mode is remembered; turning it off and on again hides them all again.
+  const { isCensored, setCensored } = useCensorMode();
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [showLetters, setShowLetters] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // Weights typed in by hand, for items where Brightspace gave none. Not saved, and the standing is not recalculated yet.
+  // Weights typed in by hand, for items where Brightspace gave none. Not saved; the standing uses them.
   const [weightOverrides, setWeightOverrides] = useState<Record<string, number>>({});
+  const { status, minutesSinceUpdate, gradeCourses, hasNoCourses, refresh, isRefreshing } =
+    useGradesData(weightOverrides);
   const [weightItemKey, setWeightItemKey] = useState<string | null>(null);
   const [weightDraft, setWeightDraft] = useState('');
 
   function toggleCensor() {
-    setIsCensored((current) => !current);
     setRevealedKeys({});
+    return setCensored(!isCensored);
   }
   function openWeightSheet(itemKey: string) {
     setWeightDraft(weightOverrides[itemKey] !== undefined ? String(weightOverrides[itemKey]) : '');
@@ -72,7 +75,16 @@ export default function GradesScreen() {
           title="Could not load your grades"
           message="Brightspace did not answer. Your saved grades are still safe."
           buttonLabel="Try again"
-          onButtonPress={() => undefined}
+          onButtonPress={refresh}
+        />
+      );
+    }
+    if (hasNoCourses) {
+      return (
+        <CenteredMessage
+          icon="courses"
+          title="No courses to show"
+          message="Every current course is hidden. Open the Hidden section at the bottom of Courses to bring one back."
         />
       );
     }
@@ -87,18 +99,21 @@ export default function GradesScreen() {
     }
     return (
       <>
-        {gradeCourses.map((gradeCourse) => (
+        {gradeCourses.map((gradeCourse, index) => (
           <GradeCourseCard
             key={gradeCourse.course.id}
             gradeCourse={gradeCourse}
             hue={getHue(gradeCourse.course)}
-            isOpen={!!openCourseIds[gradeCourse.course.id]}
+            isOpen={openCourseIds[gradeCourse.course.id] ?? index === 0}
             showLetters={showLetters}
             isCensored={isCensored}
             revealedKeys={revealedKeys}
             weightOverrides={weightOverrides}
             onToggleOpen={() =>
-              setOpenCourseIds((current) => ({ ...current, [gradeCourse.course.id]: !current[gradeCourse.course.id] }))
+              setOpenCourseIds((current) => ({
+                ...current,
+                [gradeCourse.course.id]: !(current[gradeCourse.course.id] ?? index === 0),
+              }))
             }
             onReveal={(key) => setRevealedKeys((current) => ({ ...current, [key]: true }))}
             onPressWeight={openWeightSheet}
@@ -106,8 +121,9 @@ export default function GradesScreen() {
         ))}
         {status === 'ready' || status === 'offline' ? (
           <Text style={[styles.note, { color: colors.muted }]}>
-            Standing uses the weights from Brightspace, plus any you entered. Where a weight is missing it is a plain
-            average, marked &quot;estimate&quot;. Final grades from Brightspace appear once released.
+            Standing so far uses the weights from Brightspace, plus any you entered, for the items that are marked. A
+            course with a grading scheme (set up in its Grades tab) uses that scheme instead. Where a weight is missing
+            it is a plain average, marked &quot;estimate&quot;. Treat it as a guide.
           </Text>
         ) : null}
       </>
@@ -117,14 +133,16 @@ export default function GradesScreen() {
   return (
     <ScreenContainer>
       <TopBar kind="main" title="Grades" />
-      <FakeDataBanner what="THESE GRADES" />
-      {status === 'offline' ? (
-        <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
-      ) : null}
+      {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
       <ChipBar trailing={<IconButton label="Options" icon="more" onPress={() => setIsMenuOpen(true)} />}>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />
+        <Chip label="GPA" selected={false} onPress={() => navigation.navigate('Gpa')} />
       </ChipBar>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
+      >
         {renderContent()}
       </ScrollView>
       <PopupMenu

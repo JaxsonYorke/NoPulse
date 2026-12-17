@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import Text from './Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { textSizes } from '../../utils/theme';
 
@@ -7,8 +9,14 @@ type TextButtonProps = { label: string; onPress: () => void; color?: string; sma
 
 export default function TextButton({ label, onPress, color, small = false }: TextButtonProps) {
   const { colors } = useTheme();
+  const feedbackRef = useFeedbackTarget(`The ${label} button`);
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.button, small && styles.small]}>
+    <Pressable
+      ref={feedbackRef}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.button, small && styles.small]}
+    >
       <Text
         style={{
           color: color ?? colors.accentInk,

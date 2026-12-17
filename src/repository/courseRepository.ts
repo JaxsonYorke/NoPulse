@@ -43,12 +43,15 @@ export async function getCourses(): Promise<Cached<Course[]>> {
     // Brightspace's own Code field is a registration number, so the code, title and term come from the name instead.
     // A name that does not follow Dal's pattern is shown as it is, with no code and no term.
     const parsed = parseCourseName(item.OrgUnit.Name);
+    // A name outside Dal's pattern (a department's own courses) has no code in it, so Brightspace's short code (for example
+    // ONLC.FCS.TS) is used, which keeps the banner from being blank. Courses that fit the pattern never use it.
+    const fallbackCode = parsed ? '' : (item.OrgUnit.Code ?? '');
     const canOpen = item.Access.IsActive && item.Access.CanAccess;
     return {
       id: String(item.OrgUnit.Id),
       name: parsed ? parsed.title : item.OrgUnit.Name,
-      prefix: parsed ? parsed.prefix : '',
-      code: parsed ? parsed.code : '',
+      prefix: parsed ? parsed.prefix : fallbackCode.split('.')[0].slice(0, 4),
+      code: parsed ? parsed.code : fallbackCode,
       hue: (item.OrgUnit.Id * 47) % 360,
       term: parsed ? parsed.term : '',
       isPinned: false,

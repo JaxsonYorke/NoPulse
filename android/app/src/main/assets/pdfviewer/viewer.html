@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes">
+<link rel="stylesheet" href="pdf_viewer.css">
+<style>
+  /* Why a web view: Android's own PDF libraries cannot select text, pdf.js draws a real text layer on top of each page. */
+  html, body { margin: 0; background: #8a8a8a; }
+  #pages { padding: 6px 0; }
+  .page { position: relative; margin: 6px auto; background: #fff; overflow: hidden; }
+  .page canvas { display: block; width: 100%; height: 100%; }
+  .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; opacity: 1; }
+  .textLayer ::selection { background: rgba(0, 90, 255, 0.35); }
+  #note { color: #fff; font: 16px sans-serif; text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<div id="note">Opening…</div>
+<div id="pages"></div>
+<script src="pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
+
+  function send(message) { window.ReactNativeWebView.postMessage(message); }
+
+  // Called by the app with the whole file as base64. Pages are drawn when they come near the screen.
+  window.showPdf = async function (base64) {
+    try {
+      var binary = atob(base64);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      var pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+      document.getElementById('note').remove();
+      var container = document.getElementById('pages');
+      var width = document.documentElement.clientWidth - 12;
+      var ratio = Math.min(window.devicePixelRatio || 1, 2.5);
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !entry.target.dataset.done) {
+            entry.target.dataset.done = '1';
+            entry.target.draw();
+          }
+        });
+      }, { rootMargin: '1200px 0px' });
+      for (var number = 1; number <= pdf.numPages; number += 1) {
+        var page = await pdf.getPage(number);
+        var scale = width / page.getViewport({ scale: 1 }).width;
+        var viewport = page.getViewport({ scale: scale });
+        var holder = document.createElement('div');
+        holder.className = 'page';
+        holder.style.width = viewport.width + 'px';
+        holder.style.height = viewport.height + 'px';
+        holder.style.setProperty('--scale-factor', String(scale));
+        holder.draw = (function (page, viewport, holder) {
+          return async function () {
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.floor(viewport.width * ratio);
+            canvas.height = Math.floor(viewport.height * ratio);
+            holder.appendChild(canvas);
+            await page.render({
+              canvasContext: canvas.getContext('2d'),
+              viewport: viewport,
+              transform: [ratio, 0, 0, ratio, 0, 0]
+            }).promise;
+            var textLayer = document.createElement('div');
+            textLayer.className = 'textLayer';
+            holder.appendChild(textLayer);
+            await pdfjsLib.renderTextLayer({
+              textContentSource: await page.getTextContent(),
+              container: textLayer,
+              viewport: viewport
+            }).promise;
+          };
+        })(page, viewport, holder);
+        container.appendChild(holder);
+        observer.observe(holder);
+      }
+    } catch (error) {
+      send('error');
+    }
+  };
+  send('ready');
+</script>
+</body>
+</html>

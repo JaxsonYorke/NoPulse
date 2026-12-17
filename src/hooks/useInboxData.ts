@@ -1,10 +1,81 @@
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+
+import { getAnnouncementSources } from '../repository/announcementRepository';
 import { Announcement } from '../types/announcement';
 import { ScreenStatus } from '../types/screenStatus';
-import { fakeMinutesSinceUpdate, fakeStatus, getFakeAnnouncements } from '../utils/fakeData';
+import { buildAnnouncements } from '../utils/buildAnnouncements';
+import { useCoursesData } from './useCoursesData';
+import { useItemState } from './useItemState';
+import { useMinutesSince } from './useMinutesSince';
+import { useNow } from './useNow';
+import { isFollowedCourse } from '../utils/courseFilters';
 
-export type InboxData = { status: ScreenStatus; minutesSinceUpdate: number; announcements: Announcement[] };
+export type InboxData = {
+  status: ScreenStatus;
+  minutesSinceUpdate: number;
+  announcements: Announcement[];
+  // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
+  hasNoCourses: boolean;
+  refresh: () => void;
+  // True while a pull-to-refresh is running.
+  isRefreshing: boolean;
+};
 
-// Fake for now.
-export function useInboxData(): InboxData {
-  return { status: fakeStatus, minutesSinceUpdate: fakeMinutesSinceUpdate, announcements: getFakeAnnouncements() };
+// REAL data (phase 5): announcements from the pinned courses. Read marks are kept on the phone (item_state), because
+// Brightspace has no read flag for announcements (test T7).
+// With a course id, only that course's announcements (the course page's News tab), pinned or not.
+export function useInboxData(courseId?: string): InboxData {
+  const { courses, status: coursesStatus } = useCoursesData();
+  const { stateById } = useItemState();
+  const now = useNow();
+
+  const followedCourses = courses.filter((course) =>
+    courseId ? course.id === courseId && course.canOpen : isFollowedCourse(course),
+  );
+  const hasNoCourses = !courseId && followedCourses.length === 0;
+  // The key lists the ids, so pinning or hiding a course asks again.
+  const followedKey = followedCourses.map((course) => course.id).join(',');
+  const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && followedCourses.length > 0;
+
+  const query = useQuery({
+    queryKey: ['announcements', followedKey],
+    queryFn: () => getAnnouncementSources(followedCourses),
+    enabled: canAsk,
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+  });
+
+  const readMarks = useMemo(() => {
+    const marks: Record<string, number | undefined> = {};
+    for (const [id, state] of Object.entries(stateById)) marks[id] = state.doneAt;
+    return marks;
+  }, [stateById]);
+  const announcements = useMemo(
+    () => (query.data ? buildAnnouncements(query.data.data, followedCourses, readMarks, now) : []),
+    // followedCourses is a new array each render; its ids are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query.data, followedKey, readMarks, now],
+  );
+  const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
+
+  let status: ScreenStatus = 'ready';
+  if (hasNoCourses && coursesStatus !== 'loading') {
+    status = 'ready';
+  } else if (coursesStatus === 'loading' || query.isPending) {
+    status = 'loading';
+  } else if (coursesStatus === 'error' || query.isError) {
+    status = 'error';
+  } else if (coursesStatus === 'offline' || query.data?.fromCache) {
+    status = 'offline';
+  }
+
+  return {
+    status,
+    minutesSinceUpdate,
+    announcements,
+    hasNoCourses,
+    refresh: () => void query.refetch(),
+    isRefreshing: query.isRefetching,
+  };
 }

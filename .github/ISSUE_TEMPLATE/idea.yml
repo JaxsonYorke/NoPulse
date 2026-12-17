@@ -17,3 +17,18 @@ body:
     id: why
     attributes:
       label: Why would it help?
+  - type: input
+    id: screen
+    attributes:
+      label: Screen
+      description: The screen the person came from. The app can fill this in for you.
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: The app can fill this in for you.
+  - type: input
+    id: android-version
+    attributes:
+      label: Android version
+      description: The app can fill this in for you.

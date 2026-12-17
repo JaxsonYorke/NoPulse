@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import GroupTitle from '../components/ui/GroupTitle';
 import ScreenContainer from '../components/layout/ScreenContainer';
@@ -38,11 +39,11 @@ export default function PrivacyScreen() {
         </View>
         {section(
           'Who it talks to',
-          'Dal Brightspace, read only, with your own sign-in. GitHub, only to check for updates. PostHog, for the two things below. Nobody else.',
+          'Dal Brightspace, read only, with your own sign-in. GitHub, only to check for updates. PostHog, for the two things below. Google Calendar (and Google Tasks if you turn that on), only if you connect it, and only your own account. Nobody else.',
         )}
         {section(
           'Never sent',
-          'Your password, grades, course names, assignments, announcements, notes, name or Dal user name.',
+          'Your password, grades, course names, assignments, announcements, notes, name or Dal user name. The one exception is the title, course code and due time of upcoming items, which go to your own Google calendar (or Google Tasks list) if you connect it.',
         )}
         <View style={styles.switchRow}>
           <SettingsRow

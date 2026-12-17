@@ -17,8 +17,38 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["android.permission.USE_EXACT_ALARM", "android.permission.REQUEST_INSTALL_PACKAGES"]
     },
-    "plugins": ["expo-sqlite", "expo-background-task", "expo-localization"]
+    "plugins": [
+      "expo-sqlite",
+      "expo-background-task",
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "color": "#FFD400"
+        }
+      ],
+      "@react-native-google-signin/google-signin",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "DueSoon",
+              "label": "Due soon",
+              "description": "The work due next, with its course and time.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
+    ]
   }
 }

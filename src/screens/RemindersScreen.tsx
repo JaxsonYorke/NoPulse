@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import BottomSheet from '../components/overlays/BottomSheet';
 import CenteredMessage from '../components/layout/CenteredMessage';

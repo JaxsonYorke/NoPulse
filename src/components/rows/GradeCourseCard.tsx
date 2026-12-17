@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
+import { useFeedbackTarget } from '../../feedback/feedbackTargets';
 import { useTheme } from '../../hooks/useTheme';
 import { GradeCourse } from '../../types/gradeCourse';
 import { letterGrade } from '../../utils/letterGrade';
@@ -39,8 +41,12 @@ export default function GradeCourseCard({
   const newCount = items.filter((item) => item.isNew).length;
   const isCourseHidden = isCensored && !revealedKeys[course.id];
 
+  const feedbackRef = useFeedbackTarget('A grades course card');
   return (
-    <View style={{ backgroundColor: colors.surface, borderBottomColor: colors.line, borderBottomWidth: 1 }}>
+    <View
+      ref={feedbackRef}
+      style={{ backgroundColor: colors.surface, borderBottomColor: colors.line, borderBottomWidth: 1 }}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
@@ -55,7 +61,12 @@ export default function GradeCourseCard({
             {course.code} · {course.name}
           </Text>
           <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {items.length} graded{newCount ? ` · ${newCount} new` : ''}
+            {items.filter((item) => item.outOf > 0).length} graded
+            {items.some((item) => item.outOf === 0)
+              ? ` · ${items.filter((item) => item.outOf === 0).length} letter only, not counted`
+              : ''}
+            {newCount ? ` · ${newCount} new` : ''}
+            {gradeCourse.schemeName ? ` · Scheme: ${gradeCourse.schemeName}` : ''}
           </Text>
         </View>
         <View style={styles.score}>
@@ -116,7 +127,8 @@ export default function GradeCourseCard({
                   onReveal={() => onReveal(item.key)}
                   style={{ color: colors.text, fontSize: textSizes.medium, fontWeight: '700' }}
                 >
-                  {`${item.score} / ${item.outOf}${showLetters ? ` · ${letterGrade(item.percent)}` : ''}`}
+                  {item.letter ??
+                    `${item.score} / ${item.outOf}${showLetters ? ` · ${letterGrade(item.percent)}` : ''}`}
                 </HiddenValue>
               </View>
             );

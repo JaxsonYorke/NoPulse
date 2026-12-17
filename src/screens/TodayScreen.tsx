@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import Text from '../components/ui/Text';
 
 import CalendarView from '../components/views/CalendarView';
 import CenteredMessage from '../components/layout/CenteredMessage';
@@ -18,9 +19,14 @@ import TopBar from '../components/layout/TopBar';
 import { useCourseColours } from '../hooks/useCourseColours';
 import { useNow } from '../hooks/useNow';
 import { useItemState } from '../hooks/useItemState';
+import { useNotificationSync } from '../hooks/useNotificationSync';
 import { useReminders } from '../hooks/useReminders';
 import { useTheme } from '../hooks/useTheme';
+import { useAvailableUpdate } from '../hooks/useAvailableUpdate';
+import { useWidgetSync } from '../hooks/useWidgetSync';
+import { useCalendarSync } from '../hooks/useCalendarSync';
 import { useTodayData } from '../hooks/useTodayData';
+import { trackFeature } from '../api/analytics';
 import { CourseSummary } from '../types/course';
 import { DueItem, DueItemType } from '../types/dueItem';
 import { formatHalifaxDayLabel, formatHalifaxLongDate, formatHalifaxShortDate } from '../utils/halifaxTime';
@@ -43,12 +49,25 @@ const typeChipLabels: Record<DueItemType, string> = {
 
 export default function TodayScreen() {
   const { colors } = useTheme();
-  const { status, minutesSinceUpdate, items, hasNoPinnedCourses, isUpdating, refresh, isRefreshing } = useTodayData();
+  const { stateById, toggleDone, setNote } = useItemState();
+  const [showPast, setShowPast] = useState(false);
+  // Which items are ticked done, for the Past group (and the faded timeline cards).
+  const doneIds = useMemo(
+    () => new Set(Object.keys(stateById).filter((id) => stateById[id].doneAt !== undefined)),
+    [stateById],
+  );
+  const pastOptions = useMemo(() => (showPast ? { doneIds } : undefined), [showPast, doneIds]);
+  const { status, minutesSinceUpdate, items, hasNoCourses, isUpdating, refresh, isRefreshing } =
+    useTodayData(pastOptions);
+  useNotificationSync(items, doneIds);
+  useCalendarSync();
+  // Looks for a newer release once a day when the app opens (Profile and About show the result).
+  useAvailableUpdate(false);
+  useWidgetSync();
   const now = useNow();
   const { getHue } = useCourseColours();
   const navigation = useNavigation();
   const { reminders, finish: finishReminder, setForItem } = useReminders();
-  const { stateById, toggleDone, setNote } = useItemState();
   const [filter, setFilter] = useState('all');
   const [view, setView] = useState<TodayView>('list');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
@@ -93,6 +112,25 @@ export default function TodayScreen() {
     }
   }
 
+  // An assignment opens its page, a reminder opens the Reminders page, and any other item (quiz, discussion, event, checklist)
+  // opens its course. Their own pages come with Phase 8.
+  function openItem(item: DueItem) {
+    const [kind, courseId, folderId] = item.id.split(':');
+    if (item.type === 'reminder') {
+      navigation.navigate('Reminders');
+    } else if (kind === 'assignment' && courseId && folderId) {
+      navigation.navigate('Assignment', {
+        courseId,
+        folderId,
+        title: item.title,
+        dueLabel: item.dueLabel,
+        statusLabel: item.submittedDate ? `Submitted ${item.submittedDate}` : '',
+      });
+    } else if (item.course.id) {
+      navigation.navigate('Course', { courseId: item.course.id });
+    }
+  }
+
   function renderRow(item: DueItem) {
     const doneAt = stateById[item.id]?.doneAt;
     const isDone = doneAt !== undefined;
@@ -118,8 +156,7 @@ export default function TodayScreen() {
             onPress: () => setColourCourse(item.course),
           },
         ]}
-        // Opening an item will go to its course page, which is not designed yet.
-        onPress={() => undefined}
+        onPress={() => openItem(item)}
         onToggleDone={() => toggle(item)}
         onPressCourse={() => setColourCourse(item.course)}
         onPressMore={() => setSheetItem(item)}
@@ -130,6 +167,8 @@ export default function TodayScreen() {
   // Missed reminders and ones due today sit at the top of the list, with a link to all of them (design).
   function renderRemindersCard() {
     const soon = reminders.filter((reminder) => ['Missed', 'Today'].includes(reminderGroupFor(reminder.remindAt, now)));
+    // Like the design: with nothing missed or due today there is no card, so no empty "Reminders · 0" header.
+    if (soon.length === 0) return null;
     return (
       <View>
         <View style={styles.remindersHeader}>
@@ -201,17 +240,18 @@ export default function TodayScreen() {
         />
       );
     }
-    // Only pinned courses show here (it keeps Today quick), so with none pinned the person is told how to choose.
-    if (hasNoPinnedCourses && reminders.length === 0) {
+    // Every current course that is not hidden shows here, so this only happens when all of them are hidden.
+    if (hasNoCourses && reminders.length === 0) {
       return (
         <CenteredMessage
           icon="courses"
-          title="No courses pinned"
-          message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin to the top."
+          title="No courses to show"
+          message="Every current course is hidden. Open the Hidden section at the bottom of Courses to bring one back."
         />
       );
     }
-    if (items.length === 0 && reminders.length === 0) {
+    // Timeline and Calendar still show when nothing is due, so the person can go back to earlier days.
+    if (view === 'list' && items.length === 0 && reminders.length === 0) {
       return (
         <CenteredMessage icon="check" title="Nothing due" message="Nothing is due soon, and nothing is overdue." />
       );
@@ -221,8 +261,9 @@ export default function TodayScreen() {
         <TimelineView
           items={[...visibleItems, ...reminderItems]}
           getHue={(item) => getHue(item.course)}
-          doneIds={new Set(Object.keys(stateById).filter((id) => stateById[id].doneAt !== undefined))}
-          onPressItem={() => undefined}
+          doneIds={doneIds}
+          onPressItem={openItem}
+          isPastOn={showPast}
         />
       );
     }
@@ -248,11 +289,11 @@ export default function TodayScreen() {
     return (
       <>
         {filter === 'all' ? renderRemindersCard() : null}
-        {hasNoPinnedCourses ? (
+        {hasNoCourses ? (
           <CenteredMessage
             icon="courses"
-            title="No courses pinned"
-            message="Go pin courses to have their work show here. On Courses, press and hold a course and choose Pin to the top."
+            title="No courses to show"
+            message="Every current course is hidden. Open the Hidden section at the bottom of Courses to bring one back."
           />
         ) : null}
         {renderList()}
@@ -284,7 +325,23 @@ export default function TodayScreen() {
           ]}
         />
       </View>
-      <ChipBar>
+      <ChipBar
+        trailing={
+          <View style={styles.pastSwitch}>
+            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>Past</Text>
+            <Switch
+              accessibilityLabel="Show past work"
+              value={showPast}
+              onValueChange={(isOn) => {
+                setShowPast(isOn);
+                if (isOn) trackFeature('past work shown');
+              }}
+              trackColor={{ false: colors.surfaceRaised, true: colors.accent }}
+              thumbColor={showPast ? colors.accentText : colors.muted}
+            />
+          </View>
+        }
+      >
         <Chip label="All" selected={filter === 'all'} onPress={() => setFilter('all')} />
         {kinds.map((kind) => (
           <Chip key={kind} label={typeChipLabels[kind]} selected={filter === kind} onPress={() => setFilter(kind)} />
@@ -338,6 +395,7 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
+  pastSwitch: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   updating: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 6 },
   dateLine: {
     flexDirection: 'row',

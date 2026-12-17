@@ -92,8 +92,9 @@ android {
         applicationId 'com.jaxsonyorke.nopulse'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        // The release workflow passes the tag's version and the run number. A local build keeps 1 and 1.0.0.
+        versionCode = Integer.parseInt((findProperty('nopulseVersionCode') ?: '1').toString())
+        versionName = (findProperty('nopulseVersionName') ?: "1.0.0").toString()
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -104,6 +105,16 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // The real signing key is never in the repo. GitHub Actions writes it to a file and passes these (docs/guides/releasing.md).
+        release {
+            def releaseKeystorePath = System.getenv('NOPULSE_KEYSTORE_PATH')
+            if (releaseKeystorePath) {
+                storeFile file(releaseKeystorePath)
+                storePassword System.getenv('NOPULSE_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('NOPULSE_KEY_ALIAS')
+                keyPassword System.getenv('NOPULSE_KEY_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
@@ -112,9 +123,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Signed with the real key only when the key is given (a tagged release). A local release build falls back to the debug
+            // key, which Android will not accept as an update over a release signed with the real key.
+            signingConfig System.getenv('NOPULSE_KEYSTORE_PATH') ? signingConfigs.release : signingConfigs.debug
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds

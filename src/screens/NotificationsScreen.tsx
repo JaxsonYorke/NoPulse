@@ -14,7 +14,6 @@ import ScreenContainer from '../components/layout/ScreenContainer';
 import { NotificationRowSkeleton } from '../components/ui/Skeletons';
 import TextButton from '../components/ui/TextButton';
 import TopBar from '../components/layout/TopBar';
-import FakeDataBanner from '../components/layout/FakeDataBanner';
 import { useNotificationsData } from '../hooks/useNotificationsData';
 import { useRowNotes } from '../hooks/useRowNotes';
 import { useTheme } from '../hooks/useTheme';
@@ -34,10 +33,9 @@ const filters: { value: NotificationFilter; label: string }[] = [
 export default function NotificationsScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { status, minutesSinceUpdate, notifications } = useNotificationsData();
+  const { status, minutesSinceUpdate, notifications, setRead, markAllRead } = useNotificationsData();
   const { notes, reminders, setNote, setReminder } = useRowNotes();
   const [filter, setFilter] = useState<NotificationFilter>('all');
-  const [unreadOverrides, setUnreadOverrides] = useState<Record<string, boolean>>({});
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   // On: even grades that were read stay hidden until opened. Off: only unread grades are hidden.
   const [hideGrades, setHideGrades] = useState(true);
@@ -45,18 +43,12 @@ export default function NotificationsScreen() {
   const [sheetNotification, setSheetNotification] = useState<NotificationItem | null>(null);
 
   function isUnread(item: NotificationItem) {
-    return unreadOverrides[item.id] ?? item.isUnread;
+    return item.isUnread;
   }
   function setUnread(item: NotificationItem, value: boolean) {
-    setUnreadOverrides((current) => ({ ...current, [item.id]: value }));
+    setRead(item.id, !value).catch(() => undefined);
   }
-  function markAllRead() {
-    const next: Record<string, boolean> = {};
-    notifications.forEach((item) => {
-      next[item.id] = false;
-    });
-    setUnreadOverrides(next);
-  }
+
   function open(item: NotificationItem) {
     setUnread(item, false);
     setRevealedIds((current) => ({ ...current, [item.id]: true }));
@@ -131,13 +123,12 @@ export default function NotificationsScreen() {
         action={
           isLive ? (
             <View style={styles.actions}>
-              <TextButton label="Mark all read" onPress={markAllRead} />
+              <TextButton label="Mark all read" onPress={() => markAllRead().catch(() => undefined)} />
               <IconButton label="More" icon="more" onPress={() => setIsMenuOpen(true)} />
             </View>
           ) : undefined
         }
       />
-      <FakeDataBanner what="THESE NOTIFICATIONS" />
       {status === 'offline' ? (
         <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={() => undefined} />
       ) : null}
@@ -160,7 +151,7 @@ export default function NotificationsScreen() {
         visible={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
         items={[
-          { label: 'Mark all as read', icon: 'check', onPress: markAllRead },
+          { label: 'Mark all as read', icon: 'check', onPress: () => markAllRead().catch(() => undefined) },
           {
             label: 'Hide grades until opened',
             icon: 'lock',

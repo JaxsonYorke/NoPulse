@@ -1,3 +1,4 @@
+import { createSeenAndNotificationLog } from './2026-12-15-01-create-seen-and-notification-log';
 import { createCacheTables } from './2026-12-09-01-create-cache-tables';
 import { addCourseColourPinHide } from './2026-12-11-01-add-course-colour-pin-hide';
 import { createSessionLog } from './2026-12-14-01-create-session-log';
@@ -18,4 +19,5 @@ export const migrations: Migration[] = [
   createSettings,
   createItemState,
   createReminders,
+  createSeenAndNotificationLog,
 ].sort((a, b) => a.name.localeCompare(b.name));

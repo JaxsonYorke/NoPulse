@@ -24,6 +24,8 @@ Times are Unix milliseconds. `item_key` is a stable text id, built as `kind:cour
 | `settings` (built) | `key` PK, `value` (text) | small settings that belong to the person. First use: `analyticsConsent` (`on` or `off`), decision 0033 | Privacy, onboarding, the PostHog filter |
 | `item_state` (built, Today only so far) | `item_id` PK, `done_at` (ms), `note`. Unread overrides and the other screens will add columns in later migrations | done ticks and your notes on a Today row. `item_id` is the Today id, for example `assignment:12345:678` | Today |
 | `reminders` (built) | `id` PK (auto), `title`, `course_id`, `item_id`, `remind_at` (ms). Finishing deletes the row. `status` and `notification_id` come with phase 6 | what you asked to be reminded about | Reminders, Today, Notifications |
+| `seen_items` (built) | `key` PK (for example `news:{courseId}:{id}`, `baseline:{courseId}`), `seen_at` | what the background check has already looked at | Notification check |
+| `notification_log` (built) | `id` PK (auto), `kind`, `title`, `course_id`, `created_at` (ms), `is_read`. Never holds a grade value | notifications the check posted | Notifications, bell count |
 | `bookmarks` | `id` PK, `course_id`, `title`, `url`, `created_at` | your own bookmarks (Brightspace's are read, not stored here) | Bookmarks tab |
 | `weights` | `course_id`, `item_id`, `weight` (PK on the first two) | weights typed in where Brightspace gave none | Grades |
 | `seen_items` | `item_key` PK, `fingerprint`, `first_seen_at`, `notified_at` | what has already been shown or announced | notification checks |

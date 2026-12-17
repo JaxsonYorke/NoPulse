@@ -46,6 +46,25 @@ describe('getDueSources', () => {
     mockedWebTimes.mockResolvedValue([]);
   });
 
+  it("uses a quiz's closing date as its due date when it has no due date", async () => {
+    answer({
+      'le/1.100/1/dropbox/folders/': [],
+      'le/1.100/1/quizzes/': [
+        { QuizId: 1, Name: 'Closes only', EndDate: '2026-12-20T04:00:00Z' },
+        { QuizId: 2, Name: 'Both', DueDate: '2026-12-18T04:00:00Z', EndDate: '2026-12-30T04:00:00Z' },
+        { QuizId: 3, Name: 'Neither' },
+      ],
+      'le/1.100/1/discussions/forums/': [],
+      'le/1.100/1/grades/values/myGradeValues/': [],
+      'le/1.100/1/calendar/events/': [],
+    });
+    const result = await getDueSources([baseCourse], now);
+    expect(result.data.map((source) => [source.title, source.dueAt])).toEqual([
+      ['Closes only', Date.parse('2026-12-20T04:00:00Z')],
+      ['Both', Date.parse('2026-12-18T04:00:00Z')],
+    ]);
+  });
+
   it('reads assignments with their submitted date, and quizzes', async () => {
     answer({
       'le/1.100/1/dropbox/folders/': [

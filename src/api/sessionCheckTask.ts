@@ -1,6 +1,7 @@
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 
+import { runNotificationCheck } from '../repository/notificationCheckRepository';
 import { runSessionCheck } from '../repository/sessionCheckRepository';
 import { isSessionTestRunning, runSessionTestTick } from '../repository/sessionTestRepository';
 
@@ -14,6 +15,8 @@ TaskManager.defineTask(sessionCheckTaskName, async () => {
     await runSessionTestTick();
   } else {
     await runSessionCheck('background');
+    // The same wake-up looks for new announcements, grades and feedback (phase 6).
+    await runNotificationCheck();
   }
   return BackgroundTask.BackgroundTaskResult.Success;
 });

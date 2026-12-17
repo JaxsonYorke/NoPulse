@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Text from '../ui/Text';
 
 import { useTheme } from '../../hooks/useTheme';
 import { Course } from '../../types/course';
@@ -20,7 +21,7 @@ type CourseRowProps = {
 export default function CourseRow({ course, hue, menuItems, onPress, onPressColour }: CourseRowProps) {
   const { colors } = useTheme();
   return (
-    <LongPressMenu onPress={onPress} menuItems={menuItems}>
+    <LongPressMenu feedbackName="A course row" onPress={onPress} menuItems={menuItems}>
       <View style={[styles.row, { borderBottomColor: colors.line }]}>
         <Pressable
           accessibilityRole="button"
@@ -35,7 +36,7 @@ export default function CourseRow({ course, hue, menuItems, onPress, onPressColo
             {course.name}
           </Text>
           <Text numberOfLines={1} style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {course.code} · {course.term}
+            {[course.code, course.term].filter(Boolean).join(' · ')}
           </Text>
           {course.nextDue ? (
             <Text numberOfLines={1} style={{ color: colors.muted, fontSize: textSizes.small }}>
