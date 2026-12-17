@@ -24,6 +24,8 @@ export type CourseGradeRow = {
   percent: number | null;
   // Brightspace's own letter, when it gives one.
   givenLetter?: string;
+  // True when the selected grading scheme leaves this item out (dropped, or not part of the scheme).
+  isDropped?: boolean;
 };
 
 function trimNumber(value: number): string {

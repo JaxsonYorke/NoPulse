@@ -11,7 +11,7 @@ import { useFeedbackMode } from '../../feedback/FeedbackMode';
 import { topicScreenFor } from '../../utils/topicScreenFor';
 import { getInstructors } from '../../repository/instructorRepository';
 import { Course } from '../../types/course';
-import { listCourseFiles } from '../../utils/listCourseFiles';
+import { findSyllabusFile } from '../../syllabus/findSyllabusFile';
 import { courseColour, textSizes } from '../../utils/theme';
 import Icon from '../ui/Icon';
 import IconButton from '../ui/IconButton';
@@ -40,13 +40,7 @@ export default function CourseHeader({ course, hue, isCompact, onPressMore }: Co
   const instructors = (instructorsQuery.data?.data ?? []).slice(0, 2).join(', ');
   // The file the person chose for this course, else a file whose name looks like a syllabus or course outline.
   const { chosenUrl } = useSyllabusChoice(course.id);
-  const syllabus = useMemo(() => {
-    const files = listCourseFiles(modules);
-    return (
-      (chosenUrl ? files.find((file) => file.url === chosenUrl) : undefined) ??
-      files.find((file) => /syllab|course outline/i.test(file.name))
-    );
-  }, [modules, chosenUrl]);
+  const syllabus = useMemo(() => findSyllabusFile(modules, chosenUrl), [modules, chosenUrl]);
 
   function openSyllabus() {
     if (!syllabus) {

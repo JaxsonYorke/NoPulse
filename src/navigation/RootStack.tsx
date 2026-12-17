@@ -18,6 +18,7 @@ import SearchScreen from '../screens/SearchScreen';
 import CalendarSyncScreen from '../screens/CalendarSyncScreen';
 import UpdateScreen from '../screens/UpdateScreen';
 import DataCheckScreen from '../screens/DataCheckScreen';
+import GradeSchemeScreen from '../screens/GradeSchemeScreen';
 import SyllabusPickerScreen from '../screens/SyllabusPickerScreen';
 import SyllabusDebugScreen from '../screens/SyllabusDebugScreen';
 import DownloadsScreen from '../screens/DownloadsScreen';
@@ -55,6 +56,7 @@ export const RootStack = createNativeStackNavigator({
     CalendarSync: { screen: CalendarSyncScreen, if: useIsSignedIn, options: { headerShown: false } },
     Update: { screen: UpdateScreen, if: useIsSignedIn, options: { headerShown: false } },
     DataCheck: { screen: DataCheckScreen, if: useIsSignedIn, options: { headerShown: false } },
+    GradeScheme: { screen: GradeSchemeScreen, if: useIsSignedIn, options: { headerShown: false } },
     SyllabusPicker: { screen: SyllabusPickerScreen, if: useIsSignedIn, options: { headerShown: false } },
     SyllabusDebug: { screen: SyllabusDebugScreen, if: useIsSignedIn, options: { headerShown: false } },
     Downloads: { screen: DownloadsScreen, if: useIsSignedIn, options: { headerShown: false } },

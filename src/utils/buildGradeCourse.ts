@@ -11,11 +11,14 @@ export function buildGradeCourse(
   objects: GradeObjectSource[],
   values: GradeValueSource[],
   weightOverrides: Record<string, number> = {},
+  // From a grading scheme: grade items it leaves out (dropped or not covered) and its name.
+  scheme: { excludedIds?: Set<string>; name?: string } = {},
 ): GradeCourse | null {
   const valueById = new Map(values.map((value) => [value.id, value]));
   const items: GradeItem[] = [];
   const letterItems: GradeItem[] = [];
   for (const object of objects) {
+    if (scheme.excludedIds?.has(object.id)) continue;
     const value = valueById.get(object.id);
     if (!value) continue;
     if (
@@ -57,5 +60,11 @@ export function buildGradeCourse(
   const percent = isWeighted
     ? weighted.reduce((sum, item) => sum + (item.weight as number) * (item.score / item.outOf) * 100, 0) / weightSum
     : items.reduce((sum, item) => sum + (item.score / item.outOf) * 100, 0) / items.length;
-  return { course, items: [...items, ...letterItems], percent: Math.round(percent), isWeighted };
+  return {
+    course,
+    items: [...items, ...letterItems],
+    percent: Math.round(percent),
+    isWeighted,
+    schemeName: scheme.name,
+  };
 }

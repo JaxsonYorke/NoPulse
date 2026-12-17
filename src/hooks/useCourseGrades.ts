@@ -8,6 +8,8 @@ import { GradeCourse } from '../types/gradeCourse';
 import { Course } from '../types/course';
 import { ScreenStatus } from '../types/screenStatus';
 import { buildCourseGrades, CourseGradeRow } from '../utils/buildCourseGrades';
+import { resolveSelectedScheme } from '../grades/gradeScheme';
+import { useCourseSchemes } from './useCourseSchemes';
 import { useMinutesSince } from './useMinutesSince';
 
 export type CourseGradesData = {
@@ -18,6 +20,9 @@ export type CourseGradesData = {
   standing: GradeCourse | null;
   // The assignment each grade item belongs to (by grade item id), so a grade can open it.
   assignments: Record<string, { folderId: string; title: string }>;
+  // The saved grading schemes of this course (null when none) and the name of the one in use.
+  schemes: ReturnType<typeof useCourseSchemes>['saved'];
+  selectScheme: (schemeId: string) => void;
   refresh: () => void;
   // True while a pull-to-refresh is running.
   isRefreshing: boolean;
@@ -31,13 +36,30 @@ export function useCourseGrades(course: Course): CourseGradesData {
     staleTime: 10 * 60 * 1000,
     retry: false,
   });
-  const rows = useMemo(
-    () => (query.data ? buildCourseGrades(query.data.data.objects, query.data.data.values) : []),
-    [query.data],
+  const { saved, select } = useCourseSchemes(course.id);
+  const resolved = useMemo(
+    () => (query.data ? resolveSelectedScheme(saved, query.data.data.objects, query.data.data.values) : null),
+    [saved, query.data],
   );
+  const rows = useMemo(() => {
+    if (!query.data) return [];
+    return buildCourseGrades(query.data.data.objects, query.data.data.values).map((row) =>
+      resolved
+        ? resolved.excludedIds.has(row.id)
+          ? { ...row, weight: null, isDropped: true }
+          : { ...row, weight: resolved.weights[row.id] ?? row.weight }
+        : row,
+    );
+  }, [query.data, resolved]);
   const standing = useMemo(
-    () => (query.data ? buildGradeCourse(course, query.data.data.objects, query.data.data.values) : null),
-    [course, query.data],
+    () =>
+      query.data
+        ? buildGradeCourse(course, query.data.data.objects, query.data.data.values, resolved?.weights, {
+            excludedIds: resolved?.excludedIds,
+            name: resolved?.name,
+          })
+        : null,
+    [course, query.data, resolved],
   );
   const assignmentsQuery = useQuery({
     queryKey: ['gradeItemAssignments', course.id],
@@ -57,6 +79,8 @@ export function useCourseGrades(course: Course): CourseGradesData {
     minutesSinceUpdate,
     rows,
     standing,
+    schemes: saved,
+    selectScheme: select,
     assignments: assignmentsQuery.data ?? {},
     refresh: () => void query.refetch(),
     isRefreshing: query.isRefetching,

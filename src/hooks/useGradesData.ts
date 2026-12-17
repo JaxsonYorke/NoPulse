@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { parseCourseSchemes, resolveSelectedScheme, schemesKey } from '../grades/gradeScheme';
+import { readSetting } from '../db/settings';
 import { getCourseGrades } from '../repository/gradesRepository';
 import { GradeCourse } from '../types/gradeCourse';
 import { ScreenStatus } from '../types/screenStatus';
@@ -45,12 +47,36 @@ export function useGradesData(weightOverrides: Record<string, number> = {}): Gra
     retry: false,
   });
 
+  // Each course's saved grading schemes (the course page's scheme tabs pick which one counts). Same cache key as useCourseSchemes.
+  const schemeQueries = useQueries({
+    queries: followedCourses.map((course) => ({
+      queryKey: ['setting', schemesKey(course.id)],
+      queryFn: async () => (await readSetting(schemesKey(course.id))) ?? '',
+      staleTime: Infinity,
+      retry: 5,
+      retryDelay: 500,
+    })),
+  });
+  const schemeTexts = schemeQueries.map((schemeQuery) => schemeQuery.data ?? '').join('\u0000');
   const gradeCourses = useMemo(
     () =>
       (query.data?.perCourse ?? [])
-        .map((entry) => buildGradeCourse(entry.course, entry.objects, entry.values, weightOverrides))
+        .map((entry) => {
+          const index = followedCourses.findIndex((course) => course.id === entry.course.id);
+          const saved = parseCourseSchemes(index >= 0 ? schemeQueries[index]?.data : null);
+          const resolved = resolveSelectedScheme(saved, entry.objects, entry.values);
+          return buildGradeCourse(
+            entry.course,
+            entry.objects,
+            entry.values,
+            { ...resolved?.weights, ...weightOverrides },
+            { excludedIds: resolved?.excludedIds, name: resolved?.name },
+          );
+        })
         .filter((gradeCourse): gradeCourse is GradeCourse => gradeCourse !== null),
-    [query.data, weightOverrides],
+    // The scheme queries are a new array each render; their saved texts are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query.data, weightOverrides, schemeTexts],
   );
   const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
 

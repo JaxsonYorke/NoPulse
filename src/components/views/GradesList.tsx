@@ -40,7 +40,8 @@ function kindOf(name: string): (typeof kindOrder)[number] {
 export default function GradesList({ course }: { course: Course }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { status, minutesSinceUpdate, rows, standing, assignments, refresh, isRefreshing } = useCourseGrades(course);
+  const { status, minutesSinceUpdate, rows, standing, assignments, schemes, selectScheme, refresh, isRefreshing } =
+    useCourseGrades(course);
   const { isCensored, setCensored } = useCensorMode();
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const { value: view, setValue: setView } = useSavedSetting<GradeView>('courseGradesView', 'kind', gradeViews);
@@ -49,8 +50,10 @@ export default function GradesList({ course }: { course: Course }) {
   const target = chosenTarget ?? defaultTarget(standing?.percent ?? 0);
   // Only with a weight on every item that adds up to 100%.
   const need = useMemo(() => {
-    if (!standing || !standing.isWeighted || rows.length === 0 || rows.some((row) => row.weight === null)) return null;
-    const totalWeight = rows.reduce((sum, row) => sum + (row.weight ?? 0), 0);
+    const counted = rows.filter((row) => !row.isDropped);
+    if (!standing || !standing.isWeighted || counted.length === 0 || counted.some((row) => row.weight === null))
+      return null;
+    const totalWeight = counted.reduce((sum, row) => sum + (row.weight ?? 0), 0);
     // The listed weights must add up to the whole course, or "the remaining share" would be a guess.
     if (Math.abs(totalWeight - 100) > 1) return null;
     const graded = standing.items.filter((item) => item.weight !== null && item.outOf > 0);
@@ -114,7 +117,7 @@ export default function GradesList({ course }: { course: Course }) {
                 </View>
               ) : null}
             </View>
-            <Pill label={row.weight !== null ? `${row.weight}%` : 'No weight'} />
+            <Pill label={row.isDropped ? 'Not counted' : row.weight !== null ? `${row.weight}%` : 'No weight'} />
             {row.valueText ? (
               <HiddenValue
                 isHidden={isRowHidden}
@@ -157,7 +160,10 @@ export default function GradesList({ course }: { course: Course }) {
               )}
             </View>
             <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-              {standing.isWeighted ? 'Weighted standing' : 'Plain average, marked estimate: some weights are missing'} ·{' '}
+              {standing.schemeName ? `Scheme: ${standing.schemeName} · ` : ''}
+              {standing.isWeighted
+                ? 'Weighted standing'
+                : 'Plain average, marked estimate: some weights are missing'} ·{' '}
               {rows.filter((row) => row.valueText).length} of {rows.length} graded
             </Text>
             <View style={[styles.bar, { backgroundColor: colors.surfaceRaised }]}>
@@ -208,6 +214,37 @@ export default function GradesList({ course }: { course: Course }) {
   return (
     <>
       {status === 'offline' ? <OfflineNotice minutesSinceUpdate={minutesSinceUpdate} onRetry={refresh} /> : null}
+      {schemes ? (
+        <ChipBar
+          trailing={
+            <TextButton
+              small
+              label="Edit"
+              onPress={() => navigation.navigate('GradeScheme', { courseId: course.id })}
+            />
+          }
+        >
+          {schemes.schemes.map((scheme) => (
+            <Chip
+              key={scheme.id}
+              label={scheme.name || 'Scheme'}
+              selected={scheme.id === schemes.selectedId}
+              onPress={() => selectScheme(scheme.id)}
+            />
+          ))}
+        </ChipBar>
+      ) : (
+        <View style={[styles.setup, { backgroundColor: colors.surface, borderBottomColor: colors.line }]}>
+          <Text style={{ color: colors.muted, fontSize: textSizes.small, flex: 1 }}>
+            Weights come from Brightspace. Use the syllabus?
+          </Text>
+          <TextButton
+            small
+            label="Set up scheme"
+            onPress={() => navigation.navigate('GradeScheme', { courseId: course.id })}
+          />
+        </View>
+      )}
       <ChipBar trailing={<TextButton small label="View ▾" onPress={() => setIsViewMenuOpen(true)} />}>
         <Chip label="Censor mode" selected={isCensored} onPress={toggleCensor} />
       </ChipBar>
@@ -235,6 +272,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1 },
   standing: { padding: 16, gap: 6, borderBottomWidth: 1 },
   headline: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  setup: { flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6, borderBottomWidth: 1 },
   need: { padding: 16, gap: 12, borderBottomWidth: 1 },
   bar: { height: 6, borderRadius: 3, overflow: 'hidden', marginTop: 4 },
   row: {

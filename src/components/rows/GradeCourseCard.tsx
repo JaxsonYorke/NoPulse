@@ -66,6 +66,7 @@ export default function GradeCourseCard({
               ? ` · ${items.filter((item) => item.outOf === 0).length} letter only, not counted`
               : ''}
             {newCount ? ` · ${newCount} new` : ''}
+            {gradeCourse.schemeName ? ` · Scheme: ${gradeCourse.schemeName}` : ''}
           </Text>
         </View>
         <View style={styles.score}>

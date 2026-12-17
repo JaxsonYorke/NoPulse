@@ -121,9 +121,9 @@ export default function GradesScreen() {
         ))}
         {status === 'ready' || status === 'offline' ? (
           <Text style={[styles.note, { color: colors.muted }]}>
-            Standing so far uses the weights from Brightspace, plus any you entered, for the items that are marked.
-            Where a weight is missing it is a plain average, marked &quot;estimate&quot;. It has not been checked
-            against a syllabus yet, so treat it as a guide.
+            Standing so far uses the weights from Brightspace, plus any you entered, for the items that are marked. A
+            course with a grading scheme (set up in its Grades tab) uses that scheme instead. Where a weight is missing
+            it is a plain average, marked &quot;estimate&quot;. Treat it as a guide.
           </Text>
         ) : null}
       </>

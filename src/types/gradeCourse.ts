@@ -19,4 +19,6 @@ export type GradeCourse = {
   percent: number;
   // False means a plain average of the items, shown as an estimate.
   isWeighted: boolean;
+  // The grading scheme the percent follows, when the person set one up from the syllabus.
+  schemeName?: string;
 };
