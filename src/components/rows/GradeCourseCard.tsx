@@ -49,9 +49,7 @@ export default function GradeCourseCard({
       ref={feedbackRef}
       style={{ backgroundColor: colors.surface, borderBottomColor: colors.line, borderBottomWidth: 1 }}
     >
-      <View
-      style={styles.head}
-      >
+      <View style={styles.head}>
         <Pressable onPress={onOpenCourse}>
           <View style={[styles.tile, { backgroundColor: courseColour(hue) }]}>
             <Text style={styles.tileText}>{course.prefix}</Text>

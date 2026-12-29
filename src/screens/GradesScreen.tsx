@@ -43,8 +43,7 @@ export default function GradesScreen() {
     failedCourseCount,
     refresh,
     isRefreshing,
-  } =
-    useGradesData(weightOverrides);
+  } = useGradesData(weightOverrides);
   const [weightItemKey, setWeightItemKey] = useState<string | null>(null);
   const [weightDraft, setWeightDraft] = useState('');
 
@@ -118,7 +117,7 @@ export default function GradesScreen() {
             isCensored={isCensored}
             revealedKeys={revealedKeys}
             weightOverrides={weightOverrides}
-            onOpenCourse={() => navigation.navigate('Course', { courseId: gradeCourse.course.id, targetTab: 'Grades' })} 
+            onOpenCourse={() => navigation.navigate('Course', { courseId: gradeCourse.course.id, targetTab: 'Grades' })}
             onToggleOpen={() =>
               setOpenCourseIds((current) => ({
                 ...current,

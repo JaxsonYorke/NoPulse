@@ -15,7 +15,7 @@ function databaseFileName(userId: string): string {
 }
 
 async function openAndMigrate(userId: string): Promise<SQLite.SQLiteDatabase> {
-  if(getCurrentUserId() !== userId) {
+  if (getCurrentUserId() !== userId) {
     throw new Error(`Cannot open database for ${userId} because the current user is ${getCurrentUserId()}`);
   }
   const database = await SQLite.openDatabaseAsync(databaseFileName(userId));

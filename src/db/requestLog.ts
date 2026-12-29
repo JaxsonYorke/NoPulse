@@ -47,10 +47,9 @@ export async function appendRequestLog(entry: NewRequestLogEntry): Promise<void>
 export async function readRequestLog(limit = 200): Promise<RequestLogEntry[]> {
   const database = await getDatabase();
   const safeLimit = Math.max(1, Math.min(retainedRequestLogCount, Math.trunc(limit)));
-  const rows = await database.getAllAsync<RequestLogRow>(
-    'SELECT * FROM request_log ORDER BY id DESC LIMIT ?',
-    [safeLimit],
-  );
+  const rows = await database.getAllAsync<RequestLogRow>('SELECT * FROM request_log ORDER BY id DESC LIMIT ?', [
+    safeLimit,
+  ]);
   return rows.map((row) => ({
     id: row.id,
     startedAt: row.started_at,

@@ -27,16 +27,15 @@ describe('requestLog', () => {
       errorType: null,
     });
 
-    expect(database.runAsync).toHaveBeenNthCalledWith(
-      1,
-      expect.stringContaining('INSERT INTO request_log'),
-      [123, 'assignments', 'GET', 200, 40, null],
-    );
-    expect(database.runAsync).toHaveBeenNthCalledWith(
-      2,
-      expect.stringContaining('DELETE FROM request_log'),
-      [500],
-    );
+    expect(database.runAsync).toHaveBeenNthCalledWith(1, expect.stringContaining('INSERT INTO request_log'), [
+      123,
+      'assignments',
+      'GET',
+      200,
+      40,
+      null,
+    ]);
+    expect(database.runAsync).toHaveBeenNthCalledWith(2, expect.stringContaining('DELETE FROM request_log'), [500]);
   });
 
   it('maps newest rows and clamps the read limit to the retained history', async () => {

@@ -55,9 +55,5 @@ export function setRequestQueueSettings(next: Partial<RequestQueueSettings>): vo
 }
 
 export function useRequestQueueSettings() {
-  return useSyncExternalStore(
-    subscribeRequestQueueSettings,
-    getRequestQueueSettings,
-    getRequestQueueSettings,
-  );
+  return useSyncExternalStore(subscribeRequestQueueSettings, getRequestQueueSettings, getRequestQueueSettings);
 }

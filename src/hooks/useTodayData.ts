@@ -87,8 +87,7 @@ export function useTodayData(past?: PastOptions): TodayData {
     () => (shownResults.length > 0 ? buildDueItems(sources, courses, now, past) : []),
     [shownResults.length, sources, courses, now, past],
   );
-  const fetchedAt =
-    shownResults.length > 0 ? Math.min(...shownResults.map((result) => result.fetchedAt)) : undefined;
+  const fetchedAt = shownResults.length > 0 ? Math.min(...shownResults.map((result) => result.fetchedAt)) : undefined;
   const fromCache = dueQueries.some((query) => query.data?.fromCache);
   const minutesSinceUpdate = useMinutesSince(fetchedAt);
 
@@ -118,8 +117,7 @@ export function useTodayData(past?: PastOptions): TodayData {
     minutesSinceUpdate,
     items,
     hasNoCourses,
-    isUpdating:
-      shownResults.length > 0 && dueQueries.some((query) => query.isFetching && !query.isRefetching),
+    isUpdating: shownResults.length > 0 && dueQueries.some((query) => query.isFetching && !query.isRefetching),
     pendingCourseCount: courseResults.pendingCount,
     failedCourseCount: courseResults.failedCount,
     refresh: () => {

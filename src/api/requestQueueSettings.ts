@@ -18,7 +18,9 @@ export function getRequestQueueSettings(): RequestQueueSettings {
 
 export function validateRequestQueueSettings(next: RequestQueueSettings): void {
   if (!Number.isSafeInteger(next.minGapMs) || next.minGapMs < minRequestGapMs || next.minGapMs > maxRequestGapMs) {
-    throw new RangeError(`Brightspace request gap must be a whole number from ${minRequestGapMs} to ${maxRequestGapMs} ms.`);
+    throw new RangeError(
+      `Brightspace request gap must be a whole number from ${minRequestGapMs} to ${maxRequestGapMs} ms.`,
+    );
   }
   if (
     !Number.isSafeInteger(next.maxConcurrent) ||

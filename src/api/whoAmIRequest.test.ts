@@ -37,7 +37,6 @@ jest.mock('./requestDebugLogger', () => ({
   fetchWithRequestLogging: (_label: string, _method: string, send: () => Promise<Response>) => send(),
 }));
 
-
 const mockedSilentBackgroundSamlRefresh = jest.mocked(silentBackgroundSamlRefresh);
 
 function answerWith(...responses: { status: number; body: string }[]) {

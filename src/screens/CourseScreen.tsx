@@ -29,7 +29,7 @@ import { useTheme } from '../hooks/useTheme';
 
 type Tab = CourseTab;
 
-type CourseScreenProps = StaticScreenProps<{ courseId: string, targetTab?: Tab }>;
+type CourseScreenProps = StaticScreenProps<{ courseId: string; targetTab?: Tab }>;
 
 export default function CourseScreen({ route }: CourseScreenProps) {
   const { colors } = useTheme();
@@ -49,8 +49,7 @@ export default function CourseScreen({ route }: CourseScreenProps) {
   const course = courses.find((candidate) => candidate.id === route.params.courseId);
   const targetTab = route.params.targetTab;
   const [hasSwitchedToTargetTab, setHasSwitchedToTargetTab] = useState(false);
-  
-  
+
   // If the screen was opened with a target tab, switch to it. This is only done once so users should be able to switch tabs without it jumping back to the target tab.
 
   if (!hasSwitchedToTargetTab && targetTab && targetTab !== tab) {
@@ -58,7 +57,6 @@ export default function CourseScreen({ route }: CourseScreenProps) {
     console.log(`CourseScreen: switching to target tab ${targetTab}`);
     setHasSwitchedToTargetTab(true);
   }
-
 
   if (!course) {
     return (
@@ -80,10 +78,14 @@ export default function CourseScreen({ route }: CourseScreenProps) {
         isCompact={tab !== 'Overview'}
         onPressMore={() => setIsMenuOpen(true)}
       />
-      <UnderlineTabs tabs={tabLayout.shown} selected={tab} onSelect={(tab) => {
-        setTab(tab);
-        console.log(`CourseScreen: switching to tab ${tab}`);
-      }} />
+      <UnderlineTabs
+        tabs={tabLayout.shown}
+        selected={tab}
+        onSelect={(tab) => {
+          setTab(tab);
+          console.log(`CourseScreen: switching to tab ${tab}`);
+        }}
+      />
       {tab === 'Files' ? (
         <FileList course={course} />
       ) : tab === 'Overview' ? (

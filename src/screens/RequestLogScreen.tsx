@@ -91,8 +91,8 @@ export default function RequestLogScreen() {
       <TopBar kind="pushed" title="Request log" />
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
         <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-          Request history stays in this person&apos;s local database. URLs, course/item IDs, cookies, tokens, headers and
-          request or response bodies are not recorded. The newest 500 entries are kept.
+          Request history stays in this person&apos;s local database. URLs, course/item IDs, cookies, tokens, headers
+          and request or response bodies are not recorded. The newest 500 entries are kept.
         </Text>
 
         <GroupTitle label="Request limits" />
@@ -120,7 +120,9 @@ export default function RequestLogScreen() {
         <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
           {minConcurrentRequests}-{maxConcurrentRequests}. Values above {maxConcurrentRequests} are not allowed.
         </Text>
-        {settingsError ? <Text style={{ color: colors.danger, fontSize: textSizes.small }}>{settingsError}</Text> : null}
+        {settingsError ? (
+          <Text style={{ color: colors.danger, fontSize: textSizes.small }}>{settingsError}</Text>
+        ) : null}
         <PrimaryButton label="Apply request limits" onPress={applySettings} />
 
         <GroupTitle label="Calls, newest first" />
