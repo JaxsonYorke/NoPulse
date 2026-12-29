@@ -15,6 +15,9 @@ function databaseFileName(userId: string): string {
 }
 
 async function openAndMigrate(userId: string): Promise<SQLite.SQLiteDatabase> {
+  if(getCurrentUserId() !== userId) {
+    throw new Error(`Cannot open database for ${userId} because the current user is ${getCurrentUserId()}`);
+  }
   const database = await SQLite.openDatabaseAsync(databaseFileName(userId));
   await database.execAsync(
     'CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY NOT NULL, applied_at INTEGER NOT NULL)',

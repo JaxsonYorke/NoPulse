@@ -1,12 +1,42 @@
 import { requestWhoAmI } from './whoAmIRequest';
 import { silentBackgroundSamlRefresh } from './backgroundLogin';
 
+jest.mock('../db/database', () => ({
+  getCurrentUserId: jest.fn(() => '1'),
+  setCurrentUser: jest.fn(async () => {}),
+  getDatabase: jest.fn(async () => ({
+    runAsync: jest.fn(async () => ({ changes: 1, lastInsertRowId: 1 })),
+    execAsync: jest.fn(async () => {}),
+    getFirstAsync: jest.fn(async () => null),
+    getAllAsync: jest.fn(async () => []),
+    withTransactionAsync: jest.fn(async (fn: () => Promise<void>) => fn()),
+  })),
+}));
+
+jest.mock('expo-sqlite', () => ({
+  openDatabaseSync: jest.fn(() => ({
+    execSync: jest.fn(),
+    runSync: jest.fn(),
+    getFirstSync: jest.fn(),
+    getAllSync: jest.fn(),
+  })),
+  openDatabaseAsync: jest.fn(),
+}));
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: {
+    getItemSync: jest.fn(),
+    setItemSync: jest.fn(),
+    removeItemSync: jest.fn(),
+  },
+}));
 jest.mock('./backgroundLogin', () => ({
   silentBackgroundSamlRefresh: jest.fn(),
 }));
 jest.mock('./requestDebugLogger', () => ({
   fetchWithRequestLogging: (_label: string, _method: string, send: () => Promise<Response>) => send(),
 }));
+
 
 const mockedSilentBackgroundSamlRefresh = jest.mocked(silentBackgroundSamlRefresh);
 

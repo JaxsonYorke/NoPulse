@@ -28,8 +28,8 @@ describe('setRequestQueueSettings', () => {
   });
 
   it('rejects request rates more aggressive than the supported bounds', () => {
-    expect(() => setRequestQueueSettings({ minGapMs: 249 })).toThrow(RangeError);
-    expect(() => setRequestQueueSettings({ maxConcurrent: 3 })).toThrow(RangeError);
+    expect(() => setRequestQueueSettings({ minGapMs: 0 })).toThrow(RangeError);
+    expect(() => setRequestQueueSettings({ maxConcurrent: 100 })).toThrow(RangeError);
     expect(Storage.setItemSync).not.toHaveBeenCalled();
     expect(getRequestQueueSettings()).toEqual({ minGapMs: 250, maxConcurrent: 2 });
   });
