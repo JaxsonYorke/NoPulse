@@ -31,7 +31,7 @@ export async function silentBackgroundSamlRefresh(brightspaceBaseUrl: string): P
     }
 
     const initiateUrl = `${brightspaceBaseUrl}/d2l/lp/auth/saml/initiate-login?entityId=${encodeURIComponent(
-      DAL_ENTITY_ID
+      DAL_ENTITY_ID,
     )}`;
 
     // Hop 1: Start SAML flow on Brightspace (native fetch stores any temporary D2L SAML state cookies)
@@ -78,7 +78,7 @@ export async function silentBackgroundSamlRefresh(brightspaceBaseUrl: string): P
     if (relayMatch) {
       params.append('RelayState', decodeHtmlEntities(relayMatch[1]));
     }
-    
+
     // Hop 3: POST SAMLResponse to Brightspace's ACS endpoint
     await fetchWithRequestLogging('Brightspace sign-in response', 'POST', () =>
       fetch(acsUrl, {

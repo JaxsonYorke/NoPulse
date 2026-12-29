@@ -38,10 +38,7 @@ describe('requestWhoAmI', () => {
   });
 
   it.each([401, 403])('refreshes after %i and retries who-am-I once', async (status) => {
-    answerWith(
-      { status, body: '' },
-      { status: 200, body: '{"Identifier":"1"}' },
-    );
+    answerWith({ status, body: '' }, { status: 200, body: '{"Identifier":"1"}' });
     mockedSilentBackgroundSamlRefresh.mockResolvedValue(true);
 
     await expect(requestWhoAmI()).resolves.toEqual({ Identifier: '1' });
@@ -59,10 +56,7 @@ describe('requestWhoAmI', () => {
   });
 
   it('refreshes after an HTML login response and retries once', async () => {
-    answerWith(
-      { status: 200, body: '<html>Login</html>' },
-      { status: 200, body: '{"Identifier":"1"}' },
-    );
+    answerWith({ status: 200, body: '<html>Login</html>' }, { status: 200, body: '{"Identifier":"1"}' });
     mockedSilentBackgroundSamlRefresh.mockResolvedValue(true);
 
     await expect(requestWhoAmI()).resolves.toEqual({ Identifier: '1' });
