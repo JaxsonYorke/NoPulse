@@ -43,10 +43,7 @@ describe('brightspaceGet authentication handling', () => {
   });
 
   it('retries a 401 once after who-am-I confirms the session', async () => {
-    answerWith(
-      { status: 401, body: '' },
-      { status: 200, body: '{"Identifier":"1"}' },
-    );
+    answerWith({ status: 401, body: '' }, { status: 200, body: '{"Identifier":"1"}' });
     mockedRequestWhoAmI.mockResolvedValue({ Identifier: '1' });
 
     await expect(brightspaceGet('lp/test/path', responseSchema)).resolves.toEqual({ Identifier: '1' });
@@ -75,10 +72,7 @@ describe('brightspaceGet authentication handling', () => {
   });
 
   it('retries HTML once after who-am-I confirms the session', async () => {
-    answerWith(
-      { status: 200, body: '<html>Login</html>' },
-      { status: 200, body: '{"Identifier":"1"}' },
-    );
+    answerWith({ status: 200, body: '<html>Login</html>' }, { status: 200, body: '{"Identifier":"1"}' });
     mockedRequestWhoAmI.mockResolvedValue({ Identifier: '1' });
 
     await expect(brightspaceGet('lp/test/path', responseSchema)).resolves.toEqual({ Identifier: '1' });
@@ -87,10 +81,7 @@ describe('brightspaceGet authentication handling', () => {
   });
 
   it('does not call a confirmed session signed out if the retry still returns HTML', async () => {
-    answerWith(
-      { status: 200, body: '<html>Login</html>' },
-      { status: 200, body: '<html>Login</html>' },
-    );
+    answerWith({ status: 200, body: '<html>Login</html>' }, { status: 200, body: '<html>Login</html>' });
     mockedRequestWhoAmI.mockResolvedValue({ Identifier: '1' });
 
     await expect(brightspaceGet('lp/test/path', responseSchema)).rejects.toBeInstanceOf(FormatError);
