@@ -6,6 +6,7 @@ import { createItemState } from './2026-12-14-03-create-item-state';
 import { createReminders } from './2026-12-14-04-create-reminders';
 import { createSettings } from './2026-12-14-02-create-settings';
 import { createCoursePrefs } from './2026-12-10-01-create-course-prefs';
+import { createRequestLog } from './2026-12-29-01-create-request-log';
 import { Migration } from './types';
 
 // To add a migration: make a new file in this folder named YYYY-MM-DD-NN-what-it-does.ts and add it to this list.
@@ -20,4 +21,5 @@ export const migrations: Migration[] = [
   createItemState,
   createReminders,
   createSeenAndNotificationLog,
+  createRequestLog,
 ].sort((a, b) => a.name.localeCompare(b.name));

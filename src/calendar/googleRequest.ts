@@ -1,4 +1,5 @@
 import { forgetGoogleAccessToken, googleAccessToken } from './googleAuth';
+import { fetchWithRequestLogging } from '../api/requestDebugLogger';
 
 export class GoogleApiError extends Error {
   constructor(
@@ -13,11 +14,13 @@ export class GoogleApiError extends Error {
 // once more with a fresh one.
 export async function googleRequest(url: string, method: string, body?: unknown, isRetry = false): Promise<unknown> {
   const token = await googleAccessToken();
-  const response = await fetch(url, {
-    method,
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const response = await fetchWithRequestLogging('Google Calendar/Tasks', method, () =>
+    fetch(url, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  );
   if (response.status === 401 && !isRetry) {
     await forgetGoogleAccessToken(token);
     return googleRequest(url, method, body, true);

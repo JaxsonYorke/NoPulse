@@ -16,6 +16,7 @@ const allTables = [
   'seen_items',
   'notification_log',
   'session_log',
+  'request_log',
   'api_cache',
   'meta',
 ] as const;

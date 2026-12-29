@@ -1,5 +1,6 @@
 import { brightspaceBaseUrl, learningPlatformApiVersion } from './brightspaceConfig';
 import { silentBackgroundSamlRefresh } from './backgroundLogin';
+import { fetchWithRequestLogging } from './requestDebugLogger';
 import { appendSessionLog } from '../db/sessionLog';
 
 export const whoAmIPath = `lp/${learningPlatformApiVersion}/users/whoami`;
@@ -10,15 +11,11 @@ async function refreshWhoAmI(options?: { autoRefresh?: boolean }): Promise<unkno
     return null;
   }
 
-  console.warn('Brightspace session expired. Attempting silent refresh...');
-
   let refreshed: boolean;
   try {
     refreshed = await silentBackgroundSamlRefresh(brightspaceBaseUrl);
-    console.debug(`Silent refresh ${refreshed ? 'succeeded' : 'failed'}.`);
     appendSessionLog('auto', refreshed ? 'signedIn' : 'Silent Refresh failed');
   } catch {
-    console.error('Silent refresh failed.');
     appendSessionLog('auto', 'Silent Refresh failed');
     return null;
   }
@@ -29,12 +26,12 @@ async function refreshWhoAmI(options?: { autoRefresh?: boolean }): Promise<unkno
 // Goes straight to fetch (not through brightspaceGet) because brightspaceGet itself uses this to tell a signed-out 403
 // from a plain "not allowed". A network failure is not "signed out", so it is allowed to throw.
 export async function requestWhoAmI(options?: { autoRefresh?: boolean }): Promise<unknown | null> {
-  const response = await fetch(`${brightspaceBaseUrl}/d2l/api/${whoAmIPath}`, {
-    credentials: 'include',
-    headers: { Accept: 'application/json' },
-  });
-
-  console.debug(`Brightspace answered ${response.status} to "who am I".`);
+  const response = await fetchWithRequestLogging('session check', 'GET', () =>
+    fetch(`${brightspaceBaseUrl}/d2l/api/${whoAmIPath}`, {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    }),
+  );
 
   // Only 401 and 403 mean "not signed in". Any other failure (a busy server, 429, 5xx) says nothing about the session, so it
   // throws like a network failure and must not sign anyone out or end a session test.

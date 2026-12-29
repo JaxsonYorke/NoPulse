@@ -89,6 +89,7 @@ export default function AboutScreen() {
         />
         {isDebugMode ? (
           <>
+            <SettingsRow label="Request log and limits" showArrow onPress={() => navigation.navigate('RequestLog')} />
             {/* Phase 3 testing page (decision 0024). Removed or hidden once the session numbers are in. */}
             <SettingsRow label="Session log (testing)" showArrow onPress={() => navigation.navigate('SessionLog')} />
             <SettingsRow label="Analytics (testing)" showArrow onPress={() => navigation.navigate('AnalyticsTest')} />

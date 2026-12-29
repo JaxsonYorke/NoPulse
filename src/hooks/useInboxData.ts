@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { getAnnouncementSources } from '../repository/announcementRepository';
@@ -10,19 +10,22 @@ import { useItemState } from './useItemState';
 import { useMinutesSince } from './useMinutesSince';
 import { useNow } from './useNow';
 import { isFollowedCourse } from '../utils/courseFilters';
+import { collectPartialQueryResults } from '../utils/collectPartialQueryResults';
 
 export type InboxData = {
   status: ScreenStatus;
   minutesSinceUpdate: number;
   announcements: Announcement[];
-  // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
+  // True when no current, visible course can be checked.
   hasNoCourses: boolean;
+  pendingCourseCount: number;
+  failedCourseCount: number;
   refresh: () => void;
   // True while a pull-to-refresh is running.
   isRefreshing: boolean;
 };
 
-// REAL data (phase 5): announcements from the pinned courses. Read marks are kept on the phone (item_state), because
+// REAL data (phase 5): announcements from current, visible courses. Read marks are kept on the phone (item_state), because
 // Brightspace has no read flag for announcements (test T7).
 // With a course id, only that course's announcements (the course page's News tab), pinned or not.
 export function useInboxData(courseId?: string): InboxData {
@@ -35,15 +38,16 @@ export function useInboxData(courseId?: string): InboxData {
   );
   const hasNoCourses = !courseId && followedCourses.length === 0;
   // The key lists the ids, so pinning or hiding a course asks again.
-  const followedKey = followedCourses.map((course) => course.id).join(',');
   const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && followedCourses.length > 0;
 
-  const query = useQuery({
-    queryKey: ['announcements', followedKey],
-    queryFn: () => getAnnouncementSources(followedCourses),
-    enabled: canAsk,
-    staleTime: 10 * 60 * 1000,
-    retry: false,
+  const announcementQueries = useQueries({
+    queries: followedCourses.map((course) => ({
+      queryKey: ['announcements', course.id],
+      queryFn: () => getAnnouncementSources([course]),
+      enabled: canAsk,
+      staleTime: 10 * 60 * 1000,
+      retry: false,
+    })),
   });
 
   const readMarks = useMemo(() => {
@@ -51,22 +55,30 @@ export function useInboxData(courseId?: string): InboxData {
     for (const [id, state] of Object.entries(stateById)) marks[id] = state.doneAt;
     return marks;
   }, [stateById]);
-  const announcements = useMemo(
-    () => (query.data ? buildAnnouncements(query.data.data, followedCourses, readMarks, now) : []),
-    // followedCourses is a new array each render; its ids are what matter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [query.data, followedKey, readMarks, now],
+  const {
+    loaded: loadedAnnouncementResults,
+    pendingCount: pendingCourseCount,
+    failedCount: failedCourseCount,
+  } = collectPartialQueryResults(announcementQueries);
+  const loadedResults = loadedAnnouncementResults.map(({ data }) => data);
+  const announcements = buildAnnouncements(
+    loadedResults.flatMap((result) => result.data),
+    followedCourses,
+    readMarks,
+    now,
   );
-  const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
+  const fetchedAt = loadedResults.length > 0 ? Math.min(...loadedResults.map((result) => result.fetchedAt)) : undefined;
+  const fromCache = loadedResults.some((result) => result.fromCache);
+  const minutesSinceUpdate = useMinutesSince(fetchedAt);
 
   let status: ScreenStatus = 'ready';
   if (hasNoCourses && coursesStatus !== 'loading') {
     status = 'ready';
-  } else if (coursesStatus === 'loading' || query.isPending) {
+  } else if (coursesStatus === 'loading' || (loadedResults.length === 0 && pendingCourseCount > 0)) {
     status = 'loading';
-  } else if (coursesStatus === 'error' || query.isError) {
+  } else if (coursesStatus === 'error' || (loadedResults.length === 0 && failedCourseCount > 0)) {
     status = 'error';
-  } else if (coursesStatus === 'offline' || query.data?.fromCache) {
+  } else if (coursesStatus === 'offline' || fromCache) {
     status = 'offline';
   }
 
@@ -75,7 +87,11 @@ export function useInboxData(courseId?: string): InboxData {
     minutesSinceUpdate,
     announcements,
     hasNoCourses,
-    refresh: () => void query.refetch(),
-    isRefreshing: query.isRefetching,
+    pendingCourseCount,
+    failedCourseCount,
+    refresh: () => {
+      announcementQueries.forEach((query) => void query.refetch());
+    },
+    isRefreshing: announcementQueries.some((query) => query.isRefetching),
   };
 }

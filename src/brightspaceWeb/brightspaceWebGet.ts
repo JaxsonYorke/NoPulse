@@ -2,6 +2,7 @@ import { reportApiProblem } from '../api/analytics';
 import { ApiCallName } from '../api/analyticsEvents';
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';
 import { HttpError, OfflineError, SignedOutError } from '../api/brightspaceErrors';
+import { fetchWithRequestLogging } from '../api/requestDebugLogger';
 import { enqueueRequest } from '../api/requestQueue';
 import { requestWhoAmI } from '../api/whoAmIRequest';
 
@@ -13,10 +14,12 @@ export function brightspaceWebGet(path: string, callName: ApiCallName): Promise<
   return enqueueRequest(`web:${path}`, async () => {
     let response: Response;
     try {
-      response = await fetch(`${brightspaceBaseUrl}${path}`, {
-        credentials: 'include',
-        headers: { Accept: 'text/html' },
-      });
+      response = await fetchWithRequestLogging(callName, 'GET', () =>
+        fetch(`${brightspaceBaseUrl}${path}`, {
+          credentials: 'include',
+          headers: { Accept: 'text/html' },
+        }),
+      );
     } catch {
       throw new OfflineError(`No connection for ${path}`);
     }

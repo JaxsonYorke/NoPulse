@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import AnnouncementRow from '../../components/rows/AnnouncementRow';
@@ -11,6 +11,7 @@ import PopupMenu from '../../components/overlays/Menu';
 import { useSavedSetting } from '../../hooks/useSavedSetting';
 import RowSheet from '../../components/overlays/RowSheet';
 import { AnnouncementRowSkeleton, SkeletonGroupTitle } from '../../components/ui/Skeletons';
+import Text from '../../components/ui/Text';
 import TextButton from '../../components/ui/TextButton';
 import { useCourseColours } from '../../hooks/useCourseColours';
 import { useInboxData } from '../../hooks/useInboxData';
@@ -20,6 +21,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { Announcement } from '../../types/announcement';
 import { markedUnread } from '../../utils/buildAnnouncements';
 import { formatReminderTime, quickReminder } from '../../utils/reminderOptions';
+import { textSizes } from '../../utils/theme';
 import { useNow } from '../../hooks/useNow';
 
 type InboxFilter = 'all' | 'unread' | 'pinned';
@@ -30,7 +32,16 @@ type NewsView = (typeof newsViews)[number];
 export default function AnnouncementList({ courseId }: { courseId?: string }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { status, minutesSinceUpdate, announcements, hasNoCourses, refresh, isRefreshing } = useInboxData(courseId);
+  const {
+    status,
+    minutesSinceUpdate,
+    announcements,
+    hasNoCourses,
+    pendingCourseCount,
+    failedCourseCount,
+    refresh,
+    isRefreshing,
+  } = useInboxData(courseId);
   const { getHue } = useCourseColours();
   const now = useNow();
   const { stateById, setState, setNote: saveNote } = useItemState();
@@ -152,6 +163,26 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
         />
       );
     }
+    if (announcements.length === 0 && pendingCourseCount > 0) {
+      return (
+        <View>
+          <SkeletonGroupTitle />
+          {[0, 1, 2].map((row) => (
+            <AnnouncementRowSkeleton key={row} index={row} />
+          ))}
+        </View>
+      );
+    }
+    if (announcements.length === 0 && failedCourseCount > 0) {
+      return (
+        <CenteredMessage
+          title="Could not load some announcements"
+          message="Brightspace did not answer for every course. Try again to check the rest."
+          buttonLabel="Try again"
+          onButtonPress={refresh}
+        />
+      );
+    }
     if (announcements.length === 0) {
       return (
         <CenteredMessage
@@ -161,21 +192,42 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
         />
       );
     }
-    if (shown.length === 0) {
-      return <CenteredMessage message="Nothing of this kind." />;
-    }
-    const nodes = [];
+    const nodes: ReactNode[] = [];
     let lastGroup = '';
-    for (const announcement of shown) {
-      const group = isPinned(announcement) ? 'Pinned' : announcement.group;
-      // A course's News tab is one list with no date headings (design: CourseNewsScreen); only the Inbox groups by date.
-      if (group !== lastGroup && (!courseId || group === 'Pinned')) {
-        lastGroup = group;
-        nodes.push(<GroupTitle key={`group-${group}`} label={group} />);
+    if (shown.length === 0) {
+      nodes.push(<CenteredMessage key="empty-filter" message="Nothing of this kind." />);
+    } else {
+      for (const announcement of shown) {
+        const group = isPinned(announcement) ? 'Pinned' : announcement.group;
+        // A course's News tab is one list with no date headings (design: CourseNewsScreen); only the Inbox groups by date.
+        if (group !== lastGroup && (!courseId || group === 'Pinned')) {
+          lastGroup = group;
+          nodes.push(<GroupTitle key={`group-${group}`} label={group} />);
+        }
+        nodes.push(renderRow(announcement));
       }
-      nodes.push(renderRow(announcement));
     }
-    return nodes;
+    return (
+      <>
+        {nodes}
+        {pendingCourseCount > 0 ? (
+          <View>
+            <SkeletonGroupTitle />
+            {[0, 1, 2].map((row) => (
+              <AnnouncementRowSkeleton key={row} index={row} />
+            ))}
+          </View>
+        ) : null}
+        {failedCourseCount > 0 ? (
+          <View style={styles.partialError}>
+            <Text style={{ color: colors.danger, fontSize: textSizes.small, flex: 1 }}>
+              Announcements could not load for {failedCourseCount} {failedCourseCount === 1 ? 'course' : 'courses'}.
+            </Text>
+            <TextButton label="Try again" onPress={refresh} small />
+          </View>
+        ) : null}
+      </>
+    );
   }
 
   const filters: { value: InboxFilter; label: string }[] = [
@@ -247,4 +299,5 @@ export default function AnnouncementList({ courseId }: { courseId?: string }) {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1 },
+  partialError: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
 });

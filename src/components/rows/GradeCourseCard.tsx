@@ -18,6 +18,7 @@ type GradeCourseCardProps = {
   // Keys (the course id, or an item key) that were tapped to show their value in censor mode.
   revealedKeys: Record<string, boolean>;
   weightOverrides: Record<string, number>;
+  onOpenCourse: () => void;
   onToggleOpen: () => void;
   onReveal: (key: string) => void;
   onPressWeight: (itemKey: string) => void;
@@ -32,6 +33,7 @@ export default function GradeCourseCard({
   isCensored,
   revealedKeys,
   weightOverrides,
+  onOpenCourse,
   onToggleOpen,
   onReveal,
   onPressWeight,
@@ -47,45 +49,51 @@ export default function GradeCourseCard({
       ref={feedbackRef}
       style={{ backgroundColor: colors.surface, borderBottomColor: colors.line, borderBottomWidth: 1 }}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isOpen }}
-        onPress={onToggleOpen}
-        style={styles.head}
+      <View
+      style={styles.head}
       >
-        <View style={[styles.tile, { backgroundColor: courseColour(hue) }]}>
-          <Text style={styles.tileText}>{course.prefix}</Text>
-        </View>
-        <View style={styles.name}>
-          <Text numberOfLines={1} style={{ color: colors.text, fontSize: textSizes.large, fontWeight: '700' }}>
-            {course.code} · {course.name}
-          </Text>
-          <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-            {items.filter((item) => item.outOf > 0).length} graded
-            {items.some((item) => item.outOf === 0)
-              ? ` · ${items.filter((item) => item.outOf === 0).length} letter only, not counted`
-              : ''}
-            {newCount ? ` · ${newCount} new` : ''}
-            {gradeCourse.schemeName ? ` · Scheme: ${gradeCourse.schemeName}` : ''}
-          </Text>
-        </View>
-        <View style={styles.score}>
-          <HiddenValue
-            isHidden={isCourseHidden}
-            onReveal={() => onReveal(course.id)}
-            style={{ color: colors.text, fontSize: textSizes.title, fontWeight: '700' }}
-          >
-            {`${percent}%`}
-          </HiddenValue>
-          {!isCourseHidden ? (
-            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
-              {showLetters ? `${letterGrade(percent)} · ` : ''}
-              {isWeighted ? 'weighted' : 'estimate'}
+        <Pressable onPress={onOpenCourse}>
+          <View style={[styles.tile, { backgroundColor: courseColour(hue) }]}>
+            <Text style={styles.tileText}>{course.prefix}</Text>
+          </View>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: isOpen }}
+          onPress={onToggleOpen}
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        >
+          <View style={styles.name}>
+            <Text numberOfLines={1} style={{ color: colors.text, fontSize: textSizes.large, fontWeight: '700' }}>
+              {course.code} · {course.name}
             </Text>
-          ) : null}
-        </View>
-        <Icon name={isOpen ? 'close' : 'forward'} size={18} color={colors.muted} />
-      </Pressable>
+            <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
+              {items.filter((item) => item.outOf > 0).length} graded
+              {items.some((item) => item.outOf === 0)
+                ? ` · ${items.filter((item) => item.outOf === 0).length} letter only, not counted`
+                : ''}
+              {newCount ? ` · ${newCount} new` : ''}
+              {gradeCourse.schemeName ? ` · Scheme: ${gradeCourse.schemeName}` : ''}
+            </Text>
+          </View>
+          <View style={styles.score}>
+            <HiddenValue
+              isHidden={isCourseHidden}
+              onReveal={() => onReveal(course.id)}
+              style={{ color: colors.text, fontSize: textSizes.title, fontWeight: '700' }}
+            >
+              {`${percent}%`}
+            </HiddenValue>
+            {!isCourseHidden ? (
+              <Text style={{ color: colors.muted, fontSize: textSizes.small }}>
+                {showLetters ? `${letterGrade(percent)} · ` : ''}
+                {isWeighted ? 'weighted' : 'estimate'}
+              </Text>
+            ) : null}
+          </View>
+          <Icon name={isOpen ? 'close' : 'forward'} size={18} color={colors.muted} />
+        </Pressable>
+      </View>
       <View style={[styles.bar, { backgroundColor: colors.surfaceRaised }]}>
         <View style={{ width: `${isCourseHidden ? 0 : percent}%`, height: '100%', backgroundColor: colors.grade }} />
       </View>

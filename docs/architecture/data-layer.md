@@ -51,6 +51,13 @@ Each successful response is saved as `key` (the path and query), `body` (JSON te
 ## 3. Being gentle: the request queue
 Dal is a school system and the owner's own account is the one at risk (AGENTS.md: low request rates, cache results).
 - **One queue** for the whole app. At most **2 requests at once**, and at least **250 ms** between starts.
+- In debug mode, About can tune this conservatively: 1 or 2 requests at once, with a start gap of 250, 500, 1000 or
+  2000 ms. Changes apply immediately and are saved on the phone; nothing can exceed the normal 2-at-once / 250-ms limit.
+- Debug mode writes each direct fetch to the local `request_log` table, visible from About. Entries contain a fixed endpoint
+  label, method, status, duration and an error type when there is no response; no URLs, course or item IDs, headers, request or
+  response bodies, cookies or tokens are stored. Entries are not sent to analytics, and the newest 500 are retained.
+- The request screen accepts a custom minimum gap from 250 to 60000 ms and a maximum concurrency from 1 to 2. The current
+  defaults remain 250 ms and 2; applying a change updates the live queue immediately and saves it on the phone.
 - **Identical requests in flight are shared**, so two screens asking for the same thing cause one call.
 - **429 or 5xx:** wait (1 s, then 4 s, then 16 s), then stop and show the error. Never loop.
 - **A full check costs about 5 requests per active course plus 2:** for 11 courses roughly 55 requests and 15 to 20 seconds. So the

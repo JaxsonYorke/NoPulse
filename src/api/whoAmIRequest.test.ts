@@ -4,6 +4,9 @@ import { silentBackgroundSamlRefresh } from './backgroundLogin';
 jest.mock('./backgroundLogin', () => ({
   silentBackgroundSamlRefresh: jest.fn(),
 }));
+jest.mock('./requestDebugLogger', () => ({
+  fetchWithRequestLogging: (_label: string, _method: string, send: () => Promise<Response>) => send(),
+}));
 
 const mockedSilentBackgroundSamlRefresh = jest.mocked(silentBackgroundSamlRefresh);
 

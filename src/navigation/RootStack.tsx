@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useIsSignedIn } from '../hooks/useIsSignedIn';
 import { useIsSignedOut } from '../hooks/useIsSignedOut';
 import { useNeedsOnboarding } from '../hooks/useNeedsOnboarding';
+import { useDebugMode } from '../hooks/useDebugMode';
 import AboutScreen from '../screens/AboutScreen';
 import AnalyticsTestScreen from '../screens/AnalyticsTestScreen';
 import AppearanceScreen from '../screens/AppearanceScreen';
@@ -30,10 +31,17 @@ import OnboardingScreen from '../screens/OnboardingScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import SessionLogScreen from '../screens/SessionLogScreen';
+import RequestLogScreen from '../screens/RequestLogScreen';
 import RemindersScreen from '../screens/RemindersScreen';
 import PrivacyScreen from '../screens/PrivacyScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { MainTabs } from './MainTabs';
+
+function useCanOpenRequestLog() {
+  const isSignedIn = useIsSignedIn();
+  const isDebugMode = useDebugMode();
+  return isSignedIn && isDebugMode;
+}
 
 // Each screen's `if` decides whether it exists. When the session check changes, the navigator
 // switches between Login and Main by itself, so no screen has to navigate manually.
@@ -68,6 +76,7 @@ export const RootStack = createNativeStackNavigator({
     NotificationSettings: { screen: NotificationSettingsScreen, if: useIsSignedIn, options: { headerShown: false } },
     Appearance: { screen: AppearanceScreen, if: useIsSignedIn, options: { headerShown: false } },
     SessionLog: { screen: SessionLogScreen, if: useIsSignedIn, options: { headerShown: false } },
+    RequestLog: { screen: RequestLogScreen, if: useCanOpenRequestLog, options: { headerShown: false } },
     Reminders: { screen: RemindersScreen, if: useIsSignedIn, options: { headerShown: false } },
     Privacy: { screen: PrivacyScreen, if: useIsSignedIn, options: { headerShown: false } },
     AnalyticsTest: { screen: AnalyticsTestScreen, if: useIsSignedIn, options: { headerShown: false } },

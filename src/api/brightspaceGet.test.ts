@@ -6,6 +6,9 @@ import { requestWhoAmI } from './whoAmIRequest';
 
 jest.mock('./analytics', () => ({ reportApiProblem: jest.fn() }));
 jest.mock('./apiCallName', () => ({ apiCallNameFor: () => 'test' }));
+jest.mock('./requestDebugLogger', () => ({
+  fetchWithRequestLogging: (_label: string, _method: string, send: () => Promise<Response>) => send(),
+}));
 jest.mock('./requestQueue', () => ({
   enqueueRequest: (_path: string, task: () => Promise<unknown>) => task(),
 }));

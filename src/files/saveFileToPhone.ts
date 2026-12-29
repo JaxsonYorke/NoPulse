@@ -2,6 +2,7 @@ import { Directory } from 'expo-file-system';
 import { Alert } from 'react-native';
 
 import { brightspaceBaseUrl } from '../api/brightspaceConfig';
+import { fetchWithRequestLogging } from '../api/requestDebugLogger';
 import { loadPdfBytes } from './loadPdfBytes';
 
 const mimeTypes: Record<string, string> = {
@@ -48,7 +49,9 @@ export async function saveFileToPhone(address: string, title: string, courseId?:
     if (mime === 'application/pdf') {
       bytes = await loadPdfBytes(url, courseId);
     } else {
-      const response = await fetch(url, { credentials: 'include' });
+      const response = await fetchWithRequestLogging('course file download', 'GET', () =>
+        fetch(url, { credentials: 'include' }),
+      );
       if (!response.ok) return { kind: 'failed', message: `Brightspace answered ${response.status}.` };
       // A signed-out session answers 200 with a web page instead of the file.
       if ((response.headers.get('content-type') ?? '').startsWith('text/html') && mime !== 'text/plain') {
