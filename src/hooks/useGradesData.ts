@@ -1,5 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useQueries } from '@tanstack/react-query';
 
 import { parseCourseSchemes, resolveSelectedScheme, schemesKey } from '../grades/gradeScheme';
 import { readSetting } from '../db/settings';
@@ -7,6 +6,7 @@ import { getCourseGrades } from '../repository/gradesRepository';
 import { GradeCourse } from '../types/gradeCourse';
 import { ScreenStatus } from '../types/screenStatus';
 import { buildGradeCourse } from '../utils/buildGradeCourse';
+import { collectPartialQueryResults } from '../utils/collectPartialQueryResults';
 import { useCoursesData } from './useCoursesData';
 import { useMinutesSince } from './useMinutesSince';
 import { isFollowedCourse } from '../utils/courseFilters';
@@ -15,36 +15,32 @@ export type GradesData = {
   status: ScreenStatus;
   minutesSinceUpdate: number;
   gradeCourses: GradeCourse[];
-  // True when no course is pinned, so nothing was asked about. The screen tells the person to pin some.
+  // True when no current, visible course can be checked.
   hasNoCourses: boolean;
+  pendingCourseCount: number;
+  failedCourseCount: number;
   refresh: () => void;
   // True while a pull-to-refresh is running.
   isRefreshing: boolean;
 };
 
-// REAL data (phase 7, first part): the standing of each pinned course from Brightspace's grade items and the student's marks.
-// Only pinned courses are asked about (like Today and the Inbox), to keep the requests few. `weightOverrides` are weights
+// REAL data (phase 7, first part): each current, visible course's standing from Brightspace's grade items and the student's marks.
+// Current, visible courses are asked about (like Today and the Inbox). `weightOverrides` are weights
 // the person typed in for items that have none, by item id.
 export function useGradesData(weightOverrides: Record<string, number> = {}): GradesData {
   const { courses, status: coursesStatus } = useCoursesData();
   const followedCourses = courses.filter(isFollowedCourse);
   const hasNoCourses = followedCourses.length === 0;
-  const followedKey = followedCourses.map((course) => course.id).join(',');
   const canAsk = (coursesStatus === 'ready' || coursesStatus === 'offline') && !hasNoCourses;
 
-  const query = useQuery({
-    queryKey: ['courseGradesAll', followedKey],
-    queryFn: async () => {
-      const results = await Promise.all(followedCourses.map((course) => getCourseGrades(course)));
-      return {
-        perCourse: results.map((result, index) => ({ course: followedCourses[index], ...result.data })),
-        fetchedAt: Math.min(...results.map((result) => result.fetchedAt)),
-        fromCache: results.some((result) => result.fromCache),
-      };
-    },
-    enabled: canAsk,
-    staleTime: 10 * 60 * 1000,
-    retry: false,
+  const gradeQueries = useQueries({
+    queries: followedCourses.map((course) => ({
+      queryKey: ['courseGrades', course.id],
+      queryFn: () => getCourseGrades(course),
+      enabled: canAsk,
+      staleTime: 10 * 60 * 1000,
+      retry: false,
+    })),
   });
 
   // Each course's saved grading schemes (the course page's scheme tabs pick which one counts). Same cache key as useCourseSchemes.
@@ -57,37 +53,38 @@ export function useGradesData(weightOverrides: Record<string, number> = {}): Gra
       retryDelay: 500,
     })),
   });
-  const schemeTexts = schemeQueries.map((schemeQuery) => schemeQuery.data ?? '').join('\u0000');
-  const gradeCourses = useMemo(
-    () =>
-      (query.data?.perCourse ?? [])
-        .map((entry) => {
-          const index = followedCourses.findIndex((course) => course.id === entry.course.id);
-          const saved = parseCourseSchemes(index >= 0 ? schemeQueries[index]?.data : null);
-          const resolved = resolveSelectedScheme(saved, entry.objects, entry.values);
-          return buildGradeCourse(
-            entry.course,
-            entry.objects,
-            entry.values,
-            { ...resolved?.weights, ...weightOverrides },
-            { excludedIds: resolved?.excludedIds, name: resolved?.name },
-          );
-        })
-        .filter((gradeCourse): gradeCourse is GradeCourse => gradeCourse !== null),
-    // The scheme queries are a new array each render; their saved texts are what matter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [query.data, weightOverrides, schemeTexts],
-  );
-  const minutesSinceUpdate = useMinutesSince(query.data?.fetchedAt);
+  const {
+    loaded: loadedGradeResults,
+    pendingCount: pendingCourseCount,
+    failedCount: failedCourseCount,
+  } = collectPartialQueryResults(gradeQueries);
+  const loadedGrades = loadedGradeResults.flatMap(({ index, data }) => {
+    const course = followedCourses[index];
+    return course ? [{ course, index, data }] : [];
+  });
+  const gradeCourses = loadedGrades
+    .map(({ course, index, data }) => {
+      const saved = parseCourseSchemes(schemeQueries[index]?.data);
+      const resolved = resolveSelectedScheme(saved, data.data.objects, data.data.values);
+      return buildGradeCourse(
+        course,
+        data.data.objects,
+        data.data.values,
+        { ...resolved?.weights, ...weightOverrides },
+        { excludedIds: resolved?.excludedIds, name: resolved?.name },
+      );
+    })
+    .filter((gradeCourse): gradeCourse is GradeCourse => gradeCourse !== null);
+  const fetchedAt = loadedGrades.length > 0 ? Math.min(...loadedGrades.map(({ data }) => data.fetchedAt)) : undefined;
+  const fromCache = loadedGrades.some(({ data }) => data.fromCache);
+  const minutesSinceUpdate = useMinutesSince(fetchedAt);
 
   let status: ScreenStatus = 'ready';
-  if (hasNoCourses && coursesStatus !== 'loading') {
-    status = 'ready';
-  } else if (coursesStatus === 'loading' || query.isPending) {
+  if (coursesStatus === 'loading' || (gradeCourses.length === 0 && pendingCourseCount > 0)) {
     status = 'loading';
-  } else if (coursesStatus === 'error' || query.isError) {
+  } else if (coursesStatus === 'error' || (gradeCourses.length === 0 && failedCourseCount > 0)) {
     status = 'error';
-  } else if (coursesStatus === 'offline' || query.data?.fromCache) {
+  } else if (!hasNoCourses && (coursesStatus === 'offline' || fromCache)) {
     status = 'offline';
   }
 
@@ -96,7 +93,11 @@ export function useGradesData(weightOverrides: Record<string, number> = {}): Gra
     minutesSinceUpdate,
     gradeCourses,
     hasNoCourses,
-    refresh: () => void query.refetch(),
-    isRefreshing: query.isRefetching,
+    pendingCourseCount,
+    failedCourseCount,
+    refresh: () => {
+      gradeQueries.forEach((gradeQuery) => void gradeQuery.refetch());
+    },
+    isRefreshing: gradeQueries.some((gradeQuery) => gradeQuery.isRefetching),
   };
 }

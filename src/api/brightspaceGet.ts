@@ -4,6 +4,7 @@ import { brightspaceBaseUrl } from './brightspaceConfig';
 import { reportApiProblem } from './analytics';
 import { apiCallNameFor } from './apiCallName';
 import { FormatError, HttpError, OfflineError, SignedOutError } from './brightspaceErrors';
+import { fetchWithRequestLogging } from './requestDebugLogger';
 import { requestWhoAmI } from './whoAmIRequest';
 import { enqueueRequest } from './requestQueue';
 
@@ -30,10 +31,12 @@ async function fetchJson(path: string, allowAuthRetry = true): Promise<unknown> 
   for (let attempt = 0; ; attempt += 1) {
     let response: Response;
     try {
-      response = await fetch(`${brightspaceBaseUrl}/d2l/api/${path}`, {
-        credentials: 'include',
-        headers: { Accept: 'application/json' },
-      });
+      response = await fetchWithRequestLogging(apiCallNameFor(path), 'GET', () =>
+        fetch(`${brightspaceBaseUrl}/d2l/api/${path}`, {
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        }),
+      );
     } catch {
       throw new OfflineError(`No connection for ${path}`);
     }

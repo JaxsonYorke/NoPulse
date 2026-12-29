@@ -34,7 +34,16 @@ export default function GradesScreen() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Weights typed in by hand, for items where Brightspace gave none. Not saved; the standing uses them.
   const [weightOverrides, setWeightOverrides] = useState<Record<string, number>>({});
-  const { status, minutesSinceUpdate, gradeCourses, hasNoCourses, refresh, isRefreshing } =
+  const {
+    status,
+    minutesSinceUpdate,
+    gradeCourses,
+    hasNoCourses,
+    pendingCourseCount,
+    failedCourseCount,
+    refresh,
+    isRefreshing,
+  } =
     useGradesData(weightOverrides);
   const [weightItemKey, setWeightItemKey] = useState<string | null>(null);
   const [weightDraft, setWeightDraft] = useState('');
@@ -109,6 +118,7 @@ export default function GradesScreen() {
             isCensored={isCensored}
             revealedKeys={revealedKeys}
             weightOverrides={weightOverrides}
+            onOpenCourse={() => navigation.navigate('Course', { courseId: gradeCourse.course.id, targetTab: 'Grades' })} 
             onToggleOpen={() =>
               setOpenCourseIds((current) => ({
                 ...current,
@@ -119,6 +129,17 @@ export default function GradesScreen() {
             onPressWeight={openWeightSheet}
           />
         ))}
+        {Array.from({ length: pendingCourseCount }, (_, index) => (
+          <GradeCourseSkeleton key={`pending-${index}`} index={gradeCourses.length + index} />
+        ))}
+        {failedCourseCount > 0 ? (
+          <View style={styles.partialError}>
+            <Text style={{ color: colors.danger, fontSize: textSizes.small, flex: 1 }}>
+              Grades could not load for {failedCourseCount} {failedCourseCount === 1 ? 'course' : 'courses'}.
+            </Text>
+            <TextButton label="Try again" onPress={refresh} small />
+          </View>
+        ) : null}
         {status === 'ready' || status === 'offline' ? (
           <Text style={[styles.note, { color: colors.muted }]}>
             Standing so far uses the weights from Brightspace, plus any you entered, for the items that are marked. A
@@ -182,6 +203,7 @@ export default function GradesScreen() {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1 },
+  partialError: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
   note: { paddingHorizontal: 16, paddingVertical: 10, fontSize: textSizes.small, lineHeight: 17 },
   sheetSub: {
     paddingHorizontal: 16,

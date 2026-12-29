@@ -57,8 +57,17 @@ export default function TodayScreen() {
     [stateById],
   );
   const pastOptions = useMemo(() => (showPast ? { doneIds } : undefined), [showPast, doneIds]);
-  const { status, minutesSinceUpdate, items, hasNoCourses, isUpdating, refresh, isRefreshing } =
-    useTodayData(pastOptions);
+  const {
+    status,
+    minutesSinceUpdate,
+    items,
+    hasNoCourses,
+    isUpdating,
+    pendingCourseCount,
+    failedCourseCount,
+    refresh,
+    isRefreshing,
+  } = useTodayData(pastOptions);
   useNotificationSync(items, doneIds);
   useCalendarSync();
   // Looks for a newer release once a day when the app opens (Profile and About show the result).
@@ -219,6 +228,30 @@ export default function TodayScreen() {
     return nodes;
   }
 
+  function renderPartialLoadStatus() {
+    if (pendingCourseCount === 0 && failedCourseCount === 0) return null;
+    return (
+      <>
+        {pendingCourseCount > 0 ? (
+          <View>
+            <SkeletonGroupTitle />
+            {[0, 1, 2].map((row) => (
+              <TodayRowSkeleton key={row} index={items.length + row} />
+            ))}
+          </View>
+        ) : null}
+        {failedCourseCount > 0 ? (
+          <View style={styles.partialError}>
+            <Text style={{ color: colors.danger, fontSize: textSizes.small, flex: 1 }}>
+              Due items could not load for {failedCourseCount} {failedCourseCount === 1 ? 'course' : 'courses'}.
+            </Text>
+            <TextButton label="Try again" onPress={refresh} small />
+          </View>
+        ) : null}
+      </>
+    );
+  }
+
   function renderContent() {
     if (status === 'loading') {
       return [0, 1].map((group) => (
@@ -250,6 +283,14 @@ export default function TodayScreen() {
         />
       );
     }
+    if (items.length === 0 && (pendingCourseCount > 0 || failedCourseCount > 0)) {
+      return (
+        <>
+          {filter === 'all' ? renderRemindersCard() : null}
+          {renderPartialLoadStatus()}
+        </>
+      );
+    }
     // Timeline and Calendar still show when nothing is due, so the person can go back to earlier days.
     if (view === 'list' && items.length === 0 && reminders.length === 0) {
       return (
@@ -258,13 +299,16 @@ export default function TodayScreen() {
     }
     if (view === 'timeline') {
       return (
-        <TimelineView
-          items={[...visibleItems, ...reminderItems]}
-          getHue={(item) => getHue(item.course)}
-          doneIds={doneIds}
-          onPressItem={openItem}
-          isPastOn={showPast}
-        />
+        <>
+          <TimelineView
+            items={[...visibleItems, ...reminderItems]}
+            getHue={(item) => getHue(item.course)}
+            doneIds={doneIds}
+            onPressItem={openItem}
+            isPastOn={showPast}
+          />
+          {renderPartialLoadStatus()}
+        </>
       );
     }
     if (view === 'calendar') {
@@ -280,6 +324,7 @@ export default function TodayScreen() {
           />
           <GroupTitle label={`${formatHalifaxDayLabel(selectedOffset, now)} · ${dayItems.length}`} />
           {dayItems.length ? dayItems.map(renderRow) : <CenteredMessage message="Nothing due this day." />}
+          {renderPartialLoadStatus()}
         </>
       );
     }
@@ -297,6 +342,7 @@ export default function TodayScreen() {
           />
         ) : null}
         {renderList()}
+        {renderPartialLoadStatus()}
       </>
     );
   }
@@ -407,5 +453,6 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   remindersHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingRight: 8 },
+  partialError: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
   content: { flexGrow: 1, paddingBottom: 12 },
 });

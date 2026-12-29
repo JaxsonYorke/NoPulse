@@ -1,8 +1,6 @@
-// One queue for every Brightspace call, so the school's server and the owner's account are treated gently:
-// at most two requests at once, at least 250 ms between starts, and identical requests in flight share one call.
-const maxAtOnce = 2;
-const minGapMs = 250;
+import { getRequestQueueSettings, subscribeRequestQueueSettings } from './requestQueueSettings';
 
+// One queue for every Brightspace call, with conservative device-wide limits and in-flight request sharing.
 type Job = () => Promise<void>;
 
 const waiting: Job[] = [];
@@ -12,13 +10,15 @@ let lastStartedAt = 0;
 let pumpTimer: ReturnType<typeof setTimeout> | null = null;
 
 function pump() {
-  if (pumpTimer !== null || activeCount >= maxAtOnce || waiting.length === 0) {
+  const { maxConcurrent, minGapMs } = getRequestQueueSettings();
+  if (pumpTimer !== null || activeCount >= maxConcurrent || waiting.length === 0) {
     return;
   }
   const delay = Math.max(0, lastStartedAt + minGapMs - Date.now());
   pumpTimer = setTimeout(() => {
     pumpTimer = null;
-    const job = waiting.shift();
+    const { maxConcurrent: currentMaxConcurrent } = getRequestQueueSettings();
+    const job = activeCount < currentMaxConcurrent ? waiting.shift() : undefined;
     if (job) {
       activeCount += 1;
       lastStartedAt = Date.now();
@@ -30,6 +30,14 @@ function pump() {
     pump();
   }, delay);
 }
+
+subscribeRequestQueueSettings(() => {
+  if (pumpTimer !== null) {
+    clearTimeout(pumpTimer);
+    pumpTimer = null;
+  }
+  pump();
+});
 
 export function enqueueRequest<T>(key: string, task: () => Promise<T>): Promise<T> {
   const existing = inFlight.get(key);

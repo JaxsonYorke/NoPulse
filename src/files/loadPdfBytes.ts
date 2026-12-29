@@ -1,4 +1,5 @@
 import { readStoredFile, saveStoredFile } from './storedFiles';
+import { fetchWithRequestLogging } from '../api/requestDebugLogger';
 
 // Turns the file's bytes into base64 in small pieces, because one huge String.fromCharCode call would overflow.
 export function toBase64(bytes: Uint8Array) {
@@ -14,7 +15,9 @@ export function toBase64(bytes: Uint8Array) {
 export async function loadPdfBytes(url: string, courseId?: string): Promise<Uint8Array> {
   const kept = courseId ? readStoredFile(courseId, url) : null;
   if (kept) return kept;
-  const response = await fetch(url, { credentials: 'include' });
+  const response = await fetchWithRequestLogging('course file download', 'GET', () =>
+    fetch(url, { credentials: 'include' }),
+  );
   if (!response.ok) throw new Error(`Status ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   // A signed-out session answers 200 with a web page; a real PDF starts with "%PDF".
