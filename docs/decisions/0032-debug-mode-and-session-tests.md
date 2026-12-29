@@ -12,6 +12,7 @@ Date: 2026-12-14. Status: accepted (the owner's idea). Built. Follows decision 0
   - **Keep-alive test:** asks every tick until the session ends, then records how long it lasted in total.
   - Each test starts only if the first check says signed in, ends by itself when the session ends, and keeps a one-line result. Only
     times and yes/no answers are recorded.
+  - Session-test checks disable silent SAML refresh so the results measure Brightspace's session lifetime, not the longer Microsoft sign-in lifetime.
 - A "who am I" answer other than 401 or 403 (a busy server, 429, 5xx) no longer counts as "signed out". It is treated like a network
   failure. This protects the tests, and the app, from signing out on a hiccup.
 

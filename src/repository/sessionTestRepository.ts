@@ -44,7 +44,7 @@ export function isSessionTestRunning(): boolean {
 
 // Starts a test. The person should have just signed in. The first check is the baseline and must say signed in.
 export async function startSessionTest(mode: SessionTestMode): Promise<boolean> {
-  const result = await runSessionCheck('probe');
+  const result = await runSessionCheck('probe', { autoRefresh: false });
   if (result !== 'signedIn') {
     return false;
   }
@@ -73,7 +73,7 @@ export async function runSessionTestTick(): Promise<void> {
   const now = Date.now();
 
   if (test.mode === 'keepAlive') {
-    const result = await runSessionCheck('probe');
+    const result = await runSessionCheck('probe', { autoRefresh: false });
     if (result === 'signedOut') {
       finish(
         test,
@@ -89,7 +89,7 @@ export async function runSessionTestTick(): Promise<void> {
   if (quietMinutes < wantedMinutes) {
     return;
   }
-  const result = await runSessionCheck('probe');
+  const result = await runSessionCheck('probe', { autoRefresh: false });
   if (result === 'signedOut') {
     const survived = test.gapIndex === 0 ? 0 : idleGapMinutes[test.gapIndex - 1];
     finish(

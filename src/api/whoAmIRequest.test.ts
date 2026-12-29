@@ -1,32 +1,92 @@
 import { requestWhoAmI } from './whoAmIRequest';
+import { silentBackgroundSamlRefresh } from './backgroundLogin';
 
-function answerWith(status: number, body: string) {
-  globalThis.fetch = jest.fn().mockResolvedValue({
-    ok: status >= 200 && status < 300,
-    status,
-    text: async () => body,
+jest.mock('./backgroundLogin', () => ({
+  silentBackgroundSamlRefresh: jest.fn(),
+}));
+
+const mockedSilentBackgroundSamlRefresh = jest.mocked(silentBackgroundSamlRefresh);
+
+function answerWith(...responses: { status: number; body: string }[]) {
+  globalThis.fetch = jest.fn().mockImplementation(async () => {
+    const response = responses.shift();
+    if (!response) {
+      throw new Error('Unexpected fetch call');
+    }
+    return {
+      ok: response.status >= 200 && response.status < 300,
+      status: response.status,
+      text: async () => response.body,
+    };
   }) as unknown as typeof fetch;
 }
 
 describe('requestWhoAmI', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedSilentBackgroundSamlRefresh.mockReset();
+  });
+
   it('returns the JSON when signed in', async () => {
-    answerWith(200, '{"Identifier":"1"}');
-    expect(await requestWhoAmI()).toEqual({ Identifier: '1' });
+    answerWith({ status: 200, body: '{"Identifier":"1"}' });
+
+    await expect(requestWhoAmI()).resolves.toEqual({ Identifier: '1' });
+    expect(mockedSilentBackgroundSamlRefresh).not.toHaveBeenCalled();
   });
 
-  it('returns null for 401, 403 and the HTML login page', async () => {
-    answerWith(401, '');
-    expect(await requestWhoAmI()).toBeNull();
-    answerWith(403, '');
-    expect(await requestWhoAmI()).toBeNull();
-    answerWith(200, '<html>Login</html>');
-    expect(await requestWhoAmI()).toBeNull();
+  it.each([401, 403])('refreshes after %i and retries who-am-I once', async (status) => {
+    answerWith(
+      { status, body: '' },
+      { status: 200, body: '{"Identifier":"1"}' },
+    );
+    mockedSilentBackgroundSamlRefresh.mockResolvedValue(true);
+
+    await expect(requestWhoAmI()).resolves.toEqual({ Identifier: '1' });
+    expect(mockedSilentBackgroundSamlRefresh).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
   });
 
-  it('throws, instead of saying signed out, for a busy or broken server', async () => {
-    answerWith(429, '');
+  it.each([401, 403])('returns null after %i when refresh fails', async (status) => {
+    answerWith({ status, body: '' });
+    mockedSilentBackgroundSamlRefresh.mockResolvedValue(false);
+
+    await expect(requestWhoAmI()).resolves.toBeNull();
+    expect(mockedSilentBackgroundSamlRefresh).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes after an HTML login response and retries once', async () => {
+    answerWith(
+      { status: 200, body: '<html>Login</html>' },
+      { status: 200, body: '{"Identifier":"1"}' },
+    );
+    mockedSilentBackgroundSamlRefresh.mockResolvedValue(true);
+
+    await expect(requestWhoAmI()).resolves.toEqual({ Identifier: '1' });
+    expect(mockedSilentBackgroundSamlRefresh).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns null for an HTML login response when refresh fails', async () => {
+    answerWith({ status: 200, body: '<html>Login</html>' });
+    mockedSilentBackgroundSamlRefresh.mockResolvedValue(false);
+
+    await expect(requestWhoAmI()).resolves.toBeNull();
+    expect(mockedSilentBackgroundSamlRefresh).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not refresh when autoRefresh is false', async () => {
+    answerWith({ status: 401, body: '' });
+
+    await expect(requestWhoAmI({ autoRefresh: false })).resolves.toBeNull();
+    expect(mockedSilentBackgroundSamlRefresh).not.toHaveBeenCalled();
+  });
+
+  it.each([429, 503])('throws for server response %i', async (status) => {
+    answerWith({ status, body: '' });
+
     await expect(requestWhoAmI()).rejects.toThrow();
-    answerWith(503, '');
-    await expect(requestWhoAmI()).rejects.toThrow();
+    expect(mockedSilentBackgroundSamlRefresh).not.toHaveBeenCalled();
   });
 });

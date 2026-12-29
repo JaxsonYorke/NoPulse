@@ -13,10 +13,10 @@ export async function recordSessionCheck(source: SessionCheckSource, result: Ses
 
 // Asks Brightspace "who am I" once and logs the answer. Used by the background task and the Check now button.
 // It does not change what the app thinks about the session. It only measures.
-export async function runSessionCheck(source: SessionCheckSource): Promise<SessionCheckResult> {
+export async function runSessionCheck(source: SessionCheckSource, options?: { autoRefresh?: boolean }): Promise<SessionCheckResult> {
   let result: SessionCheckResult;
   try {
-    result = (await requestWhoAmI()) === null ? 'signedOut' : 'signedIn';
+    result = (await requestWhoAmI(options)) === null ? 'signedOut' : 'signedIn';
   } catch {
     // A network failure says nothing about the session.
     result = 'offline';

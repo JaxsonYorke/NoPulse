@@ -14,7 +14,19 @@ function wait(milliseconds: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function fetchJson(path: string): Promise<unknown> {
+async function confirmSignedIn(path: string): Promise<void> {
+  let whoAmI: unknown | null;
+  try {
+    whoAmI = await requestWhoAmI();
+  } catch {
+    throw new OfflineError(`No connection for ${path}`);
+  }
+  if (whoAmI === null) {
+    throw new SignedOutError(`Signed out (${path})`);
+  }
+}
+
+async function fetchJson(path: string, allowAuthRetry = true): Promise<unknown> {
   for (let attempt = 0; ; attempt += 1) {
     let response: Response;
     try {
@@ -27,19 +39,15 @@ async function fetchJson(path: string): Promise<unknown> {
     }
 
     if (response.status === 401) {
-      throw new SignedOutError(`Signed out (${path})`);
+      if (!allowAuthRetry) {
+        throw new HttpError(401, path);
+      }
+      await confirmSignedIn(path);
+      return fetchJson(path, false);
     }
     if (response.status === 403) {
       // Brightspace also answers 403 for things a student may not read, so ask "who am I" before deciding the session ended.
-      let whoAmI: unknown | null;
-      try {
-        whoAmI = await requestWhoAmI();
-      } catch {
-        throw new OfflineError(`No connection for ${path}`);
-      }
-      if (whoAmI === null) {
-        throw new SignedOutError(`Signed out (${path})`);
-      }
+      await confirmSignedIn(path);
       throw new HttpError(403, path);
     }
     if ((response.status === 429 || response.status >= 500) && attempt < retryDelaysMs.length) {
@@ -50,11 +58,18 @@ async function fetchJson(path: string): Promise<unknown> {
       throw new HttpError(response.status, path);
     }
 
-    // Brightspace can answer 200 with the HTML login page instead of JSON, and that also means signed out.
+    const body = await response.text();
     try {
-      return JSON.parse(await response.text());
+      return JSON.parse(body);
     } catch {
-      throw new SignedOutError(`Signed out (${path})`);
+      if (!/<(?:!doctype\s+html|html\b)/i.test(body)) {
+        throw new FormatError(path, ['response']);
+      }
+      if (!allowAuthRetry) {
+        throw new FormatError(path, ['HTML login response']);
+      }
+      await confirmSignedIn(path);
+      return fetchJson(path, false);
     }
   }
 }

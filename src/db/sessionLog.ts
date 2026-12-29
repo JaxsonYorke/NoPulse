@@ -1,13 +1,13 @@
 import { getDatabase } from './database';
 
-export type SessionCheckSource = 'background' | 'manual' | 'app' | 'probe';
+export type SessionCheckSource = 'background' | 'manual' | 'app' | 'probe' | 'auto';
 export type SessionCheckResult = 'signedIn' | 'signedOut' | 'offline';
 
 export type SessionLogEntry = {
   id: number;
   checkedAt: number;
   source: SessionCheckSource;
-  result: SessionCheckResult;
+  result: string;
   minutesSinceLastCheck: number | null;
   minutesSinceLastSignedIn: number | null;
 };
@@ -16,7 +16,7 @@ type SessionLogRow = {
   id: number;
   checked_at: number;
   source: SessionCheckSource;
-  result: SessionCheckResult;
+  result: string;
   minutes_since_last_check: number | null;
   minutes_since_last_signed_in: number | null;
 };
@@ -33,7 +33,7 @@ function toEntry(row: SessionLogRow): SessionLogEntry {
 }
 
 // Adds one check to the log. The two gaps are worked out here, from the earlier rows, so the log reads on its own.
-export async function appendSessionLog(source: SessionCheckSource, result: SessionCheckResult): Promise<void> {
+export async function appendSessionLog(source: SessionCheckSource, result: string): Promise<void> {
   const database = await getDatabase();
   const now = Date.now();
   const lastCheck = await database.getFirstAsync<{ checked_at: number }>(

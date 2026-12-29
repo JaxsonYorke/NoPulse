@@ -35,6 +35,7 @@ describe('idle test', () => {
   it('does not start unless the baseline check says signed in', async () => {
     check.mockResolvedValue('signedOut');
     expect(await startSessionTest('idle')).toBe(false);
+    expect(check).toHaveBeenCalledWith('probe', { autoRefresh: false });
     expect(readSessionTest()).toBeNull();
   });
 
@@ -50,7 +51,7 @@ describe('idle test', () => {
 
     jest.advanceTimersByTime(6 * minute);
     await runSessionTestTick();
-    expect(check).toHaveBeenCalledWith('probe');
+    expect(check).toHaveBeenCalledWith('probe', { autoRefresh: false });
     expect(readSessionTest()?.gapIndex).toBe(1);
   });
 

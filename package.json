@@ -59,5 +59,8 @@
       "/node_modules/react-native-reanimated/plugin/",
       "/node_modules/@react-native/babel-preset/"
     ]
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true
   }
 }
