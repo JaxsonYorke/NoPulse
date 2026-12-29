@@ -28,7 +28,6 @@ export function useSession(): Session {
   if (query.data !== undefined && query.data === null) {
     // If the user is signed out, try to sign in automatically.
     // Open a hidden webview to the Brightspace login page, which should then press the login button.
-        
   }
 
   // Data is looked at first so that a failed re-check does not sign out someone who was already checked.
@@ -44,5 +43,3 @@ export function useSession(): Session {
   }
   return { status: 'checking', user: null, recheck };
 }
-
-
